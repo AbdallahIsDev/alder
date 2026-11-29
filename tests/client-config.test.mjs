@@ -66,7 +66,9 @@ const OUT = path.join(ROOT, '_debug', 'client-build');
 // 2026-11-28 (ui-fixes-2): moved for the entry-time phone filter, the new
 // held panel, the shared field border and the focus target. Independently
 // reproduced by building index.html with --client alder from this branch.
-const BASELINE = '0e50a03d635b43e2a82bed7b41b8bb632522542af04a8d96c63757a453524262';
+// 2026-11-29 (owner-bot-fixes): rebuilt for the /status, keyboard and
+// entry-time changes. Independently reproduced with --client alder.
+const BASELINE = '42f009a9a5fdc4c132858b1a15999c63e630f9a7e1251d1e5f3bb0501c36a0aa';
 const BASELINE_MANIFEST = 'f45e8fc93ecb9681edf3a509164885c1e5c59ffd1b6016b25dc700fe9bf7524d';
 const BASELINE_ROBOTS = '9a24e9a883cd788ab55016368f3afe111de0bc812a2ab16b2c96b1c80a2efdaf';
 const BASELINE_SITEMAP = '2a79589d7992a9780b47c810763ef32c364aae607dc6f0c393f97c7ed63bc244';
