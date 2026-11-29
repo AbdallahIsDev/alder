@@ -396,7 +396,9 @@ export default async function handler(req, res) {
   // personal data, and the owner address at most one count a day
   // (lib/held-leads.js). Nothing below can change the response.
   if (held) {
-    try { await announceHeldLead({ business }); } catch (e) { console.error('held_notice_failed', (e && e.code) || 'no_code'); }
+    // Item 1: the notice carries only a sanitised first name; the daily email
+    // below still carries a count and no name at all.
+    try { await announceHeldLead({ business, firstName: name }); } catch (e) { console.error('held_notice_failed', (e && e.code) || 'no_code'); }
     return okReply();
   }
 

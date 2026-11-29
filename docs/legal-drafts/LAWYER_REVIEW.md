@@ -19,23 +19,31 @@ Facts below come from `docs/OPERATIONS.md` (sections 2, 3, 3b and 8),
 website form still accepts requests. Each request is stored in full and marked
 with `leads.held_at`. The visitor is told it was saved and is asked to call;
 no confirmation email is sent. The owner gets one short Telegram notice per
-held lead with no name, phone or other detail (at most 20 an hour), and one
-email a day with the count only. The operator's own screens show counts only.
+held lead (at most 20 an hour) naming only the visitor's sanitised FIRST name
+— one whitespace token, at most 20 characters, or a neutral "a new customer"
+sentence when the token is unusable; no surname, phone, email or message is
+ever sent. The daily owner email still carries the count only, with no name.
+The operator's own screens show counts only.
 On Reactivate or on **Extend 30 days**, every held lead becomes an ordinary
 lead, the owner's `/leads` list shows it, and the notice says how many were
 released. Nothing is deleted at any step.
 
 **Proposed clause.** "If your service is suspended, our form still accepts
 requests. We save each request but hide its details from you until the service
-is active again. We tell you only how many arrived, without names, phone
-numbers or notes. Visitors are told to call you instead of waiting for a
-reply. When the service is restored, every held request appears in your
-request list."
+is active again. The Telegram notice names only the visitor's first name;
+the daily email tells you only how many arrived. We never send a surname,
+phone number or notes while the service is suspended. Visitors are told to
+call you instead of waiting for a reply. When the service is restored, every
+held request appears in your request list."
 
 **[REVIEW FLAG]** Is saving a request with no reply acceptable, and for how
 long? What happens to held leads if the service is never restored? Does the
-visitor notice say enough about the delay? Is the count-only notice enough for
-the business, or must it get the contact details at once?
+visitor notice say enough about the delay? **[REVIEW FLAG — 2026-11-29]**
+Showing the visitor's first name in a Telegram notice while the service is
+suspended is a change from the old no-data-at-all rule: is that disclosure
+acceptable under the applicable privacy law and the privacy notice, and must
+it be described to the visitor before they submit? Is the count-only email
+enough for the business, or must it get the contact details at once?
 
 ## 2. What a suspended or terminated site shows
 
@@ -148,7 +156,7 @@ decision to auto-charge; the wording would then be false.
 
 | Topic | Code-backed fact | Blank for owner / lawyer |
 |---|---|---|
-| Held leads | form stores with `held_at`; count-only notices; released on Reactivate or Extend | how long leads may be held; disclosure to the visitor; what if never restored |
+| Held leads | form stores with `held_at`; Telegram notice names a sanitised first name only, daily email is count-only; released on Reactivate or Extend | [REVIEW FLAG] first-name disclosure while suspended; how long leads may be held; what if never restored |
 | Site when off | full landing page still served; form holds when suspended; when terminated the form is replaced by one neutral sentence (from `/api/site-state`) and stores nothing; whole-host holding page not built | which of the three site options applies; misleading-advertising risk of the rest of the page; notice before a change |
 | Retention and export | 60 days; no purge job; export is a manual database query; deletion is a manual script | "may" vs "will" delete; export format and deadline; manual-only promise |
 | Refund and chargeback | no payments and no amounts in code | refund formula; chargeback action and who pays the fee |

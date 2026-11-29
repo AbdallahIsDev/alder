@@ -965,11 +965,13 @@ const samples = sampleTelegramTexts();
   const bad = [];
   for (const reason of ['billing', 'manual']) {
     const text = ownerNotice('held_lead', {
-      business: { ...biz, suspended_for_billing: reason === 'billing' }, now: P, reason,
+      business: { ...biz, suspended_for_billing: reason === 'billing' }, now: P, reason, firstName: 'Dana Whitfield',
     }).telegram.text;
-    if (!text.startsWith('New lead received.\nYour lead is saved safely.\n\n')) bad.push(`${reason}:${JSON.stringify(text.split('\n').slice(0, 3))}`);
+    if (!text.startsWith('Dana just submitted a\nrequest on your website.\nYour lead is saved safely.\n\n')) {
+      bad.push(`${reason}:${JSON.stringify(text.split('\n').slice(0, 3))}`);
+    }
   }
-  line(bad.length === 0, 'T25', 'held notice: two exact opening lines, "Your" not split',
+  line(bad.length === 0, 'T25', 'held notice: first name then saved, both reasons',
     bad.join(' ; ') || 'billing/manual both exact');
 }
 
@@ -1022,6 +1024,37 @@ const samples = sampleTelegramTexts();
     && backLeads[backLeads.length - 1][0].callback_data === 'l:0';
   line(ok, 'T27', 'held list keeps its own Back chain; single detail Backs to /leads',
     `heldKb=${JSON.stringify(heldKb)} backHeld=${backHeld[backHeld.length - 1][0].callback_data} backLeads=${backLeads[backLeads.length - 1][0].callback_data}`);
+}
+
+/* T28 (2026-11-29, item 1): the held notice opens with a SAFE first name.
+   First whitespace token, 20 characters max, controls stripped, case fixed
+   only when the whole token is one case. Unusable values use the fallback. */
+{
+  const LT = await import('../lib/lifecycle-text.js');
+  const cases = [
+    ['Patrick Whitfield', 'Patrick'],
+    ['  mary  jane', 'Mary'],
+    ['ALICE SMITH', 'Alice'],
+    ['McDonald', 'McDonald'],
+    ['AbCd', 'AbCd'],
+    ['a'.repeat(25) + ' X', 'A' + 'a'.repeat(19)],
+    ['1234567890 Smith', 'A new customer just submitted a request on your website.'],
+    ['!!! 😀', 'A new customer just submitted a request on your website.'],
+    ['', 'A new customer just submitted a request on your website.'],
+    ['Dana\u0000Whitfield', 'DanaWhitfield'],
+  ];
+  const bad = [];
+  for (const [raw, want] of cases) {
+    const got = LT.heldLeadFirstName(raw);
+    if (got !== want) bad.push(`${JSON.stringify(raw)} -> ${JSON.stringify(got)} want ${JSON.stringify(want)}`);
+  }
+  const nameNotice = LT.ownerNotice('held_lead', { business: { name: 'Alder Roofing' }, reason: 'billing', firstName: 'Dana Whitfield' }).telegram.text;
+  const safe = nameNotice.replace(/\s+/g, ' ').includes('Dana just submitted a request on your website.')
+    && !/Whitfield|\d{3}[- ]?\d{3}|@/.test(nameNotice);
+  const noName = LT.ownerNotice('held_lead', { business: { name: 'Alder Roofing' }, reason: 'billing' }).telegram.text;
+  line(bad.length === 0 && safe && noName.replace(/\s+/g, ' ').includes('A new customer just submitted a request on your website.'),
+    'T28', 'held notice: safe first name or fallback, no surname/contact',
+    bad.slice(0, 2).join(' ; ') || `named=${safe} fallback=${noName.split('\n')[0]}`);
 }
 
 console.log('');
