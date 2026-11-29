@@ -129,7 +129,7 @@ try {
   // silent for an hour. Fixture ids all start with 5, so this cannot touch a
   // real chat's counter.
   try {
-    for (const p of ['tghint:', 'open:', 'bindtry:', 'invite:', 'retry:', 'invitecancel:']) {
+    for (const p of ['tghint:', 'tgunsupported:', 'open:', 'bindtry:', 'invite:', 'retry:', 'invitecancel:']) {
       await svc.from('rate_limits').delete().like('key', p + '5%');
     }
   } catch { /* best effort */ }
@@ -944,13 +944,108 @@ try {
       'D4', 'plain text: bound hint x3 then silent; unbound NOT CONNECTED',
       `bound=${hintCounts.join(',')}`);
 
-    // Sticker/photo (no text) → no reply.
+    /* D5 (item 3): every non-command message re-attaches the right keyboard.
+       The old behaviour ignored all of these silently. Edited messages and
+       forwarded text are included; service updates (my_chat_member) are not
+       user messages and keep their existing operator notice. */
+    const { BOT_UNSUPPORTED_CONTENT } = await import('../lib/content.js');
+    const MEDIA = [
+      ['voice', { voice: { file_id: 'x' } }], ['video', { video: { file_id: 'x' } }],
+      ['video_note', { video_note: { file_id: 'x' } }], ['audio', { audio: { file_id: 'x' } }],
+      ['photo', { photo: [{ file_id: 'y' }] }], ['document', { document: { file_id: 'x' } }],
+      ['sticker', { sticker: { file_id: 'x' } }], ['animation', { animation: { file_id: 'x' } }],
+      ['location', { location: { latitude: 1, longitude: 2 } }], ['contact', { contact: { phone_number: '1' } }],
+      ['poll', { poll: { id: 'p', question: 'q', options: [] } }], ['dice', { dice: { emoji: '🎲', value: 3 } }],
+      ['venue', { venue: { title: 't', address: 'a', location: {} } }],
+      ['photo-caption', { photo: [{ file_id: 'y' }], caption: 'hello' }],
+    ];
+    const mk = (chatId, body, id) => ({ message: { message_id: id, chat: { id: chatId, type: 'private' }, ...body } });
+    const kbRows = (req) => {
+      const kb = req && req.body && req.body.reply_markup;
+      return kb && kb.keyboard ? kb.keyboard.map((row) => row.map((b) => b.text || b)) : null;
+    };
+    const persistent = (rows) => (req) => {
+      const kb = req && req.body && req.body.reply_markup;
+      return !!kb && kb.is_persistent === true && kb.resize_keyboard === true
+        && JSON.stringify(kbRows(req)) === JSON.stringify(rows);
+    };
+    const ownerRows = [['Status', 'Leads']], opRows = [['Invite', 'Businesses']], statusRows = [['Status']];
+    // Each media type must be judged on a fresh per-chat bucket; the cap is
+    // verified separately in D6.
+    for (const c of [chatA, chatB, FIXTURE_CHATS.webhookOperator]) {
+      await svc.from('rate_limits').delete().eq('key', 'tgunsupported:' + c);
+    }
+    const mediaMiss = [];
+    for (const [kind, body] of MEDIA) {
+      await svc.from('rate_limits').delete().eq('key', 'tgunsupported:' + chatA);
+      await svc.from('rate_limits').delete().eq('key', 'tgunsupported:' + chatB);
+      await reset();
+      await good(mk(chatA, body, 201));
+      const calls = await sent();
+      if (calls.length !== 1 || calls[0].body.text !== BOT_UNSUPPORTED_CONTENT || !persistent(ownerRows)(calls[0])) mediaMiss.push('owner:' + kind);
+      await reset();
+      await good(mk(chatB, body, 202));
+      const staff = await sent();
+      // chatB is the only phone of its fixture business, so it is an owner.
+      if (staff.length !== 1 || !persistent(ownerRows)(staff[0])) mediaMiss.push('staff:' + kind);
+    }
+    const savedOpId = process.env.OPERATOR_CHAT_ID;
+    process.env.OPERATOR_CHAT_ID = String(FIXTURE_CHATS.webhookOperator);
+    await svc.from('rate_limits').delete().eq('key', 'tgunsupported:' + FIXTURE_CHATS.webhookOperator);
     await reset();
-    await good({ message: { message_id: 101, chat: { id: chatB, type: 'private' }, sticker: { file_id: 'x' } } });
-    await good({ message: { message_id: 102, chat: { id: chatB, type: 'private' }, photo: [{ file_id: 'y' }] } });
-    const quiet = await sent();
-    line(quiet.length === 0 && (await resendCalls()).length === 0,
-      'D5', 'sticker/photo updates get no reply', `calls=${quiet.length}`);
+    await good(mk(FIXTURE_CHATS.webhookOperator, { sticker: { file_id: 'x' } }, 203));
+    const opCalls = await sent();
+    if (savedOpId === undefined) delete process.env.OPERATOR_CHAT_ID; else process.env.OPERATOR_CHAT_ID = savedOpId;
+    await reset();
+    await good(mk(chatX, { sticker: { file_id: 'x' } }, 204));
+    const unboundCalls = await sent();
+    await svc.from('rate_limits').delete().eq('key', 'tgunsupported:' + chatA);
+    await reset();
+    await good({ edited_message: { message_id: 205, chat: { id: chatA, type: 'private' }, text: 'edited', from: { id: 1, is_bot: false } } });
+    const edited = await sent();
+    await svc.from('rate_limits').delete().eq('key', 'tgunsupported:' + chatA);
+    await reset();
+    await good(mk(chatA, { text: 'forwarded', forward_from: { id: 7 } }, 206));
+    const forwarded = await sent();
+    const routeOk = opCalls.length === 1 && persistent(opRows)(opCalls[0])
+      && unboundCalls.length === 0 && edited.length === 1 && persistent(ownerRows)(edited[0])
+      && forwarded.length === 1 && forwarded[0].body.text === BOT_UNSUPPORTED_CONTENT
+      && /allowed_updates:\s*\[[^\]]*'edited_message'/.test(fs.readFileSync(path.join(ROOT, 'lib', 'tg.js'), 'utf8'));
+    line(mediaMiss.length === 0 && routeOk && (await resendCalls()).length === 0,
+      'D5', 'media/forward/edit: one keyboarded reply per bound chat; unbound silent',
+      `miss=${mediaMiss.slice(0, 4).join(',') || 'none'} op=${opCalls.length} unbound=${unboundCalls.length} edited=${edited.length}`);
+
+    /* D6 (item 3): per-chat flood limit — N answers a minute, then silence. */
+    await svc.from('rate_limits').delete().gte('window_start', '2000-01-01');
+    const answers = [];
+    for (let i = 0; i < 7; i++) {
+      await reset();
+      await good(mk(chatA, { sticker: { file_id: 'x' } }, 300 + i));
+      answers.push((await sent()).length);
+    }
+    line(answers.join(',') === '1,1,1,1,1,0,0', 'D6', 'unrecognised messages: at most five replies a minute',
+      `answers=${answers.join(',')}`);
+
+    /* D7 (item 3): a suspended/terminated owner gets the suspended answer and
+       the single Status button, not the active keyboard. */
+    const offBiz = (await svc.from('businesses').insert({
+      slug: 'zz-test-media-' + RUN.slice(-6), name: 'ZZ Media Fixture', owner_email: 'media@zz-test.invalid',
+      google_review_url: 'https://g.page/r/zz', status: 'paused',
+    }).select('id').single()).data;
+    await svc.from('business_chats').insert({ business_id: offBiz.id, tg_chat_id: chatX });
+    await svc.from('rate_limits').delete().eq('key', 'tgunsupported:' + chatX);
+    const statusTexts = [];
+    for (const status of ['paused', 'churned']) {
+      await svc.from('businesses').update({ status }).eq('id', offBiz.id);
+      await reset();
+      await good(mk(chatX, { sticker: { file_id: 'x' } }, 310 + statusTexts.length));
+      const calls = await sent();
+      statusTexts.push(calls.length === 1 && /service has been suspended|service has been terminated/.test(calls[0].body.text || '')
+        && persistent(statusRows)(calls[0]));
+    }
+    await svc.from('businesses').delete().eq('id', offBiz.id);
+    line(statusTexts.every(Boolean), 'D7', 'suspended and terminated owners: suspended text + Status keyboard',
+      `states=${statusTexts.join(',')}`);
   }
 
   /* static check on api/tg.js and everything it imports */
@@ -1147,6 +1242,9 @@ try {
 
       // OP1: a non-operator gets exactly the unknown-text reply, and no code.
       await reset();
+      // The plain-text hint bucket is per chat and may be spent by earlier
+      // cases in this long suite; clear the fixture buckets before this case.
+      await svc.from('rate_limits').delete().gte('window_start', '2000-01-01');
       const codesBefore = (await svc.from('bind_codes').select('code').eq('business_id', bizA.id)).data.length;
       await good(msg(chatA, '/code alder-demo'));
       const codesAfter = (await svc.from('bind_codes').select('code').eq('business_id', bizA.id)).data.length;
