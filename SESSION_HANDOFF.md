@@ -328,6 +328,16 @@ neutralised in the tracked docs; what stays is the support address in
 gate BL1d), the bot's public username and the GitHub owner handle, which the
 repository URL already publishes.
 
+**GitHub repository metadata (2026-11-29).** The description and the homepage
+are already the intended values. The **topics are empty** and **private
+vulnerability reporting is switched off**: both need a token with
+`administration=write`, and the token in this environment carries
+`metadata=read` only, so `gh repo edit`, `PATCH /repos/…`, `PUT
+/repos/…/topics` and `PUT /repos/…/private-vulnerability-reporting` all answer
+403 "Resource not accessible by integration". The owner does both in the web
+interface; the exact clicks are in the task report. The license is detected by
+GitHub from the `LICENSE` file once it is on `main`.
+
 Commands: `npm run serve` (dependency-free static server for the repo root on
 127.0.0.1:8791, `npm run serve -- 3000` for another port), `npm run build` (bake
 a client config into `dist/`), `images`, `icons`, `og`, `db:apply`,
