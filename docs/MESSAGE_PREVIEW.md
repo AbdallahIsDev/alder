@@ -15,6 +15,9 @@ How to read it:
   in the middle of a phrase on a phone.
 - The sample period is **paid until 14 December 2026**, so every date and
   countdown is the one in `docs/LIFECYCLE_EXPLAINED.md`.
+- The support address is masked as `<support-address>`, so this published
+  preview carries no personal contact address. The value that ships is one
+  line in `lib/lifecycle-config.js` (`SUPPORT_TELEGRAM_URL`).
 
 ## Numbers this file is built from
 
@@ -45,7 +48,7 @@ The paid date is 3 days away. Everything still works.
 Your payment is due on
 Dec 14 (4 days left).
 
-[[link:https://t.me/AbdallahIsDev]]Renew now[[/link]] to keep
+[[link:<support-address>]]Renew now[[/link]] to keep
 your service running.
 ```
 
@@ -75,7 +78,7 @@ Your service works
 until Dec 19, then it is
 suspended (5 days left).
 
-[[link:https://t.me/AbdallahIsDev]]Renew now[[/link]] to keep it running.
+[[link:<support-address>]]Renew now[[/link]] to keep it running.
 ```
 
 **Email** — subject: **Payment overdue** · heading: **Payment overdue**
@@ -104,7 +107,7 @@ Your service will be suspended
 on Dec 19 (1 day left)
 unless payment arrives.
 
-[[link:https://t.me/AbdallahIsDev]]Renew now[[/link]] to keep it running.
+[[link:<support-address>]]Renew now[[/link]] to keep it running.
 ```
 
 **Email** — subject: **Final notice: payment overdue** · heading: **Final notice: payment overdue**
@@ -136,9 +139,9 @@ again after you renew.
 The service terminates
 on Dec 29 (10 days left).
 
-[[link:https://t.me/AbdallahIsDev]]Renew now[[/link]] to restore the service.
+[[link:<support-address>]]Renew now[[/link]] to restore the service.
 
-Need help? [[link:https://t.me/AbdallahIsDev]]Contact support[[/link]]
+Need help? [[link:<support-address>]]Contact support[[/link]]
 ```
 
 **Email** — subject: **Your service has been suspended** · heading: **Your service has been suspended**
@@ -166,7 +169,7 @@ and payment has not arrived.
 It will be terminated
 on Dec 29 (5 days left).
 
-[[link:https://t.me/AbdallahIsDev]]Renew now[[/link]] to keep it running.
+[[link:<support-address>]]Renew now[[/link]] to keep it running.
 ```
 
 **Email** — subject: **Your service will be terminated** · heading: **Your service will be terminated**
@@ -195,9 +198,9 @@ Your website has stopped
 accepting requests. Your
 data has not been deleted.
 
-[[link:https://t.me/AbdallahIsDev]]Renew now[[/link]] to restore the service.
+[[link:<support-address>]]Renew now[[/link]] to restore the service.
 
-Need help? [[link:https://t.me/AbdallahIsDev]]Contact support[[/link]]
+Need help? [[link:<support-address>]]Contact support[[/link]]
 ```
 
 **Email** — subject: **Your service has been terminated** · heading: **Your service has been terminated**
@@ -226,7 +229,7 @@ Your website still saves new
 requests. They are kept safely and
 shown once the service is back.
 
-[[link:https://t.me/AbdallahIsDev]]Contact support[[/link]] to resolve it.
+[[link:<support-address>]]Contact support[[/link]] to resolve it.
 ```
 
 **Email** — subject: **Your service has been suspended**
@@ -248,7 +251,7 @@ Your website has stopped
 accepting requests. Your
 data has not been deleted.
 
-[[link:https://t.me/AbdallahIsDev]]Contact support[[/link]] to
+[[link:<support-address>]]Contact support[[/link]] to
 restore the service.
 ```
 
@@ -343,9 +346,9 @@ A new customer just submitted
 a request on your website.
 Your lead is saved safely.
 
-[[link:https://t.me/AbdallahIsDev]]Renew now[[/link]] to see the details.
+[[link:<support-address>]]Renew now[[/link]] to see the details.
 
-Need help? [[link:https://t.me/AbdallahIsDev]]Contact support[[/link]]
+Need help? [[link:<support-address>]]Contact support[[/link]]
 ```
 
 ### `held_lead` — manual suspension
@@ -360,7 +363,7 @@ Your lead is saved safely.
 The details stay hidden while
 the service is suspended.
 
-[[link:https://t.me/AbdallahIsDev]]Contact support[[/link]] to resolve it.
+[[link:<support-address>]]Contact support[[/link]] to resolve it.
 ```
 
 ## 5. The daily email about waiting requests
@@ -409,7 +412,7 @@ It terminates on Dec
 New requests are still saved
 and shown after you renew.
 
-[[link:https://t.me/AbdallahIsDev]]Renew now[[/link]] to restore the service.
+[[link:<support-address>]]Renew now[[/link]] to restore the service.
 ```
 
 ### Reply — suspended by hand
@@ -421,7 +424,7 @@ New requests are still
 saved and kept safely
 until the service is back.
 
-[[link:https://t.me/AbdallahIsDev]]Contact support[[/link]] to resolve it.
+[[link:<support-address>]]Contact support[[/link]] to resolve it.
 ```
 
 ### Reply — terminated
@@ -434,7 +437,7 @@ Your website accepts no
 new requests. Your data
 has not been deleted.
 
-[[link:https://t.me/AbdallahIsDev]]Renew now[[/link]] to restore the service.
+[[link:<support-address>]]Renew now[[/link]] to restore the service.
 ```
 
 ### Button taps while off (a toast, plain text, 200 characters at most)
@@ -507,7 +510,7 @@ Leads waiting: 2
 Their details are hidden
 until the service is back.
 
-[[link:https://t.me/AbdallahIsDev]]Renew now[[/link]] to restore the service.
+[[link:<support-address>]]Renew now[[/link]] to restore the service.
 ```
 
 ### /status — suspended by hand
@@ -524,7 +527,7 @@ Leads waiting: 1
 Their details are hidden
 until the service is back.
 
-[[link:https://t.me/AbdallahIsDev]]Contact support[[/link]] to
+[[link:<support-address>]]Contact support[[/link]] to
 restore the service.
 ```
 
@@ -539,7 +542,7 @@ Payment was not received.
 
 Your data has not been deleted.
 
-[[link:https://t.me/AbdallahIsDev]]Renew now[[/link]] to restore the service.
+[[link:<support-address>]]Renew now[[/link]] to restore the service.
 ```
 
 ### /status — not tracked (a demo)

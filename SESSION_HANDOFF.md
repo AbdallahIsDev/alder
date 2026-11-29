@@ -11,7 +11,7 @@ is gone on purpose, except for a short log at the end.
 > change it in the same task, not later. `AGENTS.md` carries the same rule for any
 > agent working in this repo. Never write a secret value in this file; names only.
 
-**Last updated:** 2026-11-28.
+**Last updated:** 2026-11-29.
 
 ---
 
@@ -19,7 +19,7 @@ is gone on purpose, except for a short log at the end.
 
 | Role | Who | Does |
 |---|---|---|
-| **Owner** | The human (Cairo, GMT+2; Windows) | Decides, tests on real phones, creates accounts and secrets, relays prompts and reports |
+| **Owner** | The human owner | Decides, tests on real phones, creates accounts and secrets, relays prompts and reports |
 | **Orchestrator** | A cloud assistant | Never touches the repo. Writes prompts, reviews reports and diffs, keeps the queue |
 | **Agent** | Local or cloud, works in the repo | Reads and changes code, runs tests, commits, pushes branches, opens PRs, writes reports |
 
@@ -298,14 +298,45 @@ review, sends daily operational summaries, and enforces a monthly subscription.
 
 | Item | Value |
 |---|---|
-| Repo | `https://github.com/AbdallahIsDev/alder` |
-| Local path | `C:\Users\11\projects\Roofing-2` |
+| Repo | `https://github.com/AbdallahIsDev/alder` (public; owner `AbdallahIsDev`; default branch `main`) |
+| License | MIT — `LICENSE`, © 2026 Abdallah Saad |
+| Local path | the owner's own checkout (path not published) |
 | Live site | `https://alder-roofing.vercel.app` (deploys from `main`) |
 | Bot | `@getleadalerts_bot` |
 | Hosting | Vercel **Hobby** — each cron job runs at most daily, and commercial use needs a paid plan |
-| DB | Supabase Postgres, `us-east-1` (~192 ms median from Cairo) |
+| DB | Supabase Postgres, `us-east-1` (~192 ms median from the owner's network) |
 | Email | Resend |
 | Local dev | `npx vercel@48.12.1 dev` on port 3000 (pinned) |
+
+**Repository identity (checked 2026-11-29).** `gh repo view` on
+`AbdallahIsDev/alder`: name `alder`, owner `AbdallahIsDev`, visibility
+**public**, default branch `main`, primary language JavaScript, `origin` in this
+checkout points at `https://github.com/AbdallahIsDev/alder.git` and matches.
+`AbdallahIsDev/Lausu` is a **different repository** (a local voice-to-text
+utility, Python, its own history and its own pulls). It is not a rename of this
+one and no redirect links it here. An application form that names `Lausu` names
+the wrong repository: this one is `AbdallahIsDev/alder`.
+
+**Public repository hygiene (2026-11-29).** The repository is public, so it was
+scanned before publication. The working tree and the **whole history** (487
+commits, 1501 blobs) hold no secret: no Telegram token, no Resend key, no
+Supabase or other JWT, no private key and no `.env` with a value. `.env.example`
+and `.env.test.example` carry names only, and the only JWT-shaped strings
+anywhere are two fake keys inside a test fixture. Personal identifiers are
+neutralised in the tracked docs; what stays is the support address in
+`lib/lifecycle-config.js` (one line, the only place it may be written, per
+gate BL1d), the bot's public username and the GitHub owner handle, which the
+repository URL already publishes.
+
+**GitHub repository metadata (2026-11-29).** The description and the homepage
+are already the intended values. The **topics are empty** and **private
+vulnerability reporting is switched off**: both need a token with
+`administration=write`, and the token in this environment carries
+`metadata=read` only, so `gh repo edit`, `PATCH /repos/…`, `PUT
+/repos/…/topics` and `PUT /repos/…/private-vulnerability-reporting` all answer
+403 "Resource not accessible by integration". The owner does both in the web
+interface; the exact clicks are in the task report. The license is detected by
+GitHub from the `LICENSE` file once it is on `main`.
 
 Commands: `npm run serve` (dependency-free static server for the repo root on
 127.0.0.1:8791, `npm run serve -- 3000` for another port), `npm run build` (bake
@@ -603,6 +634,9 @@ the modal's thank-you steps.
 | 2026-11-29 | PR #46 merged at `ee7bceb` after 50 suites / 721 assertions green, build and preview clean. Review artefact `_debug/patches/owner-bot-fixes-review.diff`: 116,425 bytes, 1,925 lines, apply-check 0, secret scan all zero. Production smoke passed (lead stored `+15551234567`, four events, deleted; count 11 -> 12 -> 11). |
 | 2026-11-29 | `owner-bot-fixes` round (items 1-7): safe first name in held notice with lawyer flag; chat-scoped command menus at every transition, bind and daily reconcile with PII-free failure alarm; keyboarded reply for every non-command message with a five-a-minute per-chat cap; active owner keyboard `[Status][Leads]`; owner `/status` state/service/next/date lines; 38-column Telegram copy and T30 gate; item 7 Reply-To report (no code). Bot API docs saved in `_debug/research/telegram-replykeyboardmarkup.md` with the honest finding that a client hiding its keyboard cannot be fixed in code. |
 | 2026-11-28 | `ui-fixes-2` round (17 items + gates): confirm screens, held notice lines, owner status wording, held-group count across two cycles, single-lead reactivation detail and held-list Back chain, 14-day manual-suspension summary; owner/visitor email layout, Reply-To rule, three-word NBSP orphan guard, reactivation copy; entry-time phone filter, shared field border, no panel focus ring, held success redesign. TEST project only. Item 12 finding: the missing second "New requests are waiting" email is the deliberate once-per-UTC-day bucket `held:mail:<business>` (`hitRateLimit(key,86400,1)`), confirmed by two same-day suspended cycles in TEST `business_events` (14:32:55 sent, 14:32:58 only held_lead); rule unchanged. |
+| 2026-11-29 | Open-source prep round, items 1-4: repository identity recorded (the application form names `AbdallahIsDev/Lausu`, which is a different repository); secret scan of the working tree and the whole history found nothing to rotate; the personal identifiers that were in the tracked docs are neutralised and the generated message preview masks the support address; MIT license and package metadata added; README rewritten for a first-time visitor (problem first, then the solution) and the placeholder, image-prompt and SVG-versions sections moved or deleted — the parts worth keeping are in `docs/ASSETS.md`. `.env.example` now lists every deployment name. |
+| 2026-11-29 | Open-source prep round, item 5: `CONTRIBUTING.md` (setup, branch and pull request rules, the tests that must pass, the code style as it is in the repository, the schema-change rule, the documentation rule and the no-secrets rule) and `SECURITY.md` (report privately through GitHub private vulnerability reporting, what to include, what to expect, the supported versions and the parts that carry the most risk). Neither carries an email address or a phone number. |
+| 2026-11-29 | Open-source prep round, item 7 (the gates): `npm run build` exit 0, no `{{token}}` left in `dist/index.html`; the 29 database-free suites green; every command the README writes was run — `npm ci`, `npm run serve` (and `-- 3000`), `npm run build` (and `-- --client example`), `npm run tokens`, `npm run messages:preview`, `npm run test:env-check`, `npm run db:apply`, `npm run bind -- alder-demo`, `npm run tg:commands`, `node tests/run.mjs` and `node tests/billing.test.mjs`. The four that need a database or a token refuse with one clear line; `npm run tokens` and `npm run messages:preview` leave the tree clean, so both generators are idempotent. |
 
 ---
 
@@ -673,3 +707,25 @@ Open after the 2026-11-17 modal round:
    `(555) 123-4567` returned HTTP 200, stored `+15551234567`, wrote
    `created`/`tg_sent`/`email_owner_sent`/`autoreply_sent`, then was deleted
    with all four events. Lead count 10 -> 11 -> 10; sentinel 0 before/after.
+13. Open-source prep round (2026-11-29): the **DB-backed** suites (`db-wall`,
+    `digest`, `fallback`, `fixture-safety`, `health`, `isolation`, `lead-api`,
+    `lead-browser`, `lifecycle`, `notify`, `operator-browser`, `recipients`,
+    `review`, `webhook`, `billing-job`, `build-cleanup`, `startup-sweep`,
+    `runner-flags`, `disk-preflight`, `canary-limits`, `delete-scripts`) were
+    **not run**: `tests/run.mjs` refuses to start without `TEST_ENV=1` and a
+    `.env.test` pointing at a TEST Supabase project, and no TEST project
+    credentials exist in this environment. The 29 database-free suites all
+    pass. The only code changed in this round is the preview generator's
+    address masking (`scripts/messages-preview.mjs`), which no test reads and
+    which changes no runtime behaviour.
+    The GitHub topics and private vulnerability reporting are still **off**:
+    the token here carries `metadata=read` only, so the owner must set both in
+    the web interface (exact clicks in the task report).
+    The Egyptian test-fixture phone `+201005408345` (and `+201005408111`,
+    `+201005408345333`) is still in `tests/lead-api.test.mjs`,
+    `tests/notify.test.mjs` and `scripts/preview.mjs`. It is a fixture, not
+    production data, and changing it touches assertions that need the TEST
+    project to re-verify, so it was left and reported instead.
+    The support address `https://t.me/AbdallahIsDev` is still the one line in
+    `lib/lifecycle-config.js` — it is the product's support address and gate
+    BL1d requires it to live nowhere else.
