@@ -97,7 +97,7 @@ if (extraBizKeys.length) {
     + '. Remove them or add them to the template BIZ.');
 }
 const allowedExtra = new Set(['copy', 'domain', 'lastmod', 'sender', 'vercelProdHost',
-  'social', 'legal', 'indexable', 'demo', 'demoValues', 'ownerEmail']);
+  'social', 'legal', 'indexable', 'demo', 'demoNote', 'demoValues', 'ownerEmail']);
 const unknownKeys = Object.keys(clientFile).filter(k => k !== 'slug' && k !== 'biz' && !allowedExtra.has(k));
 if (unknownKeys.length) fail('clients/' + opt.client + '.json has unknown key(s): ' + unknownKeys.join(', ') + '.');
 if (!String(clientFile.vercelProdHost || '').trim()) {

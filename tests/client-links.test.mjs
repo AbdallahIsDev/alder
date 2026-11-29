@@ -24,6 +24,7 @@ const build = (slug, dir) => spawnSync(process.execPath, ['build-static.js', 'in
   cwd: ROOT, encoding: 'utf8', timeout: 120000,
 });
 const page = (dir) => fs.readFileSync(path.join(OUT, dir, 'index.html'), 'utf8');
+const metaFrom = (h, re) => (re.exec(h) || [])[1] || '';
 const anchors = (html, re) => (html.match(re) || []).length;
 
 const temp = [];
@@ -61,6 +62,8 @@ try {
     c.biz.instagram = 'https://instagram.com/linkedroofing';
     c.biz.google = 'https://google.com/maps/place/linkedroofing';
     c.biz.youtube = '';
+    c.biz.trust1 = 'Family owned and operated';
+    c.biz.trust2 = 'Free estimates';
     c.legal = { privacy: 'https://linked.example/privacy', terms: 'https://linked.example/terms' };
     c.domain = 'https://linked.example';
     c.vercelProdHost = 'linked.vercel.app';
@@ -90,6 +93,22 @@ try {
   line(source.includes('{{facebook}}') && source.includes('{{privacyUrl}}')
       && !/href="#"/.test(source.slice(source.indexOf('class="ft-legal"'), source.indexOf('class="ft-legal"') + 1200)),
     'CL4', 'footer links are tokens in the shared template', 'template=' + source.length);
+
+  /* CL5: demo markers and a clean title. The horse in a browser-tool screenshot
+     is the harness marker, not page text; no emoji may come from the client. */
+  const demoCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'clients', 'alder.json'), 'utf8'));
+  const wanted = ['biz.phone', 'biz.email', 'biz.founder', 'biz.rating', 'biz.reviews',
+    'biz.roofs', 'biz.warranty', 'biz.trust1', 'copy.about2'];
+  line(demoCfg.demo === true && Array.isArray(demoCfg.demoValues)
+      && wanted.every(k => demoCfg.demoValues.includes(k)), 'CL5',
+    'demo values are marked in the client config', 'marked=' + (demoCfg.demoValues || []).length);
+  const demoTexts = [metaFrom(demoHtml, /<title>([\s\S]*?)<\/title>/),
+    metaFrom(demoHtml, /<meta property="og:title" content="([^"]*)"/)];
+  const oddDemo = demoTexts.filter(t => /[\u0000-\u001f\uD800-\uDFFF]|[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/u.test(t));
+  line(demoTexts.every(Boolean) && oddDemo.length === 0, 'CL5', 'the demo title and OG have no emoji',
+    'odd=' + oddDemo.length);
+  line(html.includes('Family owned and operated') && !html.includes('Licensed and insured'), 'CL5',
+    'trust badges come from the client config', 'demo=' + demoHtml.includes('Licensed and insured'));
 } catch (err) {
   line(false, 'CLX', 'the gate ran to completion', String(err && err.message || err).slice(0, 140));
 } finally {

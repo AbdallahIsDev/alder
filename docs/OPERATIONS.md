@@ -60,6 +60,14 @@ and `lastmod`. A build into an existing output directory also removes a stale
 sitemap. There is no longer a global `X-Robots-Tag` in `vercel.json`; set
 `indexable: true` for a client before its real domain goes live (Gate IX).
 
+**Demo markers.** `clients/alder.json` carries `"demo": true`, a human-readable
+`demoNote`, and a `demoValues` list of every invented value in that file (fake
+555 phone, `.vercel.app` email, founder name and story, rating, review count,
+roofs, warranty years, the two footer trust badges). The two badges are ordinary
+`biz` keys `trust1` / `trust2`, so a real client replaces the words instead of
+editing the page. Gate CL pins that the demo title and OG carry no emoji and
+that none of the marked values is left in a live client (Gate LC, below).
+
 The `copy` object holds the visible text, keyed by section and number (`services1`,
 `faq3`, `reviews2`). Order follows the page. A block that contains a tag — the hero
 heading has a line break, the services heading has a highlighted span — is split
