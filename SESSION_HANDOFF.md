@@ -721,11 +721,12 @@ Open after the 2026-11-17 modal round:
     The GitHub topics and private vulnerability reporting are still **off**:
     the token here carries `metadata=read` only, so the owner must set both in
     the web interface (exact clicks in the task report).
-    The Egyptian test-fixture phone `+201005408345` (and `+201005408111`,
-    `+201005408345333`) is still in `tests/lead-api.test.mjs`,
-    `tests/notify.test.mjs` and `scripts/preview.mjs`. It is a fixture, not
-    production data, and changing it touches assertions that need the TEST
-    project to re-verify, so it was left and reported instead.
+    The Egyptian test-fixture phone numbers are still in
+    `tests/lead-api.test.mjs`, `tests/notify.test.mjs` and
+    `scripts/preview.mjs`. They are fixtures, not production data, and
+    changing them touches assertions that need the TEST project to re-verify,
+    so they were left and reported instead. The values themselves are not
+    written in this file on purpose.
     The support address `https://t.me/AbdallahIsDev` is still the one line in
     `lib/lifecycle-config.js` — it is the product's support address and gate
     BL1d requires it to live nowhere else.
