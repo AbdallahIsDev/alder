@@ -298,7 +298,7 @@ review, sends daily operational summaries, and enforces a monthly subscription.
 
 | Item | Value |
 |---|---|
-| Repo | `https://github.com/AbdallahIsDev/alder` |
+| Repo | `https://github.com/AbdallahIsDev/alder` (public; owner `AbdallahIsDev`; default branch `main`) |
 | Local path | `C:\Users\11\projects\Roofing-2` |
 | Live site | `https://alder-roofing.vercel.app` (deploys from `main`) |
 | Bot | `@getleadalerts_bot` |
@@ -306,6 +306,15 @@ review, sends daily operational summaries, and enforces a monthly subscription.
 | DB | Supabase Postgres, `us-east-1` (~192 ms median from Cairo) |
 | Email | Resend |
 | Local dev | `npx vercel@48.12.1 dev` on port 3000 (pinned) |
+
+**Repository identity (checked 2026-11-29).** `gh repo view` on
+`AbdallahIsDev/alder`: name `alder`, owner `AbdallahIsDev`, visibility
+**public**, default branch `main`, primary language JavaScript, `origin` in this
+checkout points at `https://github.com/AbdallahIsDev/alder.git` and matches.
+`AbdallahIsDev/Lausu` is a **different repository** (a local voice-to-text
+utility, Python, its own history and its own pulls). It is not a rename of this
+one and no redirect links it here. An application form that names `Lausu` names
+the wrong repository: this one is `AbdallahIsDev/alder`.
 
 Commands: `npm run serve` (dependency-free static server for the repo root on
 127.0.0.1:8791, `npm run serve -- 3000` for another port), `npm run build` (bake
