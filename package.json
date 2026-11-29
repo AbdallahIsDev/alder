@@ -2,7 +2,26 @@
   "name": "alder-landing",
   "version": "1.0.0",
   "private": true,
-  "description": "Single-file landing page prototype plus the image pipeline that feeds it.",
+  "description": "Premium websites and a complete lead system for local businesses, starting with local roofers: one multi-tenant deployment, instant Telegram and email lead alerts, owner lead management, and a built-in subscription lifecycle.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AbdallahIsDev/alder.git"
+  },
+  "homepage": "https://alder-roofing.vercel.app",
+  "bugs": {
+    "url": "https://github.com/AbdallahIsDev/alder/issues"
+  },
+  "keywords": [
+    "local-business",
+    "roofing",
+    "lead-generation",
+    "multi-tenant",
+    "telegram-bot"
+  ],
+  "engines": {
+    "node": "24"
+  },
   "type": "module",
   "scripts": {
     "serve": "node scripts/serve.mjs",

@@ -299,6 +299,7 @@ review, sends daily operational summaries, and enforces a monthly subscription.
 | Item | Value |
 |---|---|
 | Repo | `https://github.com/AbdallahIsDev/alder` (public; owner `AbdallahIsDev`; default branch `main`) |
+| License | MIT — `LICENSE`, © 2026 Abdallah Saad |
 | Local path | the owner's own checkout (path not published) |
 | Live site | `https://alder-roofing.vercel.app` (deploys from `main`) |
 | Bot | `@getleadalerts_bot` |
