@@ -39,6 +39,19 @@ Three more top-level keys:
 A `copy` key that no token uses is a build error naming the key, so a typo cannot
 sit in the file looking like it works.
 
+**Optional footer links.** The four social URLs are ordinary `biz` keys
+(`facebook`, `instagram`, `youtube`, `google`). Leave one empty and the build
+removes that icon; no client ships a dead `href="#"`. The legal URLs are the
+top-level `legal` object:
+
+```json
+"legal": { "privacy": "https://<client-domain>/privacy", "terms": "https://<client-domain>/terms" }
+```
+
+Both URLs are optional individually. An empty one removes its footer link
+completely, so a demo with no published policy shows no broken link. The labels
+stay the shared `footer7` / `footer8` copy keys.
+
 The `copy` object holds the visible text, keyed by section and number (`services1`,
 `faq3`, `reviews2`). Order follows the page. A block that contains a tag — the hero
 heading has a line break, the services heading has a highlighted span — is split

@@ -96,7 +96,8 @@ if (extraBizKeys.length) {
   fail('clients/' + opt.client + '.json biz has unknown key(s): ' + extraBizKeys.join(', ')
     + '. Remove them or add them to the template BIZ.');
 }
-const allowedExtra = new Set(['copy', 'domain', 'lastmod', 'sender', 'vercelProdHost']);
+const allowedExtra = new Set(['copy', 'domain', 'lastmod', 'sender', 'vercelProdHost',
+  'social', 'legal', 'indexable', 'demo', 'demoValues', 'ownerEmail']);
 const unknownKeys = Object.keys(clientFile).filter(k => k !== 'slug' && k !== 'biz' && !allowedExtra.has(k));
 if (unknownKeys.length) fail('clients/' + opt.client + '.json has unknown key(s): ' + unknownKeys.join(', ') + '.');
 if (!String(clientFile.vercelProdHost || '').trim()) {
@@ -123,6 +124,11 @@ if (clientFile.domain) {
   try { biz.prodHost = new URL(clientFile.domain).hostname; } catch { /* the domain check below fails with a clear message */ }
 }
 if (clientFile.vercelProdHost) biz.prodVercelHost = String(clientFile.vercelProdHost);
+/* Legal links are optional client config, not page code. An absent URL becomes an
+   empty token and step 3 removes the whole anchor, so no href="#" can ship. */
+const legalCfg = clientFile.legal && typeof clientFile.legal === 'object' ? clientFile.legal : {};
+biz.privacyUrl = String(legalCfg.privacy || '').trim();
+biz.termsUrl = String(legalCfg.terms || '').trim();
 if (opt.config) {
   if (!fs.existsSync(opt.config)) fail('Config file not found: ' + opt.config);
   let over; try { over = JSON.parse(fs.readFileSync(opt.config, 'utf8')); } catch (e) { fail('Config is not valid JSON: ' + e.message); }
@@ -175,9 +181,11 @@ html = html
   .replace(/[ \t]*html\.biz-pending body \{ visibility: hidden \}\r?\n/, '');
 if (/biz-pending/.test(html)) warnings.push('The "biz-pending" guard was only partly removed. Check the <head> script and the CSS.');
 
-/* ---- 3. social icons with an empty link disappear (same as the runtime) ---- */
-html = html.replace(/<div class="ft-social">[\s\S]*?<\/div>/, group =>
+/* ---- 3. optional footer links with an empty URL disappear (same as the runtime) ---- */
+html = html.replace(/<div class="ft-social"[^>]*>[\s\S]*?<\/div>/, group =>
   group.replace(/<a href="\{\{(\w+)\}\}"[^>]*>[\s\S]*?<\/a>/g, (a, key) => (key in biz && biz[key].trim() === '' ? '' : a)));
+html = html.replace(/<div class="ft-legal"[^>]*>[\s\S]*?<\/div>/, group =>
+  group.replace(/<a href="\{\{(privacyUrl|termsUrl)\}\}"[^>]*>[\s\S]*?<\/a>/g, (a, key) => (biz[key].trim() === '' ? '' : a)));
 
 /* ---- 4. replace the tokens, but only in markup (never inside script, style or comments) ---- */
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

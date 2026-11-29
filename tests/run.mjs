@@ -38,6 +38,7 @@ const DEFAULT_SUITES = [
   { file: 'tests/build-linked-assets.test.mjs', needsHttp: false },
   { file: 'tests/css.test.mjs', needsHttp: false },
   { file: 'tests/client-config.test.mjs', needsHttp: false },
+  { file: 'tests/client-links.test.mjs', needsHttp: false },
   { file: 'tests/dev-root-removal.test.mjs', needsHttp: false },
   { file: 'tests/build-cleanup.test.mjs', needsHttp: false },
   { file: 'tests/build-test-probe.test.mjs', needsHttp: false },
