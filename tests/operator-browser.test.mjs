@@ -572,11 +572,13 @@ const TERMINATED_TOAST = 'This service was terminated.';
 const REFUSED_LINE = 'This service is suspended.\nA new phone cannot be\nconnected right now.';
 // MEANING CHANGE 2026-11-28 (item A3): the OWNER's /status no longer carries
 // the operator's maintenance detail. The operator screen below still does.
-const STATUS_SUSPENDED = 'Status: Suspended\n\nThe service was suspended.\n\n' + SUPPORT + ' to\nrestore the service.';
+// MEANING CHANGE 2026-11-29 (item 5): the owner status block now states the
+// service and, when untracked, that billing is not tracked.
+const STATUS_SUSPENDED = 'Status: Suspended\nService: Suspended\nBilling is not tracked\n\nThe service was suspended.\n\n' + SUPPORT + ' to\nrestore the service.';
 // With held requests the count and one line about them come between the
 // reason and the way out; never a detail.
-const STATUS_SUSPENDED_HELD = 'Status: Suspended\n\nThe service was suspended.\n\nLeads waiting: 2\n\nTheir details are hidden\nuntil the service is back.\n\n' + SUPPORT + ' to\nrestore the service.';
-const STATUS_TERMINATED = 'Status: Terminated\n\nThe service was terminated.\n\nYour data has not been deleted.\n\n' + SUPPORT + ' to\nrestore the service.';
+const STATUS_SUSPENDED_HELD = 'Status: Suspended\nService: Suspended\nBilling is not tracked\n\nThe service was suspended.\n\nLeads waiting: 2\n\nTheir details are hidden\nuntil the service is back.\n\n' + SUPPORT + ' to\nrestore the service.';
+const STATUS_TERMINATED = 'Status: Terminated\nService: Terminated\nBilling is not tracked\n\nThe service was terminated.\n\nYour data has not been deleted.\n\n' + SUPPORT + ' to\nrestore the service.';
 const TERMINATED_NOTICE = 'Your service has been terminated.\n\nYour website has stopped\naccepting requests. Your\ndata has not been deleted.\n\n' + SUPPORT + ' to\nrestore the service.';
 // Anything but /status, on a terminated business's phone.
 const TERMINATED_REPLY = 'Your service has been terminated.\n\nYour website accepts no\nnew requests. Your data\nhas not been deleted.\n\n' + SUPPORT + ' to\nrestore the service.';

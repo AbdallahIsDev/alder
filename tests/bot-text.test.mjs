@@ -1058,6 +1058,39 @@ const samples = sampleTelegramTexts();
     bad.slice(0, 2).join(' ; ') || `named=${safe} fallback=${noName.split('\n')[0]}`);
 }
 
+/* T29 (2026-11-29, item 5): owner /status is one fact per line — state,
+   service, next and the paid date when tracked. Untracked says so; a manual
+   suspension still has no Next or termination line. */
+{
+  const P = Date.parse('2026-12-14T09:00:00Z');
+  const biz = (patch = {}) => ({
+    id: 'b1', name: 'Alder Roofing', slug: 'alder', status: 'active',
+    paid_until: '2026-12-14T09:00:00Z', billing_warning_stage: 0, suspended_for_billing: false, ...patch,
+  });
+  const cases = [
+    ['paid', biz(), 'Running', true],
+    ['due_soon', biz(), 'Running', true],
+    ['grace', biz(), 'Running', true],
+    ['billing', biz({ status: 'paused', suspended_for_billing: true }), 'Suspended', true],
+    ['manual', biz({ status: 'paused' }), 'Suspended', false],
+    ['terminated', biz({ status: 'churned' }), 'Terminated', false],
+    ['untracked', biz({ paid_until: null }), 'Running', false],
+  ];
+  const now = { paid: P - 6 * 86400000, due_soon: P - 86400000, grace: P + 86400000 };
+  const bad = [];
+  for (const [name, business, service, tracked] of cases) {
+    const text = statusText({ business, now: now[name] || P }).text.replace(/\u00A0/g, ' ');
+    const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+    if (!lines[0].startsWith('Status: ')) bad.push(`${name}:status`);
+    if (!lines.includes(`Service: ${service}`)) bad.push(`${name}:service`);
+    if (tracked && !lines.some((l) => /^Next: |^Paid until: |^Terminated: /.test(l))) bad.push(`${name}:facts`);
+    if (name === 'untracked' && !lines.includes('Billing is not tracked')) bad.push(`${name}:untracked`);
+    if (name === 'manual' && /Next:|terminat/i.test(text)) bad.push(`${name}:manual`);
+  }
+  line(bad.length === 0, 'T29', 'owner /status: state, service, next/date; untracked named',
+    bad.join(' ') || '7 states ok');
+}
+
 console.log('');
 console.log(`${total - failed}/${total} passed${failed ? ` - ${failed} FAILED` : ''}`);
 process.exit(failed ? 1 : 0);
