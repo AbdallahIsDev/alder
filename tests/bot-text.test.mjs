@@ -753,7 +753,8 @@ const samples = sampleTelegramTexts();
     { command: 'invite', description: 'Connect another phone' },
     { command: 'recipients', description: 'Who receives alerts' },
     { command: 'remove_lead', description: 'Remove a request' },
-    { command: 'status', description: 'Your service status' },
+    // Item 2: /status is in the active list with its billing description.
+    { command: 'status', description: 'your service and billing' },
     { command: 'help', description: 'How this works' },
   ];
   const WANT_OPERATOR = [

@@ -1835,7 +1835,9 @@ try {
       [cb(OP, `bs:0:${BIZ_A}`), 'cb.operator_suspend_ask', 'callback', 2, 2],
       // Binding, business, phones, one update, two log inserts ("expected",
       // then every outcome in one); two notices, the toast, the edit.
-      [cb(OP, `bS:0:${BIZ_A}`), 'cb.operator_suspend', 'callback', 6, 4],
+      // +2 fake tg calls: item 2 re-scopes each of the two phones' menus.
+      // The timed line counts only the four wrapped notices, not those calls.
+      [cb(OP, `bS:0:${BIZ_A}`), 'cb.operator_suspend', 'callback', 6, 6, 4],
       [cb(OP, `bS:0:${BIZ_A}`), 'cb.operator_suspend', 'callback', 3, 2],
       // A suspended phone: the binding and the business row (reason, dates).
       [msg(OWNER, '/leads'), 'cmd.suspended', 'message', 2, 1],
@@ -1850,7 +1852,7 @@ try {
       // Binding, business, phones, when it was suspended, the held count, one
       // update, two log inserts; two notices, the toast, the edit.
       [cb(OP, `br:0:${BIZ_A}`), 'cb.operator_reactivate_ask', 'callback', 2, 2],
-      [cb(OP, `bR:0:${BIZ_A}`), 'cb.operator_reactivate', 'callback', 8, 4],
+      [cb(OP, `bR:0:${BIZ_A}`), 'cb.operator_reactivate', 'callback', 8, 6, 4],
       [cb(OP, `bR:0:${BIZ_A}`), 'cb.operator_reactivate', 'callback', 3, 2],
       [cb(OWNER, `bS:0:${BIZ_B}`), 'cb.operator_suspend', 'callback', 1, 1],
       // Replace, from the business screen: two phones, so two notices.
@@ -1869,12 +1871,12 @@ try {
       [cb(OWNER, `bX:0:${BIZ_B}`), 'cb.operator_terminate', 'callback', 1, 1],
     ];
     const problems = [];
-    for (const [update, handlerName, type, db, tg] of flows) {
+    for (const [update, handlerName, type, db, tg, lineTg = tg] of flows) {
       const r = await run(update);
       const o = r.obj;
       if (r.lines.length !== 1 || !o) { problems.push(`${handlerName}: lines=${r.lines.length}`); continue; }
       if (o.handler !== handlerName || o.type !== type) problems.push(`${handlerName}: named ${o.handler}/${o.type}`);
-      if (r.sb.length !== db || r.tg.length !== tg || o.db_calls !== db || o.tg_calls !== tg) {
+      if (r.sb.length !== db || r.tg.length !== tg || o.db_calls !== db || o.tg_calls !== lineTg) {
         problems.push(`${handlerName}: fakes ${r.sb.length}/${r.tg.length} line ${o.db_calls}/${o.tg_calls} want ${db}/${tg}`);
       }
       if (!Array.isArray(o.steps) || o.steps.some((st) => !STEPS.includes(st.s))) {

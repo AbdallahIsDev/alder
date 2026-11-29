@@ -7,6 +7,8 @@
 import { randomBytes } from 'node:crypto';
 import * as dbApi from '../lib/db.js';
 import { UNSUPPORTED_REPLIES_PER_MINUTE, UNSUPPORTED_WINDOW_SECONDS } from '../lib/lifecycle-config.js';
+import { syncChatMenu } from '../lib/command-menu.js';
+import { deliverOperatorAlarm } from '../lib/operator-alarm.js';
 import { isOperatorChat } from '../lib/operator.js';
 import * as bindCodesApi from '../lib/bind-codes.js';
 import * as tgApi from '../lib/tg.js';
@@ -155,6 +157,12 @@ const SERVICE_IO = {
   addBusinessEvent: (...a) => addBusinessEvent(...a),
   hitRateLimit: (...a) => hitRateLimit(...a),
   clearRateLimit: (...a) => clearRateLimit(...a),
+  // Item 2: a state change re-scopes every bound chat's command menu.
+  setMyCommands: (...a) => tgApi.setMyCommands(...a),
+  operatorAlarm: ({ text, dateKey, keyPrefix }) => deliverOperatorAlarm({ text, dateKey, keyPrefix }, SERVICE_IO),
+  syncChatMenus: (businessId, rows, off) => Promise.all((rows || []).map((r) => syncChatMenu({
+    chatId: r.tg_chat_id, businessId, off,
+  }, SERVICE_IO).catch(() => null))),
 };
 
 const GENERIC_NOT_FOUND = TOAST_NOT_FOUND;
@@ -372,7 +380,10 @@ async function finishBind(chatId, code, badText = BOT_CODE_BAD) {
     return replyRole(chatId, BOT_BOUND_ELSEWHERE, actual);
   }
 
-  // The bind succeeded: this reply is where the chat gets its role keyboard.
+  // The bind succeeded: this reply is where the chat gets its role keyboard,
+  // and the scope switch is where it gets the right command menu (item 2).
+  const off = business.status === 'paused' || business.status === 'churned';
+  await syncChatMenu({ chatId, businessId, off }, SERVICE_IO).catch(() => null);
   return replyRole(chatId, botLinkedText(business.name), actual);
 }
 
