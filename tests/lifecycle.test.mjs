@@ -90,7 +90,7 @@ const NB = '\u00A0';
 const HELD_MAIL = (n) => `${n} request${n === 1 ? '' : 's'} came in through your website form while the service${NB}was${NB}suspended.`;
 const HELD_PAGE = 'Your request was saved, but this business can\u2019t respond through this form right now. For the fastest help, please call them directly.';
 const GONE_PAGE = 'This business isn\u2019t accepting requests through this form right now. Please call them directly.';
-const OWNER_KB = { keyboard: [[{ text: 'Invite' }, { text: 'Leads' }]], is_persistent: true, resize_keyboard: true };
+const OWNER_KB = { keyboard: [[{ text: 'Status' }, { text: 'Leads' }]], is_persistent: true, resize_keyboard: true };
 const STAFF_KB = { keyboard: [[{ text: 'Leads' }]], is_persistent: true, resize_keyboard: true };
 
 const fresh = () => setStore({
@@ -506,4 +506,5 @@ try {
 }
 console.log(`\n${total - failed}/${total} passed${failed ? ` — ${failed} FAILED` : ''}`);
 process.exit(failed ? 1 : 0);
+
 

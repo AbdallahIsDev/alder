@@ -2356,7 +2356,7 @@ try {
         // two flags. Literal on purpose.
         const layoutIs = (kb, rows) => !!kb && kb.is_persistent === true && kb.resize_keyboard === true
           && JSON.stringify(kb.keyboard) === JSON.stringify(rows.map((row) => row.map((text) => ({ text }))));
-        const OWNER_ROWS = [['Invite', 'Leads']];
+        const OWNER_ROWS = [['Status', 'Leads']];
         const STAFF_ROWS = [['Leads']];
         const OPERATOR_ROWS = [['Invite', 'Businesses']];
         await reset();
@@ -2727,7 +2727,7 @@ try {
         const servedAgain = await allText();
         const REACTIVATED_BY_HAND = 'Your service is active again.';
         const reactivateOk = (await statusNow()) === 'active' && backSends.length === 2
-          && toOwner.length === 1 && toOwner[0].body.text === REACTIVATED_BY_HAND && JSON.stringify(rowsOf(toOwner[0])) === JSON.stringify([['Invite', 'Leads']])
+          && toOwner.length === 1 && toOwner[0].body.text === REACTIVATED_BY_HAND && JSON.stringify(rowsOf(toOwner[0])) === JSON.stringify([['Status', 'Leads']])
           && toStaff.length === 1 && toStaff[0].body.text === REACTIVATED_BY_HAND && JSON.stringify(rowsOf(toStaff[0])) === JSON.stringify([['Leads']])
           && backSends.every((x) => !(x.body.text || '').includes('support') && !('parse_mode' in x.body))
           && backToast === C2.OPERATOR_REACTIVATED
@@ -3001,6 +3001,7 @@ try {
 console.log('');
 console.log(`${total - failed}/${total} passed${failed ? ` — ${failed} FAILED` : ''}`);
 process.exit(failed ? 1 : 0);
+
 
 
 

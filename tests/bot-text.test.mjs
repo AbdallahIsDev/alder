@@ -440,8 +440,9 @@ const samples = sampleTelegramTexts();
     && kb.keyboard[0].length >= 1 && kb.keyboard[0].length <= 2
     && btnKeys(kb).every((k) => k === 'text')
     && kb.keyboard[0].every((b) => /^[A-Za-z]+$/.test(b.text)));
-  // The exact layouts, left to right.
-  const setsOk = same(owner.keyboard, [[{ text: 'Invite' }, { text: 'Leads' }]])
+  // MEANING CHANGE 2026-11-29 (item 4): the active owner's keyboard is
+  // Status + Leads; Invite lives in the command menu and /help.
+  const setsOk = same(owner.keyboard, [[{ text: 'Status' }, { text: 'Leads' }]])
     && same(staff.keyboard, [[{ text: 'Leads' }]])
     && same(op.keyboard, [[{ text: 'Invite' }, { text: 'Businesses' }]]);
   const labels = [...C.OWNER_KEYBOARD_LABELS, ...C.STAFF_KEYBOARD_LABELS, ...C.OPERATOR_KEYBOARD_LABELS];
@@ -456,7 +457,7 @@ const samples = sampleTelegramTexts();
   const mapOk = same(Object.keys(C.KEYBOARD_LABELS).sort(), [...new Set([...labels, ...legacy, 'Status'])].sort())
     && C.KEYBOARD_LABELS.Status === '/status'
     && same(legacy.sort(), ['Code', 'Help', 'Operator', 'Phones', 'Recipients'])
-    && same(mapped, ['/invite', '/leads', '/leads', '/invite', '/businesses'])
+    && same(mapped, ['/status', '/leads', '/leads', '/invite', '/businesses'])
     && C.KEYBOARD_LABELS.Code === '/code'
     && C.KEYBOARD_LABELS.Recipients === '/recipients' && C.KEYBOARD_LABELS.Help === '/help'
     && C.KEYBOARD_LABELS.Phones === '/phones' && C.KEYBOARD_LABELS.Operator === '/operator'
@@ -1060,5 +1061,6 @@ const samples = sampleTelegramTexts();
 console.log('');
 console.log(`${total - failed}/${total} passed${failed ? ` - ${failed} FAILED` : ''}`);
 process.exit(failed ? 1 : 0);
+
 
 

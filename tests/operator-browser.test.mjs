@@ -536,7 +536,7 @@ const extendKb = (id, page, token) => [[{ text: 'Confirm', callback_data: `bE:${
 const bizRow = (id) => store.businesses.find((b) => b.id === id);
 const packed = (businessId, leadId) => C.packUuid(businessId) + C.packUuid(leadId);
 const OPERATOR_KB = { keyboard: [[{ text: 'Invite' }, { text: 'Businesses' }]], is_persistent: true, resize_keyboard: true };
-const OWNER_KB = { keyboard: [[{ text: 'Invite' }, { text: 'Leads' }]], is_persistent: true, resize_keyboard: true };
+const OWNER_KB = { keyboard: [[{ text: 'Status' }, { text: 'Leads' }]], is_persistent: true, resize_keyboard: true };
 const STAFF_KB = { keyboard: [[{ text: 'Leads' }]], is_persistent: true, resize_keyboard: true };
 const REMOVED_KB = { remove_keyboard: true };
 const fail500 = () => new Response('{"message":"fake failure"}', { status: 500, headers: { 'content-type': 'application/json' } });
@@ -2422,6 +2422,8 @@ try {
       : (STYLES[b.text] || null);
     const styled = inline.filter((b) => (b.style || null) !== expectedStyle(b));
     const labels = [...new Set(inline.map((b) => b.text))].filter((t) => !/^\d$/.test(t)).sort();
+    // The owner's Status button is a reply keyboard, not an inline button;
+    // this sweep only sees the operator chat's inline keyboards.
     const labelsOk = same(labels, ['Back', 'Cancel', 'Confirm', 'Extend 30 days', 'Invite', 'Leads', 'Newer', 'Older', 'Reactivate', 'Replace phone', 'Suspend', 'Terminate']);
     // Nothing a customer typed, and no retired word, in anything the operator
     // chat was shown by the flows above.
@@ -2479,6 +2481,7 @@ try {
 console.log('');
 console.log(`${total - failed}/${total} passed${failed ? ` — ${failed} FAILED` : ''}`);
 process.exit(failed ? 1 : 0);
+
 
 
 

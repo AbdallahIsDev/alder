@@ -400,7 +400,7 @@ const supportOk = (m) => supportLinkOk(m.body, CFG.SUPPORT_TELEGRAM_URL);
   const firsts = paused.r.sends.filter((m) => textOf(m) === 'Your service is active again.');
   const seconds = paused.r.sends.filter((m) => textOf(m).startsWith('Recent requests\n\nReceived while suspended: 2'));
   line(paused.r.out.reactivated && state(A) === 'active/0/false'
-    && firsts.length === 2 && firsts.every((m) => same(m.body.reply_markup, { keyboard: [[{ text: 'Invite' }, { text: 'Leads' }]], is_persistent: true, resize_keyboard: true })
+    && firsts.length === 2 && firsts.every((m) => same(m.body.reply_markup, { keyboard: [[{ text: 'Status' }, { text: 'Leads' }]], is_persistent: true, resize_keyboard: true })
       || same(m.body.reply_markup, { keyboard: [[{ text: 'Leads' }]], is_persistent: true, resize_keyboard: true }))
     && seconds.length === 2 && seconds.every((m) => m.body.reply_markup && m.body.reply_markup.inline_keyboard
       && m.body.reply_markup.inline_keyboard[0].length === 2)
@@ -515,3 +515,4 @@ const supportOk = (m) => supportLinkOk(m.body, CFG.SUPPORT_TELEGRAM_URL);
 
 console.log(`\nGate BJ (billing job): ${total - failed}/${total} PASS`);
 process.exit(failed ? 1 : 0);
+
