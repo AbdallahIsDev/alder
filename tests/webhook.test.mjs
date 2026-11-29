@@ -180,8 +180,8 @@ try {
   const second = (await svc.from('bind_codes').select('used_at').eq('code', code1).single()).data;
   const secondText = (await sent()).map((x) => x.body && x.body.text).join(' ');
   // Before (bot copy): 'That link is not valid. Ask for a new one.'
-  // After: "That setup link isn't valid or has expired.\n\nAsk for a new one."
-  line(!!second.used_at && secondText.includes("isn't valid or has expired"), 'C5', 'same code cannot be used twice', secondText.slice(0, 60));
+  // After: "That setup link isn't valid\nor has expired.\n\nAsk for a new one."
+  line(!!second.used_at && secondText.replace(/\s+/g, ' ').includes("isn't valid or has expired"), 'C5', 'same code cannot be used twice', secondText.slice(0, 60));
 
   /* expired code */
   const expired = mkCode(12); createdCodes.push(expired);
@@ -190,7 +190,7 @@ try {
   await good(msg(bindX, '/start ' + expired));
   const expText = (await sent()).map((x) => x.body && x.body.text).join(' ');
   const expUsed = (await svc.from('bind_codes').select('used_at').eq('code', expired).single()).data;
-  line(!expUsed.used_at && expText.includes("isn't valid or has expired"), 'C6', 'expired code rejected, not consumed');
+  line(!expUsed.used_at && expText.replace(/\s+/g, ' ').includes("isn't valid or has expired"), 'C6', 'expired code rejected, not consumed');
 
   /* second business + /leads isolation */
   const code2 = mkCode(12); createdCodes.push(code2);
@@ -876,14 +876,14 @@ try {
       C.BOT_DESCRIPTION, C.BOT_SHORT_DESCRIPTION,
     ];
     const banned = /another|other (roofer|business|compan)|roofers|administrator|provider|move it|shared|multiple/i;
-    const exactOk = C.botLinkedText('Alder Roofing (demo)') === `You're connected to Alder Roofing (demo). ✅\n\nNew estimate requests from your website will appear here the moment they come in.\n\nFor each request:\n• Tap Mark contacted after you call the customer.\n• Tap Job completed when the work is done. You can then send the customer a review request.\n\nSend /leads to see your latest requests, or /help any time.`
-      && C.BOT_HELP === `How this works\n\nNew estimate requests from your website appear here as soon as they come in.\n\nFor each request:\n• Mark contacted after you call the customer.\n• Job completed when the work is done, to send a review request.\n\nCommands:\n/leads · your latest requests\n/invite · connect a second phone\n/recipients · who receives alerts\n/status · your service and billing\n/help · this message`
-      && C.BOT_ALREADY_CONNECTED === `You're all set. New requests will appear here.\n\nSend /help to see what I can do.`
-      && C.BOT_NOT_CONNECTED === `This chat isn't connected yet.\n\nIf you were sent a setup link, tap it and press Start. If you have a setup code, send it to me here.\n\nNo link or code? Ask the person who set up your lead alerts for a new one.`
-      && C.BOT_BAD_CODE === `That setup link isn't valid or has expired.\n\nAsk for a new one.`
-      && C.BOT_PLAIN_TEXT === `I only respond to commands.\n\nSend /leads to see your latest requests, or /help.`
-      && C.BOT_DESCRIPTION === `Get your website's new estimate requests here the moment they arrive. To connect, open the setup link you were given.`
-      && C.BOT_SHORT_DESCRIPTION === `New estimate requests from your website, delivered instantly.`;
+    const exactOk = C.botLinkedText('Alder Roofing (demo)') === `You're connected to Alder Roofing (demo). ✅\n\nNew requests from your\nwebsite appear here at once.\n\nFor each request:\n• Tap Mark contacted after\n  you call the customer.\n• Tap Job completed when the\n  work is done, to send a\n  review request.\n\nSend /leads to see your\nlatest requests, or /help.`
+      && C.BOT_HELP === `How this works\n\nNew requests from your\nwebsite appear here at once.\n\nFor each request:\n• Mark contacted after\n  you call the customer.\n• Job completed when the\n  work is done, to send a\n  review request.\n\nCommands:\n/leads · latest requests\n/invite · connect a phone\n/recipients · alert phones\n/status · service and billing\n/help · this message`
+      && C.BOT_ALREADY_CONNECTED === `You're all set.\nNew requests will appear here.\n\nSend /help to see what I can do.`
+      && C.BOT_NOT_CONNECTED === `This chat isn't connected yet.\n\nIf you were sent a setup link,\ntap it and press Start.\nIf you have a setup code,\nsend it to me here.\n\nNo link or code? Ask the\nperson who set up your lead\nalerts for a new one.`
+      && C.BOT_BAD_CODE === `That setup link isn't valid\nor has expired.\n\nAsk for a new one.`
+      && C.BOT_PLAIN_TEXT === `I only respond to commands.\n\nSend /leads to see your\nlatest requests, or /help.`
+      && C.BOT_DESCRIPTION === `Get your website's new\nestimate requests here as\nthey arrive. Open the setup\nlink to connect.`
+      && C.BOT_SHORT_DESCRIPTION === `New estimate requests\nfrom your website.`;
     const bannedOk = all.every((t) => !banned.test(t)) && !banned.test('Alder Roofing (demo)');
     const lengthsOk = C.BOT_DESCRIPTION.length <= 512 && C.BOT_SHORT_DESCRIPTION.length <= 120;
     line(exactOk && bannedOk && lengthsOk, 'D1', 'bot strings exact, no multi-tenant wording, desc lengths',
@@ -1553,8 +1553,8 @@ try {
           const clientText = String(client.text || '');
           const clientEnts = client.entities || [];
           const clientOk = sends.length === 1
-            && clientText.startsWith('Tap here to connect your lead alerts on Telegram, then press Start.')
-            && clientEnts.some((e) => e.type === 'text_link' && clientText.slice(e.offset, e.offset + e.length) === 'connect your lead alerts'
+            && clientText.startsWith('Tap here to connect your\nlead alerts on Telegram,\nthen press Start.')
+            && clientEnts.some((e) => e.type === 'text_link' && clientText.slice(e.offset, e.offset + e.length) === `connect your\nlead alerts`
               && String(e.url).endsWith('?start=' + code))
             && clientEnts.some((e) => e.type === 'code' && clientText.slice(e.offset, e.offset + e.length) === code)
             && !clientText.includes(CODE_SLUG) && !/https?:|t\.me/.test(clientText) && !('parse_mode' in client) && !('reply_markup' in client);
@@ -2459,7 +2459,7 @@ try {
           : [];
         line(pair.length === 2
           && hint.text === C2.BOT_INVITE_FORWARD_HINT
-          && hint.text === 'Forward the next message to the person you want to add. Do not tap it yourself.'
+          && hint.text === 'Forward the next message to\nthe person you want to add.\nDo not tap it yourself.'
           && !!code && forward.text !== hint.text
           && !String(forward.text).includes('Forward the next message')
           && stored.length === 1 && stored[0].used_at === null,
@@ -2481,7 +2481,7 @@ try {
         const tapped = String(((await sent()).filter((x) => x.path.includes('/sendMessage')).pop() || {}).body?.text);
         const row = (await svc.from('bind_codes').select('used_at').eq('code', code).maybeSingle()).data;
         line(pasted === C2.BOT_ALREADY_CONNECTED_CODE && tapped === pasted
-          && pasted === 'This chat is already connected to a business, so that code was not used.'
+          && pasted === 'This chat is already connected\nto a business, so that code\nwas not used.'
           && !/To move it/i.test(pasted) && !!row && row.used_at === null,
           'OP41', 'bound chat: one sentence, no second instruction, code unused',
           `same=${pasted === tapped} used=${row && row.used_at}`);
@@ -3001,6 +3001,7 @@ try {
 console.log('');
 console.log(`${total - failed}/${total} passed${failed ? ` — ${failed} FAILED` : ''}`);
 process.exit(failed ? 1 : 0);
+
 
 
 

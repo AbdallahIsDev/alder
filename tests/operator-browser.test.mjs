@@ -1365,8 +1365,8 @@ try {
      The same rules for a number in the /invite list (bi), the Invite button
      under a business (bv), "/invite <slug>" and the old /code picker (pc). */
   const GUIDE = (slug, code, note = '') => `Code for ${slug}: ${code}\n\nExpires in 24 hours.${note} The next message is for the client — forward it as it is.`;
-  const CLIENT = (code) => `Tap here to connect your lead alerts on Telegram, then press Start.\n\nIt works once and expires in 24 hours. If the link does not open the bot, open the bot and send it the code below:\n\n${code}`;
-  const LINK_WORDS = 'connect your lead alerts';
+  const CLIENT = (code) => `Tap here to connect your\nlead alerts on Telegram,\nthen press Start.\n\nIt works once and expires in 24 hours. If the link does not open the bot, open the bot and send it the code below:\n\n${code}`;
+  const LINK_WORDS = `connect your\nlead alerts`;
   const listBack = (page) => [[{ text: 'Back', callback_data: `bn:${page}` }]];
   /** The guidance message, exactly: text, ONE code entity on the code, Back. */
   const guideOk = (req, { slug, code, back, note = '' }) => !!req && textOf(req) === GUIDE(slug, code, note)
@@ -1408,7 +1408,7 @@ try {
   // MEANING CHANGE 2026-11-28: the disconnected-phone notice no longer names
   // "support" as the actor (the owner-text house rule). OB21 still proves one
   // plain notice per removed phone, with the keyboard removed and no data.
-  const ENDED = 'Your access to lead alerts for this business has ended.';
+  const ENDED = 'Your access to lead alerts\nfor this business has ended.';
   const noWrite = (r) => r.sb.every((q) => ['GET', 'HEAD'].includes(q.method));
   const INVITE_LIST_0 = 'Invite: pick a business\n\n1. Alder Roofing · Demo\n2. Beta Roofing · Active\n3. Cedar Co · Active\n4. Delta Roofs · Active\n5. Echo Roofing · Active';
 
@@ -2483,6 +2483,7 @@ try {
 console.log('');
 console.log(`${total - failed}/${total} passed${failed ? ` — ${failed} FAILED` : ''}`);
 process.exit(failed ? 1 : 0);
+
 
 
 

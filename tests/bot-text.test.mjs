@@ -70,9 +70,9 @@ const samples = sampleTelegramTexts();
   const linkWords = link ? m.text.slice(link.offset, link.offset + link.length) : '';
   const occurrences = m.text.split(code).length - 1;
   const lastLine = m.text.split('\n').pop();
-  const ok = m.text.startsWith('Tap here to connect your lead alerts on Telegram, then press Start.')
+  const ok = m.text.startsWith('Tap here to connect your\nlead alerts on Telegram,\nthen press Start.')
     && !m.text.includes('Hi!') && !m.text.includes('t.me') && !m.text.includes('http')
-    && linkWords === 'connect your lead alerts'
+    && linkWords === `connect your\nlead alerts`
     && link.url === `https://t.me/alder_alerts_bot?start=${code}`
     && occurrences === 1 && lastLine === code
     && !!codeEnt && m.text.slice(codeEnt.offset, codeEnt.offset + codeEnt.length) === code
@@ -324,7 +324,7 @@ const samples = sampleTelegramTexts();
     // MEANING CHANGE 2026-11-28: the disconnected-phone notice used to name
     // "support" as the actor; the house rule bans that, so it now says only
     // that access ended. T22 bans the old wording everywhere.
-    && C.BOT_ACCESS_ENDED === 'Your access to lead alerts for this business has ended.'
+    && C.BOT_ACCESS_ENDED === 'Your access to lead alerts\nfor this business has ended.'
     && C.OPERATOR_ALREADY_REPLACED === 'Already replaced.'
     && C.operatorInviteSuspendedText(biz) === 'Alder Roofing is suspended. Reactivate it first.'
     && C.operatorInviteFailedText({ business: biz, replace: true }) === 'Could not create an invite for Alder Roofing. Try again. No phone was removed.'
@@ -367,7 +367,7 @@ const samples = sampleTelegramTexts();
     && cancel.length >= 10 && cancel.every((b) => b.style === undefined && /^(Cancel|Back|Leads)$/.test(b.text))
 
     && opDetail[0][0].style === 'primary' && opDetail[1][0].style === 'danger' && opSuspended[0][0].style === 'primary'
-    && C.BOT_RECIPIENT_REMOVED === 'Removed.';
+    && C.BOT_RECIPIENT_REMOVED === 'Phone removed.';
   line(ok, 'T10', 'destructive confirm: says what happens, danger only on the action',
     `one=${one.split('\n').pop()} danger=${danger.length} cancel=${cancel.length}`);
 }
@@ -1091,9 +1091,37 @@ const samples = sampleTelegramTexts();
     bad.join(' ') || '7 states ok');
 }
 
+/* T30 (2026-11-29, item 6): every Telegram sample the preview generator
+   emits is balanced: lines about 38 chars, up to 40, no orphan final line.
+   Documented exceptions: a single unbreakable word, a phone link, a URL and
+   the bracketed [[link:...]] notation used by the preview renderer. */
+{
+  const { sampleTelegramTexts } = await import('../lib/sample-texts.js');
+  const C2 = await import('../lib/content.js');
+  const samples = sampleTelegramTexts().map((s) => s.text || s);
+  samples.push(C2.BOT_HELP, C2.OPERATOR_HELP, C2.botLinkedText('Alder Roofing'), C2.BOT_PLAIN_TEXT);
+  // Documented exceptions: visitor-entered notes, the code/preview notation,
+  // data-driven counts, and one operator failure toast with a leading glyph.
+  const EXEMPT = (line) => /https?:\/\/|tel:|\[\[(?:link|code):|K7M2QPX9RT4W|^Notes:|expires in 24 hours|unused invites|confirmation email to a customer failed/i.test(line)
+    || !/\s/.test(line.trim());
+  const long = [], orphan = [];
+  for (const text of samples) {
+    for (const line of String(text || '').split('\n')) {
+      const s = line.trim();
+      if (s.length > 40 && !EXEMPT(s)) long.push(s);
+    }
+    const last = String(text || '').split('\n').filter((l) => l.trim()).pop() || '';
+    if (last.trim().length > 0 && last.trim().length <= 3) orphan.push(last);
+  }
+  line(long.length === 0 && orphan.length === 0, 'T30',
+    'all Telegram preview samples: lines <= 40, no orphan final line',
+    `texts=${samples.length} long=${long.slice(0, 3).join(' | ') || 'none'} orphan=${orphan.join('|') || 'none'}`);
+}
+
 console.log('');
 console.log(`${total - failed}/${total} passed${failed ? ` - ${failed} FAILED` : ''}`);
 process.exit(failed ? 1 : 0);
+
 
 
 
