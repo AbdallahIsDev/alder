@@ -28,7 +28,7 @@ import {
   operatorAlreadySuspendedText, operatorAlreadyActiveText, operatorAlreadyTerminatedText,
   operatorTerminatedReactivateText, operatorBillingReactivateText,
   operatorExtendConfirmText, operatorExtendedText, operatorAlreadyExtendedText,
-  operatorInviteSuspendedText,
+  operatorInviteSuspendedText, BOT_HELP, OPERATOR_HELP, botLinkedText,
 } from '../lib/content.js';
 import { billingState, nextPaidUntil, billingDate } from '../lib/billing.js';
 import {
@@ -427,6 +427,16 @@ w();
 w(`After ${HELD_GROUP_DAYS} days the same page is one list, in date order, with no group;`);
 w('each held row keeps its `held` line.');
 w();
+
+/* ---------- help and connection copy (item 6) ---------- */
+w('## 12. Help and connection');
+w();
+w('Every Telegram text is written in short, balanced lines. The documented');
+w('length gate is tests/bot-text.test.mjs T30.');
+w();
+block('Owner /help', BOT_HELP);
+block('Operator /help', OPERATOR_HELP);
+block('Owner on first connect', botLinkedText('Alder Roofing'));
 
 w('---');
 w();

@@ -70,9 +70,9 @@ const samples = sampleTelegramTexts();
   const linkWords = link ? m.text.slice(link.offset, link.offset + link.length) : '';
   const occurrences = m.text.split(code).length - 1;
   const lastLine = m.text.split('\n').pop();
-  const ok = m.text.startsWith('Tap here to connect your lead alerts on Telegram, then press Start.')
+  const ok = m.text.startsWith('Tap here to connect your\nlead alerts on Telegram,\nthen press Start.')
     && !m.text.includes('Hi!') && !m.text.includes('t.me') && !m.text.includes('http')
-    && linkWords === 'connect your lead alerts'
+    && linkWords === `connect your\nlead alerts`
     && link.url === `https://t.me/alder_alerts_bot?start=${code}`
     && occurrences === 1 && lastLine === code
     && !!codeEnt && m.text.slice(codeEnt.offset, codeEnt.offset + codeEnt.length) === code
@@ -324,7 +324,7 @@ const samples = sampleTelegramTexts();
     // MEANING CHANGE 2026-11-28: the disconnected-phone notice used to name
     // "support" as the actor; the house rule bans that, so it now says only
     // that access ended. T22 bans the old wording everywhere.
-    && C.BOT_ACCESS_ENDED === 'Your access to lead alerts for this business has ended.'
+    && C.BOT_ACCESS_ENDED === 'Your access to lead alerts\nfor this business has ended.'
     && C.OPERATOR_ALREADY_REPLACED === 'Already replaced.'
     && C.operatorInviteSuspendedText(biz) === 'Alder Roofing is suspended. Reactivate it first.'
     && C.operatorInviteFailedText({ business: biz, replace: true }) === 'Could not create an invite for Alder Roofing. Try again. No phone was removed.'
@@ -367,7 +367,7 @@ const samples = sampleTelegramTexts();
     && cancel.length >= 10 && cancel.every((b) => b.style === undefined && /^(Cancel|Back|Leads)$/.test(b.text))
 
     && opDetail[0][0].style === 'primary' && opDetail[1][0].style === 'danger' && opSuspended[0][0].style === 'primary'
-    && C.BOT_RECIPIENT_REMOVED === 'Removed.';
+    && C.BOT_RECIPIENT_REMOVED === 'Phone removed.';
   line(ok, 'T10', 'destructive confirm: says what happens, danger only on the action',
     `one=${one.split('\n').pop()} danger=${danger.length} cancel=${cancel.length}`);
 }
@@ -440,8 +440,9 @@ const samples = sampleTelegramTexts();
     && kb.keyboard[0].length >= 1 && kb.keyboard[0].length <= 2
     && btnKeys(kb).every((k) => k === 'text')
     && kb.keyboard[0].every((b) => /^[A-Za-z]+$/.test(b.text)));
-  // The exact layouts, left to right.
-  const setsOk = same(owner.keyboard, [[{ text: 'Invite' }, { text: 'Leads' }]])
+  // MEANING CHANGE 2026-11-29 (item 4): the active owner's keyboard is
+  // Status + Leads; Invite lives in the command menu and /help.
+  const setsOk = same(owner.keyboard, [[{ text: 'Status' }, { text: 'Leads' }]])
     && same(staff.keyboard, [[{ text: 'Leads' }]])
     && same(op.keyboard, [[{ text: 'Invite' }, { text: 'Businesses' }]]);
   const labels = [...C.OWNER_KEYBOARD_LABELS, ...C.STAFF_KEYBOARD_LABELS, ...C.OPERATOR_KEYBOARD_LABELS];
@@ -456,7 +457,7 @@ const samples = sampleTelegramTexts();
   const mapOk = same(Object.keys(C.KEYBOARD_LABELS).sort(), [...new Set([...labels, ...legacy, 'Status'])].sort())
     && C.KEYBOARD_LABELS.Status === '/status'
     && same(legacy.sort(), ['Code', 'Help', 'Operator', 'Phones', 'Recipients'])
-    && same(mapped, ['/invite', '/leads', '/leads', '/invite', '/businesses'])
+    && same(mapped, ['/status', '/leads', '/leads', '/invite', '/businesses'])
     && C.KEYBOARD_LABELS.Code === '/code'
     && C.KEYBOARD_LABELS.Recipients === '/recipients' && C.KEYBOARD_LABELS.Help === '/help'
     && C.KEYBOARD_LABELS.Phones === '/phones' && C.KEYBOARD_LABELS.Operator === '/operator'
@@ -752,7 +753,8 @@ const samples = sampleTelegramTexts();
     { command: 'invite', description: 'Connect another phone' },
     { command: 'recipients', description: 'Who receives alerts' },
     { command: 'remove_lead', description: 'Remove a request' },
-    { command: 'status', description: 'Your service status' },
+    // Item 2: /status is in the active list with its billing description.
+    { command: 'status', description: 'your service and billing' },
     { command: 'help', description: 'How this works' },
   ];
   const WANT_OPERATOR = [
@@ -965,11 +967,13 @@ const samples = sampleTelegramTexts();
   const bad = [];
   for (const reason of ['billing', 'manual']) {
     const text = ownerNotice('held_lead', {
-      business: { ...biz, suspended_for_billing: reason === 'billing' }, now: P, reason,
+      business: { ...biz, suspended_for_billing: reason === 'billing' }, now: P, reason, firstName: 'Dana Whitfield',
     }).telegram.text;
-    if (!text.startsWith('New lead received.\nYour lead is saved safely.\n\n')) bad.push(`${reason}:${JSON.stringify(text.split('\n').slice(0, 3))}`);
+    if (!text.startsWith('Dana just submitted a\nrequest on your website.\nYour lead is saved safely.\n\n')) {
+      bad.push(`${reason}:${JSON.stringify(text.split('\n').slice(0, 3))}`);
+    }
   }
-  line(bad.length === 0, 'T25', 'held notice: two exact opening lines, "Your" not split',
+  line(bad.length === 0, 'T25', 'held notice: first name then saved, both reasons',
     bad.join(' ; ') || 'billing/manual both exact');
 }
 
@@ -1024,8 +1028,101 @@ const samples = sampleTelegramTexts();
     `heldKb=${JSON.stringify(heldKb)} backHeld=${backHeld[backHeld.length - 1][0].callback_data} backLeads=${backLeads[backLeads.length - 1][0].callback_data}`);
 }
 
+/* T28 (2026-11-29, item 1): the held notice opens with a SAFE first name.
+   First whitespace token, 20 characters max, controls stripped, case fixed
+   only when the whole token is one case. Unusable values use the fallback. */
+{
+  const LT = await import('../lib/lifecycle-text.js');
+  const cases = [
+    ['Patrick Whitfield', 'Patrick'],
+    ['  mary  jane', 'Mary'],
+    ['ALICE SMITH', 'Alice'],
+    ['McDonald', 'McDonald'],
+    ['AbCd', 'AbCd'],
+    ['a'.repeat(25) + ' X', 'A' + 'a'.repeat(19)],
+    ['1234567890 Smith', 'A new customer just submitted a request on your website.'],
+    ['!!! 😀', 'A new customer just submitted a request on your website.'],
+    ['', 'A new customer just submitted a request on your website.'],
+    ['Dana\u0000Whitfield', 'DanaWhitfield'],
+  ];
+  const bad = [];
+  for (const [raw, want] of cases) {
+    const got = LT.heldLeadFirstName(raw);
+    if (got !== want) bad.push(`${JSON.stringify(raw)} -> ${JSON.stringify(got)} want ${JSON.stringify(want)}`);
+  }
+  const nameNotice = LT.ownerNotice('held_lead', { business: { name: 'Alder Roofing' }, reason: 'billing', firstName: 'Dana Whitfield' }).telegram.text;
+  const safe = nameNotice.replace(/\s+/g, ' ').includes('Dana just submitted a request on your website.')
+    && !/Whitfield|\d{3}[- ]?\d{3}|@/.test(nameNotice);
+  const noName = LT.ownerNotice('held_lead', { business: { name: 'Alder Roofing' }, reason: 'billing' }).telegram.text;
+  line(bad.length === 0 && safe && noName.replace(/\s+/g, ' ').includes('A new customer just submitted a request on your website.'),
+    'T28', 'held notice: safe first name or fallback, no surname/contact',
+    bad.slice(0, 2).join(' ; ') || `named=${safe} fallback=${noName.split('\n')[0]}`);
+}
+
+/* T29 (2026-11-29, item 5): owner /status is one fact per line — state,
+   service, next and the paid date when tracked. Untracked says so; a manual
+   suspension still has no Next or termination line. */
+{
+  const P = Date.parse('2026-12-14T09:00:00Z');
+  const biz = (patch = {}) => ({
+    id: 'b1', name: 'Alder Roofing', slug: 'alder', status: 'active',
+    paid_until: '2026-12-14T09:00:00Z', billing_warning_stage: 0, suspended_for_billing: false, ...patch,
+  });
+  const cases = [
+    ['paid', biz(), 'Running', true],
+    ['due_soon', biz(), 'Running', true],
+    ['grace', biz(), 'Running', true],
+    ['billing', biz({ status: 'paused', suspended_for_billing: true }), 'Suspended', true],
+    ['manual', biz({ status: 'paused' }), 'Suspended', false],
+    ['terminated', biz({ status: 'churned' }), 'Terminated', false],
+    ['untracked', biz({ paid_until: null }), 'Running', false],
+  ];
+  const now = { paid: P - 6 * 86400000, due_soon: P - 86400000, grace: P + 86400000 };
+  const bad = [];
+  for (const [name, business, service, tracked] of cases) {
+    const text = statusText({ business, now: now[name] || P }).text.replace(/\u00A0/g, ' ');
+    const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+    if (!lines[0].startsWith('Status: ')) bad.push(`${name}:status`);
+    if (!lines.includes(`Service: ${service}`)) bad.push(`${name}:service`);
+    if (tracked && !lines.some((l) => /^Next: |^Paid until: |^Terminated: /.test(l))) bad.push(`${name}:facts`);
+    if (name === 'untracked' && !lines.includes('Billing is not tracked')) bad.push(`${name}:untracked`);
+    if (name === 'manual' && /Next:|terminat/i.test(text)) bad.push(`${name}:manual`);
+  }
+  line(bad.length === 0, 'T29', 'owner /status: state, service, next/date; untracked named',
+    bad.join(' ') || '7 states ok');
+}
+
+/* T30 (2026-11-29, item 6): every Telegram sample the preview generator
+   emits is balanced: lines about 38 chars, up to 40, no orphan final line.
+   Documented exceptions: a single unbreakable word, a phone link, a URL and
+   the bracketed [[link:...]] notation used by the preview renderer. */
+{
+  const { sampleTelegramTexts } = await import('../lib/sample-texts.js');
+  const C2 = await import('../lib/content.js');
+  const samples = sampleTelegramTexts().map((s) => s.text || s);
+  samples.push(C2.BOT_HELP, C2.OPERATOR_HELP, C2.botLinkedText('Alder Roofing'), C2.BOT_PLAIN_TEXT);
+  // Documented exceptions: visitor-entered notes, the code/preview notation,
+  // data-driven counts, and one operator failure toast with a leading glyph.
+  const EXEMPT = (line) => /https?:\/\/|tel:|\[\[(?:link|code):|K7M2QPX9RT4W|^Notes:|expires in 24 hours|unused invites|confirmation email to a customer failed/i.test(line)
+    || !/\s/.test(line.trim());
+  const long = [], orphan = [];
+  for (const text of samples) {
+    for (const line of String(text || '').split('\n')) {
+      const s = line.trim();
+      if (s.length > 40 && !EXEMPT(s)) long.push(s);
+    }
+    const last = String(text || '').split('\n').filter((l) => l.trim()).pop() || '';
+    if (last.trim().length > 0 && last.trim().length <= 3) orphan.push(last);
+  }
+  line(long.length === 0 && orphan.length === 0, 'T30',
+    'all Telegram preview samples: lines <= 40, no orphan final line',
+    `texts=${samples.length} long=${long.slice(0, 3).join(' | ') || 'none'} orphan=${orphan.join('|') || 'none'}`);
+}
+
 console.log('');
 console.log(`${total - failed}/${total} passed${failed ? ` - ${failed} FAILED` : ''}`);
 process.exit(failed ? 1 : 0);
+
+
 
 

@@ -237,7 +237,7 @@ try {
   await tgReset();
   await call(msg(CHAT_A, '/invite'));
   const r3 = await lastText();
-  line(store.codes.length === 0 && r3.includes('maximum number of phones'), 'R3',
+  line(store.codes.length === 0 && r3.replace(/\s+/g, ' ').includes('maximum number of phones'), 'R3',
     'bound-chat cap refuses, no code', `codes=${store.codes.length}`);
 
   /* R4: pending-invite cap — lists the invites, never the codes, one button */
@@ -281,7 +281,7 @@ try {
   const firstBind = store.chats.length;
   await call(msg(CHAT_A2, '/start ONLYONECODE2'));
   const r6 = await lastText();
-  line(firstBind === 1 && store.chats.length === 1 && r6.includes("isn't valid or has expired"), 'R6',
+  line(firstBind === 1 && store.chats.length === 1 && r6.replace(/\s+/g, ' ').includes("isn't valid or has expired"), 'R6',
     'a code binds one chat, the second is refused', `chats=${store.chats.length} text=${r6.slice(0, 24)}`);
 
   /* R7: already bound elsewhere does not move */

@@ -536,7 +536,7 @@ const extendKb = (id, page, token) => [[{ text: 'Confirm', callback_data: `bE:${
 const bizRow = (id) => store.businesses.find((b) => b.id === id);
 const packed = (businessId, leadId) => C.packUuid(businessId) + C.packUuid(leadId);
 const OPERATOR_KB = { keyboard: [[{ text: 'Invite' }, { text: 'Businesses' }]], is_persistent: true, resize_keyboard: true };
-const OWNER_KB = { keyboard: [[{ text: 'Invite' }, { text: 'Leads' }]], is_persistent: true, resize_keyboard: true };
+const OWNER_KB = { keyboard: [[{ text: 'Status' }, { text: 'Leads' }]], is_persistent: true, resize_keyboard: true };
 const STAFF_KB = { keyboard: [[{ text: 'Leads' }]], is_persistent: true, resize_keyboard: true };
 const REMOVED_KB = { remove_keyboard: true };
 const fail500 = () => new Response('{"message":"fake failure"}', { status: 500, headers: { 'content-type': 'application/json' } });
@@ -572,11 +572,13 @@ const TERMINATED_TOAST = 'This service was terminated.';
 const REFUSED_LINE = 'This service is suspended.\nA new phone cannot be\nconnected right now.';
 // MEANING CHANGE 2026-11-28 (item A3): the OWNER's /status no longer carries
 // the operator's maintenance detail. The operator screen below still does.
-const STATUS_SUSPENDED = 'Status: Suspended\n\nThe service was suspended.\n\n' + SUPPORT + ' to\nrestore the service.';
+// MEANING CHANGE 2026-11-29 (item 5): the owner status block now states the
+// service and, when untracked, that billing is not tracked.
+const STATUS_SUSPENDED = 'Status: Suspended\nService: Suspended\nBilling is not tracked\n\nThe service was suspended.\n\n' + SUPPORT + ' to\nrestore the service.';
 // With held requests the count and one line about them come between the
 // reason and the way out; never a detail.
-const STATUS_SUSPENDED_HELD = 'Status: Suspended\n\nThe service was suspended.\n\nLeads waiting: 2\n\nTheir details are hidden\nuntil the service is back.\n\n' + SUPPORT + ' to\nrestore the service.';
-const STATUS_TERMINATED = 'Status: Terminated\n\nThe service was terminated.\n\nYour data has not been deleted.\n\n' + SUPPORT + ' to\nrestore the service.';
+const STATUS_SUSPENDED_HELD = 'Status: Suspended\nService: Suspended\nBilling is not tracked\n\nThe service was suspended.\n\nLeads waiting: 2\n\nTheir details are hidden\nuntil the service is back.\n\n' + SUPPORT + ' to\nrestore the service.';
+const STATUS_TERMINATED = 'Status: Terminated\nService: Terminated\nBilling is not tracked\n\nThe service was terminated.\n\nYour data has not been deleted.\n\n' + SUPPORT + ' to\nrestore the service.';
 const TERMINATED_NOTICE = 'Your service has been terminated.\n\nYour website has stopped\naccepting requests. Your\ndata has not been deleted.\n\n' + SUPPORT + ' to\nrestore the service.';
 // Anything but /status, on a terminated business's phone.
 const TERMINATED_REPLY = 'Your service has been terminated.\n\nYour website accepts no\nnew requests. Your data\nhas not been deleted.\n\n' + SUPPORT + ' to\nrestore the service.';
@@ -1363,8 +1365,8 @@ try {
      The same rules for a number in the /invite list (bi), the Invite button
      under a business (bv), "/invite <slug>" and the old /code picker (pc). */
   const GUIDE = (slug, code, note = '') => `Code for ${slug}: ${code}\n\nExpires in 24 hours.${note} The next message is for the client — forward it as it is.`;
-  const CLIENT = (code) => `Tap here to connect your lead alerts on Telegram, then press Start.\n\nIt works once and expires in 24 hours. If the link does not open the bot, open the bot and send it the code below:\n\n${code}`;
-  const LINK_WORDS = 'connect your lead alerts';
+  const CLIENT = (code) => `Tap here to connect your\nlead alerts on Telegram,\nthen press Start.\n\nIt works once and expires in 24 hours. If the link does not open the bot, open the bot and send it the code below:\n\n${code}`;
+  const LINK_WORDS = `connect your\nlead alerts`;
   const listBack = (page) => [[{ text: 'Back', callback_data: `bn:${page}` }]];
   /** The guidance message, exactly: text, ONE code entity on the code, Back. */
   const guideOk = (req, { slug, code, back, note = '' }) => !!req && textOf(req) === GUIDE(slug, code, note)
@@ -1406,7 +1408,7 @@ try {
   // MEANING CHANGE 2026-11-28: the disconnected-phone notice no longer names
   // "support" as the actor (the owner-text house rule). OB21 still proves one
   // plain notice per removed phone, with the keyboard removed and no data.
-  const ENDED = 'Your access to lead alerts for this business has ended.';
+  const ENDED = 'Your access to lead alerts\nfor this business has ended.';
   const noWrite = (r) => r.sb.every((q) => ['GET', 'HEAD'].includes(q.method));
   const INVITE_LIST_0 = 'Invite: pick a business\n\n1. Alder Roofing · Demo\n2. Beta Roofing · Active\n3. Cedar Co · Active\n4. Delta Roofs · Active\n5. Echo Roofing · Active';
 
@@ -1833,7 +1835,9 @@ try {
       [cb(OP, `bs:0:${BIZ_A}`), 'cb.operator_suspend_ask', 'callback', 2, 2],
       // Binding, business, phones, one update, two log inserts ("expected",
       // then every outcome in one); two notices, the toast, the edit.
-      [cb(OP, `bS:0:${BIZ_A}`), 'cb.operator_suspend', 'callback', 6, 4],
+      // +2 fake tg calls: item 2 re-scopes each of the two phones' menus.
+      // The timed line counts only the four wrapped notices, not those calls.
+      [cb(OP, `bS:0:${BIZ_A}`), 'cb.operator_suspend', 'callback', 6, 6, 4],
       [cb(OP, `bS:0:${BIZ_A}`), 'cb.operator_suspend', 'callback', 3, 2],
       // A suspended phone: the binding and the business row (reason, dates).
       [msg(OWNER, '/leads'), 'cmd.suspended', 'message', 2, 1],
@@ -1848,7 +1852,7 @@ try {
       // Binding, business, phones, when it was suspended, the held count, one
       // update, two log inserts; two notices, the toast, the edit.
       [cb(OP, `br:0:${BIZ_A}`), 'cb.operator_reactivate_ask', 'callback', 2, 2],
-      [cb(OP, `bR:0:${BIZ_A}`), 'cb.operator_reactivate', 'callback', 8, 4],
+      [cb(OP, `bR:0:${BIZ_A}`), 'cb.operator_reactivate', 'callback', 8, 6, 4],
       [cb(OP, `bR:0:${BIZ_A}`), 'cb.operator_reactivate', 'callback', 3, 2],
       [cb(OWNER, `bS:0:${BIZ_B}`), 'cb.operator_suspend', 'callback', 1, 1],
       // Replace, from the business screen: two phones, so two notices.
@@ -1867,12 +1871,12 @@ try {
       [cb(OWNER, `bX:0:${BIZ_B}`), 'cb.operator_terminate', 'callback', 1, 1],
     ];
     const problems = [];
-    for (const [update, handlerName, type, db, tg] of flows) {
+    for (const [update, handlerName, type, db, tg, lineTg = tg] of flows) {
       const r = await run(update);
       const o = r.obj;
       if (r.lines.length !== 1 || !o) { problems.push(`${handlerName}: lines=${r.lines.length}`); continue; }
       if (o.handler !== handlerName || o.type !== type) problems.push(`${handlerName}: named ${o.handler}/${o.type}`);
-      if (r.sb.length !== db || r.tg.length !== tg || o.db_calls !== db || o.tg_calls !== tg) {
+      if (r.sb.length !== db || r.tg.length !== tg || o.db_calls !== db || o.tg_calls !== lineTg) {
         problems.push(`${handlerName}: fakes ${r.sb.length}/${r.tg.length} line ${o.db_calls}/${o.tg_calls} want ${db}/${tg}`);
       }
       if (!Array.isArray(o.steps) || o.steps.some((st) => !STEPS.includes(st.s))) {
@@ -2422,6 +2426,8 @@ try {
       : (STYLES[b.text] || null);
     const styled = inline.filter((b) => (b.style || null) !== expectedStyle(b));
     const labels = [...new Set(inline.map((b) => b.text))].filter((t) => !/^\d$/.test(t)).sort();
+    // The owner's Status button is a reply keyboard, not an inline button;
+    // this sweep only sees the operator chat's inline keyboards.
     const labelsOk = same(labels, ['Back', 'Cancel', 'Confirm', 'Extend 30 days', 'Invite', 'Leads', 'Newer', 'Older', 'Reactivate', 'Replace phone', 'Suspend', 'Terminate']);
     // Nothing a customer typed, and no retired word, in anything the operator
     // chat was shown by the flows above.
@@ -2479,6 +2485,8 @@ try {
 console.log('');
 console.log(`${total - failed}/${total} passed${failed ? ` — ${failed} FAILED` : ''}`);
 process.exit(failed ? 1 : 0);
+
+
 
 
 

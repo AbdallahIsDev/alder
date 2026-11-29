@@ -126,8 +126,10 @@ no `.env` (`tests/dev-root.mjs`).
 - A suspended business's form **holds** leads: stored whole with `leads.held_at`,
   owner told a count and no detail, visitor told to call. A terminated business's
   form answers 410 and stores nothing. Every held-lead Telegram notice opens
-  with two exact lines, `New lead received.` and `Your lead is saved safely.`,
-  then the reason-specific help; billing and manual notices differ afterwards.
+  with the visitor's SAFE FIRST NAME ("Patrick just submitted a request on
+  your website.") or "A new customer..." when unusable, then "Your lead is
+  saved safely.", then the reason-specific help. No surname, phone, email or
+  message; the daily count email stays nameless. Flagged in LAWYER_REVIEW.md.
 - Retention is 60 days after termination, kept **by hand**. There is no purge job.
   To be reviewed by a lawyer; drafts in `docs/legal-drafts/`.
 - A terminated host's page is not taken down. It asks `GET /api/site-state` once
@@ -231,8 +233,9 @@ no `.env` (`tests/dev-root.mjs`).
 
 - Every confirmation screen puts a blank line between its question and the
   explanation, and its affirmative button reads exactly `Confirm` (Cancel,
-  callbacks and styles unchanged). The held-lead notice opens with two exact
-  lines: `New lead received.` / `Your lead is saved safely.`
+  callbacks and styles unchanged). The held-lead notice then opened with two
+  exact lines, `New lead received.` / `Your lead is saved safely.` (superseded
+  on 2026-11-29 by the safe-first-name opening above).
 - The owner's `/status` for a manual suspension reads `Status: Suspended` with
   NO `Next:` line, no `(manual)` suffix and no termination-date wording. The
   operator screen keeps `Suspended (manual)` and `Next: none (manual hold)`;
@@ -257,6 +260,32 @@ no `.env` (`tests/dev-root.mjs`).
   cards' translucent resting border (`--ctl-line` aliases `--line`); focus
   turns only that border primary. The held panel uses a warning badge and an
   amber notice above the recap, and no focus ring; normal success is unchanged.
+
+**2026-11-29, `owner-bot-fixes` (owner-authorised round):**
+
+- Held-lead Telegram notices name one safe first name (one token, 20 chars,
+  controls stripped, case fixed only for one-case tokens) or a neutral fallback;
+  no surname/contact/message and never in the daily count email. Lawyer flag added.
+- Command menus are chat-scoped (`BotCommandScopeChat`): active owners keep the
+  full list including `/status` described as "your service and billing";
+  suspended/terminated owners get only `/status`; the operator list is unchanged.
+  Every transition, bind and a daily reconcile re-set the scope. A failed set
+  writes one `command_menu` business_event and alarms once per business/day with
+  no PII, and never blocks a state change.
+- A non-command message from a bound chat or the operator (all media types,
+  captions, forwards, user edits) gets ONE short reply carrying the current
+  keyboard; suspended owners get the suspended text and Status button; unbound
+  chats stay silent and `my_chat_member` keeps its operator notice. The bucket
+  `tgunsupported:<chat>` allows five answers a minute and fails closed.
+- The active owner's reply keyboard is `[Status] [Leads]`; staff keeps `[Leads]`,
+  off owners keep `[Status]`, the operator keeps `[Invite] [Businesses]`.
+- Owner `/status` is one fact per line: `Status:`/`Service:`/`Next:`/`Paid until:`
+  when tracked, `Billing is not tracked` when not; a manual suspension still has
+  no Next or termination line. All Telegram copy is ~38-column balanced lines
+  with no orphan tail (T30), with documented link/code/data exceptions.
+- Item 7 rechecked: owner lead email Reply-To is `lead.email` or nothing; the
+  "reply to this email" line is present exactly then; the Email mailto prefills
+  subject "Your roofing estimate request" with an empty body. No code change.
 
 ---
 
@@ -391,7 +420,8 @@ no group),
 lead detail with status actions and Back to the same page, `/remove_lead`
 (owner only, confirm before delete, no held mark), `/invite`, `/recipients`,
 `/status`, `/help`. A persistent reply
-keyboard carries the role's two buttons (`Invite` `Leads` for the owner, `Leads`
+keyboard carries the role's two buttons (`Status` `Leads` for the active owner
+since 2026-11-29, `Leads`
 for staff, `Status` for a switched-off business). Operator: `/businesses` browser,
 business screen (status, phones, lead counts, billing line), Suspend / Reactivate
 / Terminate / Extend 30 days, invite with Replace phone, read-only lead view.
@@ -570,6 +600,7 @@ the modal's thank-you steps.
 | 2026-11-28 | Owner authorised a one-time push to `origin/main` and asked to skip the full suite. Merging `final-verify` (production smoke handoff + owner's `update styles` commit) into main. Assertion-meaning change recorded: MD14 previously required `.est-recap div` in the sitewide radius list; the owner's commit removes it, so recap rows no longer carry the 12 px radius, only the recap container does. Review artefact `_debug/patches/main-push-review.diff`: 3,853 bytes, 50 lines, apply-check 0, secret scan all 0. Stale branches (codex/pr27, multi-client-prep, telegram-widgets, visual-polish, whop-notes) are 67–129 commits behind main and hold superseded code or docs-only notes; left out. |
 | 2026-11-28 | PR #43 review fixes on the PR branch: webhook OP24/OP61/OP63 pinned to the status block, three-row buttons and two-message reactivation; held visitor pane keeps its recap and drops the repeated heading (MD24); OPERATIONS runbook follows the code and names the 24 h draft expiry; generated preview samples corrected; T21 gates orphan last lines (and `orphanWord()` now sees one-word paragraphs); T22 bans "by support" in every owner text; MD22 adds no outer outline on form controls. No webhook ack-order or db-timeout change. |
 | 2026-11-28 | PR #44 merged at `cb758ae` after 49 suites / 711 assertions green, build and preview clean; production smoke passed (lead stored `+15551234567`, four events, deleted; count 10 -> 11 -> 10). Review artefact `_debug/patches/ui-fixes-2-review.diff`: 170,029 bytes, 2,714 lines, apply-check 0, secret scan all zero. |
+| 2026-11-29 | `owner-bot-fixes` round (items 1-7): safe first name in held notice with lawyer flag; chat-scoped command menus at every transition, bind and daily reconcile with PII-free failure alarm; keyboarded reply for every non-command message with a five-a-minute per-chat cap; active owner keyboard `[Status][Leads]`; owner `/status` state/service/next/date lines; 38-column Telegram copy and T30 gate; item 7 Reply-To report (no code). Bot API docs saved in `_debug/research/telegram-replykeyboardmarkup.md` with the honest finding that a client hiding its keyboard cannot be fixed in code. |
 | 2026-11-28 | `ui-fixes-2` round (17 items + gates): confirm screens, held notice lines, owner status wording, held-group count across two cycles, single-lead reactivation detail and held-list Back chain, 14-day manual-suspension summary; owner/visitor email layout, Reply-To rule, three-word NBSP orphan guard, reactivation copy; entry-time phone filter, shared field border, no panel focus ring, held success redesign. TEST project only. Item 12 finding: the missing second "New requests are waiting" email is the deliberate once-per-UTC-day bucket `held:mail:<business>` (`hitRateLimit(key,86400,1)`), confirmed by two same-day suspended cycles in TEST `business_events` (14:32:55 sent, 14:32:58 only held_lead); rule unchanged. |
 
 ---
@@ -625,6 +656,11 @@ Open after the 2026-11-17 modal round:
    Screenshots in `_debug/ui2-modal-*.png`; emitted Telegram texts in
    `_debug/ui2-telegram-texts.png`. Native Telegram rendering on a real phone,
    Safari/Firefox and Vercel dashboard internals were not verified.
+12. `owner-bot-fixes` (2026-11-29): real-phone/native Telegram rendering of the
+   new first-name notice, chat-scoped menus and keyboard re-attachment was not
+   verified — the fake harness checks payloads only. A user who hides the
+   keyboard manually, or an old client ignoring `is_persistent`, cannot be
+   fixed from the bot. Item 7 rechecked from code and TEST payload gates only.
    PR #44 merged to `origin/main` at `cb758ae`; Vercel status `success`. The
    production smoke after deploy: alias with 0 console errors, no `.dbg`,
    `?dev=1` and `?debug=1` denied; one `ZZ PROD CHECK` lead with phone

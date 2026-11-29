@@ -451,7 +451,11 @@ try {
       const opMail = mail1.find((x) => JSON.stringify(x.body.to) === JSON.stringify(['ops@example.com']));
       const ok = r1.code === 200 && r1.body.emailed === 1 && r1.body.sent === 0
         && r1.body.operator === 'email'
-        && mail1.length === 2 && !!opMail && tg1.length === 2 && !!opTg && toOwner && keyOk && countsOnly
+        // Item 2: the failed command-menu scope is a third operator alarm
+        // (Telegram refused, so it also becomes a third email).
+        && mail1.length === 3 && !!opMail && tg1.length === 3 && !!opTg
+        && /Command menu not updated/.test(String(tg1[2].body.text))
+        && toOwner && keyOk && countsOnly
         && /alder-demo: 1 alert could not be delivered/.test(opTg.body.text)
         && r2.code === 200 && r2.body.operator === 'none' && toRedirect;
       // The email assertion lives on its own line so a missing business shows
@@ -524,9 +528,12 @@ try {
       await selfcheck({ method: 'GET', headers: { 'x-health-secret': 'health-test-secret-value' } }, res);
       const tg = (await (await realFetch2(process.env.FAKE_TG_URL + '/__requests')).json()).requests;
       const rs = (await (await realFetch2(process.env.FAKE_RESEND_URL + '/__requests')).json()).requests;
-      line(res.code === 200 && res.body.sent === 0 && res.body.emailed === 0 && tg.length === 0 && rs.length === 0,
+      // Set-my-commands is not a message to the business; only user-visible
+      // sends count here. The menu call itself stays in the raw request log.
+      const messages = tg.filter((x) => String(x.path).includes('/sendMessage'));
+      line(res.code === 200 && res.body.sent === 0 && res.body.emailed === 0 && messages.length === 0 && rs.length === 0,
         'S13', 'paused business: failed event does not reach it',
-        `code=${res.code} sent=${res.body.sent} emailed=${res.body.emailed} tg=${tg.length} mail=${rs.length}`);
+        `code=${res.code} sent=${res.body.sent} emailed=${res.body.emailed} tg=${messages.length} mail=${rs.length}`);
     } catch (e) {
       line(false, 'S13', 'paused business: failed event does not reach it', e.message);
     } finally {

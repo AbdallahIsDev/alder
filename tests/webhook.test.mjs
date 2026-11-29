@@ -129,7 +129,7 @@ try {
   // silent for an hour. Fixture ids all start with 5, so this cannot touch a
   // real chat's counter.
   try {
-    for (const p of ['tghint:', 'open:', 'bindtry:', 'invite:', 'retry:', 'invitecancel:']) {
+    for (const p of ['tghint:', 'tgunsupported:', 'open:', 'bindtry:', 'invite:', 'retry:', 'invitecancel:']) {
       await svc.from('rate_limits').delete().like('key', p + '5%');
     }
   } catch { /* best effort */ }
@@ -180,8 +180,8 @@ try {
   const second = (await svc.from('bind_codes').select('used_at').eq('code', code1).single()).data;
   const secondText = (await sent()).map((x) => x.body && x.body.text).join(' ');
   // Before (bot copy): 'That link is not valid. Ask for a new one.'
-  // After: "That setup link isn't valid or has expired.\n\nAsk for a new one."
-  line(!!second.used_at && secondText.includes("isn't valid or has expired"), 'C5', 'same code cannot be used twice', secondText.slice(0, 60));
+  // After: "That setup link isn't valid\nor has expired.\n\nAsk for a new one."
+  line(!!second.used_at && secondText.replace(/\s+/g, ' ').includes("isn't valid or has expired"), 'C5', 'same code cannot be used twice', secondText.slice(0, 60));
 
   /* expired code */
   const expired = mkCode(12); createdCodes.push(expired);
@@ -190,7 +190,7 @@ try {
   await good(msg(bindX, '/start ' + expired));
   const expText = (await sent()).map((x) => x.body && x.body.text).join(' ');
   const expUsed = (await svc.from('bind_codes').select('used_at').eq('code', expired).single()).data;
-  line(!expUsed.used_at && expText.includes("isn't valid or has expired"), 'C6', 'expired code rejected, not consumed');
+  line(!expUsed.used_at && expText.replace(/\s+/g, ' ').includes("isn't valid or has expired"), 'C6', 'expired code rejected, not consumed');
 
   /* second business + /leads isolation */
   const code2 = mkCode(12); createdCodes.push(code2);
@@ -876,14 +876,14 @@ try {
       C.BOT_DESCRIPTION, C.BOT_SHORT_DESCRIPTION,
     ];
     const banned = /another|other (roofer|business|compan)|roofers|administrator|provider|move it|shared|multiple/i;
-    const exactOk = C.botLinkedText('Alder Roofing (demo)') === `You're connected to Alder Roofing (demo). ✅\n\nNew estimate requests from your website will appear here the moment they come in.\n\nFor each request:\n• Tap Mark contacted after you call the customer.\n• Tap Job completed when the work is done. You can then send the customer a review request.\n\nSend /leads to see your latest requests, or /help any time.`
-      && C.BOT_HELP === `How this works\n\nNew estimate requests from your website appear here as soon as they come in.\n\nFor each request:\n• Mark contacted after you call the customer.\n• Job completed when the work is done, to send a review request.\n\nCommands:\n/leads · your latest requests\n/invite · connect a second phone\n/recipients · who receives alerts\n/status · your service and billing\n/help · this message`
-      && C.BOT_ALREADY_CONNECTED === `You're all set. New requests will appear here.\n\nSend /help to see what I can do.`
-      && C.BOT_NOT_CONNECTED === `This chat isn't connected yet.\n\nIf you were sent a setup link, tap it and press Start. If you have a setup code, send it to me here.\n\nNo link or code? Ask the person who set up your lead alerts for a new one.`
-      && C.BOT_BAD_CODE === `That setup link isn't valid or has expired.\n\nAsk for a new one.`
-      && C.BOT_PLAIN_TEXT === `I only respond to commands.\n\nSend /leads to see your latest requests, or /help.`
-      && C.BOT_DESCRIPTION === `Get your website's new estimate requests here the moment they arrive. To connect, open the setup link you were given.`
-      && C.BOT_SHORT_DESCRIPTION === `New estimate requests from your website, delivered instantly.`;
+    const exactOk = C.botLinkedText('Alder Roofing (demo)') === `You're connected to Alder Roofing (demo). ✅\n\nNew requests from your\nwebsite appear here at once.\n\nFor each request:\n• Tap Mark contacted after\n  you call the customer.\n• Tap Job completed when the\n  work is done, to send a\n  review request.\n\nSend /leads to see your\nlatest requests, or /help.`
+      && C.BOT_HELP === `How this works\n\nNew requests from your\nwebsite appear here at once.\n\nFor each request:\n• Mark contacted after\n  you call the customer.\n• Job completed when the\n  work is done, to send a\n  review request.\n\nCommands:\n/leads · latest requests\n/invite · connect a phone\n/recipients · alert phones\n/status · service and billing\n/help · this message`
+      && C.BOT_ALREADY_CONNECTED === `You're all set.\nNew requests will appear here.\n\nSend /help to see what I can do.`
+      && C.BOT_NOT_CONNECTED === `This chat isn't connected yet.\n\nIf you were sent a setup link,\ntap it and press Start.\nIf you have a setup code,\nsend it to me here.\n\nNo link or code? Ask the\nperson who set up your lead\nalerts for a new one.`
+      && C.BOT_BAD_CODE === `That setup link isn't valid\nor has expired.\n\nAsk for a new one.`
+      && C.BOT_PLAIN_TEXT === `I only respond to commands.\n\nSend /leads to see your\nlatest requests, or /help.`
+      && C.BOT_DESCRIPTION === `Get your website's new\nestimate requests here as\nthey arrive. Open the setup\nlink to connect.`
+      && C.BOT_SHORT_DESCRIPTION === `New estimate requests\nfrom your website.`;
     const bannedOk = all.every((t) => !banned.test(t)) && !banned.test('Alder Roofing (demo)');
     const lengthsOk = C.BOT_DESCRIPTION.length <= 512 && C.BOT_SHORT_DESCRIPTION.length <= 120;
     line(exactOk && bannedOk && lengthsOk, 'D1', 'bot strings exact, no multi-tenant wording, desc lengths',
@@ -944,13 +944,108 @@ try {
       'D4', 'plain text: bound hint x3 then silent; unbound NOT CONNECTED',
       `bound=${hintCounts.join(',')}`);
 
-    // Sticker/photo (no text) → no reply.
+    /* D5 (item 3): every non-command message re-attaches the right keyboard.
+       The old behaviour ignored all of these silently. Edited messages and
+       forwarded text are included; service updates (my_chat_member) are not
+       user messages and keep their existing operator notice. */
+    const { BOT_UNSUPPORTED_CONTENT } = await import('../lib/content.js');
+    const MEDIA = [
+      ['voice', { voice: { file_id: 'x' } }], ['video', { video: { file_id: 'x' } }],
+      ['video_note', { video_note: { file_id: 'x' } }], ['audio', { audio: { file_id: 'x' } }],
+      ['photo', { photo: [{ file_id: 'y' }] }], ['document', { document: { file_id: 'x' } }],
+      ['sticker', { sticker: { file_id: 'x' } }], ['animation', { animation: { file_id: 'x' } }],
+      ['location', { location: { latitude: 1, longitude: 2 } }], ['contact', { contact: { phone_number: '1' } }],
+      ['poll', { poll: { id: 'p', question: 'q', options: [] } }], ['dice', { dice: { emoji: '🎲', value: 3 } }],
+      ['venue', { venue: { title: 't', address: 'a', location: {} } }],
+      ['photo-caption', { photo: [{ file_id: 'y' }], caption: 'hello' }],
+    ];
+    const mk = (chatId, body, id) => ({ message: { message_id: id, chat: { id: chatId, type: 'private' }, ...body } });
+    const kbRows = (req) => {
+      const kb = req && req.body && req.body.reply_markup;
+      return kb && kb.keyboard ? kb.keyboard.map((row) => row.map((b) => b.text || b)) : null;
+    };
+    const persistent = (rows) => (req) => {
+      const kb = req && req.body && req.body.reply_markup;
+      return !!kb && kb.is_persistent === true && kb.resize_keyboard === true
+        && JSON.stringify(kbRows(req)) === JSON.stringify(rows);
+    };
+    const ownerRows = [['Status', 'Leads']], opRows = [['Invite', 'Businesses']], statusRows = [['Status']];
+    // Each media type must be judged on a fresh per-chat bucket; the cap is
+    // verified separately in D6.
+    for (const c of [chatA, chatB, FIXTURE_CHATS.webhookOperator]) {
+      await svc.from('rate_limits').delete().eq('key', 'tgunsupported:' + c);
+    }
+    const mediaMiss = [];
+    for (const [kind, body] of MEDIA) {
+      await svc.from('rate_limits').delete().eq('key', 'tgunsupported:' + chatA);
+      await svc.from('rate_limits').delete().eq('key', 'tgunsupported:' + chatB);
+      await reset();
+      await good(mk(chatA, body, 201));
+      const calls = await sent();
+      if (calls.length !== 1 || calls[0].body.text !== BOT_UNSUPPORTED_CONTENT || !persistent(ownerRows)(calls[0])) mediaMiss.push('owner:' + kind);
+      await reset();
+      await good(mk(chatB, body, 202));
+      const staff = await sent();
+      // chatB is the only phone of its fixture business, so it is an owner.
+      if (staff.length !== 1 || !persistent(ownerRows)(staff[0])) mediaMiss.push('staff:' + kind);
+    }
+    const savedOpId = process.env.OPERATOR_CHAT_ID;
+    process.env.OPERATOR_CHAT_ID = String(FIXTURE_CHATS.webhookOperator);
+    await svc.from('rate_limits').delete().eq('key', 'tgunsupported:' + FIXTURE_CHATS.webhookOperator);
     await reset();
-    await good({ message: { message_id: 101, chat: { id: chatB, type: 'private' }, sticker: { file_id: 'x' } } });
-    await good({ message: { message_id: 102, chat: { id: chatB, type: 'private' }, photo: [{ file_id: 'y' }] } });
-    const quiet = await sent();
-    line(quiet.length === 0 && (await resendCalls()).length === 0,
-      'D5', 'sticker/photo updates get no reply', `calls=${quiet.length}`);
+    await good(mk(FIXTURE_CHATS.webhookOperator, { sticker: { file_id: 'x' } }, 203));
+    const opCalls = await sent();
+    if (savedOpId === undefined) delete process.env.OPERATOR_CHAT_ID; else process.env.OPERATOR_CHAT_ID = savedOpId;
+    await reset();
+    await good(mk(chatX, { sticker: { file_id: 'x' } }, 204));
+    const unboundCalls = await sent();
+    await svc.from('rate_limits').delete().eq('key', 'tgunsupported:' + chatA);
+    await reset();
+    await good({ edited_message: { message_id: 205, chat: { id: chatA, type: 'private' }, text: 'edited', from: { id: 1, is_bot: false } } });
+    const edited = await sent();
+    await svc.from('rate_limits').delete().eq('key', 'tgunsupported:' + chatA);
+    await reset();
+    await good(mk(chatA, { text: 'forwarded', forward_from: { id: 7 } }, 206));
+    const forwarded = await sent();
+    const routeOk = opCalls.length === 1 && persistent(opRows)(opCalls[0])
+      && unboundCalls.length === 0 && edited.length === 1 && persistent(ownerRows)(edited[0])
+      && forwarded.length === 1 && forwarded[0].body.text === BOT_UNSUPPORTED_CONTENT
+      && /allowed_updates:\s*\[[^\]]*'edited_message'/.test(fs.readFileSync(path.join(ROOT, 'lib', 'tg.js'), 'utf8'));
+    line(mediaMiss.length === 0 && routeOk && (await resendCalls()).length === 0,
+      'D5', 'media/forward/edit: one keyboarded reply per bound chat; unbound silent',
+      `miss=${mediaMiss.slice(0, 4).join(',') || 'none'} op=${opCalls.length} unbound=${unboundCalls.length} edited=${edited.length}`);
+
+    /* D6 (item 3): per-chat flood limit — N answers a minute, then silence. */
+    await svc.from('rate_limits').delete().gte('window_start', '2000-01-01');
+    const answers = [];
+    for (let i = 0; i < 7; i++) {
+      await reset();
+      await good(mk(chatA, { sticker: { file_id: 'x' } }, 300 + i));
+      answers.push((await sent()).length);
+    }
+    line(answers.join(',') === '1,1,1,1,1,0,0', 'D6', 'unrecognised messages: at most five replies a minute',
+      `answers=${answers.join(',')}`);
+
+    /* D7 (item 3): a suspended/terminated owner gets the suspended answer and
+       the single Status button, not the active keyboard. */
+    const offBiz = (await svc.from('businesses').insert({
+      slug: 'zz-test-media-' + RUN.slice(-6), name: 'ZZ Media Fixture', owner_email: 'media@zz-test.invalid',
+      google_review_url: 'https://g.page/r/zz', status: 'paused',
+    }).select('id').single()).data;
+    await svc.from('business_chats').insert({ business_id: offBiz.id, tg_chat_id: chatX });
+    await svc.from('rate_limits').delete().eq('key', 'tgunsupported:' + chatX);
+    const statusTexts = [];
+    for (const status of ['paused', 'churned']) {
+      await svc.from('businesses').update({ status }).eq('id', offBiz.id);
+      await reset();
+      await good(mk(chatX, { sticker: { file_id: 'x' } }, 310 + statusTexts.length));
+      const calls = await sent();
+      statusTexts.push(calls.length === 1 && /service has been suspended|service has been terminated/.test(calls[0].body.text || '')
+        && persistent(statusRows)(calls[0]));
+    }
+    await svc.from('businesses').delete().eq('id', offBiz.id);
+    line(statusTexts.every(Boolean), 'D7', 'suspended and terminated owners: suspended text + Status keyboard',
+      `states=${statusTexts.join(',')}`);
   }
 
   /* static check on api/tg.js and everything it imports */
@@ -1147,6 +1242,9 @@ try {
 
       // OP1: a non-operator gets exactly the unknown-text reply, and no code.
       await reset();
+      // The plain-text hint bucket is per chat and may be spent by earlier
+      // cases in this long suite; clear the fixture buckets before this case.
+      await svc.from('rate_limits').delete().gte('window_start', '2000-01-01');
       const codesBefore = (await svc.from('bind_codes').select('code').eq('business_id', bizA.id)).data.length;
       await good(msg(chatA, '/code alder-demo'));
       const codesAfter = (await svc.from('bind_codes').select('code').eq('business_id', bizA.id)).data.length;
@@ -1553,8 +1651,8 @@ try {
           const clientText = String(client.text || '');
           const clientEnts = client.entities || [];
           const clientOk = sends.length === 1
-            && clientText.startsWith('Tap here to connect your lead alerts on Telegram, then press Start.')
-            && clientEnts.some((e) => e.type === 'text_link' && clientText.slice(e.offset, e.offset + e.length) === 'connect your lead alerts'
+            && clientText.startsWith('Tap here to connect your\nlead alerts on Telegram,\nthen press Start.')
+            && clientEnts.some((e) => e.type === 'text_link' && clientText.slice(e.offset, e.offset + e.length) === `connect your\nlead alerts`
               && String(e.url).endsWith('?start=' + code))
             && clientEnts.some((e) => e.type === 'code' && clientText.slice(e.offset, e.offset + e.length) === code)
             && !clientText.includes(CODE_SLUG) && !/https?:|t\.me/.test(clientText) && !('parse_mode' in client) && !('reply_markup' in client);
@@ -2356,7 +2454,7 @@ try {
         // two flags. Literal on purpose.
         const layoutIs = (kb, rows) => !!kb && kb.is_persistent === true && kb.resize_keyboard === true
           && JSON.stringify(kb.keyboard) === JSON.stringify(rows.map((row) => row.map((text) => ({ text }))));
-        const OWNER_ROWS = [['Invite', 'Leads']];
+        const OWNER_ROWS = [['Status', 'Leads']];
         const STAFF_ROWS = [['Leads']];
         const OPERATOR_ROWS = [['Invite', 'Businesses']];
         await reset();
@@ -2459,7 +2557,7 @@ try {
           : [];
         line(pair.length === 2
           && hint.text === C2.BOT_INVITE_FORWARD_HINT
-          && hint.text === 'Forward the next message to the person you want to add. Do not tap it yourself.'
+          && hint.text === 'Forward the next message to\nthe person you want to add.\nDo not tap it yourself.'
           && !!code && forward.text !== hint.text
           && !String(forward.text).includes('Forward the next message')
           && stored.length === 1 && stored[0].used_at === null,
@@ -2481,7 +2579,7 @@ try {
         const tapped = String(((await sent()).filter((x) => x.path.includes('/sendMessage')).pop() || {}).body?.text);
         const row = (await svc.from('bind_codes').select('used_at').eq('code', code).maybeSingle()).data;
         line(pasted === C2.BOT_ALREADY_CONNECTED_CODE && tapped === pasted
-          && pasted === 'This chat is already connected to a business, so that code was not used.'
+          && pasted === 'This chat is already connected\nto a business, so that code\nwas not used.'
           && !/To move it/i.test(pasted) && !!row && row.used_at === null,
           'OP41', 'bound chat: one sentence, no second instruction, code unused',
           `same=${pasted === tapped} used=${row && row.used_at}`);
@@ -2727,7 +2825,7 @@ try {
         const servedAgain = await allText();
         const REACTIVATED_BY_HAND = 'Your service is active again.';
         const reactivateOk = (await statusNow()) === 'active' && backSends.length === 2
-          && toOwner.length === 1 && toOwner[0].body.text === REACTIVATED_BY_HAND && JSON.stringify(rowsOf(toOwner[0])) === JSON.stringify([['Invite', 'Leads']])
+          && toOwner.length === 1 && toOwner[0].body.text === REACTIVATED_BY_HAND && JSON.stringify(rowsOf(toOwner[0])) === JSON.stringify([['Status', 'Leads']])
           && toStaff.length === 1 && toStaff[0].body.text === REACTIVATED_BY_HAND && JSON.stringify(rowsOf(toStaff[0])) === JSON.stringify([['Leads']])
           && backSends.every((x) => !(x.body.text || '').includes('support') && !('parse_mode' in x.body))
           && backToast === C2.OPERATOR_REACTIVATED
@@ -3001,6 +3099,8 @@ try {
 console.log('');
 console.log(`${total - failed}/${total} passed${failed ? ` — ${failed} FAILED` : ''}`);
 process.exit(failed ? 1 : 0);
+
+
 
 
 

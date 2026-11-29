@@ -79,19 +79,18 @@ const T = bizId(3);   // terminated
 const PII = { name: 'Dana Whitfield', phone: '5155550142', email: 'dana.w@fixture.invalid', notes: 'side gate code 4471', zip: '50265' };
 const SUPPORT_URL = 'https://t.me/AbdallahIsDev';
 const STATUS_KB = { keyboard: [[{ text: 'Status' }]], is_persistent: true, resize_keyboard: true };
-// The held-lead notice says one thing: a lead arrived, it is safe, and how to
-// see it. Nothing of the visitor is in it. Billing: renew. Manual: support.
-// MEANING CHANGE 2026-11-28 (item A2): the two opening facts are separate
-// lines; "Your" no longer ends the first line.
-const HELD_NOTICE = 'New lead received.\nYour lead is saved safely.\n\nRenew now to see the details.\n\nNeed help? Contact support';
-const HELD_NOTICE_MANUAL = 'New lead received.\nYour lead is saved safely.\n\nThe details stay hidden while\nthe service is suspended.\n\nContact support to resolve it.';
+// Held-lead notice: the visitor's safe FIRST NAME, that it is saved, and how
+// to see it. No surname, phone, email, message or ZIP. Billing: renew.
+// MEANING CHANGE 2026-11-29 (item 1): the first line names the visitor.
+const HELD_NOTICE = 'Dana just submitted a\nrequest on your website.\nYour lead is saved safely.\n\nRenew now to see the details.\n\nNeed help? Contact support';
+const HELD_NOTICE_MANUAL = 'Dana just submitted a\nrequest on your website.\nYour lead is saved safely.\n\nThe details stay hidden while\nthe service is suspended.\n\nContact support to resolve it.';
 // The daily email is a count. Item 10: the last THREE words of every paragraph
 // are glued with non-breaking spaces, so the tail cannot wrap alone.
 const NB = '\u00A0';
 const HELD_MAIL = (n) => `${n} request${n === 1 ? '' : 's'} came in through your website form while the service${NB}was${NB}suspended.`;
 const HELD_PAGE = 'Your request was saved, but this business can\u2019t respond through this form right now. For the fastest help, please call them directly.';
 const GONE_PAGE = 'This business isn\u2019t accepting requests through this form right now. Please call them directly.';
-const OWNER_KB = { keyboard: [[{ text: 'Invite' }, { text: 'Leads' }]], is_persistent: true, resize_keyboard: true };
+const OWNER_KB = { keyboard: [[{ text: 'Status' }, { text: 'Leads' }]], is_persistent: true, resize_keyboard: true };
 const STAFF_KB = { keyboard: [[{ text: 'Leads' }]], is_persistent: true, resize_keyboard: true };
 
 const fresh = () => setStore({
@@ -124,6 +123,11 @@ const submit = (host, { form = false, key = null, patch = {} } = {}) => during(a
 });
 /** Any of the visitor's details in a string. */
 const leaks = (s) => [PII.name, 'Dana', 'Whitfield', PII.phone, '515-555', '(515)', PII.email, PII.notes, '4471', PII.zip].filter((x) => String(s).includes(x));
+// Item 1: exactly one first name is allowed, and only in the held-lead
+// Telegram notice. Strip it before the strict PII sweep, then assert it is
+// confined to that one message and never mailed.
+const HELD_FIRST = 'Dana';
+const heldSafe = (s) => String(s).split(HELD_FIRST).join('[first]');
 const leadsOf = (id) => world.store.leads.filter((l) => l.business_id === id);
 
 try {
@@ -172,23 +176,24 @@ try {
     const mailOk = r.mail.length === 1 && toOf(r.mail[0]) === 'alder@fixture.invalid' && r.mail[0].body.subject === 'New requests are waiting'
       && String(r.mail[0].body.text).includes(HELD_MAIL(1)) && r.mail[0].body.reply_to === 'operator@fixture.invalid'
       && !r.mail.some((m) => toOf(m) === PII.email) && r.operatorMail.length === 0;
-    const quiet = leaks(JSON.stringify([...r.tg.map((m) => m.body), ...r.mail.map((m) => m.body)])).length === 0;
+    const quiet = leaks(heldSafe(JSON.stringify([...r.tg.map((m) => m.body), ...r.mail.map((m) => m.body)]))).length === 0;
     // lead_events: created (marked held) and nothing that says it was announced.
     const ev = world.store.leadEvents.filter((e) => e.lead_id === lead.id);
     const eventsOk = ev.length === 1 && ev[0].kind === 'created' && ev[0].meta.held === true
       && same(world.store.events.map((e) => `${e.type}/${e.channel}/${e.status}`),
         ['held_lead/none/expected', 'held_lead/telegram/sent', 'held_lead/telegram/sent', 'held_summary/none/expected', 'held_summary/email/sent']);
-    line(answerOk && storedOk && tgOk && mailOk && quiet && eventsOk, 'LC2', 'suspended: held, stored whole, announced to nobody',
+    line(answerOk && storedOk && tgOk && mailOk && quiet && eventsOk, 'LC2', 'suspended: held, stored whole, named only by first name',
       `answer=${answerOk} stored=${storedOk} tg=${tgOk} mail=${mailOk} quiet=${quiet} events=${eventsOk}`);
   }
 
-  /* LC3: a second held lead on the same day. */
+  /* LC3: a second held lead on the same day. Its notice names SECOND only. */
   {
+    const SECOND_HELD = HELD_NOTICE.replace('Dana just', 'Second just');
     const r = await submit('alder.test', { patch: { name: 'Second Person', phone: '5155550143' } });
     everySend.push(...r.tg, ...r.mail);
     const count = await SS.heldLeadCount(get(A), HELD_IO);
     const ok = r.out.code === 200 && same(r.out.body, { ok: true, held: true }) && leadsOf(A).length === 2 && leadsOf(A).every((l) => !!l.held_at)
-      && r.sends.length === 2 && r.sends.every((m) => textOf(m) === HELD_NOTICE) && r.mail.length === 0 && count === 2
+      && r.sends.length === 2 && r.sends.every((m) => textOf(m) === SECOND_HELD) && r.mail.length === 0 && count === 2
       && !JSON.stringify(r.tg.map((m) => m.body)).includes('Second Person');
     line(ok, 'LC3', 'second held lead: a notice per phone, no second email',
       `code=${r.out.code} leads=${leadsOf(A).length} tg=${r.sends.length} mail=${r.mail.length} count=${count}`);
@@ -279,7 +284,7 @@ try {
     const lead = leadsOf(A)[0];
     const ok = r.out.code === 200 && same(r.out.body, { ok: true, held: true }) && leadsOf(A).length === 1 && lead.name === PII.name
       // Still announced to nobody: no lead email, no alert with details, no auto-reply.
-      && leaks(JSON.stringify([...r.tg.map((m) => m.body), ...r.mail.map((m) => m.body)])).length === 0
+      && leaks(heldSafe(JSON.stringify([...r.tg.map((m) => m.body), ...r.mail.map((m) => m.body)]))).length === 0
       && !r.mail.some((m) => toOf(m) === PII.email) && r.sends.every((m) => textOf(m) === HELD_NOTICE);
     line(ok, 'LC8', 'without migration 0007: stored, still announced to nobody',
       `code=${r.out.code} leads=${leadsOf(A).length} tg=${r.sends.length} mail=${r.mail.length}`);
@@ -313,7 +318,7 @@ try {
       // The held leads themselves DO carry the visitor's details now: the
       // service is back, so they are ordinary leads. Message 1 and the email
       // still carry nothing personal.
-      && leaks(JSON.stringify([r.sends[0].body, r.sends[1].body, ...r.mail.map((m) => m.body)])).length === 0;
+      && leaks(heldSafe(JSON.stringify([r.sends[0].body, r.sends[1].body, ...r.mail.map((m) => m.body)]))).length === 0;
     // The held leads are ordinary leads of the owner's list now, whole.
     const list = await dbApi.listClientLeads(A, 10, 0);
     const listOk = list.length === 2 && list.some((l) => l.name === PII.name) && list.some((l) => l.name === 'Second Person')
@@ -332,14 +337,19 @@ try {
     const all = await everything();
     const sent = everySend.map((m) => JSON.stringify(m.body));
     const log = JSON.stringify(world.store.events);
-    const leaked = [...sent, log].flatMap((x) => leaks(x));
+    const leaked = [...sent, log].flatMap((x) => leaks(heldSafe(x)));
     const long = everySend.filter((m) => m.body && m.body.chat_id !== undefined).flatMap((m) => longLines(textOf(m)));
     const parse = all.tg.filter((x) => x.body && typeof x.body === 'object' && 'parse_mode' in x.body).length;
     const visitorMail = all.mail.filter((m) => toOf(m) === PII.email);
-    // The only mail the visitor ever got is the auto-reply of the two leads
-    // submitted while the business was IN service (LC1, LC9's last).
-    line(leaked.length === 0 && long.length === 0 && parse === 0 && everySend.length > 40 && visitorMail.length <= 2, 'LC10', 'no personal data, no long line, no parse_mode in any notice',
-      `messages=${everySend.length} leaked=${[...new Set(leaked)].join('|') || 'none'} long=${long.length} parse=${parse} visitorMail=${visitorMail.length}`);
+    // Item 1: the first name appears ONLY in held-lead Telegram notices;
+    // the daily held-lead email and every other message stay nameless.
+    const heldNotices = everySend.filter((m) => String(textOf(m)).replace(/\s+/g, ' ').includes('just submitted a request on your website.'));
+    const heldMail = all.mail.filter((m) => String(m.body.subject || '') === 'New requests are waiting');
+    const nameOk = heldNotices.length > 0 && heldNotices.every((m) => !/Whitfield|Person|@|\+1\d{9}/.test(String(textOf(m))))
+      && heldMail.length > 0 && !JSON.stringify(heldMail.map((m) => m.body)).includes(HELD_FIRST)
+      && !JSON.stringify(heldMail.map((m) => m.body)).includes('Second');
+    line(leaked.length === 0 && long.length === 0 && parse === 0 && nameOk && everySend.length > 40 && visitorMail.length <= 2, 'LC10', 'only the held notice has a first name; no other personal data, long line or parse_mode',
+      `messages=${everySend.length} heldNotices=${heldNotices.length} leaked=${[...new Set(leaked)].join('|') || 'none'} long=${long.length} parse=${parse}`);
   }
 
   /* LC12: the daily audit of the notice log. */
@@ -496,3 +506,5 @@ try {
 }
 console.log(`\n${total - failed}/${total} passed${failed ? ` — ${failed} FAILED` : ''}`);
 process.exit(failed ? 1 : 0);
+
+

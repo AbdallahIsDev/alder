@@ -339,7 +339,8 @@ and are visible after the service is back.
 **Telegram**:
 
 ```text
-New lead received.
+A new customer just submitted
+a request on your website.
 Your lead is saved safely.
 
 [[link:https://t.me/AbdallahIsDev]]Renew now[[/link]] to see the details.
@@ -352,7 +353,8 @@ Need help? [[link:https://t.me/AbdallahIsDev]]Contact support[[/link]]
 **Telegram**:
 
 ```text
-New lead received.
+A new customer just submitted
+a request on your website.
 Your lead is saved safely.
 
 The details stay hidden while
@@ -466,6 +468,7 @@ The same facts as the operator's screen, in the owner's words.
 
 ```text
 Status: Paid
+Service: Running
 Next: Due soon in 3 days
 Paid until: Dec 14
 ```
@@ -474,6 +477,7 @@ Paid until: Dec 14
 
 ```text
 Status: Due soon
+Service: Running
 Next: Overdue in 3 days
 Paid until: Dec 14
 ```
@@ -481,7 +485,8 @@ Paid until: Dec 14
 ### /status — grace (overdue)
 
 ```text
-Status: Overdue (grace)
+Status: Overdue grace
+Service: Running
 Next: Suspension tomorrow
 Paid until: Dec 14
 ```
@@ -489,9 +494,11 @@ Paid until: Dec 14
 ### /status — suspended for non-payment
 
 ```text
-Status: Suspended (payment)
+Status: Suspended
+Service: Suspended
 Next: Termination in 10 days
 Terminates: Dec 29
+Paid until: Dec 14
 
 Reason: payment was overdue.
 
@@ -507,6 +514,8 @@ until the service is back.
 
 ```text
 Status: Suspended
+Service: Suspended
+Billing is not tracked
 
 The service was suspended.
 
@@ -523,6 +532,7 @@ restore the service.
 
 ```text
 Status: Terminated
+Service: Terminated
 Terminated: Dec 29
 
 Payment was not received.
@@ -536,7 +546,8 @@ Your data has not been deleted.
 
 ```text
 Status: Not tracked
-No payment date recorded
+Service: Running
+Billing is not tracked
 ```
 
 ## 8. The operator's screens
@@ -982,6 +993,66 @@ Contacted · 9d ago
 
 After 7 days the same page is one list, in date order, with no group;
 each held row keeps its `held` line.
+
+## 12. Help and connection
+
+Every Telegram text is written in short, balanced lines. The documented
+length gate is tests/bot-text.test.mjs T30.
+
+### Owner /help
+
+```text
+How this works
+
+New requests from your
+website appear here at once.
+
+For each request:
+• Mark contacted after
+  you call the customer.
+• Job completed when the
+  work is done, to send a
+  review request.
+
+Commands:
+/leads · latest requests
+/invite · connect a phone
+/recipients · alert phones
+/status · service and billing
+/help · this message
+```
+
+### Operator /help
+
+```text
+Operator commands
+
+/businesses · every business:
+  phones, leads, Suspend
+/invite [slug] · one invite
+  link, valid once
+/help · this list
+/id · this chat's ID
+```
+
+### Owner on first connect
+
+```text
+You're connected to Alder Roofing. ✅
+
+New requests from your
+website appear here at once.
+
+For each request:
+• Tap Mark contacted after
+  you call the customer.
+• Tap Job completed when the
+  work is done, to send a
+  review request.
+
+Send /leads to see your
+latest requests, or /help.
+```
 
 ---
 

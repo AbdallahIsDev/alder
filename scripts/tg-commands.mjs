@@ -33,29 +33,13 @@ export function loadDotEnvFiles({ env = process.env, root = ROOT, files = ['.env
 }
 
 import { BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION } from '../lib/content.js';
+import { ACTIVE_OWNER_COMMANDS, OPERATOR_COMMANDS as OPERATOR_LIST } from '../lib/command-menu.js';
 
-/* The default menu every private chat sees: owner commands only. /id exists but
-   is deliberately not listed — it is a recovery tool, not a feature. */
-export const COMMANDS = [
-  { command: 'leads', description: 'Your latest requests' },
-  { command: 'invite', description: 'Connect another phone' },
-  { command: 'recipients', description: 'Who receives alerts' },
-  { command: 'remove_lead', description: 'Remove a request' },
-  { command: 'status', description: 'Your service status' },
-  { command: 'help', description: 'How this works' },
-];
-
-/* Registered only for the operator chat, as a chat-scoped menu: exactly these
-   four, in this order. /operator still answers as an alias of /help and is
-   not listed. /code and /phones are gone, and the owner's /leads,
-   /recipients and /remove_lead were never operator commands: typed in the
-   operator chat, each gets the one line that points to /help. */
-export const OPERATOR_COMMANDS = [
-  { command: 'businesses', description: 'Businesses: phones, leads, suspend' },
-  { command: 'invite', description: 'Invite or replace a phone' },
-  { command: 'help', description: 'Operator commands' },
-  { command: 'id', description: "This chat's ID" },
-];
+/* One source of truth for the lists. A chat can override the default with a
+   chat-scoped menu at any transition (lib/command-menu.js, item 2). /id stays
+   unlisted for owners — it is a recovery tool, not a feature. */
+export const COMMANDS = ACTIVE_OWNER_COMMANDS;
+export const OPERATOR_COMMANDS = OPERATOR_LIST;
 
 /** "/a, /b, /c": how a menu is printed. */
 export const menuLine = (commands) => (commands || []).filter((c) => c && c.command).map((c) => '/' + c.command).join(', ') || '(empty)';

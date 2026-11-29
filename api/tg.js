@@ -6,6 +6,9 @@
 
 import { randomBytes } from 'node:crypto';
 import * as dbApi from '../lib/db.js';
+import { UNSUPPORTED_REPLIES_PER_MINUTE, UNSUPPORTED_WINDOW_SECONDS } from '../lib/lifecycle-config.js';
+import { syncChatMenu } from '../lib/command-menu.js';
+import { deliverOperatorAlarm } from '../lib/operator-alarm.js';
 import { isOperatorChat } from '../lib/operator.js';
 import * as bindCodesApi from '../lib/bind-codes.js';
 import * as tgApi from '../lib/tg.js';
@@ -14,7 +17,7 @@ import * as notifyApi from '../lib/notify.js';
 import { runTimed, setHandler, timedAll } from '../lib/timing.js';
 import {
   renderAlert, renderHeldLeadList, jobDoneKeyboard, confirmKeyboard, tryAgainKeyboard,
-  botLinkedText, BOT_HELP, BOT_ALREADY_CONNECTED, BOT_NOT_CONNECTED, BOT_BAD_CODE, BOT_PLAIN_TEXT,
+  botLinkedText, BOT_HELP, BOT_ALREADY_CONNECTED, BOT_NOT_CONNECTED, BOT_BAD_CODE, BOT_PLAIN_TEXT, BOT_UNSUPPORTED_CONTENT,
   botInviteText, botRecipientsText, recipientsKeyboard, recipientConfirmText, recipientConfirmKeyboard,
   BOT_INVITE_CAPPED, BOT_INVITE_CANCEL_BUTTON, BOT_INVITE_CANCEL_ALREADY, BOT_INVITE_RATE_LIMIT,
   botInvitePendingText, BOT_RECIPIENTS_PENDING, BOT_RECIPIENT_LAST, BOT_RECIPIENT_REMOVED, BOT_RECIPIENT_GONE,
@@ -154,6 +157,12 @@ const SERVICE_IO = {
   addBusinessEvent: (...a) => addBusinessEvent(...a),
   hitRateLimit: (...a) => hitRateLimit(...a),
   clearRateLimit: (...a) => clearRateLimit(...a),
+  // Item 2: a state change re-scopes every bound chat's command menu.
+  setMyCommands: (...a) => tgApi.setMyCommands(...a),
+  operatorAlarm: ({ text, dateKey, keyPrefix }) => deliverOperatorAlarm({ text, dateKey, keyPrefix }, SERVICE_IO),
+  syncChatMenus: (businessId, rows, off) => Promise.all((rows || []).map((r) => syncChatMenu({
+    chatId: r.tg_chat_id, businessId, off,
+  }, SERVICE_IO).catch(() => null))),
 };
 
 const GENERIC_NOT_FOUND = TOAST_NOT_FOUND;
@@ -229,6 +238,24 @@ async function replyRole(chatId, text, binding) {
   let markup = null;
   try { markup = await roleKeyboardMarkup(chatId, binding); } catch { markup = null; }
   return sendMessage(chatId, text, markup ? { reply_markup: markup } : undefined);
+}
+
+/**
+ * Item 3: an unrecognised message from a bound chat (or the operator) gets ONE
+ * short answer carrying the keyboard for the CURRENT state. A suspended or
+ * terminated owner gets the suspended answer and its Status button; everyone
+ * else gets the commands hint. The per-chat bucket fails CLOSED: when the
+ * counter cannot be read, nothing is sent. Unbound chats keep the old silence.
+ */
+async function handleUnrecognisedMessage(chatId, binding, chatType = 'private') {
+  if (!binding && !isOperatorChat(chatId, chatType)) return;
+  let first = false;
+  try {
+    first = await hitRateLimit(`tgunsupported:${chatId}`, UNSUPPORTED_WINDOW_SECONDS, UNSUPPORTED_REPLIES_PER_MINUTE);
+  } catch { first = false; }
+  if (!first) return;
+  if (bindingSuspended(binding)) return replySuspended(chatId, binding);
+  return replyRole(chatId, BOT_UNSUPPORTED_CONTENT, binding);
 }
 
 /** One short notice with the keyboard removed, to a chat that was just
@@ -353,7 +380,10 @@ async function finishBind(chatId, code, badText = BOT_CODE_BAD) {
     return replyRole(chatId, BOT_BOUND_ELSEWHERE, actual);
   }
 
-  // The bind succeeded: this reply is where the chat gets its role keyboard.
+  // The bind succeeded: this reply is where the chat gets its role keyboard,
+  // and the scope switch is where it gets the right command menu (item 2).
+  const off = business.status === 'paused' || business.status === 'churned';
+  await syncChatMenu({ chatId, businessId, off }, SERVICE_IO).catch(() => null);
   return replyRole(chatId, botLinkedText(business.name), actual);
 }
 
@@ -2181,9 +2211,17 @@ const OPERATOR_PRESS_COMMANDS = { '/code': '/invite', '/phones': '/businesses' }
 async function handleUpdate(u, chat) {
   const chatId = chat.id;
   const binding = await getChatBinding(chatId);
+  // Edited messages from the bot itself are our own UI updates, not a visitor
+  // sending something; never answer those or we would edit/answer in a loop.
+  const message = u.message || u.edited_message;
+  const botEdit = !!(u.edited_message && u.edited_message.from && u.edited_message.from.is_bot);
+  const forwarded = !!(message && (message.forward_from || message.forward_origin));
 
-  if (u.message && typeof u.message.text === 'string') {
-    const text = u.message.text.trim();
+  if (message && !botEdit && forwarded) {
+    setHandler('message.unrecognised');
+    await handleUnrecognisedMessage(chatId, binding, chat.type);
+  } else if (message && !botEdit && typeof message.text === 'string') {
+    const text = message.text.trim();
     // A persistent-keyboard press arrives as the button's plain text. Map the
     // known labels onto their commands here; every handler still applies its
     // own permission checks, exactly as if the command had been typed. An
@@ -2271,6 +2309,9 @@ async function handleUpdate(u, chat) {
   } else if (u.my_chat_member) {
     setHandler('member.status');
     await handleChatMember(u.my_chat_member);
+  } else if (message && !botEdit) {
+    setHandler('message.unrecognised');
+    await handleUnrecognisedMessage(chatId, binding, chat.type);
   } else {
     setHandler('message.other');
   }
@@ -2293,7 +2334,7 @@ export default async function handler(req, res) {
     if (typeof u === 'string') { try { u = JSON.parse(u); } catch { u = null; } }
     if (!u || typeof u !== 'object') return res.status(200).json({ ok: true });
 
-    const msg = u.message || (u.callback_query && u.callback_query.message);
+    const msg = u.message || u.edited_message || (u.callback_query && u.callback_query.message);
     // my_chat_member carries the chat at the top level, not inside a message.
     const chat = (msg && msg.chat) || (u.my_chat_member && u.my_chat_member.chat);
     if (!chat || chat.type !== 'private') return res.status(200).json({ ok: true });
