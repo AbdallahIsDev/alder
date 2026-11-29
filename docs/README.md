@@ -16,6 +16,9 @@ One line per document. The code is the source of truth; these explain how to wor
 | [`MULTI_TENANT_DESIGN.md`](MULTI_TENANT_DESIGN.md) | The target architecture for serving many clients from one deployment, with §9 recording what is built, what is partial and what is missing. |
 | [`proposals/`](proposals/multi-client-architecture.md) | Design records that are not code: the multi-client decision (A, with B as an escape hatch), the notification outbox, the uptime check, the sharp upgrade. |
 | [`PROPOSALS.md`](PROPOSALS.md) | Designs that are **not** implemented — quiet hours, a per-client summary schedule — each with what it touches and whether it needs a schema change. |
+| [`ASSETS.md`](ASSETS.md) | Every image, font, icon and video the site ships: the pipeline that produces them, the target sizes, the naming rules and the alt-text rule. |
 | [`../SESSION_HANDOFF.md`](../SESSION_HANDOFF.md) | **The** state file: decisions, invariants, what exists today, known limits, the roadmap, and the short change log. |
 | [`../AGENTS.md`](../AGENTS.md) | Rules for any agent working here — including the rule that the handoff is updated in the same task, not later. |
-| [`../README.md`](../README.md) | The site itself: what it is, how to build it, and the image/font pipeline. |
+| [`../README.md`](../README.md) | What the project is, who it is for, how it works, and how to run it. |
+| [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | How to set up, branch, test and open a pull request. |
+| [`../SECURITY.md`](../SECURITY.md) | How to report a vulnerability privately. |
