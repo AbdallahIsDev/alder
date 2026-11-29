@@ -11,7 +11,7 @@ is gone on purpose, except for a short log at the end.
 > change it in the same task, not later. `AGENTS.md` carries the same rule for any
 > agent working in this repo. Never write a secret value in this file; names only.
 
-**Last updated:** 2026-11-28.
+**Last updated:** 2026-11-29.
 
 ---
 
@@ -19,7 +19,7 @@ is gone on purpose, except for a short log at the end.
 
 | Role | Who | Does |
 |---|---|---|
-| **Owner** | The human (Cairo, GMT+2; Windows) | Decides, tests on real phones, creates accounts and secrets, relays prompts and reports |
+| **Owner** | The human owner | Decides, tests on real phones, creates accounts and secrets, relays prompts and reports |
 | **Orchestrator** | A cloud assistant | Never touches the repo. Writes prompts, reviews reports and diffs, keeps the queue |
 | **Agent** | Local or cloud, works in the repo | Reads and changes code, runs tests, commits, pushes branches, opens PRs, writes reports |
 
@@ -299,11 +299,11 @@ review, sends daily operational summaries, and enforces a monthly subscription.
 | Item | Value |
 |---|---|
 | Repo | `https://github.com/AbdallahIsDev/alder` (public; owner `AbdallahIsDev`; default branch `main`) |
-| Local path | `C:\Users\11\projects\Roofing-2` |
+| Local path | the owner's own checkout (path not published) |
 | Live site | `https://alder-roofing.vercel.app` (deploys from `main`) |
 | Bot | `@getleadalerts_bot` |
 | Hosting | Vercel **Hobby** — each cron job runs at most daily, and commercial use needs a paid plan |
-| DB | Supabase Postgres, `us-east-1` (~192 ms median from Cairo) |
+| DB | Supabase Postgres, `us-east-1` (~192 ms median from the owner's network) |
 | Email | Resend |
 | Local dev | `npx vercel@48.12.1 dev` on port 3000 (pinned) |
 
@@ -315,6 +315,17 @@ checkout points at `https://github.com/AbdallahIsDev/alder.git` and matches.
 utility, Python, its own history and its own pulls). It is not a rename of this
 one and no redirect links it here. An application form that names `Lausu` names
 the wrong repository: this one is `AbdallahIsDev/alder`.
+
+**Public repository hygiene (2026-11-29).** The repository is public, so it was
+scanned before publication. The working tree and the **whole history** (487
+commits, 1501 blobs) hold no secret: no Telegram token, no Resend key, no
+Supabase or other JWT, no private key and no `.env` with a value. `.env.example`
+and `.env.test.example` carry names only, and the only JWT-shaped strings
+anywhere are two fake keys inside a test fixture. Personal identifiers are
+neutralised in the tracked docs; what stays is the support address in
+`lib/lifecycle-config.js` (one line, the only place it may be written, per
+gate BL1d), the bot's public username and the GitHub owner handle, which the
+repository URL already publishes.
 
 Commands: `npm run serve` (dependency-free static server for the repo root on
 127.0.0.1:8791, `npm run serve -- 3000` for another port), `npm run build` (bake

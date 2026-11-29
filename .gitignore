@@ -23,6 +23,16 @@ client.json
 !.env.example
 # the test-project template is names-only too, and must ship
 !.env.test.example
+# Key material and certificates that belong to a machine or an account, never
+# to the repository.
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
 
 # --- OS / editor ------------------------------------------------------------
 .DS_Store
@@ -34,10 +44,21 @@ desktop.ini
 *.log
 npm-debug.log*
 
+# --- test and coverage output ----------------------------------------------
+coverage/
+*.lcov
+.nyc_output/
+
 # --- DEBUG (temporary) ------------------------------------------------------
 # Any _debug/ folder and any experiment folder, wherever they sit. Never published, never committed.
 _debug/
 *experiments*/
+# Scratch files that are not logs: temporary HTML, JSON and text notes.
+scratch/
+*.tmp
+*.bak
+*.orig
+*.rej
 
 # --- alternative payment providers (research only) --------------------------
 # Creem and Polar were evaluated and rejected in favour of Whop. Their pages are
