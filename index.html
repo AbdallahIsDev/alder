@@ -4,9 +4,9 @@
 <head data-page-node-id="qA66i1soIRBJHtNRlA6SzR">
   <meta charset="utf-8" data-page-node-id="W2m4P2JcBHb8fUCfnpcshs">
   <meta name="viewport" content="width=device-width, initial-scale=1" data-page-node-id="wfAreaTX00JEc5rBkrOu4O">
-  <!-- CONCEPT SITE. Search engines are held off in TWO places: this tag and the X-Robots-Tag header in
-       vercel.json. Delete both when the real domain goes live. Link previews still render with noindex. -->
-  <meta name="robots" content="noindex,nofollow">
+  <!-- Indexability is per client: clients/<slug>.json sets "indexable". The build bakes
+       this tag, robots.txt and the sitemap from that one value. Link previews render either way. -->
+  <meta name="robots" content="{{robotsContent}}">
   <!-- The phone bar sits over the hero media, which is dark, so it takes the page ink (--ink) and not the
        white body below it. One colour only: the page has no dark scheme. -->
   <meta name="theme-color" content="#1c1f24">

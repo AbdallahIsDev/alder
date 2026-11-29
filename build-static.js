@@ -129,6 +129,9 @@ if (clientFile.vercelProdHost) biz.prodVercelHost = String(clientFile.vercelProd
 const legalCfg = clientFile.legal && typeof clientFile.legal === 'object' ? clientFile.legal : {};
 biz.privacyUrl = String(legalCfg.privacy || '').trim();
 biz.termsUrl = String(legalCfg.terms || '').trim();
+/* One switch, default off: the demo is never indexed by accident. */
+const indexable = clientFile.indexable === true;
+biz.robotsContent = indexable ? 'index,follow' : 'noindex,nofollow';
 if (opt.config) {
   if (!fs.existsSync(opt.config)) fail('Config file not found: ' + opt.config);
   let over; try { over = JSON.parse(fs.readFileSync(opt.config, 'utf8')); } catch (e) { fail('Config is not valid JSON: ' + e.message); }
@@ -324,8 +327,9 @@ if (fs.existsSync(assets) && path.resolve(outDir) !== path.dirname(path.resolve(
   // it cpSync recreates the link and Windows refuses (EPERM).
   fs.cpSync(assets, path.join(outDir, 'assets'), { recursive: true, dereference: true }); copied = ' (assets/ copied)';
 }
-/* robots.txt and sitemap.xml are generated from the client's own address, in the
-   same CRLF form the static files used. Nothing here is shared between clients. */
+/* robots.txt and sitemap.xml are generated from the client's own address and its
+   "indexable" switch, in the same CRLF form the static files used. A client kept
+   off the index disallows everything and has no sitemap at all. */
 {
   const domain = String(clientFile.domain || '').replace(/\/+$/, '');
   if (!/^https:\/\/[a-z0-9.-]+$/i.test(domain)) {
@@ -335,7 +339,9 @@ if (fs.existsSync(assets) && path.resolve(outDir) !== path.dirname(path.resolve(
   if (!/^\d{4}-\d{2}-\d{2}$/.test(lastmod)) {
     fail('clients/' + opt.client + '.json lastmod must be YYYY-MM-DD.');
   }
-  const robots = 'User-agent: *\r\nAllow: /\r\n\r\nSitemap: ' + domain + '/sitemap.xml\r\n';
+  const robots = indexable
+    ? 'User-agent: *\r\nAllow: /\r\n\r\nSitemap: ' + domain + '/sitemap.xml\r\n'
+    : 'User-agent: *\r\nDisallow: /\r\n';
   const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\r\n'
     + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\r\n'
     + '  <url>\r\n'
@@ -346,7 +352,9 @@ if (fs.existsSync(assets) && path.resolve(outDir) !== path.dirname(path.resolve(
     + '  </url>\r\n'
     + '</urlset>\r\n';
   fs.writeFileSync(path.join(outDir, 'robots.txt'), robots);
-  fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemap);
+  const mapPath = path.join(outDir, 'sitemap.xml');
+  if (indexable) fs.writeFileSync(mapPath, sitemap);
+  else fs.rmSync(mapPath, { force: true }); /* a previous build into this dir may have left one */
 }
 
 /* ---- 10. the web app manifest, generated from BIZ ----

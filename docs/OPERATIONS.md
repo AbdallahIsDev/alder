@@ -52,6 +52,14 @@ Both URLs are optional individually. An empty one removes its footer link
 completely, so a demo with no published policy shows no broken link. The labels
 stay the shared `footer7` / `footer8` copy keys.
 
+**Indexability.** One top-level boolean, `"indexable"`, defaults to false. The
+build writes `content="noindex,nofollow"`, a `robots.txt` that disallows
+everything and **no sitemap** when it is false; with `true` it writes
+`index,follow`, `Allow: /` plus a sitemap line, and a `sitemap.xml` from `domain`
+and `lastmod`. A build into an existing output directory also removes a stale
+sitemap. There is no longer a global `X-Robots-Tag` in `vercel.json`; set
+`indexable: true` for a client before its real domain goes live (Gate IX).
+
 The `copy` object holds the visible text, keyed by section and number (`services1`,
 `faq3`, `reviews2`). Order follows the page. A block that contains a tag — the hero
 heading has a line break, the services heading has a highlighted span — is split

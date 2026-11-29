@@ -116,6 +116,8 @@
   },
   "domain": "https://northline.example",
   "vercelProdHost": "northline.vercel.app",
+  "indexable": true,
+  "demo": true,
   "legal": { "privacy": "https://northline.example/privacy", "terms": "https://northline.example/terms" },
   "lastmod": "2026-01-01",
   "sender": "alerts@northline.example"

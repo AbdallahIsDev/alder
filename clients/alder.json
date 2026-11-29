@@ -124,6 +124,8 @@
   },
   "domain": "https://alder-roofing.vercel.app",
   "vercelProdHost": "alder-roofing.vercel.app",
+  "indexable": false,
+  "demo": true,
   "legal": { "privacy": "", "terms": "" },
   "lastmod": "2026-10-03"
 }

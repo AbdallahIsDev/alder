@@ -335,6 +335,7 @@ node tests/billing.test.mjs
 | `test-env-check` | The environment readiness report |
 | `client-config` | The client file: the keys, the build, the baseline hashes |
 | `client-links` | The optional social and legal footer links, and a clean title |
+| `indexability` | Per-client robots meta, robots.txt and sitemap; no global noindex header |
 | `command-menu` | The Telegram command menus, per business state |
 | `css`, `design-tokens` | The stylesheet and the token file |
 | `tenant`, `replay-policy`, `network-guard`, `outbound` | The tenant rules, the replay rule, the outbound guard |

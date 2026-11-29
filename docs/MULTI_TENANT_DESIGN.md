@@ -28,8 +28,8 @@ builder.
 | 7 | `og:*` tags (type, site_name, title, description, url, image, dimensions, alt) | `index.html:23-34` | `content.seo` + `sites.site_url` + asset ref | content + DB |
 | 8 | `twitter:*` tags | `index.html:35-40` | `content.seo.twitter` | content |
 | 9 | og image file | `BIZ.ogImage` → `assets/images/og-image.jpg` | `site_assets` row, kind `og` | object storage |
-| 10 | `<meta name="robots" content="noindex,nofollow">` | `index.html:9` | `sites.noindex` flag | DB |
-| 11 | `X-Robots-Tag: noindex, nofollow` on every response | `vercel.json:86` | per-host header from `sites.noindex` | server |
+| 10 | robots meta, built from the client's `indexable` (default false) | `index.html:9`, `build-static.js` | `sites.noindex` flag | DB |
+| 11 | No global `X-Robots-Tag` any more (removed 2026-11-30); review responses still set their own | `vercel.json` headers | per-host header from `sites.noindex` | server |
 | 12 | `robots.txt` (built from the selected client's `domain`) | `build-static.js:318` | generated per request host for a shared deployment | server |
 | 13 | `sitemap.xml` (built from the selected client's `domain` and `lastmod`) | `build-static.js:314-321` | generated per request host from tenant data | server |
 | 14 | Hero headline and sub-copy | `index.html:2059` | `content.hero` | content |
@@ -388,10 +388,13 @@ the table shows nothing rather than the wrong client.
 
 ### noindex until go-live
 
-`sites.noindex` drives both the `<meta name="robots">` tag and the
-`X-Robots-Tag` header. The current global header (`vercel.json:86`) must be removed
-when the first second client exists, or every client is noindexed forever. Until
-then it is the belt to the per-site braces.
+Today `clients/<slug>.json` has one `indexable` switch (default false). The build
+bakes the robots meta, a Disallow-all `robots.txt` and no sitemap when it is
+false; when true it writes `index,follow`, `Allow: /` plus a sitemap line and a
+real sitemap. The global `X-Robots-Tag` header was removed from `vercel.json` on
+2026-11-30, so a live client is no longer deindexed by the demo's settings.
+In the host-rendered design below, `sites.noindex` will drive those three outputs
+per request instead of per build.
 
 ---
 
@@ -409,7 +412,7 @@ this repo, not a promise.
 | 5 | `new-client` / `publish-client` + validation | one test per refusal path | 1.5 days | before the first client |
 | 6 | Host-based renderer behind a flag, one host, one site | two hosts, two contents, same HTML shell; cache headers asserted | 3 days | before client #2 |
 | 7 | Per-site email logo and brand tokens at send time | email renders the right logo for two sites in one process | 1 day | before client #2 |
-| 8 | Remove the global `X-Robots-Tag`, per-site noindex only | header test per host | 0.5 day | before client #2 |
+| 8 | Remove the global `X-Robots-Tag`, per-site noindex only — **global header removed 2026-11-30; per-build `indexable` done (Gate IX); per-request header still open** | header test per host | 0.5 day remaining | before client #2 |
 
 **Before the first real client:** 1, 2, 3, 4, 5. That is a single-client system
 with the content in the database and the assets out of the deployment — it already
@@ -468,7 +471,7 @@ in §2–§7 has been applied.
 | 5 | `new-client` / `publish-client` | **Not started** | Neither script exists in `package.json`. Creating a client is still copy a JSON file, insert a row, attach a domain, mint a code. |
 | 6 | Host-based renderer | **Done for the API, not for the page** | `resolveTenant()` selects the business from the request `Host` for `/api/lead` and `/api/review`, fails closed, and is covered by two-tenant tests. The HTML is still baked per build: `lib/client.js` picks a client by the `CLIENT` env var, not by `Host`. |
 | 7 | Per-site brand and email logo at send time | **Not started** | `lib/brand.generated.json` is one brand for the whole deployment; `lib/mail.js:119` attaches its logo. `lib/client.js:38` resolves a sender from the client file, but by env var, not by host. |
-| 8 | Per-site `noindex` instead of the global header | **Not started** | `vercel.json:95` sends `X-Robots-Tag: noindex, nofollow` on every response. The moment a second client exists, that header must go or both clients are deindexed. |
+| 8 | Per-site `noindex` instead of the global header | **Global header done; per-request still not started** | The global `X-Robots-Tag` was removed from `vercel.json` on 2026-11-30 (Gate IX). `clients/<slug>.json` now has `indexable` (default false) driving the meta, robots.txt and sitemap per build. A per-request header from `sites.noindex` is still open, and so is a host-rendered page. |
 
 ### What is already better than this document assumed
 
