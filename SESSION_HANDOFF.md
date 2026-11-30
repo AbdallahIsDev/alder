@@ -342,7 +342,9 @@ Commands: `npm run serve` (dependency-free static server for the repo root on
 127.0.0.1:8791, `npm run serve -- 3000` for another port), `npm run build` (bake
 a client config into `dist/`), `images`, `icons`, `og`, `db:apply`,
 `bind -- <slug>`, `tg:commands` / `tg:commands:info`, `purge:expired`,
-`delete:lead`, `offboard`, `test:env-check`, `test:port-guard`.
+`delete:lead`, `offboard`, `test:env-check`, `test:port-guard`,
+`client:check -- <slug>` (demo values and missing live settings; also run by
+the build for non-demo clients).
 Tests: `node tests/run.mjs [suites...]`.
 
 Key files: `api/{lead,tg,review,health,selfcheck,digest,billing}.js`;
@@ -478,8 +480,16 @@ refund = Terminate, chargeback = suspend).
 `GET /api/selfcheck` (per-business, daily 09:00 UTC), `GET /api/digest` (daily
 13:00 UTC, off unless `DIGEST_ENABLED=1`).
 
-**Multi-client** — `businesses.site_host` + `resolveTenant`; `clients/<slug>.json`
-drives the build; one deployment serves every client.
+**Multi-client** — `businesses.site_host` + `resolveTenant` for the API;
+`clients/<slug>.json` drives one build. **One deployment serves one built
+client today** — the HTML is baked at build time and `lib/client.js` reads
+`CLIENT`, not `Host`. One Vercel project per client until the host-rendered
+page (roadmap step 6) ships. Proof and the operator steps are in
+`docs/FIRST_CLIENT_PLAYBOOK.md`; the 2026-11-30 TEST dry run built two clients
+with separate names and posted two Host-routed leads with no cross-visibility.
+Footer social and legal links are config-driven; `indexable` (default false)
+drives the robots meta, robots.txt and sitemap; the global `X-Robots-Tag` was
+removed. Gates CL, IX and LC pin these.
 
 **Public site state** — `GET /api/site-state` is the one public answer about the
 host the page is on: `{ok, state}` with `state` one of `served`, `suspended`,
@@ -559,17 +569,18 @@ the modal's thank-you steps.
 
 ## 8. Pre-launch checklist
 
-1. Remove `MAIL_REDIRECT_TO` from production, then confirm `/api/health` reports
-   `mail_redirect_active: false`.
-2. Verify the Resend sending domain and set `MAIL_FROM` to an address on it.
-3. Match the Resend plan to `AUTOREPLY_DAILY_CAP`.
-4. Move to a commercially permitted host before taking payment.
-5. Set real `owner_email` values; `example.com` placeholders are still in place.
-6. Lawyer review of the retention window, the deletion promise, and the
-   privacy/terms text in `docs/legal-drafts/`.
-7. Apply migration `0007` to production and re-run `npm run tg:commands` after
-   deploy (`/status` is new in the owner menu).
-8. One full rehearsal of the billing lifecycle on a real business, end to end.
+`docs/PRE_LAUNCH_CHECKLIST.md` is the single list, reclassified on 2026-11-30
+into **before recording/sending the demo**, **before the first paying client**
+and **after about 5 clients**, using `_debug/readiness-report.md`. The owner
+checks still open: Vercel **Pro** (Hobby is non-commercial); **Supabase Pro**
+(free projects pause after ~7 days of low activity and a paused project loses
+form submissions); verified Resend domain + `MAIL_FROM` and no
+`MAIL_REDIRECT_TO` in production; real `owner_email` values; lawyer review of
+the drafts, including the fake reviews/stats on client sites; `tg:commands`
+after deploy; migrations already applied; one full billing rehearsal on TEST
+with a phone. New client work: `indexable: true` before go-live, legal URLs in
+the config, `npm run client:check -- <slug>` clean. Gates CL, IX and LC are
+green; the operator order is `docs/FIRST_CLIENT_PLAYBOOK.md`.
 
 ---
 
@@ -637,6 +648,7 @@ the modal's thank-you steps.
 | 2026-11-29 | Open-source prep round, items 1-4: repository identity recorded (the application form names `AbdallahIsDev/Lausu`, which is a different repository); secret scan of the working tree and the whole history found nothing to rotate; the personal identifiers that were in the tracked docs are neutralised and the generated message preview masks the support address; MIT license and package metadata added; README rewritten for a first-time visitor (problem first, then the solution) and the placeholder, image-prompt and SVG-versions sections moved or deleted — the parts worth keeping are in `docs/ASSETS.md`. `.env.example` now lists every deployment name. |
 | 2026-11-29 | Open-source prep round, item 5: `CONTRIBUTING.md` (setup, branch and pull request rules, the tests that must pass, the code style as it is in the repository, the schema-change rule, the documentation rule and the no-secrets rule) and `SECURITY.md` (report privately through GitHub private vulnerability reporting, what to include, what to expect, the supported versions and the parts that carry the most risk). Neither carries an email address or a phone number. |
 | 2026-11-29 | Open-source prep round, item 7 (the gates): `npm run build` exit 0, no `{{token}}` left in `dist/index.html`; the 29 database-free suites green; every command the README writes was run — `npm ci`, `npm run serve` (and `-- 3000`), `npm run build` (and `-- --client example`), `npm run tokens`, `npm run messages:preview`, `npm run test:env-check`, `npm run db:apply`, `npm run bind -- alder-demo`, `npm run tg:commands`, `node tests/run.mjs` and `node tests/billing.test.mjs`. The four that need a database or a token refuse with one clear line; `npm run tokens` and `npm run messages:preview` leave the tree clean, so both generators are idempotent. |
+| 2026-11-30 | `first-client-prep` (items 1-6): footer social/legal links became config-driven (no `href="#"`); per-client `indexable` replaced the global noindex header; the demo's invented values were marked in `clients/alder.json` and the trust badges moved into config; `npm run client:check -- <slug>` refuses demo values and missing live settings in a real client and runs inside the build; `docs/FIRST_CLIENT_PLAYBOOK.md` records the operator order and proves one Vercel project serves one built client today; `docs/PRE_LAUNCH_CHECKLIST.md` reclassified into demo / paying client / ~5 clients. New gates CL, IX, LC. C1 baselines moved deliberately with the cause named; C17's before/after meaning recorded. TEST dry run cleaned back to baseline. |
 
 ---
 
@@ -718,9 +730,8 @@ Open after the 2026-11-17 modal round:
     pass. The only code changed in this round is the preview generator's
     address masking (`scripts/messages-preview.mjs`), which no test reads and
     which changes no runtime behaviour.
-    The GitHub topics and private vulnerability reporting are still **off**:
-    the token here carries `metadata=read` only, so the owner must set both in
-    the web interface (exact clicks in the task report).
+    GitHub topics and private vulnerability reporting were set with the token
+    later on 2026-11-29; no owner action remains for those settings.
     The Egyptian test-fixture phone numbers are still in
     `tests/lead-api.test.mjs`, `tests/notify.test.mjs` and
     `scripts/preview.mjs`. They are fixtures, not production data, and
@@ -730,3 +741,9 @@ Open after the 2026-11-17 modal round:
     The support address `https://t.me/AbdallahIsDev` is still the one line in
     `lib/lifecycle-config.js` — it is the product's support address and gate
     BL1d requires it to live nowhere else.
+ 14. `first-client-prep` (2026-11-30): the live Vercel/Supabase/Resend plans and
+    dashboards were not touched; the one-project-per-client answer was proved
+    from the build and a TEST-host dry run, not from a Vercel dashboard. The
+    horse emoji seen in a browser-tool screenshot is the tool's marker — the
+    production HTML title has none. Real-phone rendering and the manual
+    rehearsal remain owner checks.
