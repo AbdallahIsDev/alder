@@ -54,7 +54,7 @@ try {
   clean.biz.area = 'Iowa'; clean.biz.base = 'Iowa';
   clean.biz.address = '1 Main Street, Des Moines, IA';
   clean.biz.keywords = ['roof replacement Iowa'];
-  clean.copy.about2 = 'We work across {{area}}.';
+  clean.copy.aboutSignature = 'We work across {{area}}.';
   clean.demo = false;
   clean.demoValues = [];
   clean.indexable = true;

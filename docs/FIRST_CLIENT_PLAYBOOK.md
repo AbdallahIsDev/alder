@@ -56,7 +56,7 @@ Copy `clients/alder.json` (or `clients/example.json`) to
 Replace **every** value, not just the name: `biz.url`, `seoTitle`, `desc`,
 `area`, `base`, `address`, `hours`, `keywords`, `ogImage`, `rating`, `reviews`,
 `roofs`, `warranty`, `trust1`/`trust2`, the four social URLs, `phone`, `email`,
-`founder`, the `copy` blocks (especially `about2`), `domain`, `vercelProdHost`,
+`founder`, the `copy` blocks (especially `aboutSignature`), `domain`, `vercelProdHost`,
 `lastmod`, optional `sender`, and `legal.privacy` / `legal.terms`. Set
 `"demo": false`, `"indexable": true`, `"demoValues": []` and `ownerEmail`.
 `biz.url` must equal `domain` (ignoring the trailing slash) or the canonical and
