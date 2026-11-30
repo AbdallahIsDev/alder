@@ -48,6 +48,12 @@ try {
   clean.biz.warranty = '15';
   clean.biz.trust1 = 'Family owned';
   clean.biz.trust2 = 'Free estimates';
+  clean.biz.url = 'https://cleanroofing.com/';
+  clean.biz.seoTitle = 'Clean Roofing | Roof replacement in Iowa';
+  clean.biz.desc = 'Roof replacement across {{area}} by our own crew.';
+  clean.biz.area = 'Iowa'; clean.biz.base = 'Iowa';
+  clean.biz.address = '1 Main Street, Des Moines, IA';
+  clean.biz.keywords = ['roof replacement Iowa'];
   clean.copy.about2 = 'We work across {{area}}.';
   clean.demo = false;
   clean.demoValues = [];
@@ -67,6 +73,7 @@ try {
   dirty.biz.slug = dirtySlug;
   dirty.demo = false;
   dirty.demoValues = [];
+  dirty.domain = 'https://dirtyroofing.com'; /* the canonical below still points at the demo */
   delete dirty.legal;
   delete dirty.ownerEmail;
   delete dirty.indexable;
@@ -74,7 +81,7 @@ try {
   const bad = checkClient(dirtySlug, ROOT);
   const text = bad.errors.join(' | ');
   const wanted = ['555', 'email', 'founder', 'rating', 'reviews', 'roofs', 'warranty',
-    'privacy', 'terms', 'owner_email', 'indexable', 'domain'];
+    'privacy', 'terms', 'owner_email', 'indexable', 'domain', 'biz.url', 'demo host'];
   line(!bad.ok && wanted.every(k => text.includes(k)), 'LC2', 'the dirty client lists every problem',
     'errors=' + bad.errors.length + ' missing=' + wanted.filter(k => !text.includes(k)).join(','));
   line(bad.errors.every(s => s.trim().length > 8), 'LC2', 'each problem is a readable sentence',
