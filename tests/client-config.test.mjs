@@ -81,7 +81,9 @@ const OUT = path.join(ROOT, '_debug', 'client-build');
    client's themeColor, manifestLang and manifestCategories instead of a fixed
    file. Robots and sitemap are unchanged. Independently reproduced with
    `npm run build` (--client alder) on this branch. */
-const BASELINE = '6aa5ba77388e0000451d968601828859eecd56a1a1b92f92d3ddbea31c78f550';
+// 2026-11-30 second move: the runtime window.BIZ copy moved from before </body>
+// into <head>, because inline body scripts read BIZ while parsing. Hash only.
+const BASELINE = '63fd70f4e2fea70dca2e1df276406c3614f83b6d0cdd69eb96687fa114c779dd';
 const BASELINE_MANIFEST = '5c71e53e4c518db5f535ca7c2db7213b3f3f039139349ee538daa8850d041bee';
 const BASELINE_ROBOTS = 'a8f31103361fca68bef71fc69cff844b7c23bd3d64d2b872d74690cbda656bfc';
 const BASELINE_SITEMAP = 'missing';

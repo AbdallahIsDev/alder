@@ -217,7 +217,14 @@ for (let pass = 0; pass < 3; pass++) {
 html = html.replace(blockRe, () => '');
 let keptBiz = false;
 if (/\bBIZ\b/.test(html.replace(/<style\b[\s\S]*?<\/style>/gi, '').replace(/<!--[\s\S]*?-->/g, ''))) { /* some other script reads BIZ: keep the final values for it */
-  html = html.replace(/<\/body>/i, () => '<script>window.BIZ=' + JSON.stringify(biz).replace(/</g, '\\u003c') + ';</script>\n</body>'); keptBiz = true;
+  /* The page's inline scripts run while the body parses, so the runtime config
+     must exist BEFORE the first of them. Appending it before </body> made every
+     bare `BIZ` reference a ReferenceError in the built page. */
+  const runtime = '<script>window.BIZ=' + JSON.stringify(biz).replace(/</g, '\\u003c') + ';</script>\n';
+  const head = /<head\b[^>]*>/i;
+  if (!head.test(html)) fail('The template has no <head> to carry the runtime BIZ values.');
+  html = html.replace(head, (open) => open + '\n' + runtime);
+  keptBiz = true;
   warnings.push('A script outside the config still reads BIZ, so a copy of the values was kept in the page.');
 }
 

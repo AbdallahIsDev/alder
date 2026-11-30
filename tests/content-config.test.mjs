@@ -331,6 +331,20 @@ try {
     }
   }
 
+  /* CC16: the runtime config must be defined BEFORE the page scripts that read
+     it. A copy appended before </body> looked harmless in source but raised
+     ReferenceError: BIZ is not defined in every built page. */
+  {
+    const built = fs.readFileSync(path.join(OUT, 'alder', 'index.html'), 'utf8');
+    const at = built.indexOf('<script>window.BIZ=');
+    const headEnd = built.indexOf('</head>');
+    const uses = built.indexOf('BIZ.', Math.max(0, at));
+    const count = (built.match(/window\.BIZ=/g) || []).length;
+    line(at > -1 && at < headEnd && uses > at && count === 1, 'CC16',
+      'built page defines window.BIZ before any script reads it',
+      `at=${at} headEnd=${headEnd} uses=${uses} count=${count}`);
+  }
+
 } catch (e) {
   line(false, 'CC0', 'content-config harness ran', (e && e.message ? e.message : String(e)).slice(0, 120));
 } finally {
