@@ -96,7 +96,7 @@ try {
   {
     const heads = serviceHeadings(html);
     const opts = modalOptions(html);
-    const tokens = heads.every((h) => /^\{\{services\d+\}\}$/.test(h)) && heads.length === 4 && new Set(heads).size === 4;
+    const tokens = heads.every((h) => /^\{\{service\d+Title\}\}$/.test(h)) && heads.length === 4 && new Set(heads).size === 4;
     const sameSource = same(opts.map((o) => o.title), heads);
     const hints = opts.every((o) => /^\{\{\w+\}\}$/.test(o.hint)) && new Set(opts.map((o) => o.hint)).size === 4;
     const values = same(opts.map((o) => o.value), VALUES) && same(SERVICES, VALUES);

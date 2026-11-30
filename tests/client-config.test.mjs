@@ -41,7 +41,7 @@ const OUT = path.join(ROOT, '_debug', 'client-build');
    clients/alder.json): the form has a panel for a held request and for an
    unavailable business; its four service options and the no-JS form print
    the services section's own keys (the 4th is "Free roof inspection", with
-   the new copy key footer12); the dimmed area no longer closes the form.
+   the new copy key service4Hint); the dimmed area no longer closes the form.
    The manifest, robots and sitemap hashes are unchanged.
 
    The modal round moves it 27a08c72… -> 193536b8… (index.html and
