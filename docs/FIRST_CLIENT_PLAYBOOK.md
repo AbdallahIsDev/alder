@@ -62,6 +62,39 @@ Replace **every** value, not just the name: `biz.url`, `seoTitle`, `desc`,
 `biz.url` must equal `domain` (ignoring the trailing slash) or the canonical and
 OG links point at another client.
 
+Fill the renamed and newer groups too:
+
+- `biz.brandAccent` (the suffix after the wordmark), `biz.schemaType`,
+  `biz.serviceCatalogName`, `biz.category`, `biz.locale`, `biz.themeColor`,
+  `biz.logoRoofPath`, `biz.logoHousePath`, `biz.manifestLang`,
+  `biz.manifestCategories`, `biz.storageKeyPrefix`. `aboutSignature` should read
+  `{{founder}} {{brand}}` so the founder slot has one source of truth.
+- `copy.*` uses section prefixes (`about`, `ba`, `cta`, `faq`, `footer`, `form`,
+  `hero`, `how`, `nav`, `preloader`, `projects`, `reviews`, `services`,
+  `stat1..4`). The old numbered names (`misc1..5`, `hero1..5`, `services3/5/7/9`,
+  `footer9..12`, `reviews1..5`, `faq1..9`) are gone. `btnEstimateIcon`,
+  `btnInspectionIcon` and `btnProjectsIcon` take `left`, `right` or `none`.
+  Each stat has `statNPrefix`, `statNValue`, `statNSuffix`, `statNDec`,
+  `statNLabel`. See `lib/client-schema.js` for the full key list.
+- `mail.*`: all fourteen labels (`serviceReplacement`, `serviceStorm`,
+  `serviceRepair`, `serviceInspection`, `homeHouse`, `homeMulti`,
+  `homeCommercial`, `homeOther`, `timingAsap`, `timingMonth`, `timingQuarter`,
+  `timingPlanning`, `ageLabel`, `emailSubject`) must be non-empty. They drive
+  the email rows and the customer's prefilled mailto subject.
+- `lists.footerAbout` and `lists.footerServices` are arrays of `{ label, href }`;
+  `href` may only be `#about`, `#how-we-work`, `#projects`, `#reviews`, `#faq`
+  or `#services`. `lists.offers` is an array of service names for the JSON-LD
+  catalog. A client may have more or fewer items than the demo.
+- `social` is optional: an array of `{ platform, url, label }` with platform
+  `facebook`, `instagram` or `google`. It changes the icon count and the
+  structured-data `sameAs`. Leave it out to keep the legacy `biz.facebook`,
+  `biz.instagram`, `biz.google` slots. `biz.youtube` feeds `sameAs` only.
+- `assets` is optional: an object mapping an old `assets/...` path to the
+  client's own `assets/...` path. It rewrites the markup and the inline video
+  TIERS, so a renamed hero clip still plays.
+- Ask a lawyer to approve `copy.formConsentLine` and `copy.footerCopyright`
+  before launch. The © year is computed; never hardcode it.
+
 **Verify:** `npm run client:check -- <slug>` prints `ok:` and exits 0. A copied
 demo file fails here with named lines; this is the gate that caught the demo
 canonical and the 555 phone during the dry run.

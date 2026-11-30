@@ -47,6 +47,32 @@ tasks, not a safe self-service flow:
    60-day retention period is kept by hand, and the offboard script deletes
    immediately when you run it.
 
+## Client file key map
+
+`clients/<slug>.json` is build-time input only. `lib/client-schema.js` is the
+source of truth for `copy` keys: the build refuses a missing, empty, unknown or
+unused key. The renames below are complete; do not use the old numbered names.
+
+| Area | Keys | Notes |
+|---|---|---|
+| `biz.*` identity | `slug`, `name`, `brand`, `brandAccent`, `founder`, `phone`, `countryCode`, `email`, `url`, `address`, `hours`, `area`, `base` | `brandAccent` is the suffix painted after the wordmark; previously a hardcoded `.`. `founder` now feeds `copy.aboutSignature`. |
+| `biz.*` head/media | `seoTitle`, `desc`, `keywords`, `ogImage`, `twitter`, `hoursSchema`, `priceRange`, `rating`, `reviews`, `roofs`, `warranty`, `trust1`, `trust2` | `seoTitle` falls back to `name + category + base`; no roofing word is added by the build. |
+| `biz.*` structured data/theme | `schemaType`, `serviceCatalogName`, `category`, `locale`, `themeColor`, `logoRoofPath`, `logoHousePath`, `manifestLang`, `manifestCategories`, `storageKeyPrefix` | `schemaType` changes JSON-LD per vertical. `storageKeyPrefix` namespaces the modal's session/localStorage keys. |
+| `biz.*` social slots | `facebook`, `instagram`, `google`, `youtube` | Legacy shape. Empty removes the tag. `youtube` feeds `sameAs` only; there is no YouTube footer glyph. |
+| `copy.*` naming | Section prefixes: `about`, `ba`, `cta`, `faq`, `footer`, `form`, `hero`, `how`, `nav`, `preloader`, `projects`, `reviews`, `services`, `stat1..4` | `heroTitleA/B`, `servicesTitleA/B/C` and the old `misc1..5`, `hero1..5`, `faq1..9`-style names are gone. |
+| `copy.*` buttons/icons | `btnEstimate`, `btnInspection`, `btnProjects`, `btnSend`, `btnClose`, `btnBack`, `btnContinue`, `btnStartOver`, `btnEstimateIcon`, `btnInspectionIcon`, `btnProjectsIcon` | The three `btn*Icon` keys take `left`, `right` or `none`. |
+| `copy.*` stats | `stat1Prefix`, `stat1Value`, `stat1Suffix`, `stat1Dec`, `stat1Label` through `stat4*` | Four complete fields per stat; the old `hero2..5` labels are gone. |
+| `copy.*` legal wording | `formConsentLine`, `footerCopyright` | Config-driven, but any change to consent or copyright wording needs legal review. The © year stays computed in JS. |
+| `mail.*` | `serviceReplacement`, `serviceStorm`, `serviceRepair`, `serviceInspection`, `homeHouse`, `homeMulti`, `homeCommercial`, `homeOther`, `timingAsap`, `timingMonth`, `timingQuarter`, `timingPlanning`, `ageLabel`, `emailSubject` | Email/notification labels and the customer mailto subject. All must be non-empty. |
+| `assets` | optional object mapping `assets/...` paths to new `assets/...` paths | Applies to markup and the inline hero-video TIERS script. |
+| `social` | optional array of `{ platform, url, label }`; platform `facebook`, `instagram` or `google` | Changes icon count/order and JSON-LD `sameAs`. URLs must be https; labels become aria-labels. Omit the array to keep the legacy `biz.*` slots. |
+| `lists` | `footerAbout`, `footerServices`: arrays of `{ label, href }`; `offers`: array of service names | `href` is limited to `#about`, `#how-we-work`, `#projects`, `#reviews`, `#faq`, `#services` so a client cannot ship a dead anchor. |
+
+Structural values are deliberately **not** client keys: section anchors and ids,
+the 4-step flow and its dots, aria semantics, structural SVG glyphs, animation
+constants, number formatting and design tokens. The same list is in
+`_debug/hardcode-audit.md` under "CANNOT / SHOULD NOT BE CONFIGURABLE".
+
 The architecture decision and second-client gates are in
 [`docs/proposals/multi-client-architecture.md`](proposals/multi-client-architecture.md).
 Never insert a business through the anon key or from a browser.
