@@ -427,7 +427,6 @@ try {
   /* LC11: the page. */
   {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-    const esc = (t) => t.replace('\u2019', '\\u2019');
     const css = fs.readFileSync(path.join(ROOT, 'assets/css/styles.css'), 'utf8');
     // MEANING CHANGE 2026-11-28 (item 16): the held VISITOR panel thanks the
     // visitor by name, says the request is saved, and puts the call-now advice
@@ -435,7 +434,14 @@ try {
     // (HELD_PAGE) — the no-JS form's answer — is unchanged.
     const HELD_SUB = 'Your request is saved.';
     const HELD_PANE = "This business can't respond through this form right now. Please call them directly for the fastest help.";
-    const textsOk = html.includes(`'${HELD_SUB}'`) && html.includes(`text: "${HELD_PANE}"`) && html.includes(`text: '${esc(GONE_PAGE)}'`);
+    /* MEANING CHANGE 2026-11-30: the three sentences moved into client copy.
+       Before: the literals had to be in index.html. After: the config must hold
+       the same words and the page must read them through BIZ at runtime. */
+    const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'clients', 'alder.json'), 'utf8')).copy;
+    const textsOk = cfg.formHeldLead === HELD_SUB && cfg.formHeldText === HELD_PANE
+      && cfg.formUnavailableText2 === GONE_PAGE
+      && html.includes('lead: BIZ.formHeldLead') && html.includes('text: BIZ.formHeldText')
+      && html.includes('text: BIZ.formUnavailableText2');
     // Decided on the response, before the generic error panel can show.
     const branchOk = /out && out\.held === true \? 'held' : ''/.test(html)
       && /err && err\.body && err\.body\.unavailable === true\) \{ showSent\(data, false, 'unavailable'\); return; \}\s*showError\(err\)/.test(html);

@@ -286,11 +286,13 @@ try {
   // the value column wide enough for a long timing and a long email on 360 px.
   // Each mobile rule is checked on its own rather than as one exact string.
   const label124 = compact.html.includes('width="88"') && !compact.html.includes('width="124"');
-  const mobileParts = ['.outer{padding:0!important}', '.card{border-radius:0!important;border:0!important}',
+  /* MEANING CHANGE 2026-11-30: design tokens now serialise zero as "0px".
+     The assertion still requires a zero mobile card radius, not a literal "0". */
+  const mobileParts = ['.outer{padding:0!important}', /\.card\{border-radius:0(?:px)?!important;border:0!important\}/,
     '.px{padding-left:16px!important;padding-right:16px!important}',
     '.btn-cell{display:block!important;width:100%!important}',
     '.btn-gap{display:block!important;width:100%!important;height:12px!important;line-height:12px!important}'];
-  const mobileOk = compact.html.includes('@media (max-width:480px)') && mobileParts.every((s2) => compact.html.includes(s2));
+  const mobileOk = compact.html.includes('@media (max-width:480px)') && mobileParts.every((s2) => (s2 instanceof RegExp ? s2.test(compact.html) : compact.html.includes(s2)));
   line(radii === 2 && dividerOk && label124 && mobileOk, 'G12', 'one radius container, divider, label-88, mobile block',
     `radius=${radii} divider=${dividerOk} label88=${label124} mobile=${mobileOk}`);
 
