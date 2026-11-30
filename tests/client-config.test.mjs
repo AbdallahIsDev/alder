@@ -83,7 +83,7 @@ const OUT = path.join(ROOT, '_debug', 'client-build');
    `npm run build` (--client alder) on this branch. */
 // 2026-11-30 second move: the runtime window.BIZ copy moved from before </body>
 // into <head>, because inline body scripts read BIZ while parsing. Hash only.
-const BASELINE = '63fd70f4e2fea70dca2e1df276406c3614f83b6d0cdd69eb96687fa114c779dd';
+const BASELINE = '5431386c8ee4a6b029e805b2feaa2929956b49b478d03c3c30a3122db36e0848';
 const BASELINE_MANIFEST = '5c71e53e4c518db5f535ca7c2db7213b3f3f039139349ee538daa8850d041bee';
 const BASELINE_ROBOTS = 'a8f31103361fca68bef71fc69cff844b7c23bd3d64d2b872d74690cbda656bfc';
 const BASELINE_SITEMAP = 'missing';

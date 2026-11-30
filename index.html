@@ -1302,10 +1302,10 @@ var BIZ = {
     if (heroOn && S.length > 1) heroTimer = setTimeout(heroNext, D[0])
 
     /* stats counters: start when scrolled into view, real value stays in HTML for no-JS */
-    const nf = (v, d) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const nf = (v, d) => { const n = Number(d) || 0; return v.toLocaleString('en-US', { minimumFractionDigits: n, maximumFractionDigits: n }); };
     const co = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return; co.unobserve(e.target);
-      const el = e.target, to = +el.dataset.to, d = +(el.dataset.dec || 0), t0 = performance.now();
+      const el = e.target, to = +el.dataset.to, d = Number(el.dataset.dec) || 0, t0 = performance.now();
       const f = t => { const p = Math.min((t - t0) / 1600, 1); el.textContent = nf(to * (1 - Math.pow(1 - p, 3)), d); if (p < 1) requestAnimationFrame(f) };
       requestAnimationFrame(f)
     }), { threshold: .6 });

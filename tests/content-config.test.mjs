@@ -98,7 +98,9 @@ try {
     const built = fs.readFileSync(path.join(OUT, 'alder', 'index.html'), 'utf8');
     const statsSection = (/<section class="stats"[\s\S]*?<\/section>/.exec(built) || [''])[0];
     const baked = cfg.stat4Value === '100' && statsSection.includes('>' + cfg.stat4Value + '<') && statsSection.includes(cfg.stat4Suffix);
-    const decimals = /data-dec="1"/.test(statsSection) && /minimumFractionDigits: d, maximumFractionDigits: d/.test(html);
+    /* MEANING CHANGE 2026-11-30: the formatter now coerces a dev placeholder to
+       a number first; the decimal digit itself must still reach toLocaleString. */
+    const decimals = /data-dec="1"/.test(statsSection) && /minimumFractionDigits: n, maximumFractionDigits: n/.test(html);
     line(missing.length === 0 && hardcoded.length === 0 && baked && decimals, 'CC5',
       'four stats fully configured; decimals and suffixes survive the count-up',
       `missing=${missing.join(',') || 'none'} hard=${hardcoded.length} baked=${baked} decimals=${decimals}`);
@@ -343,6 +345,28 @@ try {
     line(at > -1 && at < headEnd && uses > at && count === 1, 'CC16',
       'built page defines window.BIZ before any script reads it',
       `at=${at} headEnd=${headEnd} uses=${uses} count=${count}`);
+  }
+
+  /* CC17: the dev page shows "{{key}}" placeholders even inside numeric data
+     attributes. The count-up formatter must coerce them to 0, not throw
+     RangeError: minimumFractionDigits value is out of range. */
+  {
+    const src = read('index.html');
+    const safe = /const nf = \(v, d\) => \{ const n = Number\(d\) \|\| 0;/.test(src)
+      && /d = Number\(el\.dataset\.dec\) \|\| 0/.test(src);
+    line(safe, 'CC17', 'dev placeholders cannot crash the stat counter',
+      `coerced=${safe}`);
+  }
+
+  /* CC17: the dev page shows "{{key}}" placeholders even inside numeric data
+     attributes. The count-up formatter must coerce them to 0, not throw
+     RangeError: minimumFractionDigits value is out of range. */
+  {
+    const src = read('index.html');
+    const safe = /const nf = \(v, d\) => \{ const n = Number\(d\) \|\| 0;/.test(src)
+      && /d = Number\(el\.dataset\.dec\) \|\| 0/.test(src);
+    line(safe, 'CC17', 'dev placeholders cannot crash the stat counter',
+      `coerced=${safe}`);
   }
 
 } catch (e) {

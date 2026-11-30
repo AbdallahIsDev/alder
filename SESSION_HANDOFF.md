@@ -597,6 +597,7 @@ green; the operator order is `docs/FIRST_CLIENT_PLAYBOOK.md`.
 | **Keyset paging for `/leads`** | Deferred. Offset paging with an `id` tie-breaker is enough at 5 rows a page. |
 | **Terminated-site presentation** | Partly built: `/api/site-state` plus one neutral sentence in the form (`docs/OPERATIONS.md` §3b). A whole-host holding page or a redirect to the operator's contact page is still open; the owner decides. |
 | **Telegram audit leftovers** | Named lead buttons (name/service/age instead of 1..5) and merging `/remove_lead` into the lead detail. Everything else in `docs/audits/telegram-bot-audit.md` is done or rejected on purpose. |
+| **Variable-length page content lists** | Footer links and OfferCatalog offers are arrays today. Services, how-we-work steps, before/after pairs, reviews and FAQ are still fixed at 4/3/4/5/6 because their layout classes, first-open state and slider JS are structural. Owner decision: accept the fixed counts, or fund a build-time renderer that also owns the layout classes. |
 | **Retention automation** | A purge job matching the 60-day rule. |
 | **Supabase key migration** | Swap env values before early 2027; tighten `db-wall` first. |
 
@@ -649,6 +650,7 @@ green; the operator order is `docs/FIRST_CLIENT_PLAYBOOK.md`.
 | 2026-11-29 | Open-source prep round, item 5: `CONTRIBUTING.md` (setup, branch and pull request rules, the tests that must pass, the code style as it is in the repository, the schema-change rule, the documentation rule and the no-secrets rule) and `SECURITY.md` (report privately through GitHub private vulnerability reporting, what to include, what to expect, the supported versions and the parts that carry the most risk). Neither carries an email address or a phone number. |
 | 2026-11-29 | Open-source prep round, item 7 (the gates): `npm run build` exit 0, no `{{token}}` left in `dist/index.html`; the 29 database-free suites green; every command the README writes was run — `npm ci`, `npm run serve` (and `-- 3000`), `npm run build` (and `-- --client example`), `npm run tokens`, `npm run messages:preview`, `npm run test:env-check`, `npm run db:apply`, `npm run bind -- alder-demo`, `npm run tg:commands`, `node tests/run.mjs` and `node tests/billing.test.mjs`. The four that need a database or a token refuse with one clear line; `npm run tokens` and `npm run messages:preview` leave the tree clean, so both generators are idempotent. |
 | 2026-11-30 | `first-client-prep` (items 1-6): footer social/legal links became config-driven (no `href="#"`); per-client `indexable` replaced the global noindex header; the demo's invented values were marked in `clients/alder.json` and the trust badges moved into config; `npm run client:check -- <slug>` refuses demo values and missing live settings in a real client and runs inside the build; `docs/FIRST_CLIENT_PLAYBOOK.md` records the operator order and proves one Vercel project serves one built client today; `docs/PRE_LAUNCH_CHECKLIST.md` reclassified into demo / paying client / ~5 clients. New gates CL, IX, LC. C1 baselines moved deliberately with the cause named; C17's before/after meaning recorded. TEST dry run cleaned back to baseline. |
+| 2026-11-30 | `content-config-pass`: every visible heading, eyebrow, label, alt, aria-label, option, error, status, consent and copyright line is a `copy.*` key; email labels/subject are `mail.*`; section-prefixed key names replace the numbered/offset names; four stats are full fields; brand suffix, logo geometry, schema type, locale, theme colour and manifest fields are `biz.*`. Footer links, OfferCatalog offers and social icons can be real config arrays (`lists.*`, `social[]`); `assets` maps a client's image/video paths, including the inline video TIERS. `biz.founder` feeds `aboutSignature`. Guards CC13-CC17 fail on unconfigured visible text, page-script literals, unknown/unused keys, a missing runtime BIZ and the dev-placeholder stat crash. Fixed a stray `/a>` text node, hardcoded mobile-nav labels and "Choose one", and a built-page `BIZ is not defined` error (runtime copy now sits in `<head>`). Full suite: 53 suites / 755 assertions green on TEST; C1 HTML and manifest baselines moved with the cause. |
 
 ---
 
@@ -747,3 +749,12 @@ Open after the 2026-11-17 modal round:
     horse emoji seen in a browser-tool screenshot is the tool's marker — the
     production HTML title has none. Real-phone rendering and the manual
     rehearsal remain owner checks.
+ 15. `content-config-pass` (2026-11-30): full suite ran once on TEST at the end:
+    53 suites / 755 assertions, 0 skips, 475.8 s. Screenshots are in
+    `_debug/screenshots/` at 375 and 1280 (header, hero, stats, services,
+    how-we-work, before/after, FAQ, CTA, footer, missing-image slot, modal steps
+    1-4). They were captured over `http://127.0.0.1:8791` because a `file://`
+    page cannot resolve the root-absolute CSS path. The local page shows the
+    temporary `.dbg` panel by design; production must show none. Not verified:
+    a real phone/Safari/Firefox, Vercel dashboard internals, and the production
+    smoke until the merge/deploy completes.
