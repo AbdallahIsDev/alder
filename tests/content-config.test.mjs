@@ -192,6 +192,27 @@ try {
       'head, JSON-LD, logo and manifest are client data',
       `hard=${hard.length} alder=${aOk} example=${eOk} manifest=${mfOk} logo=${logo}`);
   }
+  /* CC11: every image alternative, review card and before/after label is client copy. */
+  {
+    const cfg = JSON.parse(read('clients/alder.json')).copy;
+    const keys = ['preloaderLabel', 'preloaderNote', 'heroSlide1Alt', 'heroSlide2Alt', 'heroSlide3Alt',
+      'aboutPhotoAlt', 'service1Alt', 'service2Alt', 'service3Alt', 'service4Alt', 'baPrevLabel',
+      'baNextLabel', 'baBeforeTag', 'baAfterTag', 'ctaImageAlt', 'rvStars', 'rvStarsAria'];
+    for (let n = 1; n <= 5; n++) keys.push('rv' + n + 'Quote', 'rv' + n + 'Name', 'rv' + n + 'Meta', 'rv' + n + 'Initial', 'rv' + n + 'Color');
+    for (let n = 1; n <= 4; n++) keys.push('baPair' + n + 'BeforeAlt', 'baPair' + n + 'AfterAlt');
+    for (const n of [1, 2, 3, 5]) keys.push('rv' + n + 'Alt');
+    const missing = keys.filter((k) => !html.includes('{{' + k + '}}'));
+    const hard = ['>Initialising<', 'Roof system spec', 'They showed me photos', 'Dana R.',
+      'alt="Roof before the work', '>Before</span>', '★★★★★', 'aria-label="5 out of 5 stars"']
+      .filter((s) => html.includes(s));
+    const built = fs.readFileSync(path.join(OUT, 'alder', 'index.html'), 'utf8');
+    const baked = built.includes('alt="' + cfg.rv1Alt + '"') && built.includes(cfg.rv1Quote)
+      && built.includes('aria-label="' + cfg.rvStarsAria.replace('{{rating}}', '4.8') + '"')
+      && built.includes('alt="' + cfg.baPair4AfterAlt + '"');
+    line(missing.length === 0 && hard.length === 0 && baked, 'CC11',
+      'alts, reviews, stars and slider labels come from config',
+      `missing=${missing.join(',') || 'none'} hard=${hard.length} baked=${baked}`);
+  }
 } catch (e) {
   line(false, 'CC0', 'content-config harness ran', (e && e.message ? e.message : String(e)).slice(0, 120));
 } finally {
