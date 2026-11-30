@@ -68,6 +68,22 @@ roofs, warranty years, the two footer trust badges). The two badges are ordinary
 editing the page. Gate CL pins that the demo title and OG carry no emoji and
 that none of the marked values is left in a live client (Gate LC, below).
 
+**Lint a real client before building it:**
+
+```bash
+npm run client:check -- <slug>
+```
+
+For a non-demo client it exits 1 with one readable line per problem: a demo
+value still present, a 555 phone, a placeholder email, a missing
+`owner_email`/`ownerEmail`, a missing `legal.privacy` or `legal.terms` URL, an
+`indexable` that is not explicitly true or false, or a domain that is missing
+or still a `.vercel.app`/`.example` address. For the demo and the sample client
+(`"demo": true`) the same findings print as warnings and the command passes.
+`build-static.js` runs this check for every non-demo client, so
+`npm run build -- --client <slug>` fails before writing a half-built page.
+Gates LC and CL cover both cases.
+
 The `copy` object holds the visible text, keyed by section and number (`services1`,
 `faq3`, `reviews2`). Order follows the page. A block that contains a tag — the hero
 heading has a line break, the services heading has a highlighted span — is split

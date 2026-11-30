@@ -33,6 +33,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { checkClient } from './lib/client-check.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -81,6 +82,16 @@ try { clientFile = JSON.parse(fs.readFileSync(clientPath, 'utf8')); }
 catch (e) { fail('clients/' + opt.client + '.json is not valid JSON: ' + e.message); }
 if (!clientFile || typeof clientFile !== 'object' || !clientFile.biz || typeof clientFile.biz !== 'object') {
   fail('clients/' + opt.client + '.json needs a "biz" object.');
+}
+/* A real client may not inherit a demo placeholder or omit a live setting.
+   The demo and the sample client declare "demo": true and only get warnings. */
+if (clientFile.demo !== true) {
+  let lint;
+  try { lint = checkClient(opt.client, __dirname); }
+  catch (e) { fail('client check could not run: ' + String(e.message).slice(0, 120)); }
+  if (!lint.ok) {
+    fail('clients/' + opt.client + '.json is not ready for a real client:\n  ' + lint.errors.join('\n  '));
+  }
 }
 
 /* Every template key must be present, so no value can silently fall back to the

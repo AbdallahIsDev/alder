@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+// tests/client-check.test.mjs — Gate LC.
+// HARNESS: writes two fixture client files into clients/, reads them in-process,
+// and builds the dirty one. No network, no database.
+//
+// What it proves:
+//   LC1 a clean non-demo client passes with no errors
+//   LC2 a dirty non-demo client lists every placeholder/demo value by name
+//   LC3 the demo client only gets warnings and still passes
+//   LC4 `npm run client:check -- <slug>` is the readable operator command
+//   LC5 a build of a dirty non-demo client fails with the same list
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { checkClient } from '../lib/client-check.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+let total = 0, failed = 0;
+const line = (ok, id, what, d) => {
+  total++; if (!ok) failed++;
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${String(id).padEnd(4)}${String(what).padEnd(52)}${d ? '  ' + String(d).replace(/\s+/g, ' ').slice(0, 100) : ''}`);
+};
+const read = (slug) => JSON.parse(fs.readFileSync(path.join(ROOT, 'clients', slug + '.json'), 'utf8'));
+const write = (slug, obj) => {
+  const f = path.join(ROOT, 'clients', slug + '.json');
+  fs.writeFileSync(f, JSON.stringify(obj, null, 2) + '\n');
+  return f;
+};
+
+const temp = [];
+const cleanSlug = 'audit-check-clean';
+const dirtySlug = 'audit-check-dirty';
+try {
+  const base = read('alder');
+  const clean = JSON.parse(JSON.stringify(base));
+  clean.slug = cleanSlug;
+  clean.biz.slug = cleanSlug;
+  clean.biz.name = 'Clean Roofing';
+  clean.biz.brand = 'Clean';
+  clean.biz.phone = '(515) 222-3344';
+  clean.biz.email = 'hello@cleanroofing.com';
+  clean.biz.founder = 'A. Owner';
+  clean.biz.rating = '4.9';
+  clean.biz.reviews = '91';
+  clean.biz.roofs = '120';
+  clean.biz.warranty = '15';
+  clean.biz.trust1 = 'Family owned';
+  clean.biz.trust2 = 'Free estimates';
+  clean.copy.about2 = 'We work across {{area}}.';
+  clean.demo = false;
+  clean.demoValues = [];
+  clean.indexable = true;
+  clean.ownerEmail = 'owner@cleanroofing.com';
+  clean.domain = 'https://cleanroofing.com';
+  clean.vercelProdHost = 'clean.vercel.app';
+  clean.legal = { privacy: 'https://cleanroofing.com/privacy', terms: 'https://cleanroofing.com/terms' };
+  temp.push(write(cleanSlug, clean));
+
+  const good = checkClient(cleanSlug, ROOT);
+  line(good.ok && good.errors.length === 0, 'LC1', 'a clean non-demo client passes',
+    'errors=' + good.errors.length + ' warnings=' + good.warnings.length);
+
+  const dirty = JSON.parse(JSON.stringify(base));
+  dirty.slug = dirtySlug;
+  dirty.biz.slug = dirtySlug;
+  dirty.demo = false;
+  dirty.demoValues = [];
+  delete dirty.legal;
+  delete dirty.ownerEmail;
+  delete dirty.indexable;
+  temp.push(write(dirtySlug, dirty));
+  const bad = checkClient(dirtySlug, ROOT);
+  const text = bad.errors.join(' | ');
+  const wanted = ['555', 'email', 'founder', 'rating', 'reviews', 'roofs', 'warranty',
+    'privacy', 'terms', 'owner_email', 'indexable', 'domain'];
+  line(!bad.ok && wanted.every(k => text.includes(k)), 'LC2', 'the dirty client lists every problem',
+    'errors=' + bad.errors.length + ' missing=' + wanted.filter(k => !text.includes(k)).join(','));
+  line(bad.errors.every(s => s.trim().length > 8), 'LC2', 'each problem is a readable sentence',
+    'sample=' + (bad.errors[0] || '').slice(0, 60));
+
+  const demo = checkClient('alder', ROOT);
+  line(demo.ok && demo.errors.length === 0 && demo.warnings.length > 0, 'LC3',
+    'the demo only warns and still passes', 'warnings=' + demo.warnings.length);
+
+  const cli = spawnSync(process.execPath, ['scripts/client-check.mjs', cleanSlug], { cwd: ROOT, encoding: 'utf8' });
+  line(cli.status === 0 && /ok|clean|passed/i.test(cli.stdout + cli.stderr), 'LC4',
+    'client:check reports a clean client', 'exit=' + cli.status);
+  const cliBad = spawnSync(process.execPath, ['scripts/client-check.mjs', dirtySlug], { cwd: ROOT, encoding: 'utf8' });
+  line(cliBad.status === 1 && /555/.test(cliBad.stdout + cliBad.stderr), 'LC4',
+    'client:check fails a dirty client with named problems', 'exit=' + cliBad.status);
+
+  const built = spawnSync(process.execPath, ['build-static.js', 'index.html', '--client', dirtySlug,
+    '--out', path.join(ROOT, '_debug', 'client-check', 'index.html')], { cwd: ROOT, encoding: 'utf8' });
+  line(built.status === 1 && /555|demo value|owner_email/.test(built.stderr), 'LC5',
+    'build refuses a dirty non-demo client', 'exit=' + built.status);
+} catch (err) {
+  line(false, 'LCX', 'the gate ran to completion', String(err && err.message || err).slice(0, 140));
+} finally {
+  for (const f of temp) fs.rmSync(f, { force: true });
+}
+console.log(`\n${total - failed}/${total} passed`);
+if (failed) process.exitCode = 1;

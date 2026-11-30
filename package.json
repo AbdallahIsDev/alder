@@ -27,6 +27,7 @@
     "serve": "node scripts/serve.mjs",
     "tokens": "node scripts/sync-design-tokens.mjs",
     "build": "node build-static.js index.html --out dist/index.html",
+    "client:check": "node scripts/client-check.mjs",
     "og": "node scripts/make-og-image.mjs",
     "icons": "node scripts/make-icons.mjs",
     "images": "node scripts/optimize-images.mjs",
