@@ -102,6 +102,18 @@ try {
       'four stats fully configured; decimals and suffixes survive the count-up',
       `missing=${missing.join(',') || 'none'} hard=${hardcoded.length} baked=${baked} decimals=${decimals}`);
   }
+
+  /* CC6: the brand dot is a client value; no hardcoded dot character remains. */
+  {
+    const hard = (html.match(/<b[^>]*>\.<\/b>/g) || []).length;
+    const a = JSON.parse(read('clients/alder.json')).biz.brandAccent;
+    const e = JSON.parse(read('clients/example.json')).biz.brandAccent;
+    const built = fs.readFileSync(path.join(OUT, 'example', 'index.html'), 'utf8');
+    const ok = hard === 0 && a === '.' && e === '!' && html.includes('{{brandAccent}}')
+      && built.includes('>!</b>') && !built.includes('>.</b>');
+    line(ok, 'CC6', 'brand accent is config; example client renders its own mark',
+      `hard=${hard} alder=${JSON.stringify(a)} example=${JSON.stringify(e)} built=${built.includes('>!</b>')}`);
+  }
 } catch (e) {
   line(false, 'CC0', 'content-config harness ran', (e && e.message ? e.message : String(e)).slice(0, 120));
 } finally {

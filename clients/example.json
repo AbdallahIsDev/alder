@@ -33,7 +33,8 @@
     "facebook": "",
     "instagram": "",
     "youtube": "",
-    "google": ""
+    "google": "",
+    "brandAccent": "!"
   },
   "copy": {
     "heroBadge": "Roof replacement across {{area}}",
