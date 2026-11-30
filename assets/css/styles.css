@@ -262,36 +262,18 @@
       background: linear-gradient(to bottom, #fff calc(100% - var(--gap)), var(--ink) calc(100% - var(--gap)))
     }
 
+    /* Every image slot is one solid cream block while it is empty. No gradient and
+       never a file path: a missing image is a quiet cream rectangle, not a caption
+       naming an asset the visitor cannot see. */
     .ph {
       position: absolute;
       inset: 0;
-      background: linear-gradient(135deg, #3b424b, #1c1f24);
+      background: var(--cream);
       overflow: hidden
     }
 
     .ph.l {
-      background: linear-gradient(135deg, #d6d0c4, #a9a296)
-    }
-
-    .ph::after {
-      content: attr(data-src);
-      position: absolute;
-      left: 12px;
-      top: 12px;
-      font-size: 12px;
-      color: #fff;
-      opacity: .6;
-      background: rgb(0 0 0/.35);
-      padding: 2px 8px;
-    }
-
-    /* The path label is a placeholder marker, not a caption: it must never sit on top of a
-       real photo. The pseudo-element paints after the absolutely-positioned img, so hide it
-       whenever the box actually holds an image. The fallback script removes the <img> only when
-       every candidate in the <picture> has failed, so the label returns exactly when it is the
-       only thing left to show - not when just the AVIF is missing. */
-    .ph:has(img)::after {
-      display: none
+      background: var(--cream)
     }
 
     .ph picture {
@@ -1369,14 +1351,10 @@
       cursor: ew-resize
     }
 
-    /* Before/After never shows a placeholder: no gradient, no path label. Nothing in the frame is visible until the first
+    /* Before/After keeps the same cream block under its photos. Nothing in the frame is visible until the first
        pair has loaded and decoded (the loader script adds .ba-ready), then it fades in. */
     .ba .ph {
-      background: none
-    }
-
-    .ba .ph::after {
-      display: none
+      background: var(--cream)
     }
 
     .ba img:not([src]) {
@@ -1572,10 +1550,11 @@
     /* no photo: give the quote room so the card does not look squeezed next to the photo cards */
     .rv-media {
       position: relative;
-      flex: none
+      flex: none;
+      background: var(--cream)
     }
 
-    /* no placeholder: the box stays empty until the clip-path reveal brings the photo in */
+    /* one quiet cream block until the clip-path reveal brings the photo in */
     .rv-media img {
       position: absolute;
       inset: 0;

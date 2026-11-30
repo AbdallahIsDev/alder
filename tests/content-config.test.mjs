@@ -153,6 +153,21 @@ try {
       'footer columns, links, contact rows and badges come from config',
       `missing=${missing.join(',') || 'none'} hard=${hard.length} contact=${contact} badges=${badges}`);
   }
+
+  /* CC9: an empty image slot is one cream block; no gradient and no path label. */
+  {
+    const css = read('assets/css/styles.css');
+    const phBlock = /\.ph\s*\{([^}]*)\}/.exec(css);
+    const cream = !!phBlock && /background:\s*var\(--cream\)/.test(phBlock[1]);
+    const noGradient = !!phBlock && !/gradient/i.test(phBlock[1]);
+    const noLabel = !/content:\s*attr\(data-src\)/.test(css) && !/\.ph::after\s*\{[^}]*content:/.test(css);
+    const allSlots = ['hero-video', 'about-crew', 'service-replacement', 'ba-1-before',
+      'cta-roof', 'review-1'].every((s) => html.includes(s));
+    const rvCream = /\.rv-media\s*\{[^}]*background:\s*var\(--cream\)/.test(css);
+    line(cream && noGradient && noLabel && allSlots && rvCream, 'CC9',
+      'missing images show a cream block, never a gradient or a path',
+      `cream=${cream} noGradient=${noGradient} noLabel=${noLabel} slots=${allSlots} reviews=${rvCream}`);
+  }
 } catch (e) {
   line(false, 'CC0', 'content-config harness ran', (e && e.message ? e.message : String(e)).slice(0, 120));
 } finally {
