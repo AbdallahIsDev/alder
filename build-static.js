@@ -34,6 +34,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { checkClient } from './lib/client-check.js';
+import { copyKeys as schemaCopyKeys, nonEmptyCopy, iconPositionKeys, iconPositions } from './lib/client-schema.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -118,6 +119,21 @@ const copy = clientFile.copy && typeof clientFile.copy === 'object' ? clientFile
 const copyKeys = Object.keys(copy);
 const clash = copyKeys.filter(k => k in template);
 if (clash.length) fail('clients/' + opt.client + '.json copy key(s) collide with BIZ: ' + clash.join(', ') + '.');
+
+/* The schema is the contract between the page and a client file. A missing key
+   leaves a visible slot blank; an unknown key is a typo; an empty required key
+   is a dead slot hiding on the page. All three fail before any output is written. */
+const missingCopy = schemaCopyKeys.filter(k => !copyKeys.includes(k));
+const unknownCopy = copyKeys.filter(k => !schemaCopyKeys.includes(k));
+const emptyCopy = nonEmptyCopy.filter(k => !String(copy[k] ?? '').trim());
+const badIcons = iconPositionKeys.filter(k => !iconPositions.includes(copy[k]));
+if (missingCopy.length || unknownCopy.length || emptyCopy.length || badIcons.length) {
+  fail('clients/' + opt.client + '.json copy does not match lib/client-schema.js:'
+    + (missingCopy.length ? '\n  missing: ' + missingCopy.join(', ') : '')
+    + (unknownCopy.length ? '\n  unknown: ' + unknownCopy.join(', ') : '')
+    + (emptyCopy.length ? '\n  empty: ' + emptyCopy.join(', ') : '')
+    + (badIcons.length ? '\n  bad icon position: ' + badIcons.join(', ') + ' (use ' + iconPositions.join(', ') + ')' : ''));
+}
 
 /* A copy key no token uses is a typo or a leftover: it would sit in the file
    looking like it does something. The reverse (a token with no key) already fails. */
