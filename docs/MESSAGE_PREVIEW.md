@@ -407,7 +407,7 @@ Your service is suspended
 because payment was overdue.
 
 It terminates on Dec
-24 (25 days left).
+24 (24 days left).
 
 New requests are still saved
 and shown after you renew.

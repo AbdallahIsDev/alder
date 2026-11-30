@@ -74,8 +74,15 @@ const OUT = path.join(ROOT, '_debug', 'client-build');
 // a non-indexable demo writes a Disallow-all robots.txt with NO sitemap at all.
 // The manifest hash is unchanged; the sitemap baseline is now the word
 // "missing" for the demo. Independently reproduced with --client alder.
-const BASELINE = 'aa1ef6d6df89ee89b35198144b7119598453eb6ceecd354aed072b06fdcde6fb';
-const BASELINE_MANIFEST = 'f45e8fc93ecb9681edf3a509164885c1e5c59ffd1b6016b25dc700fe9bf7524d';
+/* 2026-11-30 (content-config-pass): both baselines moved deliberately. The page
+   now bakes every section/modal/form word from clients/<slug>.json, generates
+   footer and OfferCatalog lists from config arrays, allows per-client asset path
+   maps, and ships a key-placeholder dev BIZ. The manifest is generated from the
+   client's themeColor, manifestLang and manifestCategories instead of a fixed
+   file. Robots and sitemap are unchanged. Independently reproduced with
+   `npm run build` (--client alder) on this branch. */
+const BASELINE = '6aa5ba77388e0000451d968601828859eecd56a1a1b92f92d3ddbea31c78f550';
+const BASELINE_MANIFEST = '5c71e53e4c518db5f535ca7c2db7213b3f3f039139349ee538daa8850d041bee';
 const BASELINE_ROBOTS = 'a8f31103361fca68bef71fc69cff844b7c23bd3d64d2b872d74690cbda656bfc';
 const BASELINE_SITEMAP = 'missing';
 
