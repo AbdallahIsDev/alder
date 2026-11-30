@@ -114,6 +114,26 @@ try {
     line(ok, 'CC6', 'brand accent is config; example client renders its own mark',
       `hard=${hard} alder=${JSON.stringify(a)} example=${JSON.stringify(e)} built=${built.includes('>!</b>')}`);
   }
+
+  /* CC7: every section heading, eyebrow, intro and section aria label is config. */
+  {
+    const a = JSON.parse(read('clients/alder.json')).copy;
+    const keys = ['howTitleA', 'howTitleB', 'baTitleA', 'baTitleB', 'baTitleC',
+      'reviewsTitleA', 'reviewsTitleB', 'reviewsTitleC', 'faqTitleA', 'faqTitleB', 'faqTitleC',
+      'ariaStats', 'ariaAbout', 'ariaServices', 'ariaHowWeWork', 'ariaBeforeAfter',
+      'ariaReviews', 'ariaFaq', 'ariaCta', 'ariaFooter', 'ariaMainNav', 'ariaMobileNav', 'ariaBackTop'];
+    const missing = keys.filter((k) => typeof a[k] !== 'string' || !html.includes('{{' + k + '}}'));
+    const hard = ['From first call to', 'final shingle', 'See the ', 'difference',
+      'say about working with us', 'Questions ', 'us regularly', 'aria-label="Services"',
+      'aria-label="Back to top"'].filter((s) => html.includes(s));
+    const built = fs.readFileSync(path.join(OUT, 'alder', 'index.html'), 'utf8');
+    const baked = built.includes(a.howTitleA + '<span class="hl">' + a.howTitleB + '</span>')
+      && built.includes(a.baTitleA + '<span class="hl">' + a.baTitleB + '</span>' + a.baTitleC)
+      && built.includes('aria-label="' + a.ariaServices + '"');
+    line(missing.length === 0 && hard.length === 0 && baked, 'CC7',
+      'all section headings and aria labels come from config',
+      `missing=${missing.join(',') || 'none'} hard=${hard.length} baked=${baked}`);
+  }
 } catch (e) {
   line(false, 'CC0', 'content-config harness ran', (e && e.message ? e.message : String(e)).slice(0, 120));
 } finally {
