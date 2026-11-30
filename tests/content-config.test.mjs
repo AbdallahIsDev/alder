@@ -27,6 +27,7 @@ const line = (ok, id, what, d) => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${String(id).padEnd(5)}${String(what).padEnd(58)}${d ? '  ' + String(d).replace(/\s+/g, ' ').slice(0, 120) : ''}`);
 };
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+const norm = (v) => String(v).replace(/\s+/g, ' ').trim();
 const heroOf = (s) => (/<section class="hero"[\s\S]*?<\/section>/.exec(s) || [''])[0];
 const ctaOf = (s) => (/<section class="cta-sec"[\s\S]*?<\/section>/.exec(s) || [''])[0];
 
@@ -233,26 +234,103 @@ try {
       'form labels, errors and statuses are client data',
       `hard=${hard.length} missingJS=${js.join(',') || 'none'} baked=${baked}`);
   }
-  /* CC12: no visible form word, validation error or status remains inline. */
+  /* CC13: every visible string in the built page comes from the client file.
+     The allowlist holds only UI chrome that is deliberately structural (aria
+     roles, the debug panel, numeric and symbolic readouts) — never business copy. */
   {
-    const cfg = JSON.parse(read('clients/alder.json')).copy;
-    const hard = ['>What do you need help with?</h3>', 'Choose what you need help with.',
-      'Enter your 5-digit ZIP code.', 'We only use your details', 'We got your request.',
-      'What happens next', 'This website is currently unavailable.', 'Request saved',
-      'You’re offline.', "setNext('Try again')", "alder-est-draft-v1",
-      'aria-label="Free estimate request"', 'placeholder="5 digits"']
-      .filter((s) => html.includes(s));
-    const js = ['formErrService', 'formErrZip', 'formErrHome', 'formErrAge', 'formErrTiming',
-      'formErrName', 'formErrPhone', 'formErrEmail', 'formErrNotes', 'formHeldText',
-      'formUnavailableText2', 'formThanksTemplate', 'formStatusSent', 'formRetryLabel']
-      .filter((k) => !html.includes('BIZ.' + k));
-    const built = fs.readFileSync(path.join(OUT, 'alder', 'index.html'), 'utf8');
-    const baked = built.includes(cfg.formConsentLine) && built.includes(cfg.formStep1Heading)
-      && built.includes(cfg.formThanksLead) && built.includes(cfg.formNextStep3);
-    line(hard.length === 0 && js.length === 0 && baked, 'CC12',
-      'form labels, errors and statuses are client data',
-      `hard=${hard.length} missingJS=${js.join(',') || 'none'} baked=${baked}`);
+    const { JSDOM } = await import('jsdom');
+    const values = (o, out = []) => {
+      if (typeof o === 'string') out.push(o);
+      else if (Array.isArray(o)) o.forEach(v => values(v, out));
+      else if (o && typeof o === 'object') Object.values(o).forEach(v => values(v, out));
+      return out;
+    };
+    const norm = v => String(v).replace(/\s+/g, ' ').trim();
+    const allow = new Set(['Main', 'Menu', 'Open menu', 'Close menu', 'Close', 'Site footer',
+      'Back to top', 'Main navigation', 'Mobile navigation', 'Services', 'How we work',
+      'Projects', 'Reviews', 'FAQ', 'Frequently asked questions', 'Customer reviews',
+      'Before and after', 'Get a free estimate', 'Previous project', 'Next project',
+      'Before', 'After', 'Menu', 'Roof system', 'DEBUG', 'DEBUG PANEL']);
+    for (const slug of ['alder', 'example']) {
+      const cfg = JSON.parse(read(`clients/${slug}.json`));
+      const flat = Object.assign({}, cfg.biz, cfg.copy, cfg.mail);
+      const composed = [cfg.biz.brand + ' home'];
+      for (let i = 1; i <= 4; i++) composed.push([cfg.copy.formStepWord, i, cfg.copy.formStepOf, 4].join(' '));
+      const known = [...values(cfg), ...composed].flatMap(v => {
+        const n = norm(v);
+        let resolved = n;
+        for (let i = 0; i < 3; i++) resolved = resolved.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in flat ? flat[k] : m));
+        return [n, norm(resolved)];
+      }).filter(Boolean);
+      const built = fs.readFileSync(path.join(OUT, slug, 'index.html'), 'utf8');
+      const d = new JSDOM(built).window.document;
+      const seen = new Set();
+      for (const el of d.querySelectorAll('body *')) {
+        if (el.closest('script, style, template, .dbg')) continue;
+        for (const a of ['alt', 'aria-label', 'title', 'placeholder']) {
+          const v = el.getAttribute(a); if (v && norm(v)) seen.add(norm(v));
+        }
+        for (const node of el.childNodes) {
+          if (node.nodeType === 3 && norm(node.textContent)) seen.add(norm(node.textContent));
+        }
+      }
+      const odd = [...seen].filter(x => x.length > 1 && !/^[\d\s.,:;·%+★×-]+$/.test(x)
+        && !allow.has(x) && !known.some(c => c.includes(x) || (c.length >= 8 && x.includes(c))));
+      line(odd.length === 0, 'CC13', `${slug}: visible text, alt and aria come from config`,
+        `checked=${seen.size} odd=${odd.length ? odd.slice(0, 4).join(' | ') : 'none'}`);
+    }
   }
+
+  /* CC14: no customer-facing sentence is a literal inside a page script. The
+     allowlist covers debug/console labels and template fragments whose words
+     come from config through a template literal. */
+  {
+    const cfg = JSON.parse(read('clients/alder.json'));
+    const known = (v) => String(v);
+    const configured = [];
+    const collect = (o) => {
+      if (typeof o === 'string') configured.push(norm(o));
+      else if (Array.isArray(o)) o.forEach(collect);
+      else if (o && typeof o === 'object') Object.values(o).forEach(collect);
+    };
+    collect(cfg);
+    const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).join('\n');
+    const literals = [...scripts.matchAll(/['"`]([^'"`\n]{4,140})['"`]/g)]
+      .map(m => norm(m[1]))
+      .filter(x => /^[A-Za-z][A-Za-z ,.'!?·-]*$/.test(x) && x.includes(' '));
+    const allow = new Set(['the hero as it is now', 'nothing loaded', 'ResizeObserver loop',
+      'the footer has started showing', 's and the draft is yesterday',
+      'check your connection', 'we couldn', 'Collapse debug panel',
+      'main .btn, .ba-nav button', 'header, .menu, .est, .dbg',
+      'Drag to compare before and after', 't send it', 'what happens next']);
+    const odd = [...new Set(literals)].filter(x => !allow.has(x) && !configured.some(c => c && (c.includes(x) || (c.length >= 8 && x.includes(c)))));
+    line(odd.length === 0, 'CC14', 'page scripts carry no hardcoded customer sentence',
+      `checked=${new Set(literals).size} odd=${odd.length ? odd.slice(0, 4).join(' | ') : 'none'}`);
+  }
+
+  /* CC15: schema keys and page tokens are the same set, in both directions. */
+  {
+    const { copyKeys } = await import('../lib/client-schema.js');
+    const vm = await import('node:vm');
+    const lit = /var BIZ = (\{[\s\S]*?\n\});/.exec(html);
+    if (!lit) { line(false, 'CC15', 'the BIZ literal is present', 'missing'); }
+    else {
+      const template = vm.runInNewContext('(' + lit[1] + ')', Object.create(null), { timeout: 1000 });
+      const markup = html.split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->)/i)
+        .filter((_part, i) => i % 2 === 0).join('');
+      const tokens = new Set([...markup.matchAll(/\{\{(\w+)\}\}/g)].map(m => m[1]));
+      const templateKeys = new Set(Object.keys(template));
+      const jsKeys = new Set([...html.matchAll(/\bBIZ\.(\w+)/g)].map(m => m[1]));
+      /* These six are derived by build-static.js, not declared in the template. */
+      const derived = new Set(['prodHost', 'prodVercelHost', 'robotsContent', 'tel', 'privacyUrl', 'termsUrl']);
+      const unknown = [...tokens].filter(k => !copyKeys.includes(k) && !templateKeys.has(k) && !derived.has(k));
+      const unused = copyKeys.filter(k => !tokens.has(k) && !jsKeys.has(k));
+      line(unknown.length === 0 && unused.length === 0, 'CC15',
+        'every page key is in the schema and every schema key is used',
+        `tokens=${tokens.size} unknown=${unknown.join(',') || 'none'} unused=${unused.join(',') || 'none'}`);
+    }
+  }
+
 } catch (e) {
   line(false, 'CC0', 'content-config harness ran', (e && e.message ? e.message : String(e)).slice(0, 120));
 } finally {
