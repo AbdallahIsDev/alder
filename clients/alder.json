@@ -364,5 +364,21 @@
     "privacy": "",
     "terms": ""
   },
-  "lastmod": "2026-10-03"
+  "lastmod": "2026-10-03",
+  "mail": {
+    "serviceReplacement": "Roof replacement",
+    "serviceStorm": "Storm damage",
+    "serviceRepair": "Repair",
+    "serviceInspection": "Roof inspection",
+    "homeHouse": "House",
+    "homeMulti": "Townhome or duplex",
+    "homeCommercial": "Commercial",
+    "homeOther": "Other",
+    "timingAsap": "As soon as possible",
+    "timingMonth": "Within a month",
+    "timingQuarter": "In 1 to 3 months",
+    "timingPlanning": "Just planning ahead",
+    "ageLabel": "Roof age",
+    "emailSubject": "Your roofing estimate request"
+  }
 }

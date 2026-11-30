@@ -108,7 +108,7 @@ if (extraBizKeys.length) {
   fail('clients/' + opt.client + '.json biz has unknown key(s): ' + extraBizKeys.join(', ')
     + '. Remove them or add them to the template BIZ.');
 }
-const allowedExtra = new Set(['copy', 'domain', 'lastmod', 'sender', 'vercelProdHost',
+const allowedExtra = new Set(['copy', 'mail', 'domain', 'lastmod', 'sender', 'vercelProdHost',
   'social', 'legal', 'indexable', 'demo', 'demoNote', 'demoValues', 'ownerEmail']);
 const unknownKeys = Object.keys(clientFile).filter(k => k !== 'slug' && k !== 'biz' && !allowedExtra.has(k));
 if (unknownKeys.length) fail('clients/' + opt.client + '.json has unknown key(s): ' + unknownKeys.join(', ') + '.');
@@ -354,7 +354,7 @@ let copied = '';
 if (fs.existsSync(assets) && path.resolve(outDir) !== path.dirname(path.resolve(opt.input))) {
   // dereference: assets/ may be a junction (the test dev root links it). Without
   // it cpSync recreates the link and Windows refuses (EPERM).
-  fs.cpSync(assets, path.join(outDir, 'assets'), { recursive: true, dereference: true }); copied = ' (assets/ copied)';
+  if (process.env.ALDER_SKIP_ASSET_COPY === '1') { copied = ' (assets copy skipped)'; } else { fs.cpSync(assets, path.join(outDir, 'assets'), { recursive: true, dereference: true }); copied = ' (assets/ copied)'; }
 }
 /* robots.txt and sitemap.xml are generated from the client's own address and its
    "indexable" switch, in the same CRLF form the static files used. A client kept
