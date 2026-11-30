@@ -98,7 +98,7 @@ try {
      is the harness marker, not page text; no emoji may come from the client. */
   const demoCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'clients', 'alder.json'), 'utf8'));
   const wanted = ['biz.phone', 'biz.email', 'biz.founder', 'biz.rating', 'biz.reviews',
-    'biz.roofs', 'biz.warranty', 'biz.trust1', 'copy.about2'];
+    'biz.roofs', 'biz.warranty', 'biz.trust1', 'copy.aboutSignature'];
   line(demoCfg.demo === true && Array.isArray(demoCfg.demoValues)
       && wanted.every(k => demoCfg.demoValues.includes(k)), 'CL5',
     'demo values are marked in the client config', 'marked=' + (demoCfg.demoValues || []).length);

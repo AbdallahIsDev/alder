@@ -1,14 +1,17 @@
 /* Generated from design-tokens.json by scripts/sync-design-tokens.mjs. Do not edit. */
 :root {
-  --box-radius: 12px;
-  --radius-box: 12px;
-  --radius-image: 24px;
-  --radius-section: 48px;
-  --radius-arrow: 7px;
-  --radius-nojs: 4px;
-  --radius-api-card: 8px;
-  --radius-review-card: 10px;
-  --radius-review-control: 8px;
+  --radius: 4px;
+  --box-radius: calc(var(--radius) * 3);
+  --radius-box: calc(var(--radius) * 3);
+  --radius-image: calc(var(--radius) * 2);
+  --radius-section: calc(var(--radius) * 12);
+  --radius-arrow: calc(var(--radius) * 1);
+  --radius-nojs: calc(var(--radius) * 1);
+  --radius-api-card: calc(var(--radius) * 2);
+  --radius-review-card: calc(var(--radius) * 2.5);
+  --radius-review-control: calc(var(--radius) * 2);
+  --radius-faq-card: calc(var(--radius) * 3);
+  --radius-cta-image: calc(var(--radius) * 3);
   --border-hairline: 1px;
   --border-control: 1.5px;
   --border-focus-ring: 2px;

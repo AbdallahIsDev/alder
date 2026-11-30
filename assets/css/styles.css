@@ -262,36 +262,18 @@
       background: linear-gradient(to bottom, #fff calc(100% - var(--gap)), var(--ink) calc(100% - var(--gap)))
     }
 
+    /* Every image slot is one solid cream block while it is empty. No gradient and
+       never a file path: a missing image is a quiet cream rectangle, not a caption
+       naming an asset the visitor cannot see. */
     .ph {
       position: absolute;
       inset: 0;
-      background: linear-gradient(135deg, #3b424b, #1c1f24);
+      background: var(--cream);
       overflow: hidden
     }
 
     .ph.l {
-      background: linear-gradient(135deg, #d6d0c4, #a9a296)
-    }
-
-    .ph::after {
-      content: attr(data-src);
-      position: absolute;
-      left: 12px;
-      top: 12px;
-      font-size: 12px;
-      color: #fff;
-      opacity: .6;
-      background: rgb(0 0 0/.35);
-      padding: 2px 8px;
-    }
-
-    /* The path label is a placeholder marker, not a caption: it must never sit on top of a
-       real photo. The pseudo-element paints after the absolutely-positioned img, so hide it
-       whenever the box actually holds an image. The fallback script removes the <img> only when
-       every candidate in the <picture> has failed, so the label returns exactly when it is the
-       only thing left to show - not when just the AVIF is missing. */
-    .ph:has(img)::after {
-      display: none
+      background: var(--cream)
     }
 
     .ph picture {
@@ -349,6 +331,19 @@
       height: 36px;
       background: var(--accent);
       color: #fff
+    }
+
+    /* A button's icon position is client data, not page code. The default is
+       right (today's look); "left" mirrors the box and swaps the padding, and
+       "none" drops the icon entirely. The label always sits in .bl. */
+    .btn[data-icon="left"] {
+      flex-direction: row-reverse;
+      padding-right: calc(var(--btn-pad) + 8px);
+      padding-left: var(--btn-pad)
+    }
+
+    .btn[data-icon="none"] i {
+      display: none
     }
 
     .btn svg {
@@ -1356,14 +1351,10 @@
       cursor: ew-resize
     }
 
-    /* Before/After never shows a placeholder: no gradient, no path label. Nothing in the frame is visible until the first
+    /* Before/After keeps the same cream block under its photos. Nothing in the frame is visible until the first
        pair has loaded and decoded (the loader script adds .ba-ready), then it fades in. */
     .ba .ph {
-      background: none
-    }
-
-    .ba .ph::after {
-      display: none
+      background: var(--cream)
     }
 
     .ba img:not([src]) {
@@ -1559,10 +1550,11 @@
     /* no photo: give the quote room so the card does not look squeezed next to the photo cards */
     .rv-media {
       position: relative;
-      flex: none
+      flex: none;
+      background: var(--cream)
     }
 
-    /* no placeholder: the box stays empty until the clip-path reveal brings the photo in */
+    /* one quiet cream block until the clip-path reveal brings the photo in */
     .rv-media img {
       position: absolute;
       inset: 0;
@@ -1749,6 +1741,13 @@
     .cta-sub {
       max-width: 46ch;
       font-weight: 400
+    }
+
+    /* The same reply promise that used to sit under the hero buttons now sits
+       directly under the final CTA button, in white on the accent ground. */
+    .cta-sec .micro {
+      margin: 0;
+      color: #fff
     }
 
     .cta-actions {
@@ -3664,6 +3663,14 @@
       gap: 8px 20px
     }
 
+    /* The 44px back-to-top square sits over the last trust label at 375px when
+       the footer is tall. Reserve its lane instead of shifting the whole cluster. */
+    @media (max-width: 700px) {
+      .ft-legal {
+        padding-right: 64px
+      }
+    }
+
     .ft-trust>span {
       display: flex;
       align-items: center;
@@ -4720,8 +4727,9 @@
       }
     }
 
-    /* ONE base radius, --box-radius, comes from design-tokens.json via
-       tokens.generated.css. Every visible box is listed below, including the
+    /* ONE base radius, --radius (4px), comes from design-tokens.json via
+       tokens.generated.css; --box-radius is 3x that base. Every visible box is
+       listed below, including the
        menu close button and the DEV panel boxes. Images are listed too because
        a parent's radius does not clip a child without overflow:hidden. The few
        boxes that need a different multiple of the same token are overridden just
@@ -4807,29 +4815,39 @@
       background: var(--bx-fill)
     }
 
-    /* Standalone images (About, services, before/after viewer, CTA) and the review cards
-       take 2x the base = 24px. A review card's inner image sits inside the card's padding,
-       so it takes 1x = 12px. The CTA section itself takes 4x = 48px. */
+    /* ONE base: --radius is 4px. The list above takes 3x = 12px. Standalone images
+       (About, services, before/after, review cards) take 2x = 8px; a review card's
+       inner image sits inside the card padding and takes 3x = 12px. The CTA section
+       takes 12x = 48px, its image 3x = 12px, the FAQ item container 3x = 12px, and the
+       primary button's white arrow square 1x = 4px. Every radius is a multiple of the
+       base token; no raw px radius is written outside design-tokens.json. */
     .photo,
     .ph,
     .ph::after,
     .frame,
-    .cta-img,
     .rv,
     .rv-media {
-      border-radius: calc(var(--box-radius) * 2) !important
+      border-radius: var(--radius-image) !important
     }
 
     .rv-media img {
       border-radius: var(--box-radius) !important
     }
 
-    .cta-sec {
-      border-radius: calc(var(--box-radius) * 4) !important
+    .fi {
+      border-radius: var(--radius-faq-card) !important
     }
 
-    /* The arrow square sits inside the button's right padding (6px) plus 1px, so with a
-       12px button radius its own radius is 7px. */
+    .cta-img,
+    .cta-img .ph,
+    .cta-img img {
+      border-radius: var(--radius-cta-image) !important
+    }
+
+    .cta-sec {
+      border-radius: var(--radius-section) !important
+    }
+
     html.bx .bx-p i {
       border-radius: var(--radius-arrow) !important
     }

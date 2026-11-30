@@ -274,7 +274,7 @@ Every client is one JSON file: `clients/<slug>.json`.
 {
   "slug": "example-demo",
   "biz": { "name": "…", "phone": "…", "address": "…", /* every key the page defines */ },
-  "copy": { "hero1": "…", "services1": "…", /* the visible text, by section */ },
+  "copy": { "heroSubtitle": "…", "servicesEyebrow": "…", /* the visible text, by section */ },
   "domain": "https://…",
   "vercelProdHost": "…",
   "lastmod": "YYYY-MM-DD"

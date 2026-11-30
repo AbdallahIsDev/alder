@@ -50,7 +50,7 @@ top-level `legal` object:
 
 Both URLs are optional individually. An empty one removes its footer link
 completely, so a demo with no published policy shows no broken link. The labels
-stay the shared `footer7` / `footer8` copy keys.
+stay the shared `footerPrivacyLabel` / `footerTermsLabel` copy keys.
 
 **Indexability.** One top-level boolean, `"indexable"`, defaults to false. The
 build writes `content="noindex,nofollow"`, a `robots.txt` that disallows
@@ -84,8 +84,8 @@ or still a `.vercel.app`/`.example` address. For the demo and the sample client
 `npm run build -- --client <slug>` fails before writing a half-built page.
 Gates LC and CL cover both cases.
 
-The `copy` object holds the visible text, keyed by section and number (`services1`,
-`faq3`, `reviews2`). Order follows the page. A block that contains a tag — the hero
+The `copy` object holds the visible text, keyed by section and number (`servicesEyebrow`,
+`faq3Answer`, `faqIntro`). Order follows the page. A block that contains a tag — the hero
 heading has a line break, the services heading has a highlighted span — is split
 into `…A`, `…B`, `…C` around the tag instead of being stored as HTML, because token
 values are HTML-escaped.
@@ -845,10 +845,10 @@ half-filled form by touching beside it. Closing with the X keeps the answers
 until the page is left.
 
 **The four service options** are the four services of the services section:
-the form (and the no-JavaScript form) print the same client keys (`services3`,
-`services5`, `services7`, `services9` in `clients/<slug>.json`), so the two
+the form (and the no-JavaScript form) print the same client keys (`service1Title`,
+`service2Title`, `service3Title`, `service4Title` in `clients/<slug>.json`), so the two
 can never say different things. The short line under each option is
-`footer9` to `footer12`. The stored values did not change (`replacement`,
+`service1Hint` to `service4Hint`. The stored values did not change (`replacement`,
 `storm`, `repair`, `unsure`); the fourth is now shown to the visitor as "Free
 roof inspection" and to the owner as "Roof inspection".
 

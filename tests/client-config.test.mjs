@@ -41,7 +41,7 @@ const OUT = path.join(ROOT, '_debug', 'client-build');
    clients/alder.json): the form has a panel for a held request and for an
    unavailable business; its four service options and the no-JS form print
    the services section's own keys (the 4th is "Free roof inspection", with
-   the new copy key footer12); the dimmed area no longer closes the form.
+   the new copy key service4Hint); the dimmed area no longer closes the form.
    The manifest, robots and sitemap hashes are unchanged.
 
    The modal round moves it 27a08c72… -> 193536b8… (index.html and
@@ -74,8 +74,17 @@ const OUT = path.join(ROOT, '_debug', 'client-build');
 // a non-indexable demo writes a Disallow-all robots.txt with NO sitemap at all.
 // The manifest hash is unchanged; the sitemap baseline is now the word
 // "missing" for the demo. Independently reproduced with --client alder.
-const BASELINE = 'aa1ef6d6df89ee89b35198144b7119598453eb6ceecd354aed072b06fdcde6fb';
-const BASELINE_MANIFEST = 'f45e8fc93ecb9681edf3a509164885c1e5c59ffd1b6016b25dc700fe9bf7524d';
+/* 2026-11-30 (content-config-pass): both baselines moved deliberately. The page
+   now bakes every section/modal/form word from clients/<slug>.json, generates
+   footer and OfferCatalog lists from config arrays, allows per-client asset path
+   maps, and ships a key-placeholder dev BIZ. The manifest is generated from the
+   client's themeColor, manifestLang and manifestCategories instead of a fixed
+   file. Robots and sitemap are unchanged. Independently reproduced with
+   `npm run build` (--client alder) on this branch. */
+// 2026-11-30 second move: the runtime window.BIZ copy moved from before </body>
+// into <head>, because inline body scripts read BIZ while parsing. Hash only.
+const BASELINE = '5431386c8ee4a6b029e805b2feaa2929956b49b478d03c3c30a3122db36e0848';
+const BASELINE_MANIFEST = '5c71e53e4c518db5f535ca7c2db7213b3f3f039139349ee538daa8850d041bee';
 const BASELINE_ROBOTS = 'a8f31103361fca68bef71fc69cff844b7c23bd3d64d2b872d74690cbda656bfc';
 const BASELINE_SITEMAP = 'missing';
 
@@ -250,7 +259,7 @@ try {
 
   /* C7 */
   const clash = JSON.parse(JSON.stringify(alder));
-  clash.copy = { name: 'collides' };
+  clash.copy.name = 'collides';
   const ck = tempClient('t-clash', clash);
   const r7 = build(['--client', ck, '--out', outPath('clash')]);
   line(r7.status === 1 && /collide with BIZ: name/.test(String(r7.stderr || '')), 'C7', 'a copy key cannot shadow BIZ',
@@ -277,6 +286,73 @@ try {
     line(ok, 'C8', 'an unsafe or empty slug is refused: ' + JSON.stringify(bad),
       `exit=${r.status} ${err[0] ? err[0].slice(0, 40) : ''}`);
   }
+  /* C12: asset paths are a client map, including the inline video TIERS. */
+  {
+    const cfg = JSON.parse(JSON.stringify(alder));
+    cfg.assets = {
+      'assets/images/cta-roof.webp': 'assets/images/cta-roof-v2.webp',
+      'assets/images/hero/hero-4k.av1.mp4': 'assets/images/hero/hero-4k-v2.av1.mp4',
+    };
+    const k = tempClient('t-assets', cfg);
+    const r = build(['--client', k, '--out', outPath('assets')]);
+    const page = r.status === 0 ? fs.readFileSync(outPath('assets'), 'utf8') : '';
+    line(r.status === 0 && page.includes('cta-roof-v2.webp') && page.includes('hero-4k-v2.av1.mp4')
+      && !page.includes('assets/images/cta-roof.webp'), 'C12', 'asset overrides reach markup and the video script',
+      `exit=${r.status}`);
+    cfg.assets = { 'bad': 'assets/images/x.webp' };
+    const bad = tempClient('t-assets-bad', cfg);
+    const rb = build(['--client', bad, '--out', outPath('assets-bad')]);
+    line(rb.status === 1 && /invalid mapping/.test(String(rb.stderr || '')),
+      'C12', 'an invalid asset mapping is refused', `exit=${rb.status}`);
+  }
+
+  /* C13: the social list can change count, order, labels and sameAs. */
+  {
+    const cfg = JSON.parse(JSON.stringify(alder));
+    cfg.social = [
+      { platform: 'google', url: 'https://example.test/g', label: 'Reviews at Example' },
+      { platform: 'instagram', url: 'https://example.test/i', label: 'Photos at Example' },
+    ];
+    const k = tempClient('t-social', cfg);
+    const r = build(['--client', k, '--out', outPath('social')]);
+    const page = r.status === 0 ? fs.readFileSync(outPath('social'), 'utf8') : '';
+    const social = (/<div class="ft-social"[^>]*>([\s\S]*?)<\/div>/.exec(page) || ['', ''])[1];
+    line(r.status === 0 && (social.match(/<a /g) || []).length === 2
+      && page.includes('aria-label="Reviews at Example"') && page.includes('aria-label="Photos at Example"')
+      && (() => { const m = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(page);
+           if (!m) return false; const g = JSON.parse(m[1])['@graph'];
+           return JSON.stringify(g[0].sameAs) === JSON.stringify(['https://example.test/g', 'https://example.test/i']); })(),
+    'C13', 'the social list drives icons, labels and structured data', `exit=${r.status}`);
+    cfg.social = [{ platform: 'tiktok', url: 'https://example.test/t', label: 'TikTok' }];
+    const bad = tempClient('t-social-bad', cfg);
+    const rb = build(['--client', bad, '--out', outPath('social-bad')]);
+    line(rb.status === 1 && /no template glyph/.test(String(rb.stderr || '')),
+      'C13', 'an unknown social platform is refused', `exit=${rb.status}`);
+  }
+
+  /* C14: footer link lists and OfferCatalog entries are real lists. */
+  {
+    const cfg = JSON.parse(JSON.stringify(alder));
+    cfg.lists.footerAbout = [
+      { label: 'Our story', href: '#about' },
+      { label: 'The process', href: '#how-we-work' },
+    ];
+    cfg.lists.offers = ['First service', 'Second service'];
+    const k = tempClient('t-lists', cfg);
+    const r = build(['--client', k, '--out', outPath('lists')]);
+    const page = r.status === 0 ? fs.readFileSync(outPath('lists'), 'utf8') : '';
+    const ul = (/<ul[^>]*data-list="footerAbout"[^>]*>([\s\S]*?)<\/ul>/.exec(page) || ['', ''])[1];
+    const offers = (/"itemListElement":\s*(\[[\s\S]*?\])/.exec(page) || ['', ''])[1];
+    line(r.status === 0 && (ul.match(/<li>/g) || []).length === 2 && offers.includes('First service')
+      && offers.includes('Second service') && !offers.includes('Full roof replacement'),
+    'C14', 'footer and offer lists can shrink', `exit=${r.status}`);
+    cfg.lists.footerAbout = [{ label: 'External', href: 'https://example.test/' }];
+    const bad = tempClient('t-lists-bad', cfg);
+    const rb = build(['--client', bad, '--out', outPath('lists-bad')]);
+    line(rb.status === 1 && /unknown anchor/.test(String(rb.stderr || '')),
+      'C14', 'a list anchor outside the six sections is refused', `exit=${rb.status}`);
+  }
+
 } catch (e) {
   line(false, 'C0', 'client-config harness ran', e && e.message ? e.message.slice(0, 80) : 'threw');
 } finally {

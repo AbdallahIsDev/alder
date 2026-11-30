@@ -9,7 +9,7 @@
   <meta name="robots" content="{{robotsContent}}">
   <!-- The phone bar sits over the hero media, which is dark, so it takes the page ink (--ink) and not the
        white body below it. One colour only: the page has no dark scheme. -->
-  <meta name="theme-color" content="#1c1f24">
+  <meta name="theme-color" content="{{themeColor}}">
   <title>{{seoTitle}}</title>
   <meta name="description" content="{{desc}}" data-page-node-id="egiFHZqGftCnMd2JrbcW2o">
   <link rel="canonical" href="{{url}}">
@@ -25,7 +25,7 @@
   <meta property="og:title" content="{{seoTitle}}">
   <meta property="og:description" content="{{desc}}">
   <meta property="og:url" content="{{url}}">
-  <meta property="og:locale" content="en_US">
+  <meta property="og:locale" content="{{locale}}">
   <meta property="og:image" content="{{url}}{{ogImage}}">
   <meta property="og:image:secure_url" content="{{url}}{{ogImage}}">
   <meta property="og:image:type" content="image/jpeg">
@@ -73,7 +73,7 @@
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "RoofingContractor",
+        "@type": "{{schemaType}}",
         "name": "{{name}}",
         "alternateName": "{{brand}}",
         "description": "{{desc}}",
@@ -88,12 +88,12 @@
         "sameAs": ["{{google}}", "{{facebook}}", "{{instagram}}", "{{youtube}}"],
         "hasOfferCatalog": {
           "@type": "OfferCatalog",
-          "name": "Roofing services",
+          "name": "{{serviceCatalogName}}",
           "itemListElement": [
-            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Full roof replacement" } },
-            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Storm and hail damage" } },
-            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Repairs and leak detection" } },
-            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Free roof inspection" } }
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "{{service1Title}}" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "{{service2Title}}" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "{{service3Title}}" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "{{service4Title}}" } }
           ]
         }
       },
@@ -212,14 +212,14 @@
 
       <div class="pre__meta">
         <div class="pre__row">
-          <p class="pre__lbl" data-pre-lbl>Initialising</p>
+          <p class="pre__lbl" data-pre-lbl>{{preloaderLabel}}</p>
           <div class="pre__count">
             <span class="pre__num" data-pre-num>000</span>
             <span class="pre__pct">%</span>
           </div>
         </div>
         <div class="pre__bar"><i data-pre-bar></i></div>
-        <p class="pre__note" data-pre-note>Roof system spec — rev. A</p>
+        <p class="pre__note" data-pre-note>{{preloaderNote}}</p>
       </div>
     </div>
   </div>
@@ -229,24 +229,24 @@
     <div class="masthead" data-page-node-id="TvqMVSdXr71Rxh8C5cyDQR">
       <header data-page-node-id="CmjXbGXeMFefzsYl5VNrvq">
         <div class="bar" data-page-node-id="HIrYolFHrohTEAONSDwBDf">
-          <a class="logo" href="#top" aria-label="{{brand}} home" data-page-node-id="49HmggNHRkolGKK8J5HxYB"><svg viewBox="0 0 512 512" aria-hidden="true" data-page-node-id="VZZQrFLGwSxiEvYm8dn9lW"><path fill="#D93917" d="M64 240L256 80L448 240V296L256 136L64 296Z"/><rect x="336" y="96" width="56" height="104" fill="#D93917"/><path fill="#FFFFFF" d="M256 172L400 292V432H288V344H224V432H112V292Z"/></svg><span class="word" data-page-node-id="WB6vq5kPfiR5fo0lePcCz7">{{brand}}<b data-page-node-id="4hKuNrQa53iWoEKi2o6wun">.</b></span></a>
-          <nav class="links" aria-label="Main" data-page-node-id="pGQ2F4lKH0k9z79MCOLHIT"><a href="#services" data-page-node-id="IkJqKjvnH336roUH53d0lo">{{misc1}}</a><a href="#how-we-work" data-page-node-id="6GDDhKokBMDiWDwMqAGwOt">{{misc2}}</a><a
-              href="#projects" data-page-node-id="PffD4gFVlHim7RqkFVamFn">{{misc3}}</a><a href="#reviews" data-page-node-id="KRg6idDY0NDMZQlHqN2Vxy">{{misc4}}</a><a href="#faq" data-page-node-id="vQUAw5o3LFhIZinNip0DtN">{{misc5}}</a></nav>
+          <a class="logo" href="#top" aria-label="{{brand}} home" data-page-node-id="49HmggNHRkolGKK8J5HxYB"><svg viewBox="0 0 512 512" aria-hidden="true" data-page-node-id="VZZQrFLGwSxiEvYm8dn9lW"><path fill="var(--accent)" d="{{logoRoofPath}}"/><rect x="336" y="96" width="56" height="104" fill="var(--accent)"/><path fill="currentColor" d="{{logoHousePath}}"/></svg><span class="word" data-page-node-id="WB6vq5kPfiR5fo0lePcCz7">{{brand}}<b data-page-node-id="4hKuNrQa53iWoEKi2o6wun">{{brandAccent}}</b></span></a>
+          <nav class="links" aria-label="{{ariaMainNav}}" data-page-node-id="pGQ2F4lKH0k9z79MCOLHIT"><a href="#services" data-page-node-id="IkJqKjvnH336roUH53d0lo">{{navServices}}</a><a href="#how-we-work" data-page-node-id="6GDDhKokBMDiWDwMqAGwOt">{{navHowWeWork}}</a><a
+              href="#projects" data-page-node-id="PffD4gFVlHim7RqkFVamFn">{{navProjects}}</a><a href="#reviews" data-page-node-id="KRg6idDY0NDMZQlHqN2Vxy">{{navReviews}}</a><a href="#faq" data-page-node-id="vQUAw5o3LFhIZinNip0DtN">{{navFaq}}</a></nav>
           <div class="right" data-page-node-id="yYFQOKADzvLFn5P3EWfdlB">
 
-            <a class="btn phone" href="tel:{{tel}}" aria-label="Call {{phone}}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg><span>{{phone}}</span></a>
-            <a class="btn" href="#estimate-form" data-open-estimate data-page-node-id="IwXBJDeB54ZHnqar66rti3">Get a Free Estimate <i data-page-node-id="bGYk4QpmHr6c7SosWNarRd"><svg viewBox="0 0 16 16" fill="none"
+            <a class="btn phone" href="tel:{{tel}}" aria-label="{{btnCallPrefix}}{{phone}}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg><span>{{phone}}</span></a>
+            <a class="btn" href="#estimate-form" data-open-estimate data-page-node-id="IwXBJDeB54ZHnqar66rti3" data-icon="{{btnEstimateIcon}}"><span class="bl">{{btnEstimate}}</span><i data-page-node-id="bGYk4QpmHr6c7SosWNarRd"><svg viewBox="0 0 16 16" fill="none"
                   stroke="currentColor" stroke-width="1.6" data-page-node-id="hrPjX0J0ylPLsnwuOovcdz">
-                  <path d="M3 8h10M9 4l4 4-4 4" data-page-node-id="24WgbkZXfmwdtHizUCfC1V" />
+                  <path d="{{btnArrowPath}}" data-page-node-id="24WgbkZXfmwdtHizUCfC1V" />
                 </svg></i></a>
             <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-page-node-id="WqThRh8sTSWs6zPPDJpiiw"><svg viewBox="0 0 16 9" width="16" height="9" fill="none" aria-hidden="true"><path d="M0 .75H16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M0 7.75H16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
           </div>
         </div>
       </header>
   <div class="menu" id="menu" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true" data-page-node-id="sB46rxndrciOPQwWaLiXC1">
-    <div class="menu-top" data-page-node-id="Skx6QwpILD1ciokf1XBI14"><a class="logo" href="#top" tabindex="-1" aria-label="{{brand}} home" data-page-node-id="hGeUq17lHi9WeG4jLFm5wD"><svg viewBox="0 0 512 512" aria-hidden="true" data-page-node-id="9KUNVLWuHF6msQGvsJuYE2"><path fill="#D93917" d="M64 240L256 80L448 240V296L256 136L64 296Z"/><rect x="336" y="96" width="56" height="104" fill="#D93917"/><path fill="#FFFFFF" d="M256 172L400 292V432H288V344H224V432H112V292Z"/></svg><span class="word" data-page-node-id="6pqtUiBCVF69GKsriYyqNU">{{brand}}<b data-page-node-id="6ulW3CunaZVlCUPreBgH4X">.</b></span></a><div class="menu-acts"><a class="btn phone" href="tel:{{tel}}" aria-label="Call {{phone}}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg><span>{{phone}}</span></a><a class="btn" href="#estimate-form" data-open-estimate>Get a Free Estimate <i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></i></a><button class="menu-close" type="button" aria-label="Close menu" data-page-node-id="FDs6U4uRIJyfyPNubXGzNo"><svg viewBox="0 0 16 9" width="16" height="9" fill="none" aria-hidden="true"><path d="M0 .75H16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M0 7.75H16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button></div></div>
-    <nav aria-label="Mobile" data-page-node-id="Zowwis6UGUC5Gd657OKmCn"><a href="#services" data-page-node-id="pay1iSzTu6NQuvvlDithKZ"><span class="mk" style="--i:0" data-page-node-id="Ha9ANGeZCvONROlmRyF71C"><span class="mi" data-page-node-id="sb1I7AITT8o4v3f83INPqy">Services</span></span></a><a href="#how-we-work" data-page-node-id="xoV7rk42ctnIb2M0mFgimv"><span class="mk" style="--i:1" data-page-node-id="iMr5LQIzPIVDdp7lQaDATM"><span class="mi" data-page-node-id="rxPkcD4MSaPpvskAlMML7N">How We Work</span></span></a><a href="#projects" data-page-node-id="fRjV2IpSIVkZLng7hZrHcU"><span class="mk" style="--i:2" data-page-node-id="8omYvYnOvoDlQeirU7FQKg"><span class="mi" data-page-node-id="yLSyZ5jPibhcxdhy9joqAH">Projects</span></span></a><a href="#reviews" data-page-node-id="xUSRWaUSvHvuLE5oKFW6Pr"><span class="mk" style="--i:3" data-page-node-id="cuJxaSeKACjKre70N9v09f"><span class="mi" data-page-node-id="iLHO3raGZTm7UcGEjYqATi">Reviews</span></span></a><a href="#faq" data-page-node-id="p1smZOqa2dvpLwSyKgecmF"><span class="mk" style="--i:4" data-page-node-id="eIkF71hY7p0UQdt8mVUS55"><span class="mi" data-page-node-id="x43uRi3SD8jBLkruig6cph">FAQ</span></span></a></nav>
-    <div class="menu-foot" data-page-node-id="UHUmXu9S8OhiEEvKwndHBy"><div class="mk menu-est" style="--i:5" data-page-node-id="uoR8CB7Q03mgdPTN3Aqyfg"><div class="mi" data-page-node-id="N8ReJZidcxvydWoG5SXMi7"><a class="btn" href="#estimate-form" data-open-estimate data-page-node-id="4TUsBbmY9FnfsBxM1ZRJEw">Get a Free Estimate <i data-page-node-id="SFDOzzKbtnnPQnUur9vBPM"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" data-page-node-id="lXkYECLrcAPnEtBMqYPcec"><path d="M3 8h10M9 4l4 4-4 4" data-page-node-id="eyRJXq7EKodhSV8Zsy9thl"/></svg></i></a></div></div><div class="mk menu-tel" style="--i:6"><div class="mi"><a class="btn phone" href="tel:{{tel}}" aria-label="Call {{phone}}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg><span>{{phone}}</span></a></div></div></div>
+    <div class="menu-top" data-page-node-id="Skx6QwpILD1ciokf1XBI14"><a class="logo" href="#top" tabindex="-1" aria-label="{{brand}} home" data-page-node-id="hGeUq17lHi9WeG4jLFm5wD"><svg viewBox="0 0 512 512" aria-hidden="true" data-page-node-id="9KUNVLWuHF6msQGvsJuYE2"><path fill="var(--accent)" d="{{logoRoofPath}}"/><rect x="336" y="96" width="56" height="104" fill="var(--accent)"/><path fill="currentColor" d="{{logoHousePath}}"/></svg><span class="word" data-page-node-id="6pqtUiBCVF69GKsriYyqNU">{{brand}}<b data-page-node-id="6ulW3CunaZVlCUPreBgH4X">{{brandAccent}}</b></span></a><div class="menu-acts"><a class="btn phone" href="tel:{{tel}}" aria-label="{{btnCallPrefix}}{{phone}}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg><span>{{phone}}</span></a><a class="btn" href="#estimate-form" data-open-estimate data-icon="{{btnEstimateIcon}}"><span class="bl">{{btnEstimate}}</span><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="{{btnArrowPath}}"/></svg></i></a><button class="menu-close" type="button" aria-label="Close menu" data-page-node-id="FDs6U4uRIJyfyPNubXGzNo"><svg viewBox="0 0 16 9" width="16" height="9" fill="none" aria-hidden="true"><path d="M0 .75H16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M0 7.75H16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button></div></div>
+    <nav aria-label="{{ariaMobileNav}}" data-page-node-id="Zowwis6UGUC5Gd657OKmCn"><a href="#services" data-page-node-id="pay1iSzTu6NQuvvlDithKZ"><span class="mk" style="--i:0" data-page-node-id="Ha9ANGeZCvONROlmRyF71C"><span class="mi" data-page-node-id="sb1I7AITT8o4v3f83INPqy">{{navServices}}</span></span></a><a href="#how-we-work" data-page-node-id="xoV7rk42ctnIb2M0mFgimv"><span class="mk" style="--i:1" data-page-node-id="iMr5LQIzPIVDdp7lQaDATM"><span class="mi" data-page-node-id="rxPkcD4MSaPpvskAlMML7N">{{navHowWeWork}}</span></span></a><a href="#projects" data-page-node-id="fRjV2IpSIVkZLng7hZrHcU"><span class="mk" style="--i:2" data-page-node-id="8omYvYnOvoDlQeirU7FQKg"><span class="mi" data-page-node-id="yLSyZ5jPibhcxdhy9joqAH">{{navProjects}}</span></span></a><a href="#reviews" data-page-node-id="xUSRWaUSvHvuLE5oKFW6Pr"><span class="mk" style="--i:3" data-page-node-id="cuJxaSeKACjKre70N9v09f"><span class="mi" data-page-node-id="iLHO3raGZTm7UcGEjYqATi">{{navReviews}}</span></span></a><a href="#faq" data-page-node-id="p1smZOqa2dvpLwSyKgecmF"><span class="mk" style="--i:4" data-page-node-id="eIkF71hY7p0UQdt8mVUS55"><span class="mi" data-page-node-id="x43uRi3SD8jBLkruig6cph">{{navFaq}}</span></span></a></nav>
+    <div class="menu-foot" data-page-node-id="UHUmXu9S8OhiEEvKwndHBy"><div class="mk menu-est" style="--i:5" data-page-node-id="uoR8CB7Q03mgdPTN3Aqyfg"><div class="mi" data-page-node-id="N8ReJZidcxvydWoG5SXMi7"><a class="btn" href="#estimate-form" data-open-estimate data-page-node-id="4TUsBbmY9FnfsBxM1ZRJEw" data-icon="{{btnEstimateIcon}}"><span class="bl">{{btnEstimate}}</span><i data-page-node-id="SFDOzzKbtnnPQnUur9vBPM"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" data-page-node-id="lXkYECLrcAPnEtBMqYPcec"><path d="{{btnArrowPath}}" data-page-node-id="eyRJXq7EKodhSV8Zsy9thl"/></svg></i></a></div></div><div class="mk menu-tel" style="--i:6"><div class="mi"><a class="btn phone" href="tel:{{tel}}" aria-label="{{btnCallPrefix}}{{phone}}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg><span>{{phone}}</span></a></div></div></div>
   </div>
 
 
@@ -301,15 +301,14 @@
             <h1 data-page-node-id="nSbSFBhdZ8spqmNx8nH2VX">{{heroTitleA}}<br  data-page-node-id="ihQPwF38ooHnJWaXeomEiE"/>{{heroTitleB}}</h1>
           </div>
           <div data-page-node-id="CwfysI2C5MzsaHug3MmapE">
-            <p class="sub" data-page-node-id="KgRuWQmUfn5QvqYRvH6Le8" style="margin-bottom: 16px">{{hero1}}</p>
+            <p class="sub" data-page-node-id="KgRuWQmUfn5QvqYRvH6Le8" style="margin-bottom: 16px">{{heroSubtitle}}</p>
             <div class="cta" data-page-node-id="SFTsv6gsy43tOo3xOd2JWa">
-              <a class="btn" href="#estimate-form" data-open-estimate data-page-node-id="4UC61iBU5TWCuFaJFSeBlR">Get a Free Estimate <i data-page-node-id="qcBlXgjYk418Wf8ZPiKFpG"><svg viewBox="0 0 16 16" fill="none"
+              <a class="btn" href="#estimate-form" data-open-estimate data-page-node-id="4UC61iBU5TWCuFaJFSeBlR" data-icon="{{btnEstimateIcon}}"><span class="bl">{{btnEstimate}}</span><i data-page-node-id="qcBlXgjYk418Wf8ZPiKFpG"><svg viewBox="0 0 16 16" fill="none"
                     stroke="currentColor" stroke-width="1.6" data-page-node-id="3MWhCDINMn1IAT4SX4KV8A">
-                    <path d="M3 8h10M9 4l4 4-4 4" data-page-node-id="rFZPjxqENJmC1DUrFDPjAr" />
+                    <path d="{{btnArrowPath}}" data-page-node-id="rFZPjxqENJmC1DUrFDPjAr" />
                   </svg></i></a>
-              <a class="btn ghost" href="#projects" data-page-node-id="YOQkwVw3DHEjYral0TpzUR">See Our Recent Roofs</a>
+              <a class="btn ghost" href="#projects" data-page-node-id="YOQkwVw3DHEjYral0TpzUR" data-icon="{{btnProjectsIcon}}"><span class="bl">{{btnProjects}}</span></a>
             </div>
-            <p class="micro" data-page-node-id="y1gZarsHCuckAHXN6t8izK">Free, no obligation. We’ll reply within {{reply}}.</p>
           </div>
         </div>
       </section>
@@ -331,7 +330,7 @@
               <source media="(max-width: 900px)" srcset="assets/images/hero/hero-1-m.webp" type="image/webp">
               <source srcset="assets/images/hero/hero-1.avif" type="image/avif">
               <source srcset="assets/images/hero/hero-1.webp" type="image/webp"><img src="assets/images/hero/hero-1.webp"
-                alt="{{brand}} crew replacing a roof, half finished, on a stone home" fetchpriority="high" loading="lazy"
+                alt="{{heroSlide1Alt}}" fetchpriority="high" loading="lazy"
                 data-page-node-id="MTfkTpAsHOAFSFIGcjZWRP">
             </picture>
           </div>
@@ -343,7 +342,7 @@
               <source media="(max-width: 900px)" data-srcset="assets/images/hero/hero-2-m.webp" type="image/webp">
               <source data-srcset="assets/images/hero/hero-2.avif" type="image/avif">
               <source data-srcset="assets/images/hero/hero-2.webp" type="image/webp"><img data-src="assets/images/hero/hero-2.webp"
-                alt="Roofer's hands setting a shingle over engineered underlayment" data-page-node-id="i0DGMRAYoLdHr1bDSkEMSB">
+                alt="{{heroSlide2Alt}}" data-page-node-id="i0DGMRAYoLdHr1bDSkEMSB">
             </picture>
           </div>
         </div>
@@ -354,7 +353,7 @@
               <source media="(max-width: 900px)" data-srcset="assets/images/hero/hero-3-m.webp" type="image/webp">
               <source data-srcset="assets/images/hero/hero-3.avif" type="image/avif">
               <source data-srcset="assets/images/hero/hero-3.webp" type="image/webp"><img data-src="assets/images/hero/hero-3.webp"
-                alt="Finished charcoal shingle roof on a stone home in morning light" data-page-node-id="7b8Z2hMWUzmW80GDrDuUF6">
+                alt="{{heroSlide3Alt}}" data-page-node-id="7b8Z2hMWUzmW80GDrDuUF6">
             </picture>
           </div>
         </div>
@@ -528,143 +527,143 @@
       })();
       </script>
 
-      <section class="stats" aria-label="{{brand}} in numbers" data-page-node-id="p5CjHxok33ZIPv7HEPYL8L">
+      <section class="stats" aria-label="{{ariaStats}}" data-page-node-id="p5CjHxok33ZIPv7HEPYL8L">
         <div class="wrap" data-page-node-id="H7FjWQD3hhJdREpzzuohED">
           <ul data-page-node-id="bG31Qdlh4CjQGlMISYSxEz">
             <li data-page-node-id="s29iMpCfnIXEM4RKNyBse4">
-              <div class="num" data-page-node-id="3R2P7w4TrtB5COgSeYVF2e"><span data-to="{{roofs}}" data-page-node-id="oa5zUicwluU1FAQVKMfE8A">{{roofs}}</span><i data-page-node-id="llvSgRAe7F5RGqHTb0Vkfm">+</i></div>
-              <p data-page-node-id="krBskVgwLvDrMTZ8SSD1B9">{{hero2}}</p>
+              <div class="num" data-page-node-id="3R2P7w4TrtB5COgSeYVF2e"><i class="sfx">{{stat1Prefix}}</i><span data-to="{{stat1Value}}" data-dec="{{stat1Dec}}" data-page-node-id="oa5zUicwluU1FAQVKMfE8A">{{stat1Value}}</span><i class="sfx">{{stat1Suffix}}</i></div>
+              <p data-page-node-id="krBskVgwLvDrMTZ8SSD1B9">{{stat1Label}}</p>
             </li>
             <li data-page-node-id="VR09S667HDIlexfXYKcLIv">
-              <div class="num" data-page-node-id="inrtP20zG2loRCbMRJ3Hqt"><span data-to="{{rating}}" data-dec="1" data-page-node-id="nmxED9sdYCyzBOrpeG8JiE">{{rating}}</span><i data-page-node-id="drrEYsONP4qD2ttDzNKGsK">★</i></div>
-              <p data-page-node-id="s3rgMgNyivXfXJJoqVr0xZ">{{hero3}}</p>
+              <div class="num" data-page-node-id="inrtP20zG2loRCbMRJ3Hqt"><i class="sfx">{{stat2Prefix}}</i><span data-to="{{stat2Value}}" data-dec="{{stat2Dec}}" data-page-node-id="nmxED9sdYCyzBOrpeG8JiE">{{stat2Value}}</span><i class="sfx">{{stat2Suffix}}</i></div>
+              <p data-page-node-id="s3rgMgNyivXfXJJoqVr0xZ">{{stat2Label}}</p>
             </li>
             <li data-page-node-id="iE79VbylbUP5T0yipd4ERz">
-              <div class="num" data-page-node-id="tU9vjP5xzXlUH1quTKkXjB"><span data-to="{{warranty}}" data-page-node-id="ti5AGcpFCpu51FwDdrL0BH">{{warranty}}</span><i data-page-node-id="L0G1071Xn1rm3Ik3VzLkpQ">yr</i></div>
-              <p data-page-node-id="NqLialFx0G1763E7iqQ6Wd">{{hero4}}</p>
+              <div class="num" data-page-node-id="tU9vjP5xzXlUH1quTKkXjB"><i class="sfx">{{stat3Prefix}}</i><span data-to="{{stat3Value}}" data-dec="{{stat3Dec}}" data-page-node-id="ti5AGcpFCpu51FwDdrL0BH">{{stat3Value}}</span><i class="sfx">{{stat3Suffix}}</i></div>
+              <p data-page-node-id="NqLialFx0G1763E7iqQ6Wd">{{stat3Label}}</p>
             </li>
             <li data-page-node-id="3LApBtiTE3beSN7kXrmeDC">
-              <div class="num" data-page-node-id="Zv9MtFz2fBtK51qLJfRZz7"><span data-to="100" data-page-node-id="azKlrFnMQB8lUIJmzGoKK1">100</span><i data-page-node-id="paiBQPm5wDVzXyEny5CCPY">%</i></div>
-              <p data-page-node-id="yClyCKQDEIN2Cx8trRCm79">{{hero5}}</p>
+              <div class="num" data-page-node-id="Zv9MtFz2fBtK51qLJfRZz7"><i class="sfx">{{stat4Prefix}}</i><span data-to="{{stat4Value}}" data-dec="{{stat4Dec}}" data-page-node-id="azKlrFnMQB8lUIJmzGoKK1">{{stat4Value}}</span><i class="sfx">{{stat4Suffix}}</i></div>
+              <p data-page-node-id="yClyCKQDEIN2Cx8trRCm79">{{stat4Label}}</p>
             </li>
           </ul>
         </div>
       </section>
     </div>
 
-    <section class="wrap about" id="about" aria-label="About {{brand}}" data-page-node-id="mN2A5PGPujdcLiifqYJ675">
+    <section class="wrap about" id="about" aria-label="{{ariaAbout}}" data-page-node-id="mN2A5PGPujdcLiifqYJ675">
       <figure class="photo" data-page-node-id="O0ZCzkTwwMbd2wnaYlxmh8">
         <div class="ph l" data-src="assets/images/about-crew.avif" data-page-node-id="xw5xOGXshaze4cZ5mR5sUx">
           <picture data-page-node-id="CVgAKz9ILoSKac9iWsz37e">
             <source data-srcset="assets/images/about-crew.avif" type="image/avif" data-page-node-id="BWnnWYcz5sSLgkZeaQvRLB">
             <source data-srcset="assets/images/about-crew.webp" type="image/webp" data-page-node-id="n0dk2dG6zGWcBa3XAKvWMh"><img data-src="assets/images/about-crew.webp"
-              alt="The {{brand}} crew in front of a finished home" loading="lazy" data-page-node-id="qCgylKKoX4zojdb4rw1OpF">
+              alt="{{aboutPhotoAlt}}" loading="lazy" data-page-node-id="qCgylKKoX4zojdb4rw1OpF">
           </picture>
         </div>
       </figure>
       <div class="about-text" data-page-node-id="SvgmBysTsGMrVsmbSbUmYE">
         <div data-page-node-id="339AcaTHs8OkZh1HgybbcK">
-          <p class="label" data-page-node-id="gIvMP5v1bl7J6pEXH1lDmi">{{about1}}</p>
+          <p class="label" data-page-node-id="gIvMP5v1bl7J6pEXH1lDmi">{{aboutEyebrow}}</p>
           <p class="reveal" data-page-node-id="qbs6obXKYgBXEx6gqPkzEm">{{aboutP1}}</p>
           <p class="about-sub" data-page-node-id="Hmjjq8ZMag7ufbLEjzLAjF">{{aboutP2}}</p>
         </div>
         <div class="sign" data-page-node-id="LXALmya6kvDs3l6spKHoZO">
           <div data-page-node-id="zX3b6dHrD2IQ1bHyykNCyP">
-            <p data-page-node-id="BmnDUkV3MAlAwGZKNZG05g">{{about2}}</p>
-            <p class="role" data-page-node-id="J54ynYHMVBorss8lPxC4df">{{about3}}</p>
+            <p data-page-node-id="BmnDUkV3MAlAwGZKNZG05g">{{aboutSignature}}</p>
+            <p class="role" data-page-node-id="J54ynYHMVBorss8lPxC4df">{{aboutRole}}</p>
           </div>
-          <a class="btn dark" href="#estimate-form" data-open-estimate data-page-node-id="Ms8bYRtAESeRQE6YJ31Hn2">Get a Free Estimate <i data-page-node-id="1EsEuvRSchnIVu0FzFkCJS"><svg viewBox="0 0 16 16" fill="none"
+          <a class="btn dark" href="#estimate-form" data-open-estimate data-page-node-id="Ms8bYRtAESeRQE6YJ31Hn2" data-icon="{{btnEstimateIcon}}"><span class="bl">{{btnEstimate}}</span><i data-page-node-id="1EsEuvRSchnIVu0FzFkCJS"><svg viewBox="0 0 16 16" fill="none"
                 stroke="currentColor" stroke-width="1.6" data-page-node-id="qAdkRtDX63PBjr9pJZML2e">
-                <path d="M3 8h10M9 4l4 4-4 4" data-page-node-id="K4e4Qjui5KsMntmSkttr1X" />
+                <path d="{{btnArrowPath}}" data-page-node-id="K4e4Qjui5KsMntmSkttr1X" />
               </svg></i></a>
         </div>
       </div>
     </section>
 
-    <section class="wrap services" id="services" aria-label="Services" data-page-node-id="oAiIlsQEGNJ1rdCA4Yi30y">
-      <div class="sec-head split" data-page-node-id="6h7X6gyoQYioL6VeKL3Azi"><div class="sh-l" data-page-node-id="HC0TFEBvGvQE3ozhQLR4cS"><p class="label" data-page-node-id="wLerZL24BtWRNHPQip42sn">{{services1}}</p><h2 data-page-node-id="XzxrmrZm043oHNRgZMUQlP">{{servicesTitleA}}<span class="hl">{{servicesTitleB}}</span>{{servicesTitleC}}</h2></div><div class="sh-r" data-page-node-id="jNzHXHM6HCX1nrWJA5ewfZ"><p class="intro" data-page-node-id="xqiParBsjYlcYBqA9P6mE9">{{services2}}</p></div></div>
+    <section class="wrap services" id="services" aria-label="{{ariaServices}}" data-page-node-id="oAiIlsQEGNJ1rdCA4Yi30y">
+      <div class="sec-head split" data-page-node-id="6h7X6gyoQYioL6VeKL3Azi"><div class="sh-l" data-page-node-id="HC0TFEBvGvQE3ozhQLR4cS"><p class="label" data-page-node-id="wLerZL24BtWRNHPQip42sn">{{servicesEyebrow}}</p><h2 data-page-node-id="XzxrmrZm043oHNRgZMUQlP">{{servicesTitleA}}<span class="hl">{{servicesTitleB}}</span>{{servicesTitleC}}</h2></div><div class="sh-r" data-page-node-id="jNzHXHM6HCX1nrWJA5ewfZ"><p class="intro" data-page-node-id="xqiParBsjYlcYBqA9P6mE9">{{servicesIntro}}</p></div></div>
       <div class="grid" data-page-node-id="vQXUf82djbjmJeilpPE9Lm">
         <article class="card" data-page-node-id="rb8vqw0dcXTokRZ0vsNJR2">
-          <div class="photo" data-page-node-id="LUywyJ2BeAZ4CxQx7DMcde"><div class="ph l" data-src="assets/images/services/service-replacement.avif" data-page-node-id="Gqdw1YfGZB8EVJZvHQQXAA"><picture data-page-node-id="bbyZAk5okGD8wCIHriXBR6"><source data-srcset="assets/images/services/service-replacement.avif" type="image/avif" data-page-node-id="AoCrMJTkhhYVjMLn5guuxQ"><source data-srcset="assets/images/services/service-replacement.webp" type="image/webp" data-page-node-id="TuHzvdZSiIRRjsmR4nsimI"><img data-src="assets/images/services/service-replacement.webp" alt="Roofers installing new charcoal shingles on a roof" loading="lazy" data-page-node-id="vLYKFYiUPebtypGDN4dWKA"></picture></div></div>
-          <div class="card-text" data-page-node-id="wmvQGfInoCYlAZ16E0EkAN"><h3 data-page-node-id="rvc4W9CF3hHPgkfjaPaBDE">{{services3}}</h3><p data-page-node-id="zU92dLLuPuyM5P2kY2rQ4N">{{services4}}</p></div>
+          <div class="photo" data-page-node-id="LUywyJ2BeAZ4CxQx7DMcde"><div class="ph l" data-src="assets/images/services/service-replacement.avif" data-page-node-id="Gqdw1YfGZB8EVJZvHQQXAA"><picture data-page-node-id="bbyZAk5okGD8wCIHriXBR6"><source data-srcset="assets/images/services/service-replacement.avif" type="image/avif" data-page-node-id="AoCrMJTkhhYVjMLn5guuxQ"><source data-srcset="assets/images/services/service-replacement.webp" type="image/webp" data-page-node-id="TuHzvdZSiIRRjsmR4nsimI"><img data-src="assets/images/services/service-replacement.webp" alt="{{service1Alt}}" loading="lazy" data-page-node-id="vLYKFYiUPebtypGDN4dWKA"></picture></div></div>
+          <div class="card-text" data-page-node-id="wmvQGfInoCYlAZ16E0EkAN"><h3 data-page-node-id="rvc4W9CF3hHPgkfjaPaBDE">{{service1Title}}</h3><p data-page-node-id="zU92dLLuPuyM5P2kY2rQ4N">{{service1Desc}}</p></div>
         </article>
         <article class="card" data-page-node-id="yAonQAUroa5R0HE6rrJhjZ">
-          <div class="photo" data-page-node-id="bIEgiuU2sEa7y1axpF5cwA"><div class="ph l" data-src="assets/images/services/service-storm.avif" data-page-node-id="2wiJOAdvrJxbJIAIViNhVC"><picture data-page-node-id="olSNYbEvCHitn56cJPIZ5a"><source data-srcset="assets/images/services/service-storm.avif" type="image/avif" data-page-node-id="Z5SKihFOFExfESpGOgHZZn"><source data-srcset="assets/images/services/service-storm.webp" type="image/webp" data-page-node-id="CNHhdHUnhBVJFgpPRMJG2z"><img data-src="assets/images/services/service-storm.webp" alt="Hail damage marked on asphalt shingles" loading="lazy" data-page-node-id="NOFPhIiCCcYwDA6GkLxEdi"></picture></div></div>
-          <div class="card-text" data-page-node-id="i9Qdu9QyrzDqAE81mGnEZG"><h3 data-page-node-id="dzdXSYClAEnpBa1E2B5n0I">{{services5}}</h3><p data-page-node-id="7viWTnRUkXal9QoTWVDNDP">{{services6}}</p></div>
+          <div class="photo" data-page-node-id="bIEgiuU2sEa7y1axpF5cwA"><div class="ph l" data-src="assets/images/services/service-storm.avif" data-page-node-id="2wiJOAdvrJxbJIAIViNhVC"><picture data-page-node-id="olSNYbEvCHitn56cJPIZ5a"><source data-srcset="assets/images/services/service-storm.avif" type="image/avif" data-page-node-id="Z5SKihFOFExfESpGOgHZZn"><source data-srcset="assets/images/services/service-storm.webp" type="image/webp" data-page-node-id="CNHhdHUnhBVJFgpPRMJG2z"><img data-src="assets/images/services/service-storm.webp" alt="{{service2Alt}}" loading="lazy" data-page-node-id="NOFPhIiCCcYwDA6GkLxEdi"></picture></div></div>
+          <div class="card-text" data-page-node-id="i9Qdu9QyrzDqAE81mGnEZG"><h3 data-page-node-id="dzdXSYClAEnpBa1E2B5n0I">{{service2Title}}</h3><p data-page-node-id="7viWTnRUkXal9QoTWVDNDP">{{service2Desc}}</p></div>
         </article>
         <article class="card" data-page-node-id="XxlFbrou4e2PkfUKHRxGMB">
-          <div class="photo" data-page-node-id="NpDoQTbzT7RE2zDFWnpVE3"><div class="ph l" data-src="assets/images/services/service-repair.avif" data-page-node-id="McADCtg5cRC5zwZ61tsRmf"><picture data-page-node-id="LoGwKuSQu2UzMFKezaGOZT"><source data-srcset="assets/images/services/service-repair.avif" type="image/avif" data-page-node-id="HR08MYiT13sXPsYTgk4Wdu"><source data-srcset="assets/images/services/service-repair.webp" type="image/webp" data-page-node-id="QBijRuYUfC4VmTfbxMWs07"><img data-src="assets/images/services/service-repair.webp" alt="Roofer repairing flashing around a roof vent" loading="lazy" data-page-node-id="vZ4mhS8JvgxxnPEaUsxzB5"></picture></div></div>
-          <div class="card-text" data-page-node-id="uIdH9z5SmtGBN4d6Eftc9F"><h3 data-page-node-id="REdi1FxGhsTCE6Q3t4sDzZ">{{services7}}</h3><p data-page-node-id="NGgxgh8MXJxfBwzOKGOVkV">{{services8}}</p></div>
+          <div class="photo" data-page-node-id="NpDoQTbzT7RE2zDFWnpVE3"><div class="ph l" data-src="assets/images/services/service-repair.avif" data-page-node-id="McADCtg5cRC5zwZ61tsRmf"><picture data-page-node-id="LoGwKuSQu2UzMFKezaGOZT"><source data-srcset="assets/images/services/service-repair.avif" type="image/avif" data-page-node-id="HR08MYiT13sXPsYTgk4Wdu"><source data-srcset="assets/images/services/service-repair.webp" type="image/webp" data-page-node-id="QBijRuYUfC4VmTfbxMWs07"><img data-src="assets/images/services/service-repair.webp" alt="{{service3Alt}}" loading="lazy" data-page-node-id="vZ4mhS8JvgxxnPEaUsxzB5"></picture></div></div>
+          <div class="card-text" data-page-node-id="uIdH9z5SmtGBN4d6Eftc9F"><h3 data-page-node-id="REdi1FxGhsTCE6Q3t4sDzZ">{{service3Title}}</h3><p data-page-node-id="NGgxgh8MXJxfBwzOKGOVkV">{{service3Desc}}</p></div>
         </article>
         <article class="card" data-page-node-id="ECslb14TmlU0SiDNumtmPR">
-          <div class="photo" data-page-node-id="mREIejO5bWeAPK5Ogybij8"><div class="ph l" data-src="assets/images/services/service-inspection.avif" data-page-node-id="oGRiGGDd05OxC4wQEIgRot"><picture data-page-node-id="XcSHf9FkYR3ovWbsZe5wj4"><source data-srcset="assets/images/services/service-inspection.avif" type="image/avif" data-page-node-id="QSjgmJ0xRA5JbUcHxmR5Hv"><source data-srcset="assets/images/services/service-inspection.webp" type="image/webp" data-page-node-id="ScZvUOEBeL4uPB1L1JGOGC"><img data-src="assets/images/services/service-inspection.webp" alt="Roofer inspecting a roof with a tablet" loading="lazy" data-page-node-id="5D0coE9W8goLxxP3C7sALF"></picture></div></div>
-          <div class="card-text" data-page-node-id="An56KnGTourfRAXyFhP8dz"><h3 data-page-node-id="dkjLTj8bx7V1OzWNNkz8JV">{{services9}}</h3><p data-page-node-id="02WKtsxNEVghKftGxcH9DM">{{services10}}</p></div>
+          <div class="photo" data-page-node-id="mREIejO5bWeAPK5Ogybij8"><div class="ph l" data-src="assets/images/services/service-inspection.avif" data-page-node-id="oGRiGGDd05OxC4wQEIgRot"><picture data-page-node-id="XcSHf9FkYR3ovWbsZe5wj4"><source data-srcset="assets/images/services/service-inspection.avif" type="image/avif" data-page-node-id="QSjgmJ0xRA5JbUcHxmR5Hv"><source data-srcset="assets/images/services/service-inspection.webp" type="image/webp" data-page-node-id="ScZvUOEBeL4uPB1L1JGOGC"><img data-src="assets/images/services/service-inspection.webp" alt="{{service4Alt}}" loading="lazy" data-page-node-id="5D0coE9W8goLxxP3C7sALF"></picture></div></div>
+          <div class="card-text" data-page-node-id="An56KnGTourfRAXyFhP8dz"><h3 data-page-node-id="dkjLTj8bx7V1OzWNNkz8JV">{{service4Title}}</h3><p data-page-node-id="02WKtsxNEVghKftGxcH9DM">{{service4Desc}}</p></div>
         </article>
       </div>
       <div class="more" data-page-node-id="Ul7xao84HgrgKx51nQFgEk">
-        <p data-page-node-id="KGhzjIoSyhKe1yzE0gz201">{{services11}}</p>
-        <a class="btn dark" href="#estimate-form" data-open-estimate data-page-node-id="BDkKsBREB2dTPW2WCoQnnp">Get a Free Inspection <i data-page-node-id="9GdxaG3hHSNc1BEY7AHqTA"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" data-page-node-id="Im42Cc70OLpjQr2ZUh2k09"><path d="M3 8h10M9 4l4 4-4 4" data-page-node-id="JeCKDcZnEoNv5pZVPhC1Bu"/></svg></i></a>
+        <p data-page-node-id="KGhzjIoSyhKe1yzE0gz201">{{servicesPrompt}}</p>
+        <a class="btn dark" href="#estimate-form" data-open-estimate data-page-node-id="BDkKsBREB2dTPW2WCoQnnp" data-icon="{{btnInspectionIcon}}"><span class="bl">{{btnInspection}}</span><i data-page-node-id="9GdxaG3hHSNc1BEY7AHqTA"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" data-page-node-id="Im42Cc70OLpjQr2ZUh2k09"><path d="{{btnArrowPath}}" data-page-node-id="JeCKDcZnEoNv5pZVPhC1Bu"/></svg></i></a>
       </div>
     </section>
 
-    <section class="hws" id="how-we-work" aria-label="How we work" data-page-node-id="YenytxCWfXeiFhNfptqtNK">
+    <section class="hws" id="how-we-work" aria-label="{{ariaHowWeWork}}" data-page-node-id="YenytxCWfXeiFhNfptqtNK">
       <div class="wrap hws-in" data-page-node-id="1i39lOjqQxbkBB6P9M61PO">
         <div class="hws-head" data-page-node-id="pLxxSIpMK0OGvsqxsDSGb1">
-          <p class="label" data-page-node-id="P9GiFw73v8imCJG4Kj7DTf">{{services12}}</p>
-          <h2 data-page-node-id="sVRaxEtalmsmjA1PzsCT3q">From first call to <span class="hl">final shingle</span></h2>
+          <p class="label" data-page-node-id="P9GiFw73v8imCJG4Kj7DTf">{{howEyebrow}}</p>
+          <h2 data-page-node-id="sVRaxEtalmsmjA1PzsCT3q">{{howTitleA}}<span class="hl">{{howTitleB}}</span></h2>
         </div>
         <ol class="steps" data-page-node-id="hO6yw9lXVWAVdvOCpbMJhT">
-        <li class="step" data-page-node-id="Mq1nnCwreKeYfDxVaOgA27"><span class="n" data-page-node-id="dvkdB862GwIj8vYinwHIx3">1</span><div data-page-node-id="7ZL7nY8UFGVzKZ6SZUCwJF"><h3 data-page-node-id="cqPrR0YhkRtTfqnmYMlZhd">{{how1}}</h3><p data-page-node-id="MkcTGXbVSl8VK8HdG4Sdld">{{how2}}</p></div></li>
-        <li class="step" data-page-node-id="9bF8CJiW6fGlW32niSjnUu"><span class="n" data-page-node-id="gvpsuGnRp4G1A1XF5IZCtq">2</span><div data-page-node-id="OniHe4cfkrKFoAEJhRRTA0"><h3 data-page-node-id="EZTwS9TjhkiCuQnL5qC1EB">{{how3}}</h3><p data-page-node-id="OgMsYj7bJAymVgbJgMVbyM">{{how4}}</p></div></li>
-        <li class="step" data-page-node-id="LSHtCheu6mGgaBjONFoZVe"><span class="n" data-page-node-id="pTc2GT4aGf1q0hCtB5iesy">3</span><div data-page-node-id="ZAKEBN7fUiQNzTs81ZbGMq"><h3 data-page-node-id="do45mgAPDPiQUZ6VDGEClG">{{how5}}</h3><p data-page-node-id="NuXmQRxlPDe2JkNYLD6lxq">{{how6}}</p></div></li>
+        <li class="step" data-page-node-id="Mq1nnCwreKeYfDxVaOgA27"><span class="n" data-page-node-id="dvkdB862GwIj8vYinwHIx3">1</span><div data-page-node-id="7ZL7nY8UFGVzKZ6SZUCwJF"><h3 data-page-node-id="cqPrR0YhkRtTfqnmYMlZhd">{{step1Title}}</h3><p data-page-node-id="MkcTGXbVSl8VK8HdG4Sdld">{{step1Desc}}</p></div></li>
+        <li class="step" data-page-node-id="9bF8CJiW6fGlW32niSjnUu"><span class="n" data-page-node-id="gvpsuGnRp4G1A1XF5IZCtq">2</span><div data-page-node-id="OniHe4cfkrKFoAEJhRRTA0"><h3 data-page-node-id="EZTwS9TjhkiCuQnL5qC1EB">{{step2Title}}</h3><p data-page-node-id="OgMsYj7bJAymVgbJgMVbyM">{{step2Desc}}</p></div></li>
+        <li class="step" data-page-node-id="LSHtCheu6mGgaBjONFoZVe"><span class="n" data-page-node-id="pTc2GT4aGf1q0hCtB5iesy">3</span><div data-page-node-id="ZAKEBN7fUiQNzTs81ZbGMq"><h3 data-page-node-id="do45mgAPDPiQUZ6VDGEClG">{{step3Title}}</h3><p data-page-node-id="NuXmQRxlPDe2JkNYLD6lxq">{{step3Desc}}</p></div></li>
         </ol>
       </div>
     </section>
 
-    <section class="wrap ba" id="projects" aria-label="Before and after" data-page-node-id="fEe6SpUNBSWm5UFH1ZmzvI">
-      <div class="sec-head" data-page-node-id="fh6BwK0FD9s8g65T0El81d"><p class="label" data-page-node-id="3xduGLvIyiNy7FrUju1PLz">{{how7}}</p><h2 data-page-node-id="ZoHt29edfFLurm4cCGLdfY">See the <span class="hl">difference</span> a new roof makes</h2></div>
-        <div class="ba-nav" data-page-node-id="YE8rnsI0EILtBe031mbS84"><button type="button" data-d="-1" aria-label="Previous project" data-page-node-id="hZhGy1dVdR1fspSQuWRV3P"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" data-page-node-id="5fVbCt5D8ktc5ykF4lCGTs"><path d="M16 10H4M9 5l-5 5 5 5" data-page-node-id="2oOMObgc42OCSBMtZhw1Le"/></svg><span class="bt" data-page-node-id="uv2DGR9LwObYUV8lUWxthS">Previous</span></button><button type="button" data-d="1" aria-label="Next project" data-page-node-id="R9o0fwcNo75hzqFqpGMdDv"><span class="bt" data-page-node-id="FvAJgzVV79cQkDdVxMZnch">Next</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" data-page-node-id="bmIZAbApMlT8uh6zswxwgF"><path d="M4 10h12M11 5l5 5-5 5" data-page-node-id="H045FC736P0yI4KeXMbgAJ"/></svg></button></div>
+    <section class="wrap ba" id="projects" aria-label="{{ariaBeforeAfter}}" data-page-node-id="fEe6SpUNBSWm5UFH1ZmzvI">
+      <div class="sec-head" data-page-node-id="fh6BwK0FD9s8g65T0El81d"><p class="label" data-page-node-id="3xduGLvIyiNy7FrUju1PLz">{{baEyebrow}}</p><h2 data-page-node-id="ZoHt29edfFLurm4cCGLdfY">{{baTitleA}}<span class="hl">{{baTitleB}}</span>{{baTitleC}}</h2></div>
+        <div class="ba-nav" data-page-node-id="YE8rnsI0EILtBe031mbS84"><button type="button" data-d="-1" aria-label="Previous project" data-page-node-id="hZhGy1dVdR1fspSQuWRV3P"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" data-page-node-id="5fVbCt5D8ktc5ykF4lCGTs"><path d="M16 10H4M9 5l-5 5 5 5" data-page-node-id="2oOMObgc42OCSBMtZhw1Le"/></svg><span class="bt" data-page-node-id="uv2DGR9LwObYUV8lUWxthS">{{baPrevLabel}}</span></button><button type="button" data-d="1" aria-label="Next project" data-page-node-id="R9o0fwcNo75hzqFqpGMdDv"><span class="bt" data-page-node-id="FvAJgzVV79cQkDdVxMZnch">{{baNextLabel}}</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" data-page-node-id="bmIZAbApMlT8uh6zswxwgF"><path d="M4 10h12M11 5l5 5-5 5" data-page-node-id="H045FC736P0yI4KeXMbgAJ"/></svg></button></div>
       <div class="pairs" data-page-node-id="s5AEmEBDkb6phmYd4iTCfD">
-        <figure class="pair active" data-page-node-id="WtP7q0TAZdwuBubQ1KKGQA"><div class="frame" data-page-node-id="sjLJviUSLVGTa6prADYvVj"><div class="pic before" data-page-node-id="G9HAk5D36yhQOKPw8gSSxi"><div class="ph" data-src="assets/images/before-after/ba-1-before.avif" data-page-node-id="3x7uCAsraP04jmP2uCPbGu"><picture data-page-node-id="sqkxqtdAooywKps2jJs3xH"><source data-srcset="assets/images/before-after/ba-1-before.avif" type="image/avif" data-page-node-id="L1sI4vWUvQ1EBtzA6A0qxJ"><source data-srcset="assets/images/before-after/ba-1-before.webp" type="image/webp" data-page-node-id="ol8bn3WVFxNdXRUDVRoFkq"><img data-src="assets/images/before-after/ba-1-before.webp" alt="Roof before the work: Asphalt shingle replacement · Ames" width="1000" height="667" decoding="async" data-page-node-id="JZ629lUQaW2WMtGyGtvQ7A"></picture></div></div><div class="pic after" data-page-node-id="NSxqdb0Phf2LurtwGUEzm9"><div class="ph l" data-src="assets/images/before-after/ba-1-after.avif" data-page-node-id="SAvGsleF27Y6GySfZ6fHd2"><picture data-page-node-id="nCwsGGv4fkFHpzFXNs3Kd8"><source data-srcset="assets/images/before-after/ba-1-after.avif" type="image/avif" data-page-node-id="CCxOQ6EqfVfAFMlRseRVTE"><source data-srcset="assets/images/before-after/ba-1-after.webp" type="image/webp" data-page-node-id="uloQvwYM8tzZ6zCZDpgBZf"><img data-src="assets/images/before-after/ba-1-after.webp" alt="Roof after the work: Asphalt shingle replacement · Ames" width="1000" height="667" decoding="async" data-page-node-id="uSyLaBPtaZ6mdUtEAxYRCU"></picture></div></div><span class="tag t-b" data-page-node-id="t5uX6RUXFww0bYwDAAYJSq">Before</span><span class="tag t-a" data-page-node-id="coOfygDKAPgVzsBLC6HIjz">After</span><span class="handle" aria-hidden="true" data-page-node-id="1KQd23MyU0YFFqZDUsuebX"></span></div><figcaption data-page-node-id="ICupoKbIX6UccZ83QB7014">{{projects1}}</figcaption></figure>
-        <figure class="pair" data-page-node-id="KHSnXQNg1cWa7kfLc5T0p9"><div class="frame" data-page-node-id="jHL5klohwoPDAuRfobEU0T"><div class="pic before" data-page-node-id="s7gEvbmy6j0p2VoxV7i4fS"><div class="ph" data-src="assets/images/before-after/ba-2-before.avif" data-page-node-id="BA9Z6cqDj4BlwOCqcYyqku"><picture data-page-node-id="YrOx1XusyCJUFdkCzzM349"><source data-srcset="assets/images/before-after/ba-2-before.avif" type="image/avif" data-page-node-id="FcrIHkWYB6cosNrEhiP0K4"><source data-srcset="assets/images/before-after/ba-2-before.webp" type="image/webp" data-page-node-id="tHG3cOZF9AscesnX3Vkbpm"><img data-src="assets/images/before-after/ba-2-before.webp" alt="Roof before the work: Standing-seam metal roof · Cedar Rapids" width="1000" height="667" decoding="async" data-page-node-id="ueed2s22UkM5DBk0WuUrpP"></picture></div></div><div class="pic after" data-page-node-id="oAZC5LAe8VAfmIDCaygZMR"><div class="ph l" data-src="assets/images/before-after/ba-2-after.avif" data-page-node-id="Cxk0RSc8ABr69VMZ41sM1w"><picture data-page-node-id="wNZATmPtKFh184lj6BfAV2"><source data-srcset="assets/images/before-after/ba-2-after.avif" type="image/avif" data-page-node-id="t7g28a90aDBZs42ZzHk37M"><source data-srcset="assets/images/before-after/ba-2-after.webp" type="image/webp" data-page-node-id="3YY3WBnx0f4cogxOjfoHjA"><img data-src="assets/images/before-after/ba-2-after.webp" alt="Roof after the work: Standing-seam metal roof · Cedar Rapids" width="1000" height="667" decoding="async" data-page-node-id="kEpAJLThP3K4oIXg3eW6QI"></picture></div></div><span class="tag t-b" data-page-node-id="sZC9z3DHlGidVXsYgnTHH8">Before</span><span class="tag t-a" data-page-node-id="NYv93izBFT0thJ6BVp9DDz">After</span><span class="handle" aria-hidden="true" data-page-node-id="PouyMKjx8ETx9vr9B4SjCZ"></span></div><figcaption data-page-node-id="crtGjLL3FJYSl5gSKo0fRd">{{projects2}}</figcaption></figure>
-        <figure class="pair" data-page-node-id="jpA50rCCEoS2gp2NbtPyrt"><div class="frame" data-page-node-id="T4H37eouEinl79xuStCImw"><div class="pic before" data-page-node-id="4l4CM2iTRHiZMmPsAn6jv2"><div class="ph" data-src="assets/images/before-after/ba-3-before.avif" data-page-node-id="QgFvAfEbfXQghoq3SkfUQW"><picture data-page-node-id="xcvwI6PDKDXRglHK6OjUOH"><source data-srcset="assets/images/before-after/ba-3-before.avif" type="image/avif" data-page-node-id="b8B2NzxvqMpbIoBEmaf7ZO"><source data-srcset="assets/images/before-after/ba-3-before.webp" type="image/webp" data-page-node-id="MtErEyikG7nefAEGAtNFtl"><img data-src="assets/images/before-after/ba-3-before.webp" alt="Roof before the work: Concrete tile roof · Des Moines" width="1000" height="667" decoding="async" data-page-node-id="CbOIMlWZqZz4T43MiLLPWm"></picture></div></div><div class="pic after" data-page-node-id="oZ2WUrygNyDIEh9MQYRjCC"><div class="ph l" data-src="assets/images/before-after/ba-3-after.avif" data-page-node-id="wWC5oKIXRTRleQRPTped9g"><picture data-page-node-id="EMrCCvl8tiO7amAQh3Esaf"><source data-srcset="assets/images/before-after/ba-3-after.avif" type="image/avif" data-page-node-id="KwHlCc0r3nn8EVRraFYrEJ"><source data-srcset="assets/images/before-after/ba-3-after.webp" type="image/webp" data-page-node-id="XLlGzTgam3CmwCOgoFWjk4"><img data-src="assets/images/before-after/ba-3-after.webp" alt="Roof after the work: Concrete tile roof · Des Moines" width="1000" height="667" decoding="async" data-page-node-id="VotnuvgFSojMGiHSisIqw4"></picture></div></div><span class="tag t-b" data-page-node-id="HthmGHe6145g166LnhXtit">Before</span><span class="tag t-a" data-page-node-id="cFAAKt6Nfgj4jqwkQeLwlx">After</span><span class="handle" aria-hidden="true" data-page-node-id="xJdQCRvbHwKFBihuBaDgfA"></span></div><figcaption data-page-node-id="qMJD1cWcY680SEhNYrL8zC">{{projects3}}</figcaption></figure>
-        <figure class="pair" data-page-node-id="jpA50rCCEoS2gp2NbtPyrt"><div class="frame" data-page-node-id="T4H37eouEinl79xuStCImw"><div class="pic before" data-page-node-id="4l4CM2iTRHiZMmPsAn6jv2"><div class="ph" data-src="assets/images/before-after/ba-4-before.avif" data-page-node-id="QgFvAfEbfXQghoq3SkfUQW"><picture data-page-node-id="xcvwI6PDKDXRglHK6OjUOH"><source data-srcset="assets/images/before-after/ba-4-before.avif" type="image/avif" data-page-node-id="b8B2NzxvqMpbIoBEmaf7ZO"><source data-srcset="assets/images/before-after/ba-4-before.webp" type="image/webp" data-page-node-id="MtErEyikG7nefAEGAtNFtl"><img data-src="assets/images/before-after/ba-4-before.webp" alt="Roof before the work: Cedar shake restoration · Iowa City" width="1000" height="667" decoding="async" data-page-node-id="CbOIMlWZqZz4T43MiLLPWm"></picture></div></div><div class="pic after" data-page-node-id="oZ2WUrygNyDIEh9MQYRjCC"><div class="ph l" data-src="assets/images/before-after/ba-4-after.avif" data-page-node-id="wWC5oKIXRTRleQRPTped9g"><picture data-page-node-id="EMrCCvl8tiO7amAQh3Esaf"><source data-srcset="assets/images/before-after/ba-4-after.avif" type="image/avif" data-page-node-id="KwHlCc0r3nn8EVRraFYrEJ"><source data-srcset="assets/images/before-after/ba-4-after.webp" type="image/webp" data-page-node-id="XLlGzTgam3CmwCOgoFWjk4"><img data-src="assets/images/before-after/ba-4-after.webp" alt="Roof after the work: Cedar shake restoration · Iowa City" width="1000" height="667" decoding="async" data-page-node-id="VotnuvgFSojMGiHSisIqw4"></picture></div></div><span class="tag t-b" data-page-node-id="HthmGHe6145g166LnhXtit">Before</span><span class="tag t-a" data-page-node-id="cFAAKt6Nfgj4jqwkQeLwlx">After</span><span class="handle" aria-hidden="true" data-page-node-id="xJdQCRvbHwKFBihuBaDgfA"></span></div><figcaption data-page-node-id="qMJD1cWcY680SEhNYrL8zC">{{projects4}}</figcaption></figure>
+        <figure class="pair active" data-page-node-id="WtP7q0TAZdwuBubQ1KKGQA"><div class="frame" data-page-node-id="sjLJviUSLVGTa6prADYvVj"><div class="pic before" data-page-node-id="G9HAk5D36yhQOKPw8gSSxi"><div class="ph" data-src="assets/images/before-after/ba-1-before.avif" data-page-node-id="3x7uCAsraP04jmP2uCPbGu"><picture data-page-node-id="sqkxqtdAooywKps2jJs3xH"><source data-srcset="assets/images/before-after/ba-1-before.avif" type="image/avif" data-page-node-id="L1sI4vWUvQ1EBtzA6A0qxJ"><source data-srcset="assets/images/before-after/ba-1-before.webp" type="image/webp" data-page-node-id="ol8bn3WVFxNdXRUDVRoFkq"><img data-src="assets/images/before-after/ba-1-before.webp" alt="{{baPair1BeforeAlt}}" width="1000" height="667" decoding="async" data-page-node-id="JZ629lUQaW2WMtGyGtvQ7A"></picture></div></div><div class="pic after" data-page-node-id="NSxqdb0Phf2LurtwGUEzm9"><div class="ph l" data-src="assets/images/before-after/ba-1-after.avif" data-page-node-id="SAvGsleF27Y6GySfZ6fHd2"><picture data-page-node-id="nCwsGGv4fkFHpzFXNs3Kd8"><source data-srcset="assets/images/before-after/ba-1-after.avif" type="image/avif" data-page-node-id="CCxOQ6EqfVfAFMlRseRVTE"><source data-srcset="assets/images/before-after/ba-1-after.webp" type="image/webp" data-page-node-id="uloQvwYM8tzZ6zCZDpgBZf"><img data-src="assets/images/before-after/ba-1-after.webp" alt="{{baPair1AfterAlt}}" width="1000" height="667" decoding="async" data-page-node-id="uSyLaBPtaZ6mdUtEAxYRCU"></picture></div></div><span class="tag t-b" data-page-node-id="t5uX6RUXFww0bYwDAAYJSq">{{baBeforeTag}}</span><span class="tag t-a" data-page-node-id="coOfygDKAPgVzsBLC6HIjz">{{baAfterTag}}</span><span class="handle" aria-hidden="true" data-page-node-id="1KQd23MyU0YFFqZDUsuebX"></span></div><figcaption data-page-node-id="ICupoKbIX6UccZ83QB7014">{{project1Caption}}</figcaption></figure>
+        <figure class="pair" data-page-node-id="KHSnXQNg1cWa7kfLc5T0p9"><div class="frame" data-page-node-id="jHL5klohwoPDAuRfobEU0T"><div class="pic before" data-page-node-id="s7gEvbmy6j0p2VoxV7i4fS"><div class="ph" data-src="assets/images/before-after/ba-2-before.avif" data-page-node-id="BA9Z6cqDj4BlwOCqcYyqku"><picture data-page-node-id="YrOx1XusyCJUFdkCzzM349"><source data-srcset="assets/images/before-after/ba-2-before.avif" type="image/avif" data-page-node-id="FcrIHkWYB6cosNrEhiP0K4"><source data-srcset="assets/images/before-after/ba-2-before.webp" type="image/webp" data-page-node-id="tHG3cOZF9AscesnX3Vkbpm"><img data-src="assets/images/before-after/ba-2-before.webp" alt="{{baPair2BeforeAlt}}" width="1000" height="667" decoding="async" data-page-node-id="ueed2s22UkM5DBk0WuUrpP"></picture></div></div><div class="pic after" data-page-node-id="oAZC5LAe8VAfmIDCaygZMR"><div class="ph l" data-src="assets/images/before-after/ba-2-after.avif" data-page-node-id="Cxk0RSc8ABr69VMZ41sM1w"><picture data-page-node-id="wNZATmPtKFh184lj6BfAV2"><source data-srcset="assets/images/before-after/ba-2-after.avif" type="image/avif" data-page-node-id="t7g28a90aDBZs42ZzHk37M"><source data-srcset="assets/images/before-after/ba-2-after.webp" type="image/webp" data-page-node-id="3YY3WBnx0f4cogxOjfoHjA"><img data-src="assets/images/before-after/ba-2-after.webp" alt="{{baPair2AfterAlt}}" width="1000" height="667" decoding="async" data-page-node-id="kEpAJLThP3K4oIXg3eW6QI"></picture></div></div><span class="tag t-b" data-page-node-id="sZC9z3DHlGidVXsYgnTHH8">{{baBeforeTag}}</span><span class="tag t-a" data-page-node-id="NYv93izBFT0thJ6BVp9DDz">{{baAfterTag}}</span><span class="handle" aria-hidden="true" data-page-node-id="PouyMKjx8ETx9vr9B4SjCZ"></span></div><figcaption data-page-node-id="crtGjLL3FJYSl5gSKo0fRd">{{project2Caption}}</figcaption></figure>
+        <figure class="pair" data-page-node-id="jpA50rCCEoS2gp2NbtPyrt"><div class="frame" data-page-node-id="T4H37eouEinl79xuStCImw"><div class="pic before" data-page-node-id="4l4CM2iTRHiZMmPsAn6jv2"><div class="ph" data-src="assets/images/before-after/ba-3-before.avif" data-page-node-id="QgFvAfEbfXQghoq3SkfUQW"><picture data-page-node-id="xcvwI6PDKDXRglHK6OjUOH"><source data-srcset="assets/images/before-after/ba-3-before.avif" type="image/avif" data-page-node-id="b8B2NzxvqMpbIoBEmaf7ZO"><source data-srcset="assets/images/before-after/ba-3-before.webp" type="image/webp" data-page-node-id="MtErEyikG7nefAEGAtNFtl"><img data-src="assets/images/before-after/ba-3-before.webp" alt="{{baPair3BeforeAlt}}" width="1000" height="667" decoding="async" data-page-node-id="CbOIMlWZqZz4T43MiLLPWm"></picture></div></div><div class="pic after" data-page-node-id="oZ2WUrygNyDIEh9MQYRjCC"><div class="ph l" data-src="assets/images/before-after/ba-3-after.avif" data-page-node-id="wWC5oKIXRTRleQRPTped9g"><picture data-page-node-id="EMrCCvl8tiO7amAQh3Esaf"><source data-srcset="assets/images/before-after/ba-3-after.avif" type="image/avif" data-page-node-id="KwHlCc0r3nn8EVRraFYrEJ"><source data-srcset="assets/images/before-after/ba-3-after.webp" type="image/webp" data-page-node-id="XLlGzTgam3CmwCOgoFWjk4"><img data-src="assets/images/before-after/ba-3-after.webp" alt="{{baPair3AfterAlt}}" width="1000" height="667" decoding="async" data-page-node-id="VotnuvgFSojMGiHSisIqw4"></picture></div></div><span class="tag t-b" data-page-node-id="HthmGHe6145g166LnhXtit">{{baBeforeTag}}</span><span class="tag t-a" data-page-node-id="cFAAKt6Nfgj4jqwkQeLwlx">{{baAfterTag}}</span><span class="handle" aria-hidden="true" data-page-node-id="xJdQCRvbHwKFBihuBaDgfA"></span></div><figcaption data-page-node-id="qMJD1cWcY680SEhNYrL8zC">{{project3Caption}}</figcaption></figure>
+        <figure class="pair" data-page-node-id="jpA50rCCEoS2gp2NbtPyrt"><div class="frame" data-page-node-id="T4H37eouEinl79xuStCImw"><div class="pic before" data-page-node-id="4l4CM2iTRHiZMmPsAn6jv2"><div class="ph" data-src="assets/images/before-after/ba-4-before.avif" data-page-node-id="QgFvAfEbfXQghoq3SkfUQW"><picture data-page-node-id="xcvwI6PDKDXRglHK6OjUOH"><source data-srcset="assets/images/before-after/ba-4-before.avif" type="image/avif" data-page-node-id="b8B2NzxvqMpbIoBEmaf7ZO"><source data-srcset="assets/images/before-after/ba-4-before.webp" type="image/webp" data-page-node-id="MtErEyikG7nefAEGAtNFtl"><img data-src="assets/images/before-after/ba-4-before.webp" alt="{{baPair4BeforeAlt}}" width="1000" height="667" decoding="async" data-page-node-id="CbOIMlWZqZz4T43MiLLPWm"></picture></div></div><div class="pic after" data-page-node-id="oZ2WUrygNyDIEh9MQYRjCC"><div class="ph l" data-src="assets/images/before-after/ba-4-after.avif" data-page-node-id="wWC5oKIXRTRleQRPTped9g"><picture data-page-node-id="EMrCCvl8tiO7amAQh3Esaf"><source data-srcset="assets/images/before-after/ba-4-after.avif" type="image/avif" data-page-node-id="KwHlCc0r3nn8EVRraFYrEJ"><source data-srcset="assets/images/before-after/ba-4-after.webp" type="image/webp" data-page-node-id="XLlGzTgam3CmwCOgoFWjk4"><img data-src="assets/images/before-after/ba-4-after.webp" alt="{{baPair4AfterAlt}}" width="1000" height="667" decoding="async" data-page-node-id="VotnuvgFSojMGiHSisIqw4"></picture></div></div><span class="tag t-b" data-page-node-id="HthmGHe6145g166LnhXtit">{{baBeforeTag}}</span><span class="tag t-a" data-page-node-id="cFAAKt6Nfgj4jqwkQeLwlx">{{baAfterTag}}</span><span class="handle" aria-hidden="true" data-page-node-id="xJdQCRvbHwKFBihuBaDgfA"></span></div><figcaption data-page-node-id="qMJD1cWcY680SEhNYrL8zC">{{project4Caption}}</figcaption></figure>
       </div>
     </section>
 
-    <section class="rvs" id="reviews" aria-label="Customer reviews" data-page-node-id="rqYhExiCTCQ8ichblRPM2J">
+    <section class="rvs" id="reviews" aria-label="{{ariaReviews}}" data-page-node-id="rqYhExiCTCQ8ichblRPM2J">
       <div class="wrap" data-page-node-id="tL2CKtBXPlWh6pXtfGUpMD">
-        <div class="sec-head split" data-page-node-id="FauEPBScrxroGTviVNTLHU"><div class="sh-l" data-page-node-id="MPb0LPBvF81kCp1ZSoiVq8"><p class="label" data-page-node-id="D5t1xm7u4Afq1Dv0LfVjBz">{{projects5}}</p><h2 data-page-node-id="ufY0aWnw8ePahUCBtoUSqH">What <span class="hl">homeowners</span> say about working with us</h2></div><div class="sh-r" data-page-node-id="ZYfYTmVEvF8L9UEoRhTwPX"><p class="sum" data-page-node-id="FQrzl5wgQcHnbbOsXLnb0I">{{projects6}}</p></div></div>
+        <div class="sec-head split" data-page-node-id="FauEPBScrxroGTviVNTLHU"><div class="sh-l" data-page-node-id="MPb0LPBvF81kCp1ZSoiVq8"><p class="label" data-page-node-id="D5t1xm7u4Afq1Dv0LfVjBz">{{reviewsEyebrow}}</p><h2 data-page-node-id="ufY0aWnw8ePahUCBtoUSqH">{{reviewsTitleA}}<span class="hl">{{reviewsTitleB}}</span>{{reviewsTitleC}}</h2></div><div class="sh-r" data-page-node-id="ZYfYTmVEvF8L9UEoRhTwPX"><p class="sum" data-page-node-id="FQrzl5wgQcHnbbOsXLnb0I">{{reviewsIntro}}</p></div></div>
         <div class="rv-view" data-page-node-id="MxHGTX1MnLFsXeQ1MQIQfC"><div class="rv-list">
-        <article class="rv rv-feat"><div class="rv-media" data-reveal-img><picture><source data-srcset="assets/images/reviews/review-1.avif" type="image/avif"><source data-srcset="assets/images/reviews/review-1.webp" type="image/webp"><img data-src="assets/images/reviews/review-1.webp" alt="Finished roof: Full replacement · Ames" width="930" height="620" loading="lazy" decoding="async"></picture></div><div class="rv-body"><div class="rv-top"><p class="stars" aria-label="5 out of 5 stars">★★★★★</p><blockquote><p>They showed me photos of the decking before covering it. I’ve never had a contractor do that.</p></blockquote></div><div class="rv-foot"><div class="rv-meta"><span class="av" style="--c:#b8541f" aria-hidden="true">D</span><div class="who2"><strong>Dana R.</strong><span>Full replacement · Ames</span></div></div></div></div></article>
-        <article class="rv rv-feat"><div class="rv-media" data-reveal-img><picture><source data-srcset="assets/images/reviews/review-2.avif" type="image/avif"><source data-srcset="assets/images/reviews/review-2.webp" type="image/webp"><img data-src="assets/images/reviews/review-2.webp" alt="Finished roof: Storm damage · Des Moines" width="930" height="620" loading="lazy" decoding="async"></picture></div><div class="rv-body"><div class="rv-top"><p class="stars" aria-label="5 out of 5 stars">★★★★★</p><blockquote><p>Hail got our roof on a Tuesday. By Friday they had documented everything and talked me through the claim.</p></blockquote></div><div class="rv-foot"><div class="rv-meta"><span class="av" style="--c:#2f5d8a" aria-hidden="true">P</span><div class="who2"><strong>Priya S.</strong><span>Storm damage · Des Moines</span></div></div></div></div></article>
-        <article class="rv rv-std rv-hasimg"><div class="rv-media" data-reveal-img><picture><source data-srcset="assets/images/reviews/review-3.avif" type="image/avif"><source data-srcset="assets/images/reviews/review-3.webp" type="image/webp"><img data-src="assets/images/reviews/review-3.webp" alt="Finished roof: Full replacement · Cedar Rapids" width="930" height="620" loading="lazy" decoding="async"></picture></div><div class="rv-body"><div class="rv-top"><p class="stars" aria-label="5 out of 5 stars">★★★★★</p><blockquote><p>The price they wrote down is the price I paid. No surprises, and the crew left the yard cleaner than they found it.</p></blockquote></div><div class="rv-foot"><div class="rv-meta"><span class="av" style="--c:#4b6b52" aria-hidden="true">M</span><div class="who2"><strong>Mark T.</strong><span>Full replacement · Cedar Rapids</span></div></div></div></div></article>
-        <article class="rv rv-std rv-text"><div class="rv-body"><div class="rv-top"><p class="stars" aria-label="5 out of 5 stars">★★★★★</p><blockquote><p>Same crew from the first day to the last walkthrough. It felt like they actually cared about the house.</p></blockquote></div><div class="rv-foot"><div class="rv-meta"><span class="av" style="--c:#7a5c8e" aria-hidden="true">T</span><div class="who2"><strong>Tom and Lisa B.</strong><span>Full replacement · Iowa City</span></div></div></div></div></article>
-        <article class="rv rv-std rv-hasimg"><div class="rv-media" data-reveal-img><picture><source data-srcset="assets/images/reviews/review-4.avif" type="image/avif"><source data-srcset="assets/images/reviews/review-4.webp" type="image/webp"><img data-src="assets/images/reviews/review-4.webp" alt="Repaired roof: Leak repair · Davenport" width="930" height="620" loading="lazy" decoding="async"></picture></div><div class="rv-body"><div class="rv-top"><p class="stars" aria-label="5 out of 5 stars">★★★★★</p><blockquote><p>Found a leak two other roofers missed. Fixed in one visit.</p></blockquote></div><div class="rv-foot"><div class="rv-meta"><span class="av" style="--c:#8a6d2f" aria-hidden="true">C</span><div class="who2"><strong>Carlos M.</strong><span>Leak repair · Davenport</span></div></div></div></div></article>
+        <article class="rv rv-feat"><div class="rv-media" data-reveal-img><picture><source data-srcset="assets/images/reviews/review-1.avif" type="image/avif"><source data-srcset="assets/images/reviews/review-1.webp" type="image/webp"><img data-src="assets/images/reviews/review-1.webp" alt="{{rv1Alt}}" width="930" height="620" loading="lazy" decoding="async"></picture></div><div class="rv-body"><div class="rv-top"><p class="stars" aria-label="{{rvStarsAria}}">{{rvStars}}</p><blockquote><p>{{rv1Quote}}</p></blockquote></div><div class="rv-foot"><div class="rv-meta"><span class="av" style="--c:{{rv1Color}}" aria-hidden="true">{{rv1Initial}}</span><div class="who2"><strong>{{rv1Name}}</strong><span>{{rv1Meta}}</span></div></div></div></div></article>
+        <article class="rv rv-feat"><div class="rv-media" data-reveal-img><picture><source data-srcset="assets/images/reviews/review-2.avif" type="image/avif"><source data-srcset="assets/images/reviews/review-2.webp" type="image/webp"><img data-src="assets/images/reviews/review-2.webp" alt="{{rv2Alt}}" width="930" height="620" loading="lazy" decoding="async"></picture></div><div class="rv-body"><div class="rv-top"><p class="stars" aria-label="{{rvStarsAria}}">{{rvStars}}</p><blockquote><p>{{rv2Quote}}</p></blockquote></div><div class="rv-foot"><div class="rv-meta"><span class="av" style="--c:{{rv2Color}}" aria-hidden="true">{{rv2Initial}}</span><div class="who2"><strong>{{rv2Name}}</strong><span>{{rv2Meta}}</span></div></div></div></div></article>
+        <article class="rv rv-std rv-hasimg"><div class="rv-media" data-reveal-img><picture><source data-srcset="assets/images/reviews/review-3.avif" type="image/avif"><source data-srcset="assets/images/reviews/review-3.webp" type="image/webp"><img data-src="assets/images/reviews/review-3.webp" alt="{{rv3Alt}}" width="930" height="620" loading="lazy" decoding="async"></picture></div><div class="rv-body"><div class="rv-top"><p class="stars" aria-label="{{rvStarsAria}}">{{rvStars}}</p><blockquote><p>{{rv3Quote}}</p></blockquote></div><div class="rv-foot"><div class="rv-meta"><span class="av" style="--c:{{rv3Color}}" aria-hidden="true">{{rv3Initial}}</span><div class="who2"><strong>{{rv3Name}}</strong><span>{{rv3Meta}}</span></div></div></div></div></article>
+        <article class="rv rv-std rv-text"><div class="rv-body"><div class="rv-top"><p class="stars" aria-label="{{rvStarsAria}}">{{rvStars}}</p><blockquote><p>{{rv4Quote}}</p></blockquote></div><div class="rv-foot"><div class="rv-meta"><span class="av" style="--c:{{rv4Color}}" aria-hidden="true">{{rv4Initial}}</span><div class="who2"><strong>{{rv4Name}}</strong><span>{{rv4Meta}}</span></div></div></div></div></article>
+        <article class="rv rv-std rv-hasimg"><div class="rv-media" data-reveal-img><picture><source data-srcset="assets/images/reviews/review-4.avif" type="image/avif"><source data-srcset="assets/images/reviews/review-4.webp" type="image/webp"><img data-src="assets/images/reviews/review-4.webp" alt="{{rv5Alt}}" width="930" height="620" loading="lazy" decoding="async"></picture></div><div class="rv-body"><div class="rv-top"><p class="stars" aria-label="{{rvStarsAria}}">{{rvStars}}</p><blockquote><p>{{rv5Quote}}</p></blockquote></div><div class="rv-foot"><div class="rv-meta"><span class="av" style="--c:{{rv5Color}}" aria-hidden="true">{{rv5Initial}}</span><div class="who2"><strong>{{rv5Name}}</strong><span>{{rv5Meta}}</span></div></div></div></div></article>
         </div></div>
       </div>
     </section>
 
-    <section class="faq" id="faq" aria-label="Frequently asked questions" data-page-node-id="iluBYn4tsSNxleRvdt3v6b">
+    <section class="faq" id="faq" aria-label="{{ariaFaq}}" data-page-node-id="iluBYn4tsSNxleRvdt3v6b">
       <div class="wrap faq-in" data-page-node-id="VV0FaL5rrXBLPRh4YW0LN0">
-        <div class="sec-head list" data-page-node-id="r1uaJLvXnSFwGALzEbed6G"><p class="label" data-page-node-id="knRE5iBNhlMfTRvbhaLTNF">{{reviews1}}</p><h2 data-page-node-id="DC2U93JFVrp7GlNh87NLCv">Questions <span class="hl">homeowners ask</span> us regularly</h2><p class="sub2" data-page-node-id="XYBTRyDzBkYok6lVFGYtvy">{{reviews2}}</p></div>
+        <div class="sec-head list" data-page-node-id="r1uaJLvXnSFwGALzEbed6G"><p class="label" data-page-node-id="knRE5iBNhlMfTRvbhaLTNF">{{faqEyebrow}}</p><h2 data-page-node-id="DC2U93JFVrp7GlNh87NLCv">{{faqTitleA}}<span class="hl">{{faqTitleB}}</span>{{faqTitleC}}</h2><p class="sub2" data-page-node-id="XYBTRyDzBkYok6lVFGYtvy">{{faqIntro}}</p></div>
         <div class="faq-list" data-page-node-id="ULcUQWl7Bzlfe5lIL9oUYd">
-          <div class="fi open" data-page-node-id="GbVZz52jBiGxosq9PAmnqR"><button class="q" type="button" aria-expanded="true" data-page-node-id="HxkV9udNgqkx0A1AVKHQYx">{{reviews3}}</button><div class="a" data-page-node-id="oJLoQMHVBQBgv5nvz5Xc4W"><div data-page-node-id="8uxH18e1MKaIVsn29wqd1V"><p data-page-node-id="38x6GzvuuYzmXyMqOgSDSS">{{reviews4}}</p></div></div></div>
-          <div class="fi" data-page-node-id="NMjP27e5Ej0O6myEj5ivvr"><button class="q" type="button" aria-expanded="false" data-page-node-id="LSxtDuJ67o71BAX9kfJRbo">{{reviews5}}</button><div class="a" data-page-node-id="FzCRzjHCNWEwtaUjlU9Gs8"><div data-page-node-id="M0TmLxd01yh6gIO1Yt0DBH"><p data-page-node-id="AnjahnCVf44b6LI1zxTHKe">{{faq1}}</p></div></div></div>
-          <div class="fi" data-page-node-id="sBm1iRPjkAN8RjzMv50nc6"><button class="q" type="button" aria-expanded="false" data-page-node-id="4BDClazIzebYvAqCpF6rIL">{{faq2}}</button><div class="a" data-page-node-id="8nYSGoLZ2XBmobxHRqjJ9y"><div data-page-node-id="dtAbF3R7S26QJE0yX5DdvQ"><p data-page-node-id="tOCMqrcF0fB4Yopgk7wv8m">{{faq3}}</p></div></div></div>
-          <div class="fi" data-page-node-id="NgzNKOSPcbRKDQSY2hLHdm"><button class="q" type="button" aria-expanded="false" data-page-node-id="CBwWkN1CblRDOeo2G0dtZS">{{faq4}}</button><div class="a" data-page-node-id="DJs5b9TZ7vMYfp0zL8a5Tz"><div data-page-node-id="yGHDtPCPV1wlUHDcBpBu5n"><p data-page-node-id="LCR91PJr7QSXB1PI9FZidE">{{faq5}}</p></div></div></div>
-          <div class="fi" data-page-node-id="Fztq09aSicZbxVWB60gHig"><button class="q" type="button" aria-expanded="false" data-page-node-id="rfswhN2FRpuEKOe2OnVDGX">{{faq6}}</button><div class="a" data-page-node-id="3qqekFx3ePIvgjeAqmGrvm"><div data-page-node-id="Z2G6AMGobDZwnOO8536Mwu"><p data-page-node-id="gSkr23EmmXQc9dJYtMyaIh">{{faq7}}</p></div></div></div>
-          <div class="fi" data-page-node-id="vuFtD7XVRVd6Pej3oItGHB"><button class="q" type="button" aria-expanded="false" data-page-node-id="WCAiZ9ykMtt8hoQHMBjacd">{{faq8}}</button><div class="a" data-page-node-id="l3riyR1kn2b2TWTYG8kCgr"><div data-page-node-id="aodjfYifaTuVmvIcHXTtIx"><p data-page-node-id="JMLij1pqilL18sDBPL9M55">{{faq9}}</p></div></div></div>
+          <div class="fi open" data-page-node-id="GbVZz52jBiGxosq9PAmnqR"><button class="q" type="button" aria-expanded="true" data-page-node-id="HxkV9udNgqkx0A1AVKHQYx">{{faq1Question}}</button><div class="a" data-page-node-id="oJLoQMHVBQBgv5nvz5Xc4W"><div data-page-node-id="8uxH18e1MKaIVsn29wqd1V"><p data-page-node-id="38x6GzvuuYzmXyMqOgSDSS">{{faq1Answer}}</p></div></div></div>
+          <div class="fi" data-page-node-id="NMjP27e5Ej0O6myEj5ivvr"><button class="q" type="button" aria-expanded="false" data-page-node-id="LSxtDuJ67o71BAX9kfJRbo">{{faq2Question}}</button><div class="a" data-page-node-id="FzCRzjHCNWEwtaUjlU9Gs8"><div data-page-node-id="M0TmLxd01yh6gIO1Yt0DBH"><p data-page-node-id="AnjahnCVf44b6LI1zxTHKe">{{faq2Answer}}</p></div></div></div>
+          <div class="fi" data-page-node-id="sBm1iRPjkAN8RjzMv50nc6"><button class="q" type="button" aria-expanded="false" data-page-node-id="4BDClazIzebYvAqCpF6rIL">{{faq3Question}}</button><div class="a" data-page-node-id="8nYSGoLZ2XBmobxHRqjJ9y"><div data-page-node-id="dtAbF3R7S26QJE0yX5DdvQ"><p data-page-node-id="tOCMqrcF0fB4Yopgk7wv8m">{{faq3Answer}}</p></div></div></div>
+          <div class="fi" data-page-node-id="NgzNKOSPcbRKDQSY2hLHdm"><button class="q" type="button" aria-expanded="false" data-page-node-id="CBwWkN1CblRDOeo2G0dtZS">{{faq4Question}}</button><div class="a" data-page-node-id="DJs5b9TZ7vMYfp0zL8a5Tz"><div data-page-node-id="yGHDtPCPV1wlUHDcBpBu5n"><p data-page-node-id="LCR91PJr7QSXB1PI9FZidE">{{faq4Answer}}</p></div></div></div>
+          <div class="fi" data-page-node-id="Fztq09aSicZbxVWB60gHig"><button class="q" type="button" aria-expanded="false" data-page-node-id="rfswhN2FRpuEKOe2OnVDGX">{{faq5Question}}</button><div class="a" data-page-node-id="3qqekFx3ePIvgjeAqmGrvm"><div data-page-node-id="Z2G6AMGobDZwnOO8536Mwu"><p data-page-node-id="gSkr23EmmXQc9dJYtMyaIh">{{faq5Answer}}</p></div></div></div>
+          <div class="fi" data-page-node-id="vuFtD7XVRVd6Pej3oItGHB"><button class="q" type="button" aria-expanded="false" data-page-node-id="WCAiZ9ykMtt8hoQHMBjacd">{{faq6Question}}</button><div class="a" data-page-node-id="l3riyR1kn2b2TWTYG8kCgr"><div data-page-node-id="aodjfYifaTuVmvIcHXTtIx"><p data-page-node-id="JMLij1pqilL18sDBPL9M55">{{faq6Answer}}</p></div></div></div>
         </div>
       </div>
     </section>
 
-    <section class="cta-sec" id="estimate" aria-label="Get a free estimate" data-page-node-id="IHukF0IaFf4HSBOoMc82sA">
+    <section class="cta-sec" id="estimate" aria-label="{{ariaCta}}" data-page-node-id="IHukF0IaFf4HSBOoMc82sA">
       <div class="wrap cta-in" data-page-node-id="GZ9CXs4ABMRgaYQqN0JwW9">
         <div class="cta-body" data-page-node-id="Ca3cQ4B5f3ocW42YOkEQGa"><h2 data-page-node-id="jGNzGAHMCME1Z7x174HZoI">{{ctaTitle}}</h2>
           <p class="cta-sub" data-page-node-id="2hCUeRj0pZ4ubmufyJWgxw">{{ctaSub}}</p>
-          <div class="cta-actions" data-page-node-id="GFmPMy6WiSFSAwB28U9nqL"><a class="btn" href="#estimate-form" data-open-estimate data-page-node-id="4xAslIdEQmOnEtFDXWV8AF">Get a Free Estimate <i data-page-node-id="Bg3gDy4FY5LfWA2HaCxSav"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" data-page-node-id="67pmxvWz2tt3POmCTaBaEW"><path d="M3 8h10M9 4l4 4-4 4" data-page-node-id="pjYPw9eqy0UpGFRNFi4RwT"/></svg></i></a><a class="btn phone" href="tel:{{tel}}" aria-label="Call {{phone}}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg><span>{{phone}}</span></a></div></div>
-        <div class="cta-img" data-page-node-id="iH9U08WivrFlQA3aub0Ayj"><div class="ph l" data-src="assets/images/cta-roof.avif" data-page-node-id="9NxXY0oplfK3lOpibrZlZd"><picture data-page-node-id="KvFDmZGAOfrtKndTLiPAfi"><source data-srcset="assets/images/cta-roof.avif" type="image/avif" data-page-node-id="SJf53QX41LnVBOU2YaLfPR"><source data-srcset="assets/images/cta-roof.webp" type="image/webp" data-page-node-id="EqS1QDwKxD6fEN9yRNtAfR"><img data-src="assets/images/cta-roof.webp" alt="{{brand}} crew finishing a roof" width="940" height="564" loading="lazy" decoding="async" data-page-node-id="fFmeHkaItdFAIhuhsBo9pC"></picture></div></div>
+          <div class="cta-actions" data-page-node-id="GFmPMy6WiSFSAwB28U9nqL"><a class="btn" href="#estimate-form" data-open-estimate data-page-node-id="4xAslIdEQmOnEtFDXWV8AF" data-icon="{{btnEstimateIcon}}"><span class="bl">{{btnEstimate}}</span><i data-page-node-id="Bg3gDy4FY5LfWA2HaCxSav"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" data-page-node-id="67pmxvWz2tt3POmCTaBaEW"><path d="{{btnArrowPath}}" data-page-node-id="pjYPw9eqy0UpGFRNFi4RwT"/></svg></i></a><a class="btn phone" href="tel:{{tel}}" aria-label="{{btnCallPrefix}}{{phone}}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg><span>{{phone}}</span></a></div><p class="micro">{{ctaNote}}</p></div></div>
+        <div class="cta-img" data-page-node-id="iH9U08WivrFlQA3aub0Ayj"><div class="ph l" data-src="assets/images/cta-roof.avif" data-page-node-id="9NxXY0oplfK3lOpibrZlZd"><picture data-page-node-id="KvFDmZGAOfrtKndTLiPAfi"><source data-srcset="assets/images/cta-roof.avif" type="image/avif" data-page-node-id="SJf53QX41LnVBOU2YaLfPR"><source data-srcset="assets/images/cta-roof.webp" type="image/webp" data-page-node-id="EqS1QDwKxD6fEN9yRNtAfR"><img data-src="assets/images/cta-roof.webp" alt="{{ctaImageAlt}}" width="940" height="564" loading="lazy" decoding="async" data-page-node-id="fFmeHkaItdFAIhuhsBo9pC"></picture></div></div>
       </div>
     </section>
 
@@ -672,7 +671,7 @@
          on hover; the arrow is the only content, the label is on the button for screen readers.
          The ring is a rounded square with the same 12px radius as the button, so the progress
          outline and the button's corners agree. -->
-    <button class="tot" type="button" aria-label="Back to top">
+    <button class="tot" type="button" aria-label="{{ariaBackTop}}">
       <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><path d="M13 1H35A12 12 0 0 1 47 13V35A12 12 0 0 1 35 47H13A12 12 0 0 1 1 35V13A12 12 0 0 1 13 1Z" pathLength="100"/></svg>
       <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16.5V4M4.6 9.4 10 4l5.4 5.4"/></svg>
     </button>
@@ -681,50 +680,50 @@
          read-only line saying which video file and tier is playing. The collapse toggle is the LAST row, so
          the panel opens upward and the button never jumps as rows are added; it starts collapsed. -->
 
-    <div class="dbg collapsed" role="group" aria-label="Prototype debugging" data-page-node-id="kVca7BBVhkPvwnFF0xOOBi">
+    <div class="dbg collapsed" role="group" aria-label="{{dbgAria}}" data-page-node-id="kVca7BBVhkPvwnFF0xOOBi">
       <div class="dbg-body" id="dbg-body">
       <!-- DEBUG (temporary). "Hero type" is always visible; the rows under it belong to the active mode. -->
-      <div class="dbg-row" data-row="type" data-page-node-id="che6tVoND9Utn8WV8mMHec"><span data-page-node-id="EYTca8BYcMmfwRSiltRD15">Hero type</span>
-        <button type="button" data-type="video" aria-pressed="true" data-page-node-id="5C7HNQSIvqx8aFYlzMXVgz">{{cta1}}</button>
-        <button type="button" data-type="slider" aria-pressed="false" data-page-node-id="OeDS1kYkG0tUuPIcjn2pjO">{{cta2}}</button>
+      <div class="dbg-row" data-row="type" data-page-node-id="che6tVoND9Utn8WV8mMHec"><span data-page-node-id="EYTca8BYcMmfwRSiltRD15">{{dbgHeroType}}</span>
+        <button type="button" data-type="video" aria-pressed="true" data-page-node-id="5C7HNQSIvqx8aFYlzMXVgz">{{dbgVideo}}</button>
+        <button type="button" data-type="slider" aria-pressed="false" data-page-node-id="OeDS1kYkG0tUuPIcjn2pjO">{{dbgSlider}}</button>
       </div>
-      <div class="dbg-row" data-row="slider" data-page-node-id="che6tVoND9Utn8WV8mMHec2"><span>Slider</span>
-        <button type="button" data-slider="on" aria-pressed="false" data-page-node-id="5C7HNQSIvqx8aFYlzMXVgz2">On</button>
-        <button type="button" data-slider="off" aria-pressed="true" data-page-node-id="OeDS1kYkG0tUuPIcjn2pjO2">Off</button>
+      <div class="dbg-row" data-row="slider" data-page-node-id="che6tVoND9Utn8WV8mMHec2"><span>{{dbgSliderLabel}}</span>
+        <button type="button" data-slider="on" aria-pressed="false" data-page-node-id="5C7HNQSIvqx8aFYlzMXVgz2">{{dbgOn}}</button>
+        <button type="button" data-slider="off" aria-pressed="true" data-page-node-id="OeDS1kYkG0tUuPIcjn2pjO2">{{dbgOff}}</button>
       </div>
-      <div class="dbg-row" data-row="slider" data-page-node-id="CGmLd0htF5NRS3zPO77uCT"><span data-page-node-id="D5NGDAeUNtxoRoPKbO8Xhj">Format</span>
-        <button type="button" data-format="auto" aria-pressed="true">Auto</button>
-        <button type="button" data-format="avif" aria-pressed="false" data-page-node-id="iR2ICMBTiuZTNIouaP3Sw5">{{cta3}}</button>
-        <button type="button" data-format="webp" aria-pressed="false" data-page-node-id="mzXG6G5pk86BOydNYpoef1">WebP</button>
+      <div class="dbg-row" data-row="slider" data-page-node-id="CGmLd0htF5NRS3zPO77uCT"><span data-page-node-id="D5NGDAeUNtxoRoPKbO8Xhj">{{dbgFormat}}</span>
+        <button type="button" data-format="auto" aria-pressed="true">{{dbgAuto}}</button>
+        <button type="button" data-format="avif" aria-pressed="false" data-page-node-id="iR2ICMBTiuZTNIouaP3Sw5">{{dbgAvif}}</button>
+        <button type="button" data-format="webp" aria-pressed="false" data-page-node-id="mzXG6G5pk86BOydNYpoef1">{{dbgWebp}}</button>
       </div>
-      <div class="dbg-row" data-row="slider" data-page-node-id="uvey6oTFE9udjPf8Vi1yi6"><span data-page-node-id="xZ0a1eZaAIHHUvcCFUZZOr">Slide</span>
+      <div class="dbg-row" data-row="slider" data-page-node-id="uvey6oTFE9udjPf8Vi1yi6"><span data-page-node-id="xZ0a1eZaAIHHUvcCFUZZOr">{{dbgSlideLabel}}</span>
         <button type="button" data-slide="0" aria-pressed="true" data-page-node-id="FPm0O6EJODEk6YJFKcnQA7">1</button>
         <button type="button" data-slide="1" aria-pressed="false" data-page-node-id="ChQPrdtyN9iAyRiVKTX6Uw">2</button>
         <button type="button" data-slide="2" aria-pressed="false" data-page-node-id="0tRBW3sxyDqTEzZBRKAYqu">3</button>
       </div>
       <!-- DEV-only control for the modal's auto-open delays. No data-row attribute, so the mode
            filter below never hides it. The collapse toggle stays last. -->
-      <div class="dbg-row" data-dbg="auto-delay"><span>Auto-open ms</span>
-        <label class="sr" for="dbg-delay-desktop">Desktop</label><input type="number" class="dbg-num" id="dbg-delay-desktop" data-delay="desktop" min="0" max="300000" step="1000" value="10000" aria-label="Auto-open delay desktop in milliseconds">
-        <label class="sr" for="dbg-delay-mobile">Mobile</label><input type="number" class="dbg-num" id="dbg-delay-mobile" data-delay="mobile" min="0" max="300000" step="1000" value="8000" aria-label="Auto-open delay mobile in milliseconds">
+      <div class="dbg-row" data-dbg="auto-delay"><span>{{dbgAutoOpenMs}}</span>
+        <label class="sr" for="dbg-delay-desktop">{{dbgDesktop}}</label><input type="number" class="dbg-num" id="dbg-delay-desktop" data-delay="desktop" min="0" max="300000" step="1000" value="10000" aria-label="{{dbgDelayDesktopAria}}">
+        <label class="sr" for="dbg-delay-mobile">{{dbgMobile}}</label><input type="number" class="dbg-num" id="dbg-delay-mobile" data-delay="mobile" min="0" max="300000" step="1000" value="8000" aria-label="{{dbgDelayMobileAria}}">
       </div>
       <div class="dbg-read" data-page-node-id="Rv8XEv3djLOBrKbidiCcXh"></div>
       </div>
-      <div class="dbg-row dbg-head"><span>Debug</span><button type="button" class="dbg-toggle" aria-expanded="false" aria-controls="dbg-body" aria-label="Expand debug panel"><svg viewBox="0 0 12 8" width="12" height="8" fill="none" aria-hidden="true"><path d="M1 6.5 6 1.5l5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <div class="dbg-row dbg-head"><span>{{dbgTitle}}</span><button type="button" class="dbg-toggle" aria-expanded="false" aria-controls="dbg-body" aria-label="{{dbgExpandAria}}"><svg viewBox="0 0 12 8" width="12" height="8" fill="none" aria-hidden="true"><path d="M1 6.5 6 1.5l5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     </div>
 
     </main>
 
-<footer class="ft" aria-label="Site footer" data-page-node-id="wZ3zUTrykYsMkHwLhW9bGP">
+<footer class="ft" aria-label="{{ariaFooter}}" data-page-node-id="wZ3zUTrykYsMkHwLhW9bGP">
   <div class="wrap ft-in" data-page-node-id="ange00SIQg7MEpdSRUD2B6">
     <div class="ft-top" data-page-node-id="uFfiCKT1INJ1bp9jlCayGF">
-      <div class="ft-brand" data-page-node-id="DEB4bUs7bNT9jSSBOPV7bp"><a class="logo" href="#top" aria-label="{{brand}} home" data-page-node-id="CDWfFo9D7fzCbQLHBQZsIo"><svg viewBox="0 0 512 512" aria-hidden="true" data-page-node-id="qZX8hRjJ80OHNWFvAGEGHW"><path fill="#D93917" d="M64 240L256 80L448 240V296L256 136L64 296Z"/><rect x="336" y="96" width="56" height="104" fill="#D93917"/><path fill="#FFFFFF" d="M256 172L400 292V432H288V344H224V432H112V292Z"/></svg><span class="word" data-page-node-id="Sg81fUvGKOaotrFQskY5GA">{{brand}}<b data-page-node-id="XwhhNQA6YGC8h1T8yXLoWs">.</b></span></a><p data-page-node-id="A16a8uLWkIeblU1EApp7Rp">{{footerLine}}</p><div class="ft-social" data-page-node-id="qtJvyV79ZZFHYf0tRAGE7R"><a href="{{facebook}}" aria-label="{{brand}} on Facebook" data-page-node-id="0ICX8hra7rydB0Ln2fnA4n"><svg viewBox="0 0 24 24" aria-hidden="true" data-page-node-id="2JwKIELHOIAJ7HPlCg3l04"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z" fill="currentColor" data-page-node-id="HeBPeOGAvFFvUWNuBi4Fxw"/></svg></a><a href="{{instagram}}" aria-label="{{brand}} on Instagram" data-page-node-id="lQDvuaBFAA3l52FJ3C1mk1"><svg viewBox="0 0 24 24" aria-hidden="true" data-page-node-id="dBVJ8rU5RdfwOsbOPB8Qya"><rect x="4" y="4" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" data-page-node-id="gRR36C6DtX3anfozUYoW94"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8" data-page-node-id="y49BLAVWciNMPrSBcziRBc"/><circle cx="17" cy="7" r="1.1" fill="currentColor" data-page-node-id="OpAEB9pQHFEi0Nq9tM3pwk"/></svg></a><a href="{{google}}" aria-label="{{brand}} on Google reviews" data-page-node-id="EHoVReMerncdntGcV1BA5j"><svg viewBox="0 0 24 24" aria-hidden="true" data-page-node-id="BMbYuAmG5cGk09vlWslbUg"><path d="m12 4 2.4 5 5.6.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.6-.8z" fill="currentColor" data-page-node-id="AK5wipSLFNohLzGfJTvAK0"/></svg></a></div></div>
-      <div class="ft-col" data-page-node-id="57VL2q9WOuOBLG0hbSQmur"><h3 data-page-node-id="9XCjmkFH5to25lGZc16yhR">{{footer1}}</h3><ul data-page-node-id="XNEiGtCwr9Pef46Qd6C8Wz"><li data-page-node-id="AhkO2Y7C7hw6I4iFHgtvAV"><a href="#about" data-page-node-id="nDSpEBKestAzh6VgoomyvG">About</a></li><li data-page-node-id="M0m3TMtS8u3hW9nFNqg1ij"><a href="#how-we-work" data-page-node-id="AGGZqK8wdllMTxB0pb6CfT">How we work</a></li><li data-page-node-id="VGLwLkOXV6T4Q6vRncx5jg"><a href="#projects" data-page-node-id="UYycD10S7jlGaNnZdi2oA9">{{footer2}}</a></li><li data-page-node-id="AekCqHQXEkKnAWoOy3EovJ"><a href="#reviews" data-page-node-id="JxlHJUYhEFRr6R75aerJZY">{{footer3}}</a></li><li data-page-node-id="H7OyvzyAB7FxmMnqMZ4P68"><a href="#faq" data-page-node-id="OE4oQrcmGkY9oyesq7GLXA">{{footer4}}</a></li></ul></div>
-      <div class="ft-col" data-page-node-id="WtweSKTFolZFuCQsEfFSP2"><h3 data-page-node-id="YKz37zXpt2f1PxuLSX09Zb">Services</h3><ul data-page-node-id="g19W81vKVnCiTFgDEmIlT2"><li data-page-node-id="ail8tLxmGGzdp7jnJRk0ko"><a href="#services" data-page-node-id="hnU2huMp8Qltv9cBDKFGhn">Roof replacement</a></li><li data-page-node-id="mkAIRT5eLAoFrjwaCAqueg"><a href="#services" data-page-node-id="Uh4EwCxEBEsM4aj14AKVJl">Storm and hail damage</a></li><li data-page-node-id="VIQaRWq0PYhfWTnkrnPdFv"><a href="#services" data-page-node-id="ANM5XbjHAVYJ6jpCJX4RbL">Repairs and leak detection</a></li><li data-page-node-id="0vvLa2YEyGY0j8CM9XBrxl"><a href="#services" data-page-node-id="s3dRnYwHiJNyDlCcrxXuUF">Free roof inspection</a></li></ul></div>
-      <div class="ft-col" data-page-node-id="mCcVX3bmyknxnQS7lk682T"><h3 data-page-node-id="0rs1JR9kXnr6RnNXrVekoV">{{footer5}}</h3><ul data-page-node-id="CiolElq2nkdA6DGsmXNuXa"><li data-page-node-id="DNWQvK6BLhYVvM0BV1yw1r"><a href="tel:{{tel}}" data-page-node-id="cgZAxYDRnCt4z5zqwJOfoZ">{{phone}}</a></li><li data-page-node-id="6W82ywSya3827LgxaGYYAn"><a href="mailto:{{email}}" data-page-node-id="OZRvwgNZExfIzQTyHESOq7">{{email}}</a></li><li data-page-node-id="PqRvQefv3N8CB9y09EoNBX">{{address}}</li><li data-page-node-id="BWNWnozfPwyqZXBIkWeLvh">{{hours}}</li></ul></div>
+      <div class="ft-brand" data-page-node-id="DEB4bUs7bNT9jSSBOPV7bp"><a class="logo" href="#top" aria-label="{{brand}} home" data-page-node-id="CDWfFo9D7fzCbQLHBQZsIo"><svg viewBox="0 0 512 512" aria-hidden="true" data-page-node-id="qZX8hRjJ80OHNWFvAGEGHW"><path fill="var(--accent)" d="{{logoRoofPath}}"/><rect x="336" y="96" width="56" height="104" fill="var(--accent)"/><path fill="currentColor" d="{{logoHousePath}}"/></svg><span class="word" data-page-node-id="Sg81fUvGKOaotrFQskY5GA">{{brand}}<b data-page-node-id="XwhhNQA6YGC8h1T8yXLoWs">{{brandAccent}}</b></span></a><p data-page-node-id="A16a8uLWkIeblU1EApp7Rp">{{footerLine}}</p><div class="ft-social" data-page-node-id="qtJvyV79ZZFHYf0tRAGE7R"><a href="{{facebook}}" aria-label="{{brand}} on Facebook" data-page-node-id="0ICX8hra7rydB0Ln2fnA4n"><svg viewBox="0 0 24 24" aria-hidden="true" data-page-node-id="2JwKIELHOIAJ7HPlCg3l04"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z" fill="currentColor" data-page-node-id="HeBPeOGAvFFvUWNuBi4Fxw"/></svg></a><a href="{{instagram}}" aria-label="{{brand}} on Instagram" data-page-node-id="lQDvuaBFAA3l52FJ3C1mk1"><svg viewBox="0 0 24 24" aria-hidden="true" data-page-node-id="dBVJ8rU5RdfwOsbOPB8Qya"><rect x="4" y="4" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" data-page-node-id="gRR36C6DtX3anfozUYoW94"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8" data-page-node-id="y49BLAVWciNMPrSBcziRBc"/><circle cx="17" cy="7" r="1.1" fill="currentColor" data-page-node-id="OpAEB9pQHFEi0Nq9tM3pwk"/></svg></a><a href="{{google}}" aria-label="{{brand}} on Google reviews" data-page-node-id="EHoVReMerncdntGcV1BA5j"><svg viewBox="0 0 24 24" aria-hidden="true" data-page-node-id="BMbYuAmG5cGk09vlWslbUg"><path d="m12 4 2.4 5 5.6.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.6-.8z" fill="currentColor" data-page-node-id="AK5wipSLFNohLzGfJTvAK0"/></svg></a></div></div>
+      <div class="ft-col" data-page-node-id="57VL2q9WOuOBLG0hbSQmur"><h3 data-page-node-id="9XCjmkFH5to25lGZc16yhR">{{footerAboutTitle}}</h3><ul data-list="footerAbout" data-page-node-id="XNEiGtCwr9Pef46Qd6C8Wz"><li data-page-node-id="AhkO2Y7C7hw6I4iFHgtvAV"><a href="#about" data-page-node-id="nDSpEBKestAzh6VgoomyvG">{{footerAbout1}}</a></li><li data-page-node-id="M0m3TMtS8u3hW9nFNqg1ij"><a href="#how-we-work" data-page-node-id="AGGZqK8wdllMTxB0pb6CfT">{{footerAbout2}}</a></li><li data-page-node-id="VGLwLkOXV6T4Q6vRncx5jg"><a href="#projects" data-page-node-id="UYycD10S7jlGaNnZdi2oA9">{{footerProjectsLabel}}</a></li><li data-page-node-id="AekCqHQXEkKnAWoOy3EovJ"><a href="#reviews" data-page-node-id="JxlHJUYhEFRr6R75aerJZY">{{footerReviewsLabel}}</a></li><li data-page-node-id="H7OyvzyAB7FxmMnqMZ4P68"><a href="#faq" data-page-node-id="OE4oQrcmGkY9oyesq7GLXA">{{footerFaqLabel}}</a></li></ul></div>
+      <div class="ft-col" data-page-node-id="WtweSKTFolZFuCQsEfFSP2"><h3 data-page-node-id="YKz37zXpt2f1PxuLSX09Zb">{{footerServicesTitle}}</h3><ul data-list="footerServices" data-page-node-id="g19W81vKVnCiTFgDEmIlT2"><li data-page-node-id="ail8tLxmGGzdp7jnJRk0ko"><a href="#services" data-page-node-id="hnU2huMp8Qltv9cBDKFGhn">{{footerServices1}}</a></li><li data-page-node-id="mkAIRT5eLAoFrjwaCAqueg"><a href="#services" data-page-node-id="Uh4EwCxEBEsM4aj14AKVJl">{{footerServices2}}</a></li><li data-page-node-id="VIQaRWq0PYhfWTnkrnPdFv"><a href="#services" data-page-node-id="ANM5XbjHAVYJ6jpCJX4RbL">{{footerServices3}}</a></li><li data-page-node-id="0vvLa2YEyGY0j8CM9XBrxl"><a href="#services" data-page-node-id="s3dRnYwHiJNyDlCcrxXuUF">{{footerServices4}}</a></li></ul></div>
+      <div class="ft-col" data-page-node-id="mCcVX3bmyknxnQS7lk682T"><h3 data-page-node-id="0rs1JR9kXnr6RnNXrVekoV">{{footerContactTitle}}</h3><ul data-page-node-id="CiolElq2nkdA6DGsmXNuXa"><li data-page-node-id="DNWQvK6BLhYVvM0BV1yw1r"><a href="tel:{{tel}}" data-page-node-id="cgZAxYDRnCt4z5zqwJOfoZ">{{phone}}</a></li><li data-page-node-id="6W82ywSya3827LgxaGYYAn"><a href="mailto:{{email}}" data-page-node-id="OZRvwgNZExfIzQTyHESOq7">{{email}}</a></li><li data-page-node-id="PqRvQefv3N8CB9y09EoNBX">{{address}}</li><li data-page-node-id="BWNWnozfPwyqZXBIkWeLvh">{{hours}}</li></ul></div>
     </div>
-    <div class="ft-word" aria-hidden="true" data-page-node-id="l4QOQ25KWKWtqiArihwg8R">{{brand}}<b data-page-node-id="JiVSZJ01IKMW5mxKCwfIYb">.</b></div>
-    <div class="ft-legal" data-page-node-id="6fYecFbOWBAtshA5lOnDKD"><p data-page-node-id="N9XzIEh1qF2oJTECzUdVmk">{{footer6}}</p><span data-page-node-id="pdEMLbTZwoYwtzI5shWhyZ"><span class="ft-trust" data-page-node-id="bO08gdmC3YCXMWA7Cx3dEA"><span data-page-node-id="vaGyPeAnAvJMgkKqe8YXZZ">{{trust1}}</span><span data-page-node-id="uvdkmC7D6jx2baGwws6nCC">{{trust2}}</span></span><a href="{{privacyUrl}}" data-page-node-id="nwvBjDpFupBMIZhzKDqwsm">{{footer7}}</a><a href="{{termsUrl}}" data-page-node-id="rmMXnfSqrJbuKVExTKjI6J">{{footer8}}</a></span></div>
+    <div class="ft-word" aria-hidden="true" data-page-node-id="l4QOQ25KWKWtqiArihwg8R">{{brand}}<b data-page-node-id="JiVSZJ01IKMW5mxKCwfIYb">{{brandAccent}}</b></div>
+    <div class="ft-legal" data-page-node-id="6fYecFbOWBAtshA5lOnDKD"><p data-page-node-id="N9XzIEh1qF2oJTECzUdVmk">{{footerCopyright}}</p><span data-page-node-id="pdEMLbTZwoYwtzI5shWhyZ"><span class="ft-trust" data-page-node-id="bO08gdmC3YCXMWA7Cx3dEA"><span data-page-node-id="vaGyPeAnAvJMgkKqe8YXZZ">{{trust1}}</span><span data-page-node-id="uvdkmC7D6jx2baGwws6nCC">{{trust2}}</span></span><a href="{{privacyUrl}}" data-page-node-id="nwvBjDpFupBMIZhzKDqwsm">{{footerPrivacyLabel}}</a><a href="{{termsUrl}}" data-page-node-id="rmMXnfSqrJbuKVExTKjI6J">{{footerTermsLabel}}</a></span></div>
   </div>
 </footer>
 
@@ -734,124 +733,124 @@
      straight to /api/lead as urlencoded data. It does not change what JS users see. -->
 <noscript>
   <section style="max-width:560px;margin:48px auto;padding:24px;font:16px/1.5 Arial,Helvetica,sans-serif;color:#1c1f24">
-    <h2 style="font-size:22px;margin:0 0 8px">Request an estimate</h2>
-    <p style="margin:0 0 18px">Send your details and {{name}} will get back to you.</p>
+    <h2 style="font-size:22px;margin:0 0 8px">{{formNojsTitle}}</h2>
+    <p style="margin:0 0 18px">{{formNojsIntro}}</p>
     <form method="post" action="/api/lead">
       <input type="hidden" name="slug" value="{{slug}}">
       <div style="position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden" aria-hidden="true">
         <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       </div>
-      <p style="margin:0 0 10px"><label for="ns-name">Your name</label><br><input id="ns-name" name="name" type="text" maxlength="80" required style="width:100%;padding:8px"></p>
-      <p style="margin:0 0 10px"><label for="ns-phone">Phone</label><br><input id="ns-phone" name="phone" type="tel" maxlength="32" required style="width:100%;padding:8px"></p>
-      <p style="margin:0 0 10px"><label for="ns-email">Email (optional)</label><br><input id="ns-email" name="email" type="email" maxlength="254" style="width:100%;padding:8px"></p>
-      <p style="margin:0 0 10px"><label for="ns-zip">ZIP code</label><br><input id="ns-zip" name="zip" type="text" inputmode="numeric" maxlength="5" required style="width:100%;padding:8px"></p>
-      <p style="margin:0 0 10px"><label for="ns-service">What do you need?</label><br>
+      <p style="margin:0 0 10px"><label for="ns-name">{{formNameLabel}}</label><br><input id="ns-name" name="name" type="text" maxlength="80" required style="width:100%;padding:8px"></p>
+      <p style="margin:0 0 10px"><label for="ns-phone">{{formPhoneLabel}}</label><br><input id="ns-phone" name="phone" type="tel" maxlength="32" required style="width:100%;padding:8px"></p>
+      <p style="margin:0 0 10px"><label for="ns-email">{{formEmailLabel}}</label><br><input id="ns-email" name="email" type="email" maxlength="254" style="width:100%;padding:8px"></p>
+      <p style="margin:0 0 10px"><label for="ns-zip">{{formZipLabel}}</label><br><input id="ns-zip" name="zip" type="text" inputmode="numeric" maxlength="5" required style="width:100%;padding:8px"></p>
+      <p style="margin:0 0 10px"><label for="ns-service">{{formServiceLabel}}</label><br>
         <select id="ns-service" name="service" required style="width:100%;padding:8px">
-          <option value="">Choose one</option>
-          <option value="replacement">{{services3}}</option>
-          <option value="storm">{{services5}}</option>
-          <option value="repair">{{services7}}</option>
-          <option value="unsure">{{services9}}</option>
+          <option value="">{{formChooseOne}}</option>
+          <option value="replacement">{{service1Title}}</option>
+          <option value="storm">{{service2Title}}</option>
+          <option value="repair">{{service3Title}}</option>
+          <option value="unsure">{{service4Title}}</option>
         </select></p>
-      <p style="margin:0 0 10px"><label for="ns-home">Property type</label><br>
+      <p style="margin:0 0 10px"><label for="ns-home">{{formHomeLabel}}</label><br>
         <select id="ns-home" name="home" required style="width:100%;padding:8px">
-          <option value="">Choose one</option>
-          <option value="house">Single-family home</option>
-          <option value="multi">Townhome or duplex</option>
-          <option value="commercial">Commercial building</option>
-          <option value="other">Something else</option>
+          <option value="">{{formChooseOne}}</option>
+          <option value="house">{{formHome1}}</option>
+          <option value="multi">{{formHome2}}</option>
+          <option value="commercial">{{formHome3}}</option>
+          <option value="other">{{formHome4}}</option>
         </select></p>
-      <p style="margin:0 0 10px"><label for="ns-age">How old is the roof?</label><br>
+      <p style="margin:0 0 10px"><label for="ns-age">{{formAgeLabel}}</label><br>
         <select id="ns-age" name="age" required style="width:100%;padding:8px">
-          <option value="">Choose one</option>
-          <option>Under 10 years</option>
-          <option>10 to 20 years</option>
-          <option>Over 20 years</option>
-          <option>Not sure</option>
+          <option value="">{{formChooseOne}}</option>
+          <option>{{formAge1}}</option>
+          <option>{{formAge2}}</option>
+          <option>{{formAge3}}</option>
+          <option>{{formAge4}}</option>
         </select></p>
-      <p style="margin:0 0 10px"><label for="ns-timing">When do you want to start?</label><br>
+      <p style="margin:0 0 10px"><label for="ns-timing">{{formTimingLabel}}</label><br>
         <select id="ns-timing" name="timing" required style="width:100%;padding:8px">
-          <option value="">Choose one</option>
-          <option value="asap">As soon as possible</option>
-          <option value="month">Within a month</option>
-          <option value="quarter">In 1 to 3 months</option>
-          <option value="planning">Just planning ahead</option>
+          <option value="">{{formChooseOne}}</option>
+          <option value="asap">{{formTiming1}}</option>
+          <option value="month">{{formTiming2}}</option>
+          <option value="quarter">{{formTiming3}}</option>
+          <option value="planning">{{formTiming4}}</option>
         </select></p>
-      <p style="margin:0 0 16px"><label for="ns-notes">Anything we should know? (optional)</label><br>
+      <p style="margin:0 0 16px"><label for="ns-notes">{{formNotesLabel}}</label><br>
         <textarea id="ns-notes" name="notes" maxlength="2000" rows="4" style="width:100%;padding:8px"></textarea></p>
-      <button type="submit" style="padding:10px 20px;background:#1c1f24;color:#fff;border:0;border-radius:var(--radius-nojs, 4px);cursor:pointer">Send my request</button>
+      <button type="submit" style="padding:10px 20px;background:#1c1f24;color:#fff;border:0;border-radius:var(--radius-nojs, 4px);cursor:pointer">{{btnSend}}</button>
     </form>
   </section>
 </noscript>
 
 <div class="est" id="est" aria-hidden="true" data-page-node-id="WMDogRjm7PqF5B0F05eH6b">
   <div class="est-scrim" data-page-node-id="oTtW8GAPCoeieH9m06TLyh"></div>
-  <div class="est-dialog" role="dialog" aria-modal="true" aria-label="Free estimate request" tabindex="-1" data-page-node-id="EbzpNbKwcyuEPak24ZoKrG">
+  <div class="est-dialog" role="dialog" aria-modal="true" aria-label="{{formDialogLabel}}" tabindex="-1" data-page-node-id="EbzpNbKwcyuEPak24ZoKrG">
     <div class="est-top" data-page-node-id="yt0LN9xObzRodRDVMDRZ1B">
-      <div class="est-prog" data-page-node-id="bo8i2FnXCvCYDf6LdRZEgE"><p class="est-step" aria-live="polite" data-page-node-id="AEXWNUGu9EdNk1rE2nJKRJ">Step 1 of 4</p><ol class="est-dots" aria-hidden="true" data-page-node-id="ydjcs232CoglgDyh4Jh5oD"><li data-page-node-id="pRgecOP5Er694jLVrwG9yb"></li><li data-page-node-id="ALJXjJaKDRLVKQQPPYDN7H"></li><li data-page-node-id="ARD6HWIY3EGyVMFAPNDHkn"></li><li data-page-node-id="UsJS2z1g3Fivvy0Cg85bYL"></li></ol></div>
+      <div class="est-prog" data-page-node-id="bo8i2FnXCvCYDf6LdRZEgE"><p class="est-step" aria-live="polite" data-page-node-id="AEXWNUGu9EdNk1rE2nJKRJ">{{formStepWord}} 1 {{formStepOf}} 4</p><ol class="est-dots" aria-hidden="true" data-page-node-id="ydjcs232CoglgDyh4Jh5oD"><li data-page-node-id="pRgecOP5Er694jLVrwG9yb"></li><li data-page-node-id="ALJXjJaKDRLVKQQPPYDN7H"></li><li data-page-node-id="ARD6HWIY3EGyVMFAPNDHkn"></li><li data-page-node-id="UsJS2z1g3Fivvy0Cg85bYL"></li></ol></div>
       <button type="button" class="est-x" data-close aria-label="Close" data-page-node-id="nXbxbHNBKO4VeAngBD2g0A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" data-page-node-id="eiOMNav1A9Es5wFrHWfrFg"><path d="M5 5l14 14M19 5 5 19" data-page-node-id="0X8x3ZDd5QM7KPTR6qAxP8"/></svg></button>
     </div>
     <form class="est-form" novalidate data-slug="{{slug}}" data-page-node-id="CnDFVpvtloZHceyJlRLUHh">
       <div class="est-body" data-lenis-prevent data-page-node-id="moreZQYve00QkT986DV0dy">
 
         <section class="est-pane" data-step="1" data-page-node-id="KnfagniFSsdKFX7yzk9PAp">
-          <div class="est-head" data-page-node-id="4htWUQxffGEWvefhj7oj0x"><h3 data-page-node-id="xBdNKxbqOwrZZbVzgwcqWR">What do you need help with?</h3></div>
-          <div class="f grp" data-f="service" data-page-node-id="ZlctQMjOuHbtIKEQVCYLHe"><div class="opts" role="radiogroup" aria-label="Service" data-page-node-id="XOcMwujnPkV7f0cjRNGFC3">
-            <label class="opt" data-page-node-id="PipdkUY7vBLKnE80Mybvvx"><input type="radio" name="service" value="replacement" data-page-node-id="8f5sSBYvfnDSZcVWd8V7yG"><b data-page-node-id="6oyk8X4QFJ49QwxmBcy1XA">{{services3}}</b><small data-page-node-id="LsGIf51w6XoqFgJAJWTVMJ">{{footer9}}</small></label>
-            <label class="opt" data-page-node-id="GOEIBBkXka6OA5FMaZtD4f"><input type="radio" name="service" value="storm" data-page-node-id="dtAgDcguZLXE8v14hQynyN"><b data-page-node-id="gMGHl5HDQbmX82EsT27WoF">{{services5}}</b><small data-page-node-id="iWAyd8b1KkdLVO6DowQQ0k">{{footer10}}</small></label>
-            <label class="opt" data-page-node-id="50vQtA2Fn8FA8auJFCehXr"><input type="radio" name="service" value="repair" data-page-node-id="eX0BsESg5FSyukHNSX1m1p"><b data-page-node-id="m3oATeB80Lqa1PtcKZiEYN">{{services7}}</b><small data-page-node-id="oq1PNDz9VmNqa0EagT2tNd">{{footer11}}</small></label>
-            <label class="opt" data-page-node-id="uJI1Bjxh8Lu0pjYAeKH3AE"><input type="radio" name="service" value="unsure" data-page-node-id="OZIwRQxS1lzCejhzqS4b4K"><b data-page-node-id="9NmhtPw2AXUcGYW08GAGCq">{{services9}}</b><small data-page-node-id="3oGbSNtrLap5KH8URfXort">{{footer12}}</small></label>
+          <div class="est-head" data-page-node-id="4htWUQxffGEWvefhj7oj0x"><h3 data-page-node-id="xBdNKxbqOwrZZbVzgwcqWR">{{formStep1Heading}}</h3></div>
+          <div class="f grp" data-f="service" data-page-node-id="ZlctQMjOuHbtIKEQVCYLHe"><div class="opts" role="radiogroup" aria-label="{{formServiceAria}}" data-page-node-id="XOcMwujnPkV7f0cjRNGFC3">
+            <label class="opt" data-page-node-id="PipdkUY7vBLKnE80Mybvvx"><input type="radio" name="service" value="replacement" data-page-node-id="8f5sSBYvfnDSZcVWd8V7yG"><b data-page-node-id="6oyk8X4QFJ49QwxmBcy1XA">{{service1Title}}</b><small data-page-node-id="LsGIf51w6XoqFgJAJWTVMJ">{{service1Hint}}</small></label>
+            <label class="opt" data-page-node-id="GOEIBBkXka6OA5FMaZtD4f"><input type="radio" name="service" value="storm" data-page-node-id="dtAgDcguZLXE8v14hQynyN"><b data-page-node-id="gMGHl5HDQbmX82EsT27WoF">{{service2Title}}</b><small data-page-node-id="iWAyd8b1KkdLVO6DowQQ0k">{{service2Hint}}</small></label>
+            <label class="opt" data-page-node-id="50vQtA2Fn8FA8auJFCehXr"><input type="radio" name="service" value="repair" data-page-node-id="eX0BsESg5FSyukHNSX1m1p"><b data-page-node-id="m3oATeB80Lqa1PtcKZiEYN">{{service3Title}}</b><small data-page-node-id="oq1PNDz9VmNqa0EagT2tNd">{{service3Hint}}</small></label>
+            <label class="opt" data-page-node-id="uJI1Bjxh8Lu0pjYAeKH3AE"><input type="radio" name="service" value="unsure" data-page-node-id="OZIwRQxS1lzCejhzqS4b4K"><b data-page-node-id="9NmhtPw2AXUcGYW08GAGCq">{{service4Title}}</b><small data-page-node-id="3oGbSNtrLap5KH8URfXort">{{service4Hint}}</small></label>
           </div><p class="err" data-page-node-id="EHvTiHBQNBcWS7bz3CCn3t"></p></div>
         </section>
 
         <section class="est-pane" data-step="2" hidden data-page-node-id="xXoe2WVxcOfwG1mXpoPcbZ">
-          <div class="est-head" data-page-node-id="IW6NC9mtC3Z3kHAi6OKOqO"><h3 data-page-node-id="bMZIWxSuTNblvisKVTudQu">Tell us about the property</h3></div>
-          <div class="f" data-f="zip" data-page-node-id="8KThi1BAINmgu25swBmI0w"><label for="e-zip" data-page-node-id="vWN4wC6CdQKqlPF9R6nAjK">ZIP code</label><input id="e-zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" enterkeyhint="next" maxlength="5" placeholder="5 digits" data-page-node-id="DtQfC52wSpBS9MI0rUftRc"><p class="err" data-page-node-id="G1nSjTL2SqbQimy9oOCRR3"></p></div>
-          <div class="f grp" data-f="home" data-page-node-id="LkP6yqwKPQ6JXpC6XGwHey"><span class="lab" id="e-home-l" data-page-node-id="d1yQPrwcIrVZH96GH9FLKA">Property type</span><div class="opts" role="radiogroup" aria-labelledby="e-home-l" data-page-node-id="8jsz78iJILGLY24vEYAPMm">
-            <label class="opt" data-page-node-id="NBv9r1KRfSwq8hM4utp7Ws"><input type="radio" name="home" value="house" data-page-node-id="9XChZLeBDCtowiCQmmD99U"><b data-page-node-id="ugXTl6g26aH4E3K38MCV9v">Single-family home</b></label>
-            <label class="opt" data-page-node-id="MsjjGCJmIKuRnESADDqUew"><input type="radio" name="home" value="multi" data-page-node-id="P4keoRQViCzIUBBjx805yO"><b data-page-node-id="Rw6DplOhPl0ZJs2RAlCjsV">Townhome or duplex</b></label>
-            <label class="opt" data-page-node-id="gxVo4ipOs3yfdn1JQgHfbc"><input type="radio" name="home" value="commercial" data-page-node-id="5LigOLTCB1KoCJrXmErEm8"><b data-page-node-id="kDDe1oUSfauSGC4dhGVRBH">Commercial building</b></label>
-            <label class="opt" data-page-node-id="2ST8iqfB7jl0uVRvApbslh"><input type="radio" name="home" value="other" data-page-node-id="LAzrxSMEuPQMV1rVZ27ED8"><b data-page-node-id="EWSCcQpSwkAs59VI8ogiZR">Something else</b></label>
+          <div class="est-head" data-page-node-id="IW6NC9mtC3Z3kHAi6OKOqO"><h3 data-page-node-id="bMZIWxSuTNblvisKVTudQu">{{formStep2Heading}}</h3></div>
+          <div class="f" data-f="zip" data-page-node-id="8KThi1BAINmgu25swBmI0w"><label for="e-zip" data-page-node-id="vWN4wC6CdQKqlPF9R6nAjK">{{formZipLabel}}</label><input id="e-zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" enterkeyhint="next" maxlength="5" placeholder="{{formZipPlaceholder}}" data-page-node-id="DtQfC52wSpBS9MI0rUftRc"><p class="err" data-page-node-id="G1nSjTL2SqbQimy9oOCRR3"></p></div>
+          <div class="f grp" data-f="home" data-page-node-id="LkP6yqwKPQ6JXpC6XGwHey"><span class="lab" id="e-home-l" data-page-node-id="d1yQPrwcIrVZH96GH9FLKA">{{formHomeLabel}}</span><div class="opts" role="radiogroup" aria-labelledby="e-home-l" data-page-node-id="8jsz78iJILGLY24vEYAPMm">
+            <label class="opt" data-page-node-id="NBv9r1KRfSwq8hM4utp7Ws"><input type="radio" name="home" value="house" data-page-node-id="9XChZLeBDCtowiCQmmD99U"><b data-page-node-id="ugXTl6g26aH4E3K38MCV9v">{{formHome1}}</b></label>
+            <label class="opt" data-page-node-id="MsjjGCJmIKuRnESADDqUew"><input type="radio" name="home" value="multi" data-page-node-id="P4keoRQViCzIUBBjx805yO"><b data-page-node-id="Rw6DplOhPl0ZJs2RAlCjsV">{{formHome2}}</b></label>
+            <label class="opt" data-page-node-id="gxVo4ipOs3yfdn1JQgHfbc"><input type="radio" name="home" value="commercial" data-page-node-id="5LigOLTCB1KoCJrXmErEm8"><b data-page-node-id="kDDe1oUSfauSGC4dhGVRBH">{{formHome3}}</b></label>
+            <label class="opt" data-page-node-id="2ST8iqfB7jl0uVRvApbslh"><input type="radio" name="home" value="other" data-page-node-id="LAzrxSMEuPQMV1rVZ27ED8"><b data-page-node-id="EWSCcQpSwkAs59VI8ogiZR">{{formHome4}}</b></label>
           </div><p class="err" data-page-node-id="eJ4fgHlUPffdDDdkgHkFpf"></p></div>
-          <div class="f" data-f="age" data-page-node-id="6D5vKhWvBBPrs5pmOCQjY3"><label for="e-age" id="e-age-lab" data-page-node-id="NiRDz1WGhJuOASYxrmb2Rv">How old is the roof?</label><select id="e-age" name="age" data-page-node-id="DhegmzErPJp2AwIR6sfrIT"><option value="" data-page-node-id="Kb5nuAUS1nkz5incEkk13M">Choose one</option><option data-page-node-id="CxYnFtv6EKATTw9YlO7Uv5">Under 10 years</option><option data-page-node-id="xRDmkMrDDu4sQq5i6866GZ">10 to 20 years</option><option data-page-node-id="vV5djTI8tF2TTP0KcMZDr1">Over 20 years</option><option selected data-page-node-id="6caNCRMEK8Kn4WzU4p7kGI">Not sure</option></select><p class="err" data-page-node-id="v2nyGlF1u5NryTDFNt6Zcn"></p></div>
+          <div class="f" data-f="age" data-page-node-id="6D5vKhWvBBPrs5pmOCQjY3"><label for="e-age" id="e-age-lab" data-page-node-id="NiRDz1WGhJuOASYxrmb2Rv">{{formAgeLabel}}</label><select id="e-age" name="age" data-page-node-id="DhegmzErPJp2AwIR6sfrIT"><option value="" data-page-node-id="Kb5nuAUS1nkz5incEkk13M">{{formChooseOne}}</option><option data-page-node-id="CxYnFtv6EKATTw9YlO7Uv5">{{formAge1}}</option><option data-page-node-id="xRDmkMrDDu4sQq5i6866GZ">{{formAge2}}</option><option data-page-node-id="vV5djTI8tF2TTP0KcMZDr1">{{formAge3}}</option><option selected data-page-node-id="6caNCRMEK8Kn4WzU4p7kGI">{{formAge4}}</option></select><p class="err" data-page-node-id="v2nyGlF1u5NryTDFNt6Zcn"></p></div>
         </section>
 
         <section class="est-pane" data-step="3" hidden data-page-node-id="ff47aa6QQQ2dXFuNzQrqk3">
-          <div class="est-head" data-page-node-id="GGLrPOMqHZhCw1ul6b2obW"><h3 data-page-node-id="Bo2VYUTxBE3nluHbPaAxBl">When do you want to start?</h3></div>
-          <div class="f grp" data-f="timing" data-page-node-id="RFZRFTqJzq09m782YpreM2"><div class="opts" role="radiogroup" aria-label="Start time" data-page-node-id="nfyfMCoH4yLFEA7EbFSrSR">
-            <label class="opt" data-page-node-id="LFhfunRw1DtveFlgdXe1bH"><input type="radio" name="timing" value="asap" data-page-node-id="lrXM4WefDzbtAlU3AJqhsy"><b data-page-node-id="NrD5DweMVM79yawhD2No1n">As soon as possible</b><small data-page-node-id="JbKaICylAS2HU1LEI048Qo">Active leak or damage</small></label>
-            <label class="opt" data-page-node-id="5jdPWwYjDO4hcq26RR4y6R"><input type="radio" name="timing" value="month" data-page-node-id="32iAdFoxB9oSd2jwIcHKMQ"><b data-page-node-id="XiX8l3oGZPk3o3D9CjsXnF">Within a month</b></label>
-            <label class="opt" data-page-node-id="yaE398wG6Pnvf4GtydX1Yn"><input type="radio" name="timing" value="quarter" data-page-node-id="kPQt0qd4GqL8AcrHXzmeqQ"><b data-page-node-id="TSiLIMCEEyxcBIocywe4jz">In 1 to 3 months</b></label>
-            <label class="opt" data-page-node-id="EpjC6RC9tHWTVTe5WOlGh7"><input type="radio" name="timing" value="planning" data-page-node-id="lIlrSRLqgY2ExdOJGjApJu"><b data-page-node-id="kKtnwyiNEijnOBrrRSOeDD">Just planning ahead</b></label>
+          <div class="est-head" data-page-node-id="GGLrPOMqHZhCw1ul6b2obW"><h3 data-page-node-id="Bo2VYUTxBE3nluHbPaAxBl">{{formStep3Heading}}</h3></div>
+          <div class="f grp" data-f="timing" data-page-node-id="RFZRFTqJzq09m782YpreM2"><div class="opts" role="radiogroup" aria-label="{{formTimingAria}}" data-page-node-id="nfyfMCoH4yLFEA7EbFSrSR">
+            <label class="opt" data-page-node-id="LFhfunRw1DtveFlgdXe1bH"><input type="radio" name="timing" value="asap" data-page-node-id="lrXM4WefDzbtAlU3AJqhsy"><b data-page-node-id="NrD5DweMVM79yawhD2No1n">{{formTiming1}}</b><small data-page-node-id="JbKaICylAS2HU1LEI048Qo">{{formTimingNote}}</small></label>
+            <label class="opt" data-page-node-id="5jdPWwYjDO4hcq26RR4y6R"><input type="radio" name="timing" value="month" data-page-node-id="32iAdFoxB9oSd2jwIcHKMQ"><b data-page-node-id="XiX8l3oGZPk3o3D9CjsXnF">{{formTiming2}}</b></label>
+            <label class="opt" data-page-node-id="yaE398wG6Pnvf4GtydX1Yn"><input type="radio" name="timing" value="quarter" data-page-node-id="kPQt0qd4GqL8AcrHXzmeqQ"><b data-page-node-id="TSiLIMCEEyxcBIocywe4jz">{{formTiming3}}</b></label>
+            <label class="opt" data-page-node-id="EpjC6RC9tHWTVTe5WOlGh7"><input type="radio" name="timing" value="planning" data-page-node-id="lIlrSRLqgY2ExdOJGjApJu"><b data-page-node-id="kKtnwyiNEijnOBrrRSOeDD">{{formTiming4}}</b></label>
           </div><p class="err" data-page-node-id="gqICsqdXNFf88uiCWrE9in"></p></div>
-          <label class="chk" data-page-node-id="RuKeUFzTwWOGvKXb9tvLSs"><input type="checkbox" name="claim" data-page-node-id="lK4hRHmfbg934qLfuZXAeH"><span data-page-node-id="rui6zHma1XGRGqTsF2SFHc">This may involve an insurance claim</span></label>
+          <label class="chk" data-page-node-id="RuKeUFzTwWOGvKXb9tvLSs"><input type="checkbox" name="claim" data-page-node-id="lK4hRHmfbg934qLfuZXAeH"><span data-page-node-id="rui6zHma1XGRGqTsF2SFHc">{{formClaimLabel}}</span></label>
         </section>
 
         <section class="est-pane" data-step="4" hidden data-page-node-id="rCrYD8H8fotOBsWhIBCQMe">
-          <div class="est-head" data-page-node-id="4Q4U141jvUywAjhfKeVOaF"><h3 data-page-node-id="eosuZSVyEpqsGfIkYeJT1S">Where should we send your estimate?</h3></div>
-          <div class="f" data-f="name" data-page-node-id="Gn4ErDIjJSOP6w2YlYkb8y"><label for="e-name" data-page-node-id="H3eVR3yTjKClXslTjF2NPU">Your name</label><input id="e-name" name="name" type="text" autocomplete="name" enterkeyhint="next" maxlength="80" data-page-node-id="ELXVmZKUs9uljJuMtgXDzU"><p class="err" data-page-node-id="UdCEaxWcBUjQXjTsAvCbGH"></p></div>
+          <div class="est-head" data-page-node-id="4Q4U141jvUywAjhfKeVOaF"><h3 data-page-node-id="eosuZSVyEpqsGfIkYeJT1S">{{formStep4Heading}}</h3></div>
+          <div class="f" data-f="name" data-page-node-id="Gn4ErDIjJSOP6w2YlYkb8y"><label for="e-name" data-page-node-id="H3eVR3yTjKClXslTjF2NPU">{{formNameLabel}}</label><input id="e-name" name="name" type="text" autocomplete="name" enterkeyhint="next" maxlength="80" data-page-node-id="ELXVmZKUs9uljJuMtgXDzU"><p class="err" data-page-node-id="UdCEaxWcBUjQXjTsAvCbGH"></p></div>
           <div class="row2" data-page-node-id="A7XuJNFptI6EFCgAXevfjo">
-            <div class="f" data-f="phone" data-page-node-id="NtWgZLB4FosSGjd7YJ4Jk9"><label for="e-phone" data-page-node-id="JSG77Qb247YiSpVlXMaJLX">Phone</label><input id="e-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" maxlength="20" data-page-node-id="CWg0Pqsjqi71zUbxgnrNK4"><p class="err" data-page-node-id="eA9LBPWnJBheDe07dfkn4x"></p></div>
-            <div class="f" data-f="email" data-page-node-id="6AmpmIrMm9TiMQk0n4sBDK"><label for="e-mail" data-page-node-id="051o6UMyk4OXNMuUsxf2GV">Email (optional)</label><input id="e-mail" name="email" type="email" inputmode="email" autocomplete="email" enterkeyhint="done" maxlength="254" data-page-node-id="ESnq4TUvsqhCx3oEnm1gTU"><p class="err" data-page-node-id="wkSVFFGqQBZ9DdD8uhjcdR"></p></div>
+            <div class="f" data-f="phone" data-page-node-id="NtWgZLB4FosSGjd7YJ4Jk9"><label for="e-phone" data-page-node-id="JSG77Qb247YiSpVlXMaJLX">{{formPhoneLabel}}</label><input id="e-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" maxlength="20" data-page-node-id="CWg0Pqsjqi71zUbxgnrNK4"><p class="err" data-page-node-id="eA9LBPWnJBheDe07dfkn4x"></p></div>
+            <div class="f" data-f="email" data-page-node-id="6AmpmIrMm9TiMQk0n4sBDK"><label for="e-mail" data-page-node-id="051o6UMyk4OXNMuUsxf2GV">{{formEmailLabel}}</label><input id="e-mail" name="email" type="email" inputmode="email" autocomplete="email" enterkeyhint="done" maxlength="254" data-page-node-id="ESnq4TUvsqhCx3oEnm1gTU"><p class="err" data-page-node-id="wkSVFFGqQBZ9DdD8uhjcdR"></p></div>
           </div>
-          <div class="f" data-f="notes" data-page-node-id="zSSixugw6ixwuOPfzKG8it"><label for="e-notes" data-page-node-id="tShePoY9XeOGZkulbhPsub">Anything we should know? (optional)</label><textarea id="e-notes" name="notes" maxlength="2000"></textarea><p class="err" data-page-node-id="notesErr"></p></div>
+          <div class="f" data-f="notes" data-page-node-id="zSSixugw6ixwuOPfzKG8it"><label for="e-notes" data-page-node-id="tShePoY9XeOGZkulbhPsub">{{formNotesLabel}}</label><textarea id="e-notes" name="notes" maxlength="2000"></textarea><p class="err" data-page-node-id="notesErr"></p></div>
           <!-- honeypot: invisible to people (off-screen, skipped by Tab and screen readers); bots fill it. Must stay empty. -->
           <div class="hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"></div>
-          <p class="fine" data-page-node-id="4pVebfApdTCCJJIw75qS4H">We only use your details to contact you about your estimate.</p>
+          <p class="fine" data-page-node-id="4pVebfApdTCCJJIw75qS4H">{{formConsentLine}}</p>
         </section>
 
-        <div class="est-alert" role="alert" tabindex="-1" hidden data-page-node-id="4nNkbTIXVLUPlb0DtUCHLE"><b data-page-node-id="Ow5PXozA2Onybgp27WUkMW">We couldn’t send your request.</b><span data-page-node-id="4ZpjlDJACLDG3SjTp7xLj8">Check your connection and try again. If it keeps failing, call us on <a href="tel:{{tel}}" data-page-node-id="DvEQdFrBB81SAESswHmpGH">{{phone}}</a>.</span></div>
+        <div class="est-alert" role="alert" tabindex="-1" hidden data-page-node-id="4nNkbTIXVLUPlb0DtUCHLE"><b data-page-node-id="Ow5PXozA2Onybgp27WUkMW">{{formErrorTitle}}</b><span data-page-node-id="4ZpjlDJACLDG3SjTp7xLj8">{{formErrorBefore}} <a href="tel:{{tel}}" data-page-node-id="DvEQdFrBB81SAESswHmpGH">{{phone}}</a>{{formErrorAfter}}</span></div>
 
         <section class="est-pane est-done" hidden tabindex="-1" data-page-node-id="YOFKPlpXGGFuQIcy9lQ7Xx">
           <div class="est-done-top">
             <span class="est-ok" aria-hidden="true" data-page-node-id="jyKcYGcN4ZzXFpEYLdzjSi"><svg class="est-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" data-page-node-id="i9gSY9oPZnVUlOJOPmKScE"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" data-page-node-id="ichkaMk46N4VeIBt3HdJ7Q"/></svg><svg class="est-warn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3.5 22 20H2L12 3.5Z"/><path d="M12 9.5v5"/><circle cx="12" cy="17.6" r="1" fill="currentColor" stroke="none"/></svg></span>
-            <div class="est-head" data-page-node-id="2UNJsxAGGf5Bx3EHy0Gy1t"><h3 id="est-thanks" tabindex="-1" data-page-node-id="UVe3v1YdJJ7KiZ33pWlKNS">Thanks.</h3><p class="lead" data-page-node-id="fymQ8nLuu1F9SyBCCIXhmK">We got your request.</p></div>
+            <div class="est-head" data-page-node-id="2UNJsxAGGf5Bx3EHy0Gy1t"><h3 id="est-thanks" tabindex="-1" data-page-node-id="UVe3v1YdJJ7KiZ33pWlKNS">{{formThanksTitle}}</h3><p class="lead" data-page-node-id="fymQ8nLuu1F9SyBCCIXhmK">{{formThanksLead}}</p></div>
           </div>
           <div class="est-warn" hidden data-page-node-id="a1heldNoticeBox001"></div>
           <dl class="est-recap" data-page-node-id="Gxhnd3cASW1DG4a2DQO9kq"></dl>
           <div class="est-next-group">
-            <div class="est-after" data-page-node-id="msbRnyFX6BxUndEDpwd0OW"><p class="label" data-page-node-id="FRb05Os7OPa6CX4SFUbV44">What happens next</p><ol class="est-steps" data-page-node-id="3Db21IUpO5xvQAJW3GHpdl"><li data-page-node-id="5XYNxPOX9ucAgERsH0W3Ni">We call to confirm the details.</li><li data-page-node-id="ENBQn4pBHkkTGxSNh8CvD6">We set up a free inspection.</li><li data-page-node-id="LUOSiAy9TSXZbWPxlHGnj4">You get a written estimate.</li></ol></div>
-            <div class="est-actions" data-page-node-id="wGgnMRNGlYT3HAsfa0P4zh"><button type="button" class="btn ghost" data-close data-page-node-id="ijiAQlwEif20sh9ccZUk6c">Close</button><a class="btn phone" href="tel:{{tel}}" aria-label="Call {{phone}}" data-page-node-id="V1kVIuqiJvbS8rFkbOIFts"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg><span>Call {{phone}}</span></a></div>
+            <div class="est-after" data-page-node-id="msbRnyFX6BxUndEDpwd0OW"><p class="label" data-page-node-id="FRb05Os7OPa6CX4SFUbV44">{{formNextLabel}}</p><ol class="est-steps" data-page-node-id="3Db21IUpO5xvQAJW3GHpdl"><li data-page-node-id="5XYNxPOX9ucAgERsH0W3Ni">{{formNextStep1}}</li><li data-page-node-id="ENBQn4pBHkkTGxSNh8CvD6">{{formNextStep2}}</li><li data-page-node-id="LUOSiAy9TSXZbWPxlHGnj4">{{formNextStep3}}</li></ol></div>
+            <div class="est-actions" data-page-node-id="wGgnMRNGlYT3HAsfa0P4zh"><button type="button" class="btn ghost" data-close data-page-node-id="ijiAQlwEif20sh9ccZUk6c">{{btnClose}}</button><a class="btn phone" href="tel:{{tel}}" aria-label="{{btnCallPrefix}}{{phone}}" data-page-node-id="V1kVIuqiJvbS8rFkbOIFts"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg><span>{{btnCallPrefix}}{{phone}}</span></a></div>
           </div>
         </section>
 
@@ -861,11 +860,11 @@
              shows this and hides everything else. A page whose host the endpoint
              does not know keeps working exactly as before. -->
         <section class="est-pane est-off" hidden tabindex="-1" data-page-node-id="oFfPaNe0000000000000001">
-          <div class="est-head" data-page-node-id="oFfPaNe0000000000000002"><h3 data-page-node-id="oFfPaNe0000000000000003">This website is currently unavailable.</h3></div>
+          <div class="est-head" data-page-node-id="oFfPaNe0000000000000002"><h3 data-page-node-id="oFfPaNe0000000000000003">{{formUnavailableText}}</h3></div>
         </section>
 
       </div>
-      <div class="est-nav" data-page-node-id="B0vLwWBf8QZmtP3QryfKqN"><button type="button" class="est-back" hidden data-page-node-id="KdU69DFQ25ZkHhJAJb2BtG">Back</button><button type="button" class="est-restart" hidden>Start over</button><button type="button" class="btn est-next" data-page-node-id="GqYjko1IZEPPNsCjIYbbP6"><span data-page-node-id="NXOfcbOSJzA3VMKsplP7sg">Continue</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" data-page-node-id="1PePcnFJ6Wt3C9HaAmPjy8"><path d="M3 8h10M9 4l4 4-4 4" data-page-node-id="pEOMI0T8tw3vyLiPr1Gl5M"/></svg></button></div>
+      <div class="est-nav" data-page-node-id="B0vLwWBf8QZmtP3QryfKqN"><button type="button" class="est-back" hidden data-page-node-id="KdU69DFQ25ZkHhJAJb2BtG">{{btnBack}}</button><button type="button" class="est-restart" hidden>{{btnStartOver}}</button><button type="button" class="btn est-next" data-page-node-id="GqYjko1IZEPPNsCjIYbbP6"><span data-page-node-id="NXOfcbOSJzA3VMKsplP7sg">{{btnContinue}}</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" data-page-node-id="1PePcnFJ6Wt3C9HaAmPjy8"><path d="{{btnArrowPath}}" data-page-node-id="pEOMI0T8tw3vyLiPr1Gl5M"/></svg></button></div>
     </form>
   </div>
 </div>
@@ -878,7 +877,7 @@
    refuses a file that does not define every key below. */
 var BIZ = {
   slug: '',                                          /* which row in public.businesses this page belongs to */
-  name: '', brand: '', founder: '',
+  name: '', brand: '', brandAccent: '', founder: '',
   phone: '', countryCode: '',                 /* the tel: link is derived from these two */
   email: '',
   url: '',                     /* absolute address of this page; the canonical link uses it */
@@ -894,6 +893,304 @@ var BIZ = {
   rating: '', reviews: '', roofs: '', warranty: '',
   trust1: '', trust2: '',                        /* footer badges; leave '' to hide one */
   facebook: '', instagram: '', youtube: '', google: '',   /* leave '' to hide an icon */                                                   /* full site address with https:// and a trailing slash, e.g. 'https://www.example.com/'. Leave '' until the site has a domain; the structured data simply leaves those fields out */
+  storageKeyPrefix: 'alder',   /* dev-page default only; the build replaces it from clients/<slug>.json */
+  aboutEyebrow: '{{aboutEyebrow}}',
+  aboutP1: '{{aboutP1}}',
+  aboutP2: '{{aboutP2}}',
+  aboutRole: '{{aboutRole}}',
+  aboutSignature: '{{aboutSignature}}',
+  ariaAbout: '{{ariaAbout}}',
+  ariaBackTop: '{{ariaBackTop}}',
+  ariaBeforeAfter: '{{ariaBeforeAfter}}',
+  ariaCta: '{{ariaCta}}',
+  ariaFaq: '{{ariaFaq}}',
+  ariaFooter: '{{ariaFooter}}',
+  ariaHowWeWork: '{{ariaHowWeWork}}',
+  ariaMainNav: '{{ariaMainNav}}',
+  ariaMobileNav: '{{ariaMobileNav}}',
+  ariaReviews: '{{ariaReviews}}',
+  ariaServices: '{{ariaServices}}',
+  ariaStats: '{{ariaStats}}',
+  baEyebrow: '{{baEyebrow}}',
+  baTitleA: '{{baTitleA}}',
+  baTitleB: '{{baTitleB}}',
+  baTitleC: '{{baTitleC}}',
+  btnArrowPath: '{{btnArrowPath}}',
+  btnBack: '{{btnBack}}',
+  btnCallPrefix: '{{btnCallPrefix}}',
+  btnClose: '{{btnClose}}',
+  btnContinue: '{{btnContinue}}',
+  btnEstimate: '{{btnEstimate}}',
+  btnEstimateIcon: '{{btnEstimateIcon}}',
+  btnInspection: '{{btnInspection}}',
+  btnInspectionIcon: '{{btnInspectionIcon}}',
+  btnProjects: '{{btnProjects}}',
+  btnProjectsIcon: '{{btnProjectsIcon}}',
+  btnSend: '{{btnSend}}',
+  btnStartOver: '{{btnStartOver}}',
+  ctaNote: '{{ctaNote}}',
+  ctaSub: '{{ctaSub}}',
+  ctaTitle: '{{ctaTitle}}',
+  dbgAvif: '{{dbgAvif}}',
+  dbgSlider: '{{dbgSlider}}',
+  dbgVideo: '{{dbgVideo}}',
+  faq1Answer: '{{faq1Answer}}',
+  faq1Question: '{{faq1Question}}',
+  faq2Answer: '{{faq2Answer}}',
+  faq2Question: '{{faq2Question}}',
+  faq3Answer: '{{faq3Answer}}',
+  faq3Question: '{{faq3Question}}',
+  faq4Answer: '{{faq4Answer}}',
+  faq4Question: '{{faq4Question}}',
+  faq5Answer: '{{faq5Answer}}',
+  faq5Question: '{{faq5Question}}',
+  faq6Answer: '{{faq6Answer}}',
+  faq6Question: '{{faq6Question}}',
+  faqEyebrow: '{{faqEyebrow}}',
+  faqIntro: '{{faqIntro}}',
+  faqTitleA: '{{faqTitleA}}',
+  faqTitleB: '{{faqTitleB}}',
+  faqTitleC: '{{faqTitleC}}',
+  footerAbout1: '{{footerAbout1}}',
+  footerAbout2: '{{footerAbout2}}',
+  footerAboutTitle: '{{footerAboutTitle}}',
+  footerContactTitle: '{{footerContactTitle}}',
+  footerCopyright: '{{footerCopyright}}',
+  footerFaqLabel: '{{footerFaqLabel}}',
+  footerLine: '{{footerLine}}',
+  footerPrivacyLabel: '{{footerPrivacyLabel}}',
+  footerProjectsLabel: '{{footerProjectsLabel}}',
+  footerReviewsLabel: '{{footerReviewsLabel}}',
+  footerServices1: '{{footerServices1}}',
+  footerServices2: '{{footerServices2}}',
+  footerServices3: '{{footerServices3}}',
+  footerServices4: '{{footerServices4}}',
+  footerServicesTitle: '{{footerServicesTitle}}',
+  footerTermsLabel: '{{footerTermsLabel}}',
+  heroBadge: '{{heroBadge}}',
+  heroSubtitle: '{{heroSubtitle}}',
+  heroTitleA: '{{heroTitleA}}',
+  heroTitleB: '{{heroTitleB}}',
+  howEyebrow: '{{howEyebrow}}',
+  howTitleA: '{{howTitleA}}',
+  howTitleB: '{{howTitleB}}',
+  navFaq: '{{navFaq}}',
+  navHowWeWork: '{{navHowWeWork}}',
+  navProjects: '{{navProjects}}',
+  navReviews: '{{navReviews}}',
+  navServices: '{{navServices}}',
+  ogAlt: '{{ogAlt}}',
+  project1Caption: '{{project1Caption}}',
+  project2Caption: '{{project2Caption}}',
+  project3Caption: '{{project3Caption}}',
+  project4Caption: '{{project4Caption}}',
+  reviewsEyebrow: '{{reviewsEyebrow}}',
+  reviewsIntro: '{{reviewsIntro}}',
+  reviewsTitleA: '{{reviewsTitleA}}',
+  reviewsTitleB: '{{reviewsTitleB}}',
+  reviewsTitleC: '{{reviewsTitleC}}',
+  service1Desc: '{{service1Desc}}',
+  service1Hint: '{{service1Hint}}',
+  service1Title: '{{service1Title}}',
+  service2Desc: '{{service2Desc}}',
+  service2Hint: '{{service2Hint}}',
+  service2Title: '{{service2Title}}',
+  service3Desc: '{{service3Desc}}',
+  service3Hint: '{{service3Hint}}',
+  service3Title: '{{service3Title}}',
+  service4Desc: '{{service4Desc}}',
+  service4Hint: '{{service4Hint}}',
+  service4Title: '{{service4Title}}',
+  servicesEyebrow: '{{servicesEyebrow}}',
+  servicesIntro: '{{servicesIntro}}',
+  servicesPrompt: '{{servicesPrompt}}',
+  servicesTitleA: '{{servicesTitleA}}',
+  servicesTitleB: '{{servicesTitleB}}',
+  servicesTitleC: '{{servicesTitleC}}',
+  stat1Dec: '{{stat1Dec}}',
+  stat1Label: '{{stat1Label}}',
+  stat1Prefix: '{{stat1Prefix}}',
+  stat1Suffix: '{{stat1Suffix}}',
+  stat1Value: '{{stat1Value}}',
+  stat2Dec: '{{stat2Dec}}',
+  stat2Label: '{{stat2Label}}',
+  stat2Prefix: '{{stat2Prefix}}',
+  stat2Suffix: '{{stat2Suffix}}',
+  stat2Value: '{{stat2Value}}',
+  stat3Dec: '{{stat3Dec}}',
+  stat3Label: '{{stat3Label}}',
+  stat3Prefix: '{{stat3Prefix}}',
+  stat3Suffix: '{{stat3Suffix}}',
+  stat3Value: '{{stat3Value}}',
+  stat4Dec: '{{stat4Dec}}',
+  stat4Label: '{{stat4Label}}',
+  stat4Prefix: '{{stat4Prefix}}',
+  stat4Suffix: '{{stat4Suffix}}',
+  stat4Value: '{{stat4Value}}',
+  step1Desc: '{{step1Desc}}',
+  step1Title: '{{step1Title}}',
+  step2Desc: '{{step2Desc}}',
+  step2Title: '{{step2Title}}',
+  step3Desc: '{{step3Desc}}',
+  step3Title: '{{step3Title}}',
+  formDialogLabel: '{{formDialogLabel}}',
+  formStepWord: '{{formStepWord}}',
+  formStepOf: '{{formStepOf}}',
+  formStep1Heading: '{{formStep1Heading}}',
+  formStep2Heading: '{{formStep2Heading}}',
+  formStep3Heading: '{{formStep3Heading}}',
+  formStep4Heading: '{{formStep4Heading}}',
+  formServiceAria: '{{formServiceAria}}',
+  formTimingAria: '{{formTimingAria}}',
+  formNojsTitle: '{{formNojsTitle}}',
+  formNojsIntro: '{{formNojsIntro}}',
+  formNameLabel: '{{formNameLabel}}',
+  formPhoneLabel: '{{formPhoneLabel}}',
+  formEmailLabel: '{{formEmailLabel}}',
+  formZipLabel: '{{formZipLabel}}',
+  formZipPlaceholder: '{{formZipPlaceholder}}',
+  formChooseOne: '{{formChooseOne}}',
+  formServiceLabel: '{{formServiceLabel}}',
+  formHomeLabel: '{{formHomeLabel}}',
+  formHome1: '{{formHome1}}',
+  formHome2: '{{formHome2}}',
+  formHome3: '{{formHome3}}',
+  formHome4: '{{formHome4}}',
+  formAgeLabel: '{{formAgeLabel}}',
+  formAge1: '{{formAge1}}',
+  formAge2: '{{formAge2}}',
+  formAge3: '{{formAge3}}',
+  formAge4: '{{formAge4}}',
+  formTimingLabel: '{{formTimingLabel}}',
+  formTiming1: '{{formTiming1}}',
+  formTiming2: '{{formTiming2}}',
+  formTiming3: '{{formTiming3}}',
+  formTiming4: '{{formTiming4}}',
+  formTimingNote: '{{formTimingNote}}',
+  formNotesLabel: '{{formNotesLabel}}',
+  formClaimLabel: '{{formClaimLabel}}',
+  formConsentLine: '{{formConsentLine}}',
+  formErrorTitle: '{{formErrorTitle}}',
+  formErrorBefore: '{{formErrorBefore}}',
+  formErrorAfter: '{{formErrorAfter}}',
+  formThanksTitle: '{{formThanksTitle}}',
+  formThanksLead: '{{formThanksLead}}',
+  formNextLabel: '{{formNextLabel}}',
+  formNextStep1: '{{formNextStep1}}',
+  formNextStep2: '{{formNextStep2}}',
+  formNextStep3: '{{formNextStep3}}',
+  formUnavailableText: '{{formUnavailableText}}',
+  formErrService: '{{formErrService}}',
+  formErrZip: '{{formErrZip}}',
+  formErrHome: '{{formErrHome}}',
+  formErrAge: '{{formErrAge}}',
+  formErrTiming: '{{formErrTiming}}',
+  formErrName: '{{formErrName}}',
+  formErrPhone: '{{formErrPhone}}',
+  formErrEmail: '{{formErrEmail}}',
+  formErrNotes: '{{formErrNotes}}',
+  formSendingLabel: '{{formSendingLabel}}',
+  formHeldLabel: '{{formHeldLabel}}',
+  formHeldTitle: '{{formHeldTitle}}',
+  formHeldLead: '{{formHeldLead}}',
+  formHeldText: '{{formHeldText}}',
+  formUnavailableLabel: '{{formUnavailableLabel}}',
+  formUnavailableTitle: '{{formUnavailableTitle}}',
+  formUnavailableLead: '{{formUnavailableLead}}',
+  formUnavailableText2: '{{formUnavailableText2}}',
+  formRecapService: '{{formRecapService}}',
+  formRecapProperty: '{{formRecapProperty}}',
+  formRecapZip: '{{formRecapZip}}',
+  formRecapAge: '{{formRecapAge}}',
+  formRecapStart: '{{formRecapStart}}',
+  formRecapClaim: '{{formRecapClaim}}',
+  formRecapPhone: '{{formRecapPhone}}',
+  formThanksTemplate: '{{formThanksTemplate}}',
+  formThanksDefault: '{{formThanksDefault}}',
+  formDuplicateText: '{{formDuplicateText}}',
+  formStatusDuplicate: '{{formStatusDuplicate}}',
+  formStatusSent: '{{formStatusSent}}',
+  formOfflineTitle: '{{formOfflineTitle}}',
+  formRetryLabel: '{{formRetryLabel}}',
+  dbgAria: '{{dbgAria}}',
+  dbgHeroType: '{{dbgHeroType}}',
+  dbgSliderLabel: '{{dbgSliderLabel}}',
+  dbgOn: '{{dbgOn}}',
+  dbgOff: '{{dbgOff}}',
+  dbgFormat: '{{dbgFormat}}',
+  dbgAuto: '{{dbgAuto}}',
+  dbgWebp: '{{dbgWebp}}',
+  dbgSlideLabel: '{{dbgSlideLabel}}',
+  dbgAutoOpenMs: '{{dbgAutoOpenMs}}',
+  dbgDesktop: '{{dbgDesktop}}',
+  dbgMobile: '{{dbgMobile}}',
+  dbgDelayDesktopAria: '{{dbgDelayDesktopAria}}',
+  dbgDelayMobileAria: '{{dbgDelayMobileAria}}',
+  dbgTitle: '{{dbgTitle}}',
+  dbgExpandAria: '{{dbgExpandAria}}',
+  preloaderLabel: '{{preloaderLabel}}',
+  preloaderNote: '{{preloaderNote}}',
+  heroSlide1Alt: '{{heroSlide1Alt}}',
+  heroSlide2Alt: '{{heroSlide2Alt}}',
+  heroSlide3Alt: '{{heroSlide3Alt}}',
+  aboutPhotoAlt: '{{aboutPhotoAlt}}',
+  service1Alt: '{{service1Alt}}',
+  service2Alt: '{{service2Alt}}',
+  service3Alt: '{{service3Alt}}',
+  service4Alt: '{{service4Alt}}',
+  baPrevLabel: '{{baPrevLabel}}',
+  baNextLabel: '{{baNextLabel}}',
+  baBeforeTag: '{{baBeforeTag}}',
+  baAfterTag: '{{baAfterTag}}',
+  ctaImageAlt: '{{ctaImageAlt}}',
+  baPair1BeforeAlt: '{{baPair1BeforeAlt}}',
+  baPair1AfterAlt: '{{baPair1AfterAlt}}',
+  baPair2BeforeAlt: '{{baPair2BeforeAlt}}',
+  baPair2AfterAlt: '{{baPair2AfterAlt}}',
+  baPair3BeforeAlt: '{{baPair3BeforeAlt}}',
+  baPair3AfterAlt: '{{baPair3AfterAlt}}',
+  baPair4BeforeAlt: '{{baPair4BeforeAlt}}',
+  baPair4AfterAlt: '{{baPair4AfterAlt}}',
+  rvStars: '{{rvStars}}',
+  rvStarsAria: '{{rvStarsAria}}',
+  rv1Alt: '{{rv1Alt}}',
+  rv1Quote: '{{rv1Quote}}',
+  rv1Name: '{{rv1Name}}',
+  rv1Meta: '{{rv1Meta}}',
+  rv1Initial: '{{rv1Initial}}',
+  rv1Color: '{{rv1Color}}',
+  rv2Alt: '{{rv2Alt}}',
+  rv2Quote: '{{rv2Quote}}',
+  rv2Name: '{{rv2Name}}',
+  rv2Meta: '{{rv2Meta}}',
+  rv2Initial: '{{rv2Initial}}',
+  rv2Color: '{{rv2Color}}',
+  rv3Alt: '{{rv3Alt}}',
+  rv3Quote: '{{rv3Quote}}',
+  rv3Name: '{{rv3Name}}',
+  rv3Meta: '{{rv3Meta}}',
+  rv3Initial: '{{rv3Initial}}',
+  rv3Color: '{{rv3Color}}',
+  rv4Quote: '{{rv4Quote}}',
+  rv4Name: '{{rv4Name}}',
+  rv4Meta: '{{rv4Meta}}',
+  rv4Initial: '{{rv4Initial}}',
+  rv4Color: '{{rv4Color}}',
+  rv5Alt: '{{rv5Alt}}',
+  rv5Quote: '{{rv5Quote}}',
+  rv5Name: '{{rv5Name}}',
+  rv5Meta: '{{rv5Meta}}',
+  rv5Initial: '{{rv5Initial}}',
+  rv5Color: '{{rv5Color}}',
+  category: '',
+  schemaType: '',
+  serviceCatalogName: '',
+  locale: '',
+  themeColor: '',
+  logoRoofPath: '',
+  logoHousePath: '',
+  manifestLang: '',
+  manifestCategories: '',
 };
 (function () {
   var d = BIZ.phone.replace(/\D/g, ''), cc = BIZ.countryCode.replace(/\D/g, '');
@@ -1005,10 +1302,10 @@ var BIZ = {
     if (heroOn && S.length > 1) heroTimer = setTimeout(heroNext, D[0])
 
     /* stats counters: start when scrolled into view, real value stays in HTML for no-JS */
-    const nf = (v, d) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const nf = (v, d) => { const n = Number(d) || 0; return v.toLocaleString('en-US', { minimumFractionDigits: n, maximumFractionDigits: n }); };
     const co = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return; co.unobserve(e.target);
-      const el = e.target, to = +el.dataset.to, d = +(el.dataset.dec || 0), t0 = performance.now();
+      const el = e.target, to = +el.dataset.to, d = Number(el.dataset.dec) || 0, t0 = performance.now();
       const f = t => { const p = Math.min((t - t0) / 1600, 1); el.textContent = nf(to * (1 - Math.pow(1 - p, 3)), d); if (p < 1) requestAnimationFrame(f) };
       requestAnimationFrame(f)
     }), { threshold: .6 });
@@ -1886,15 +2183,15 @@ function normalizePhone(raw, cfg, strict) {
   }
   /* ---------- validation ---------- */
   var R = {
-    service: function () { return E.service.value ? '' : 'Choose what you need help with.'; },
-    zip: function () { return /^\d{5}$/.test(E.zip.value.trim()) ? '' : 'Enter your 5-digit ZIP code.'; },
-    home: function () { return E.home.value ? '' : 'Choose a property type.'; },
-    age: function () { return E.age.value ? '' : 'Choose the roof’s approximate age.'; },
-    timing: function () { return E.timing.value ? '' : 'Choose when you want to start.'; },
-    name: function () { return E.name.value.trim().length > 1 ? '' : 'Enter your name.'; },
-    phone: function () { return phoneOk(E.phone.value) ? '' : 'Enter a valid phone number. A country code is optional.'; },
-    email: function () { var v = E.email.value.trim(); return !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Enter a valid email or leave it blank.'; },
-    notes: function () { return E.notes.value.length > 2000 ? 'Keep notes under 2000 characters.' : ''; }
+    service: function () { return E.service.value ? '' : BIZ.formErrService; },
+    zip: function () { return /^\d{5}$/.test(E.zip.value.trim()) ? '' : BIZ.formErrZip; },
+    home: function () { return E.home.value ? '' : BIZ.formErrHome; },
+    age: function () { return E.age.value ? '' : BIZ.formErrAge; },
+    timing: function () { return E.timing.value ? '' : BIZ.formErrTiming; },
+    name: function () { return E.name.value.trim().length > 1 ? '' : BIZ.formErrName; },
+    phone: function () { return phoneOk(E.phone.value) ? '' : BIZ.formErrPhone; },
+    email: function () { var v = E.email.value.trim(); return !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : BIZ.formErrEmail; },
+    notes: function () { return E.notes.value.length > 2000 ? BIZ.formErrNotes : ''; }
   };
   var STEPS = [['service'], ['zip', 'home', 'age'], ['timing'], ['name', 'phone', 'email']];
   /* ---------- themed dropdown: built from the native <select>, which stays hidden as the data source ---------- */
@@ -2052,8 +2349,8 @@ function normalizePhone(raw, cfg, strict) {
     }).catch(function () {}).then(function () { if (navOut) navOut.cancel(); finish(); });
   }
   function chrome(n) {
-    selects.forEach(function (x) { x.close(); }); step = n; back.hidden = n === 0; setNext(n === total - 1 ? 'Send my request' : 'Continue');
-    label.textContent = 'Step ' + (n + 1) + ' of ' + total;
+    selects.forEach(function (x) { x.close(); }); step = n; back.hidden = n === 0; setNext(n === total - 1 ? BIZ.btnSend : BIZ.btnContinue);
+    label.textContent = BIZ.formStepWord + ' ' + (n + 1) + ' ' + BIZ.formStepOf + ' ' + total;
     dots.forEach(function (d, i) { d.classList.remove('busy'); d.classList.toggle('on', i === n); d.classList.toggle('done', i < n); });
     body.scrollTop = 0;
     saveDraft();
@@ -2073,7 +2370,7 @@ function normalizePhone(raw, cfg, strict) {
      answers live in the open page and nowhere else.
      The honeypot field is never stored: a stored value would come back on the
      next open and make a real visitor look like a bot to the 2 s check. */
-  var drafted = false, DRAFT_KEY = 'alder-est-draft-v1', DRAFT_FIELDS = ['service', 'zip', 'home', 'age', 'timing', 'name', 'phone', 'email', 'notes'];
+  var drafted = false, DRAFT_KEY = BIZ.storageKeyPrefix + '-est-draft-v1', DRAFT_FIELDS = ['service', 'zip', 'home', 'age', 'timing', 'name', 'phone', 'email', 'notes'];
   /* A draft older than this is not restored: a visitor who came back the next
      day is starting a new request, and old answers coming back by themselves
      make a card look chosen when nobody chose it. */
@@ -2196,7 +2493,7 @@ function normalizePhone(raw, cfg, strict) {
   function setBusy(on) {
     state = on ? 'sending' : 'edit'; form.setAttribute('aria-busy', on); next.disabled = back.disabled = on; next.classList.toggle('busy', on);
     body.toggleAttribute('inert', on); dots[total - 1].classList.toggle('busy', on);
-    if (on) { setNext('Sending…'); dlg.focus({ preventScroll: true }); }
+    if (on) { setNext(BIZ.formSendingLabel); dlg.focus({ preventScroll: true }); }
   }
   function collect() { var d = {}; new FormData(form).forEach(function (v, k) { d[k] = typeof v === 'string' ? v.trim() : v; }); d.claim = !!E.claim.checked; d.phone = phoneSubmit(d.phone || ''); return d; }
   function deliver(data) {                                                    /* UI-only: waits a moment so the loading state is visible, then succeeds. A provider can be connected by defining window.estimateDeliver(data) (return a promise; reject to show the failed state). */
@@ -2222,14 +2519,14 @@ function normalizePhone(raw, cfg, strict) {
   }
   /* The two panels' words (the same sentences api/lead.js gives the no-JS form). Neither promises a reply. */
   var NOTICE = {
-    held: { label: 'Request saved', title: 'Request saved', lead: 'Your request is saved.', text: "This business can't respond through this form right now. Please call them directly for the fastest help." },
-    unavailable: { label: 'Not available', title: 'This form is not available.', lead: '', text: 'This business isn\u2019t accepting requests through this form right now. Please call them directly.' }
+    held: { label: BIZ.formHeldLabel, title: BIZ.formHeldTitle, lead: BIZ.formHeldLead, text: BIZ.formHeldText },
+    unavailable: { label: BIZ.formUnavailableLabel, title: BIZ.formUnavailableTitle, lead: BIZ.formUnavailableLead, text: BIZ.formUnavailableText2 }
   };
   var doneLead = done.querySelector('.est-head .lead'), doneLeadDefault = doneLead ? doneLead.textContent : '';
   var warnBox = done.querySelector('.est-warn');
   function labelOf(n) { var r = form.querySelector('input[name="' + n + '"]:checked'); return r ? r.closest('.opt').querySelector('b').textContent : ''; }
   function recap(data) {
-    var rows = [['Service', labelOf('service')], ['Property', labelOf('home') + ' · ZIP ' + data.zip], ['Roof age', E.age.value], ['Start', labelOf('timing') + (data.claim ? ' · insurance claim' : '')], ['Phone', data.phone]], dl = done.querySelector('.est-recap');
+    var rows = [[BIZ.formRecapService, labelOf('service')], [BIZ.formRecapProperty, labelOf('home') + BIZ.formRecapZip + data.zip], [BIZ.formRecapAge, E.age.value], [BIZ.formRecapStart, labelOf('timing') + (data.claim ? BIZ.formRecapClaim : '')], [BIZ.formRecapPhone, data.phone]], dl = done.querySelector('.est-recap');
     dl.textContent = ''; rows.forEach(function (r) { var w = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = r[0]; dd.textContent = r[1]; w.appendChild(dt); w.appendChild(dd); dl.appendChild(w); });
   }
   /* Item 15: focus the answer's heading, never the whole panel. */
@@ -2245,8 +2542,8 @@ function normalizePhone(raw, cfg, strict) {
       // A held request is still theirs: thank them by name, say it is saved,
       // and put the call-now advice in its own notice box below.
       done.querySelector('#est-thanks').textContent = notice && notice.lead
-        ? (first ? 'Thanks, ' + first + '.' : 'Thanks.')
-        : notice ? notice.title : (already ? 'You already sent this request — we have it.' : (first ? 'Thanks, ' + first + '.' : 'Thanks.'));
+        ? (first ? BIZ.formThanksTemplate.replace('%name%', first) : BIZ.formThanksDefault)
+        : notice ? notice.title : (already ? BIZ.formDuplicateText : (first ? BIZ.formThanksTemplate.replace('%name%', first) : BIZ.formThanksDefault));
       /* held / unavailable: no check mark, no "what happens next" and no reply
          promises. A held request is still the visitor's request, so the recap
          of what they entered stays; only a duplicate may be hidden (its values
@@ -2268,7 +2565,7 @@ function normalizePhone(raw, cfg, strict) {
          function, so the answers and the invitation survive a retry. */
       clearDraft();
       lsSet(AUTO.sentKey, '1');
-      alertBox.hidden = true; nav.hidden = true; label.textContent = notice ? notice.label : (already ? 'Request already received' : 'Request sent');
+      alertBox.hidden = true; nav.hidden = true; label.textContent = notice ? notice.label : (already ? BIZ.formStatusDuplicate : BIZ.formStatusSent);
       dots.forEach(function (d) { d.classList.remove('on', 'busy'); d.classList.toggle('done', kind !== 'unavailable'); }); body.scrollTop = 0;
     }).then(function () { if (root.classList.contains('open')) focusSent(); });
   }
@@ -2297,7 +2594,7 @@ function normalizePhone(raw, cfg, strict) {
      right face without holding the record. Anything else — an unknown host, a
      failed request, an answer this code does not know — leaves the page exactly
      as it is: a live business must never be hidden by a bad answer. */
-  var OFF_TEXT = 'This website is currently unavailable.';
+  var OFF_TEXT = BIZ.formUnavailableText;
   function applySiteState(state) {
     if (state !== 'terminated') return false;
     var off = form.querySelector('.est-off');
@@ -2343,7 +2640,7 @@ function normalizePhone(raw, cfg, strict) {
   function setAlertTitle(t) { if (alertTitle) alertTitle.textContent = t || alertTitleDefault; }
   function showError(err) {
     setBusy(false);
-    setAlertTitle(err && err.offline ? 'You’re offline.' : '');
+    setAlertTitle(err && err.offline ? BIZ.formOfflineTitle : '');
     var ui = {
       setField: function (k, msg) {
         var f = form.querySelector('[data-f="' + k + '"]');
@@ -2361,7 +2658,7 @@ function normalizePhone(raw, cfg, strict) {
     };
     var result = handleLeadError(err, ui);
     if (result === 'field') {
-      setNext('Send my request');
+      setNext(BIZ.btnSend);
       // A server error can name a field on an earlier step than step 4 (its
       // pane is hidden): navigate to that step first, then focus the field.
       var loc = firstErrorStep(err.body && err.body.errors);
@@ -2372,7 +2669,7 @@ function normalizePhone(raw, cfg, strict) {
       }
       reflow(function () {}, 320);
     } else {
-      setNext('Try again');
+      setNext(BIZ.formRetryLabel);
       alertBox.scrollIntoView({ block: 'nearest' }); alertBox.focus({ preventScroll: true });
     }
   }
@@ -2427,9 +2724,9 @@ function normalizePhone(raw, cfg, strict) {
   var AUTO = window.AUTO = {
     delayMs: { desktop: 10000, mobile: 8000 },
     mobileMaxWidth: 760,                       /* the width the stylesheet calls a phone */
-    closedKey: 'alder-est-closed-until-v1',    /* holds an epoch milliseconds stamp */
-    sentKey: 'alder-est-sent-v1',              /* holds '1', no expiry: never again */
-    invitedKey: 'alder-est-invited-v1',        /* holds '1' for this tab session */
+    closedKey: BIZ.storageKeyPrefix + '-est-closed-until-v1',    /* holds an epoch milliseconds stamp */
+    sentKey: BIZ.storageKeyPrefix + '-est-sent-v1',              /* holds '1', no expiry: never again */
+    invitedKey: BIZ.storageKeyPrefix + '-est-invited-v1',        /* holds '1' for this tab session */
     suppressMs: 30 * 24 * 60 * 60 * 1000
   };
   var ctaClicked = false, autoDue = false;

@@ -14,17 +14,23 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const tokens = JSON.parse(fs.readFileSync(path.join(ROOT, 'design-tokens.json'), 'utf8'));
 
+/* ONE base radius. Every other radius is a multiple of it, never a raw px value. */
+const m = (n) => `calc(var(--radius) * ${n})`;
+
 const css = `/* Generated from design-tokens.json by scripts/sync-design-tokens.mjs. Do not edit. */
 :root {
-  --box-radius: ${tokens.radius.box};
-  --radius-box: ${tokens.radius.box};
-  --radius-image: ${tokens.radius.image};
-  --radius-section: ${tokens.radius.section};
-  --radius-arrow: ${tokens.radius.arrowSquare};
-  --radius-nojs: ${tokens.radius.noJs};
-  --radius-api-card: ${tokens.radius.apiCard};
-  --radius-review-card: ${tokens.radius.reviewCard};
-  --radius-review-control: ${tokens.radius.reviewControl};
+  --radius: ${tokens.radius.base};
+  --box-radius: ${m(tokens.radius.box)};
+  --radius-box: ${m(tokens.radius.box)};
+  --radius-image: ${m(tokens.radius.image)};
+  --radius-section: ${m(tokens.radius.section)};
+  --radius-arrow: ${m(tokens.radius.arrowSquare)};
+  --radius-nojs: ${m(tokens.radius.noJs)};
+  --radius-api-card: ${m(tokens.radius.apiCard)};
+  --radius-review-card: ${m(tokens.radius.reviewCard)};
+  --radius-review-control: ${m(tokens.radius.reviewControl)};
+  --radius-faq-card: ${m(tokens.radius.faqCard)};
+  --radius-cta-image: ${m(tokens.radius.ctaImage)};
   --border-hairline: ${tokens.border.hairline};
   --border-control: ${tokens.border.control};
   --border-focus-ring: ${tokens.border.focusRing};

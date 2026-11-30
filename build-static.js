@@ -34,6 +34,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { checkClient } from './lib/client-check.js';
+import { copyKeys as schemaCopyKeys, nonEmptyCopy, iconPositionKeys, iconPositions } from './lib/client-schema.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -83,6 +84,21 @@ catch (e) { fail('clients/' + opt.client + '.json is not valid JSON: ' + e.messa
 if (!clientFile || typeof clientFile !== 'object' || !clientFile.biz || typeof clientFile.biz !== 'object') {
   fail('clients/' + opt.client + '.json needs a "biz" object.');
 }
+/* Optional asset overrides: the template keeps the demo paths; a client maps the
+   old relative path to its own file. Applies to markup AND the inline video TIERS
+   script, so the browser never sees a path the build did not approve. */
+if (clientFile.assets !== undefined) {
+  if (!clientFile.assets || typeof clientFile.assets !== 'object' || Array.isArray(clientFile.assets)) {
+    fail('clients/' + opt.client + '.json assets must be an object of "assets/..." path mappings.');
+  }
+  for (const [from, to] of Object.entries(clientFile.assets)) {
+    if (!/^assets\/[\w./-]+$/.test(from) || typeof to !== 'string' || !/^assets\/[\w./-]+$/.test(to)) {
+      fail('clients/' + opt.client + '.json assets: invalid mapping ' + JSON.stringify(from) + ' → ' + JSON.stringify(to));
+    }
+    html = html.split(from).join(to);
+  }
+}
+
 /* A real client may not inherit a demo placeholder or omit a live setting.
    The demo and the sample client declare "demo": true and only get warnings. */
 if (clientFile.demo !== true) {
@@ -97,7 +113,7 @@ if (clientFile.demo !== true) {
 /* Every template key must be present, so no value can silently fall back to the
    template's client. Unknown keys are a typo, not a feature. */
 const templateKeys = Object.keys(template);
-const missingKeys = templateKeys.filter(k => !(k in clientFile.biz));
+const missingKeys = templateKeys.filter(k => !(k in clientFile.biz) && !(k in (clientFile.copy || {})));
 if (missingKeys.length) {
   fail('clients/' + opt.client + '.json is missing: ' + missingKeys.join(', ')
     + '. Every key the template defines must be present, or a value would come from another client.');
@@ -107,7 +123,7 @@ if (extraBizKeys.length) {
   fail('clients/' + opt.client + '.json biz has unknown key(s): ' + extraBizKeys.join(', ')
     + '. Remove them or add them to the template BIZ.');
 }
-const allowedExtra = new Set(['copy', 'domain', 'lastmod', 'sender', 'vercelProdHost',
+const allowedExtra = new Set(['copy', 'mail', 'assets', 'lists', 'domain', 'lastmod', 'sender', 'vercelProdHost',
   'social', 'legal', 'indexable', 'demo', 'demoNote', 'demoValues', 'ownerEmail']);
 const unknownKeys = Object.keys(clientFile).filter(k => k !== 'slug' && k !== 'biz' && !allowedExtra.has(k));
 if (unknownKeys.length) fail('clients/' + opt.client + '.json has unknown key(s): ' + unknownKeys.join(', ') + '.');
@@ -116,17 +132,33 @@ if (!String(clientFile.vercelProdHost || '').trim()) {
 }
 const copy = clientFile.copy && typeof clientFile.copy === 'object' ? clientFile.copy : {};
 const copyKeys = Object.keys(copy);
-const clash = copyKeys.filter(k => k in template);
+const clash = copyKeys.filter(k => k in clientFile.biz);
 if (clash.length) fail('clients/' + opt.client + '.json copy key(s) collide with BIZ: ' + clash.join(', ') + '.');
 
 /* A copy key no token uses is a typo or a leftover: it would sit in the file
-   looking like it does something. The reverse (a token with no key) already fails. */
+   looking like it does something. The reverse (a token with no key) already fails.
+   This runs before the schema so a stray key is named as unused, not as unknown. */
 {
   const used = new Set([...html.matchAll(/\{\{(\w+)\}\}/g)].map(m => m[1]));
   const unused = copyKeys.filter(k => !used.has(k));
   if (unused.length) {
     fail('clients/' + opt.client + '.json copy key(s) not used by the page: ' + unused.join(', ') + '.');
   }
+}
+
+/* The schema is the contract between the page and a client file. A missing key
+   leaves a visible slot blank; an unknown key is a typo; an empty required key
+   is a dead slot hiding on the page. All three fail before any output is written. */
+const missingCopy = schemaCopyKeys.filter(k => !copyKeys.includes(k));
+const unknownCopy = copyKeys.filter(k => !schemaCopyKeys.includes(k));
+const emptyCopy = nonEmptyCopy.filter(k => !String(copy[k] ?? '').trim());
+const badIcons = iconPositionKeys.filter(k => !iconPositions.includes(copy[k]));
+if (missingCopy.length || unknownCopy.length || emptyCopy.length || badIcons.length) {
+  fail('clients/' + opt.client + '.json copy does not match lib/client-schema.js:'
+    + (missingCopy.length ? '\n  missing: ' + missingCopy.join(', ') : '')
+    + (unknownCopy.length ? '\n  unknown: ' + unknownCopy.join(', ') : '')
+    + (emptyCopy.length ? '\n  empty: ' + emptyCopy.join(', ') : '')
+    + (badIcons.length ? '\n  bad icon position: ' + badIcons.join(', ') + ' (use ' + iconPositions.join(', ') + ')' : ''));
 }
 
 /* ---- merge client overrides ---- */
@@ -161,7 +193,8 @@ if (!biz.year) biz.year = new Date().getFullYear();
 biz.url = String(biz.url || '').trim().replace(/\/+$/, '');
 if (biz.url) biz.url += '/';                                  /* canonical, og:url and the og:image base are the same absolute URL */
 biz.seoTitle = String(biz.seoTitle || '').trim() ||
-  (String(biz.name) + ' | Roof replacement in ' + String(biz.base || biz.area));
+  (String(biz.name) + ' | ' + (String(biz.category || '').trim() ? String(biz.category).trim() + ' in ' : '')
+   + String(biz.base || biz.area));
 if (Array.isArray(biz.keywords)) biz.keywords = biz.keywords.join(', ');
 biz.ogImage = String(biz.ogImage || '').replace(/^\/+/, '');  /* path only; the absolute URL is url + ogImage */
 if (!biz.url) warnings.push('BIZ.url is empty, so canonical, og:url and og:image cannot be absolute. Link previews need a real domain.');
@@ -184,7 +217,14 @@ for (let pass = 0; pass < 3; pass++) {
 html = html.replace(blockRe, () => '');
 let keptBiz = false;
 if (/\bBIZ\b/.test(html.replace(/<style\b[\s\S]*?<\/style>/gi, '').replace(/<!--[\s\S]*?-->/g, ''))) { /* some other script reads BIZ: keep the final values for it */
-  html = html.replace(/<\/body>/i, () => '<script>window.BIZ=' + JSON.stringify(biz).replace(/</g, '\\u003c') + ';</script>\n</body>'); keptBiz = true;
+  /* The page's inline scripts run while the body parses, so the runtime config
+     must exist BEFORE the first of them. Appending it before </body> made every
+     bare `BIZ` reference a ReferenceError in the built page. */
+  const runtime = '<script>window.BIZ=' + JSON.stringify(biz).replace(/</g, '\\u003c') + ';</script>\n';
+  const head = /<head\b[^>]*>/i;
+  if (!head.test(html)) fail('The template has no <head> to carry the runtime BIZ values.');
+  html = html.replace(head, (open) => open + '\n' + runtime);
+  keptBiz = true;
   warnings.push('A script outside the config still reads BIZ, so a copy of the values was kept in the page.');
 }
 
@@ -196,6 +236,7 @@ html = html
 if (/biz-pending/.test(html)) warnings.push('The "biz-pending" guard was only partly removed. Check the <head> script and the CSS.');
 
 /* ---- 3. optional footer links with an empty URL disappear (same as the runtime) ---- */
+const templateSocialHtml = html;   /* keep the glyphs: a client list may replace what the demo hid */
 html = html.replace(/<div class="ft-social"[^>]*>[\s\S]*?<\/div>/, group =>
   group.replace(/<a href="\{\{(\w+)\}\}"[^>]*>[\s\S]*?<\/a>/g, (a, key) => (key in biz && biz[key].trim() === '' ? '' : a)));
 html = html.replace(/<div class="ft-legal"[^>]*>[\s\S]*?<\/div>/, group =>
@@ -203,6 +244,73 @@ html = html.replace(/<div class="ft-legal"[^>]*>[\s\S]*?<\/div>/, group =>
 
 /* ---- 4. replace the tokens, but only in markup (never inside script, style or comments) ---- */
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/* ---- 3b. optional social list. Clients that need a different set of icons (or a
+   different count) supply "social": [{ platform, url, label }]. Unknown platforms
+   and non-https URLs fail the build; the icon itself stays a fixed structural
+   glyph copied from the template, never client data. Clients without the array
+   keep the legacy facebook/instagram/google token slots. */
+if (clientFile.social !== undefined) {
+  if (!Array.isArray(clientFile.social)) fail('clients/' + opt.client + '.json social must be an array.');
+  const groupRe = /(<div class="ft-social"[^>]*>)([\s\S]*?)(<\/div>)/;
+  const group = groupRe.exec(html);
+  const templateGroup = groupRe.exec(templateSocialHtml);
+  if (!group || !templateGroup) fail('The template has no .ft-social block to fill from the social list.');
+  const glyphs = {};
+  for (const m of templateGroup[2].matchAll(/<a href="\{\{(\w+)\}\}"[^>]*>[\s\S]*?<\/a>/g)) glyphs[m[1]] = m[0];
+  const live = [];
+  for (const item of clientFile.social) {
+    if (!item || typeof item !== 'object') fail('clients/' + opt.client + '.json social items must be objects.');
+    const platform = String(item.platform || '');
+    const url = String(item.url || '').trim();
+    const label = String(item.label || '').trim();
+    if (!glyphs[platform]) fail('clients/' + opt.client + '.json social platform "' + platform + '" has no template glyph (use ' + Object.keys(glyphs).join(', ') + ').');
+    if (!url) continue;                                          /* an empty URL removes the icon, as before */
+    if (!/^https:\/\//.test(url)) fail('clients/' + opt.client + '.json social URLs must be https.');
+    if (!label) fail('clients/' + opt.client + '.json social label is required for ' + platform + '.');
+    const oldAria = /aria-label="\{\{brand\}\} on [^"]+"/.exec(glyphs[platform]);
+    if (!oldAria) fail('The template social glyph for ' + platform + ' has no aria-label.');
+    live.push({ url, label, anchor: glyphs[platform].replace('{{' + platform + '}}', esc(url)).replace(oldAria[0], 'aria-label="' + esc(label) + '"') });
+  }
+  html = html.replace(groupRe, (_all, open, _old, close) => open + live.map(x => x.anchor).join('') + close);
+  html = html.replace(/"sameAs":\s*\[[^\]]*\]/, () => '"sameAs": ' + JSON.stringify(live.map(x => x.url)));
+}
+
+/* ---- 3c. optional real lists. A client may have more or fewer footer links and
+   offers than the demo. The source keeps a fully tokenised fallback list for the
+   dev page; when "lists" is present the build replaces only the marked <ul>s and
+   the OfferCatalog array. Anchors stay structural and are validated. */
+if (clientFile.lists !== undefined) {
+  if (!clientFile.lists || typeof clientFile.lists !== 'object' || Array.isArray(clientFile.lists)) {
+    fail('clients/' + opt.client + '.json lists must be an object.');
+  }
+  const L = clientFile.lists;
+  const anchors = new Set(['#about', '#how-we-work', '#projects', '#reviews', '#faq', '#services']);
+  for (const name of ['footerAbout', 'footerServices']) {
+    if (!(name in L)) continue;
+    if (!Array.isArray(L[name])) fail('clients/' + opt.client + '.json lists.' + name + ' must be an array.');
+    const rows = L[name].map((item) => {
+      if (!item || typeof item !== 'object') fail('clients/' + opt.client + '.json lists.' + name + ' items must be objects.');
+      const label = String(item.label || '').trim(), href = String(item.href || '').trim();
+      if (!label) fail('clients/' + opt.client + '.json lists.' + name + ' has an empty label.');
+      if (!anchors.has(href)) fail('clients/' + opt.client + '.json lists.' + name + ' has an unknown anchor: ' + href);
+      return '<li><a href="' + esc(href) + '">' + esc(label) + '</a></li>';
+    });
+    const re = new RegExp('(<ul[^>]*data-list="' + name + '"[^>]*>)[\\s\\S]*?(<\\/ul>)');
+    if (!re.test(html)) fail('The template has no data-list="' + name + '" list.');
+    html = html.replace(re, (_all, open, close) => open + rows.join('') + close);
+  }
+  if ('offers' in L) {
+    if (!Array.isArray(L.offers) || !L.offers.length || L.offers.some(s => !String(s || '').trim())) {
+      fail('clients/' + opt.client + '.json lists.offers must be a non-empty array of service names.');
+    }
+    const block = JSON.stringify(L.offers.map(name => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: String(name) } })), null, 2);
+    const re = /("itemListElement":\s*)\[[\s\S]*?\](\s*\n\s*\})/;
+    if (!re.test(html)) fail('The template has no OfferCatalog itemListElement to fill from lists.offers.');
+    html = html.replace(re, (_all, open, close) => open + block + close);
+  }
+}
+
 const jsonEsc = s => JSON.stringify(s).slice(1, -1);
 const unknown = new Set(), used = new Set();
 const fill = (text, enc) => text.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in biz)) { unknown.add(k); return m; } used.add(k); return enc(biz[k]); });
@@ -336,7 +444,19 @@ let copied = '';
 if (fs.existsSync(assets) && path.resolve(outDir) !== path.dirname(path.resolve(opt.input))) {
   // dereference: assets/ may be a junction (the test dev root links it). Without
   // it cpSync recreates the link and Windows refuses (EPERM).
-  fs.cpSync(assets, path.join(outDir, 'assets'), { recursive: true, dereference: true }); copied = ' (assets/ copied)';
+  if (process.env.ALDER_SKIP_ASSET_COPY === '1') { copied = ' (assets copy skipped)'; } else {
+    const destAssets = path.join(outDir, 'assets');
+    /* Vercel's dev build can leave a dist/assets directory behind. cpSync
+       refuses to merge a junction source into an existing directory
+       (ERR_FS_CP_NON_DIR_TO_DIR), so copy the resolved children instead of
+       the junction itself. No delete: the host's safe-delete shim owns rmSync. */
+    const srcAssets = fs.realpathSync(assets);
+    fs.mkdirSync(destAssets, { recursive: true });
+    for (const entry of fs.readdirSync(srcAssets)) {
+      fs.cpSync(path.join(srcAssets, entry), path.join(destAssets, entry), { recursive: true, force: true });
+    }
+    copied = ' (assets/ copied)';
+  }
 }
 /* robots.txt and sitemap.xml are generated from the client's own address and its
    "indexable" switch, in the same CRLF form the static files used. A client kept
@@ -385,6 +505,7 @@ if (fs.existsSync(mfSrc)) {
   let mf;
   try { mf = JSON.parse(filled); } catch (e) { fail('site.webmanifest is not valid JSON after the tokens were filled: ' + e.message); }
 
+  mf.categories = String(biz.manifestCategories || '').split(',').map(s => s.trim()).filter(Boolean);
   /* the installability contract, checked here rather than in a browser: a name, a short name that
      fits under the launcher icon, a start_url, a standalone display, and 192 + 512 any icons. */
   ['name', 'short_name', 'start_url', 'display', 'icons'].forEach(k => { if (!mf[k]) fail('site.webmanifest is missing "' + k + '".'); });

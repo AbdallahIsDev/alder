@@ -54,7 +54,20 @@ try {
   clean.biz.area = 'Iowa'; clean.biz.base = 'Iowa';
   clean.biz.address = '1 Main Street, Des Moines, IA';
   clean.biz.keywords = ['roof replacement Iowa'];
-  clean.copy.about2 = 'We work across {{area}}.';
+  clean.copy.aboutSignature = 'We work across {{area}}.';
+  /* A clean non-demo client must speak its own trade. Replace the demo's
+     vertical vocabulary so the new "no roofing words" rule can pass. */
+  const swap = [
+    [/\broofing\b/gi, 'piping'], [/\broofs?\b/gi, 'pipes'], [/\broofer\b/gi, 'plumber'],
+    [/\bshingles?\b/gi, 'fittings'], [/\bhail\b/gi, 'storm'], [/\binsurance\b/gi, 'coverage'],
+    [/\bAlder\b/gi, 'Clean'], [/\bIowa\b/gi, 'the county'], [/\bDes Moines\b/gi, 'Springfield'],
+    [/\bCedar Rapids\b/gi, 'Springfield'], [/\bAmes\b/gi, 'Springfield'],
+  ];
+  for (const k of Object.keys(clean.copy)) {
+    let v = clean.copy[k];
+    for (const [re, to] of swap) v = v.replace(re, to);
+    clean.copy[k] = v;
+  }
   clean.demo = false;
   clean.demoValues = [];
   clean.indexable = true;

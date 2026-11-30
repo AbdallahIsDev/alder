@@ -164,8 +164,13 @@ try {
     // The neutral pane: one sentence, inside the form, hidden until the answer.
     const pane = /<section class="est-pane est-off" hidden tabindex="-1"[^>]*>([\s\S]*?)<\/section>/.exec(html);
     const paneText = pane ? String(pane[1]).replace(/<[^>]+>/g, '').trim() : '';
-    const offOk = !!pane && paneText === 'This website is currently unavailable.'
-      && !/\{\{|tel:|name|phone|promise|estimate/i.test(String(pane[1]).replace(/data-page-node-id="[^"]*"/g, ''));
+    /* MEANING CHANGE 2026-11-30: the sentence moved into copy.formUnavailableText.
+       Before: the literal string had to be inside the pane. After: the pane must
+       carry the token, and the demo config must still supply that exact sentence. */
+    const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'clients', 'alder.json'), 'utf8'));
+    const offOk = !!pane && paneText === '{{formUnavailableText}}'
+      && cfg.copy.formUnavailableText === 'This website is currently unavailable.'
+      && !/tel:|name|phone|promise|estimate/i.test(String(pane[1]).replace(/data-page-node-id="[^"]*"/g, ''));
     // The logic: applied for 'terminated' and for nothing else.
     const fn = /function applySiteState\(state\) \{([\s\S]*?)\n  \}\n  window\.estimateApplySiteState/.exec(html);
     const body = fn ? fn[1] : '';
