@@ -68,10 +68,16 @@ const OUT = path.join(ROOT, '_debug', 'client-build');
 // reproduced by building index.html with --client alder from this branch.
 // 2026-11-29 (owner-bot-fixes): rebuilt for the /status, keyboard and
 // entry-time changes. Independently reproduced with --client alder.
-const BASELINE = '42f009a9a5fdc4c132858b1a15999c63e630f9a7e1251d1e5f3bb0501c36a0aa';
+// 2026-11-30 (first-client-prep, items 1-2): moved deliberately because the
+// footer social and legal links became config-driven (the demo now emits no
+// dead anchors), the robots meta became the per-client "indexable" token, and
+// a non-indexable demo writes a Disallow-all robots.txt with NO sitemap at all.
+// The manifest hash is unchanged; the sitemap baseline is now the word
+// "missing" for the demo. Independently reproduced with --client alder.
+const BASELINE = 'aa1ef6d6df89ee89b35198144b7119598453eb6ceecd354aed072b06fdcde6fb';
 const BASELINE_MANIFEST = 'f45e8fc93ecb9681edf3a509164885c1e5c59ffd1b6016b25dc700fe9bf7524d';
-const BASELINE_ROBOTS = '9a24e9a883cd788ab55016368f3afe111de0bc812a2ab16b2c96b1c80a2efdaf';
-const BASELINE_SITEMAP = '2a79589d7992a9780b47c810763ef32c364aae607dc6f0c393f97c7ed63bc244';
+const BASELINE_ROBOTS = 'a8f31103361fca68bef71fc69cff844b7c23bd3d64d2b872d74690cbda656bfc';
+const BASELINE_SITEMAP = 'missing';
 
 let total = 0;
 let failed = 0;
@@ -118,15 +124,19 @@ try {
   }
 
   /* C17: the demo client's only production host is the deployment alias.
-     Canonical, OG, data-prod-host, robots and sitemap must all use it; a host
-     that does not resolve must appear nowhere in a generated file. */
+     MEANING CHANGE 2026-11-30 (first-client-prep item 2): before this round the
+     assertion also required the demo robots.txt and sitemap.xml to carry that
+     host. The demo is now non-indexable, so robots.txt disallows everything and
+     no sitemap is written; the host rule now applies to the page plus robots.txt,
+     and the absence of a sitemap is asserted here and in Gate IX. A host that
+     does not resolve must still appear nowhere in a generated file. */
   {
     const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'clients', 'alder.json'), 'utf8'));
     const host = 'alder-roofing.vercel.app';
     const out = fs.readFileSync(outPath('alder'), 'utf8');
     const robots = fs.readFileSync(path.join(OUT, 'alder', 'robots.txt'), 'utf8');
-    const map = fs.readFileSync(path.join(OUT, 'alder', 'sitemap.xml'), 'utf8');
-    const files = [out, robots, map];
+    const noMap = !fs.existsSync(path.join(OUT, 'alder', 'sitemap.xml'));
+    const files = [out, robots];
     const expected = [
       'rel="canonical" href="https://' + host + '/"',
       'data-prod-host="' + host + '"',
@@ -134,10 +144,10 @@ try {
     ];
     const stale = ['alderroof.com', 'www.alderroof.com'].filter((v) => files.some((f) => f.includes(v)));
     const ok = cfg.domain === 'https://' + host && cfg.vercelProdHost === host
-      && expected.every((v) => out.includes(v)) && robots.includes(host) && map.includes(host)
+      && expected.every((v) => out.includes(v)) && /Disallow:\s*\//i.test(robots) && noMap
       && stale.length === 0;
     line(ok, 'C17', 'demo client generates only the real Vercel host',
-      `cfg=${cfg.domain} expected=${expected.filter((v) => out.includes(v)).length}/${expected.length} stale=${stale.join('|') || 'none'}`);
+      `cfg=${cfg.domain} expected=${expected.filter((v) => out.includes(v)).length}/${expected.length} noMap=${noMap} stale=${stale.join('|') || 'none'}`);
   }
 
   /* C2 — and C12/C13 ride along with the same build. */

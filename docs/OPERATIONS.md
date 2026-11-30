@@ -39,6 +39,51 @@ Three more top-level keys:
 A `copy` key that no token uses is a build error naming the key, so a typo cannot
 sit in the file looking like it works.
 
+**Optional footer links.** The four social URLs are ordinary `biz` keys
+(`facebook`, `instagram`, `youtube`, `google`). Leave one empty and the build
+removes that icon; no client ships a dead `href="#"`. The legal URLs are the
+top-level `legal` object:
+
+```json
+"legal": { "privacy": "https://<client-domain>/privacy", "terms": "https://<client-domain>/terms" }
+```
+
+Both URLs are optional individually. An empty one removes its footer link
+completely, so a demo with no published policy shows no broken link. The labels
+stay the shared `footer7` / `footer8` copy keys.
+
+**Indexability.** One top-level boolean, `"indexable"`, defaults to false. The
+build writes `content="noindex,nofollow"`, a `robots.txt` that disallows
+everything and **no sitemap** when it is false; with `true` it writes
+`index,follow`, `Allow: /` plus a sitemap line, and a `sitemap.xml` from `domain`
+and `lastmod`. A build into an existing output directory also removes a stale
+sitemap. There is no longer a global `X-Robots-Tag` in `vercel.json`; set
+`indexable: true` for a client before its real domain goes live (Gate IX).
+
+**Demo markers.** `clients/alder.json` carries `"demo": true`, a human-readable
+`demoNote`, and a `demoValues` list of every invented value in that file (fake
+555 phone, `.vercel.app` email, founder name and story, rating, review count,
+roofs, warranty years, the two footer trust badges). The two badges are ordinary
+`biz` keys `trust1` / `trust2`, so a real client replaces the words instead of
+editing the page. Gate CL pins that the demo title and OG carry no emoji and
+that none of the marked values is left in a live client (Gate LC, below).
+
+**Lint a real client before building it:**
+
+```bash
+npm run client:check -- <slug>
+```
+
+For a non-demo client it exits 1 with one readable line per problem: a demo
+value still present, a 555 phone, a placeholder email, a missing
+`owner_email`/`ownerEmail`, a missing `legal.privacy` or `legal.terms` URL, an
+`indexable` that is not explicitly true or false, or a domain that is missing
+or still a `.vercel.app`/`.example` address. For the demo and the sample client
+(`"demo": true`) the same findings print as warnings and the command passes.
+`build-static.js` runs this check for every non-demo client, so
+`npm run build -- --client <slug>` fails before writing a half-built page.
+Gates LC and CL cover both cases.
+
 The `copy` object holds the visible text, keyed by section and number (`services1`,
 `faq3`, `reviews2`). Order follows the page. A block that contains a tag — the hero
 heading has a line break, the services heading has a highlighted span — is split

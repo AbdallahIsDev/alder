@@ -1,0 +1,182 @@
+# First client playbook
+
+The exact operator steps to put client number one live with **today's** code.
+Nothing here assumes the unbuilt multi-client renderer. Each command is copied
+from this repository; each "Verify" line is a check you can do in minutes.
+Secrets and bind codes are never written into docs or pasted into a ticket.
+
+## Read this first: one Vercel project, or one per client?
+
+**One Vercel project cannot serve several client websites today. Each client
+needs its own build and its own Vercel project (or at least its own deployment
+with a different `CLIENT` build value).**
+
+Proof, not a guess:
+
+- `build-static.js:70-84` selects exactly one `clients/<slug>.json`, and
+  `vercel.json:2` runs one build command with the default client `alder`. The
+  page is baked per build: every business value is written into `dist/index.html`.
+  `lib/client.js` reads the `CLIENT` env var, never the request `Host`.
+- The API **does** resolve tenants by `Host` (`lib/tenant.js` against
+  `businesses.site_host`), and the 2026-11-30 playbook dry run posted two leads
+  with two `Host` values into the TEST project: each landed under its own
+  business, with zero rows crossing. So alerts and lead storage are already
+  multi-tenant; the **HTML page is not**.
+- The dry run built the demo and a fake client into separate directories. The
+  demo page contained only `Alder Roofing`; the fake client's page contained
+  only its own name, with `index,follow` and a sitemap. A single deployment of
+  either output serves that one client's copy to every host.
+- The reusable multi-client architecture stays intact: `docs/MULTI_TENANT_DESIGN.md`
+  §7 step 6 is the host-based page renderer that would make one project serve
+  many clients. It is **not built**. Steps 1–5 there are also not built; today
+  we use the manual one-build-per-client path described below.
+
+Consequence: keep one Vercel project for the demo alias, and create a new
+project for each paying client until the renderer ships. The shared Telegram
+bot, Supabase database and Resend account can still serve all of them.
+
+---
+
+## Steps, in order
+
+### 1. Gather the client's content
+Collect: real photographs (hero, crew, before/after pairs), the hero video or
+permission to reuse the shared one, the real phone number and calling code,
+street address and opening hours, working area and base town, the Google review
+URL, the owner's real email, reviewed Privacy and Terms URLs, and the logo/brand
+colours if they differ. Have a lawyer approve the legal text first
+(`docs/legal-drafts/`); never ship the drafts as they are.
+
+**Verify:** you have a folder with every item named above and the legal pages
+are reachable at their https URLs.
+
+### 2. Create `clients/<slug>.json`
+Copy `clients/alder.json` (or `clients/example.json`) to
+`clients/<slug>.json`. The slug is lowercase letters, digits and hyphens.
+Replace **every** value, not just the name: `biz.url`, `seoTitle`, `desc`,
+`area`, `base`, `address`, `hours`, `keywords`, `ogImage`, `rating`, `reviews`,
+`roofs`, `warranty`, `trust1`/`trust2`, the four social URLs, `phone`, `email`,
+`founder`, the `copy` blocks (especially `about2`), `domain`, `vercelProdHost`,
+`lastmod`, optional `sender`, and `legal.privacy` / `legal.terms`. Set
+`"demo": false`, `"indexable": true`, `"demoValues": []` and `ownerEmail`.
+`biz.url` must equal `domain` (ignoring the trailing slash) or the canonical and
+OG links point at another client.
+
+**Verify:** `npm run client:check -- <slug>` prints `ok:` and exits 0. A copied
+demo file fails here with named lines; this is the gate that caught the demo
+canonical and the 555 phone during the dry run.
+
+### 3. Run the lint again after any edit
+`npm run client:check -- <slug>` is also run automatically by `build-static.js`
+for any non-demo client, so a bad file cannot produce a half-built page.
+
+**Verify:** both the direct command and `npm run build -- --client <slug>` pass.
+
+### 4. Add the business row
+Supabase dashboard → production project → SQL Editor → run an insert into
+`public.businesses` with the client's `slug`, `name`, `status` `active`,
+`timezone`, `owner_email`, `google_review_url` and **`site_host`** (the exact
+Host the site will be served on: lowercase, no scheme, no port, no trailing
+dot). Never insert through the anon key or a browser.
+
+**Verify:** `select slug,status,site_host,owner_email from public.businesses
+where slug = '<slug>';` returns one `active` row. A client without `site_host`
+is never served and its form fails closed with 404.
+
+### 5. Buy or receive the client's domain
+Register the domain with the registrar of your choice, or receive access from
+the client. Keep the invoice: Vercel domain registration is at-cost and is not
+included in Pro.
+
+**Verify:** you can edit the DNS zone for `<client-domain>`.
+
+### 6. Create or reuse the Vercel project, attach the domain and DNS
+Vercel dashboard → **Add New → Project** → import `AbdallahIsDev/alder` → set
+the framework build command to `CLIENT=<slug> node build-static.js index.html
+--out dist/index.html` (or add `CLIENT` as a build-time environment variable).
+Do **not** link a new project while probing the CLI: `vercel dev` in an
+unlinked directory creates a project and gives `.env` precedence. In the
+project: **Settings → Environment Variables**, set every name in
+`SESSION_HANDOFF.md` §3 for **Production and Preview**. Then **Settings →
+Domains → Add**, enter `<client-domain>`, and add the DNS records Vercel prints
+at the registrar. Upgrade the team to **Vercel Pro** before taking money:
+Hobby is non-commercial under Vercel's terms.
+
+**Verify:** the Domains page shows the domain as valid with a certificate, and
+`https://<client-domain>/` resolves to this project, not the demo.
+
+### 7. Set the build client and deploy
+`CLIENT=<slug> npm run build` (or `npm run build -- --client <slug>`) writes
+`dist/index.html`, `robots.txt`, `site.webmanifest` and a real `sitemap.xml`.
+Commit nothing from `dist/`. Then deploy the project (push the configured
+branch or use the dashboard deployment).
+
+**Verify:** `dist/index.html` contains the client's name, no other client's
+name, `content="index,follow"`, and a sitemap exists. On the live URL: no
+console errors, no `.dbg` panel, and `curl -sI https://<client-domain>/` shows
+no `X-Robots-Tag`. If the client is not live yet, keep `indexable: false` and
+rebuild with `true` on go-live day.
+
+### 8. Bind the owner's Telegram
+From a shell with `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` for the
+**production** project: `npm run bind -- <slug>`. Send the printed deep link
+privately to the owner; they tap it and press Start. One Telegram account
+belongs to one business only. Bind extra phones with the owner's `/invite`;
+never share a bind code in a group or screenshot.
+
+**Verify:** operator chat `/businesses` → the client's screen says
+`Telegram: Connected` with the right phone count. If the bind was never
+claimed, the owner sees a `tg_failed` event; mint a new code.
+
+### 9. Send a test lead
+`node scripts/send-test-lead.mjs <slug> --email <a-real-inbox-you-control>
+--phone <real-number> --yes --url https://<client-domain>` sends one clearly
+labelled real lead through the deployed endpoint. Use an inbox you control: the
+auto-reply goes there.
+
+**Verify:** the success screen appears; one row in `leads` has the phone in
+E.164; the owner gets the Telegram alert and "New estimate request" email; the
+test inbox gets the auto-reply with one "Share your feedback" link. Check
+`/api/health` with `x-health-secret`: `last_24h.created` and `tg_sent` are at
+least 1. Delete the test lead afterwards with `npm run delete:lead -- <id>
+--yes --confirm <id> --i-know-this-is-prod`.
+
+### 10. Turn on billing
+The business must be `active` (a `demo` row is never billed). Operator chat
+`/businesses` → open the client → **Extend 30 days** → **Confirm**. Money is
+recorded by hand; the system does not see payments.
+
+**Verify:** the screen reads `Paid until: <date>`. A double tap says
+`Already extended.` and changes nothing.
+
+### 11. Calendar reminders
+Put the date minus three days in your own calendar for the first cycle, and a
+monthly reminder for every cycle after that. Compare with the reminder the
+system sends.
+
+**Verify:** the operator chat receives `Billing today` on the reminder day;
+if it says `Notice not delivered`, contact the client yourself.
+
+### 12. Support channel
+The support address in `lib/lifecycle-config.js` is the single source of truth
+for every notice's **Contact support** link; `OPERATOR_EMAIL` is the Reply-To
+and the daily-alarm fallback. Confirm both are the channels a person reads.
+
+**Verify:** tap **Contact support** in a TEST notice and reply to a TEST email;
+both reach you. Run `npm run tg:commands` after any deploy that changes a
+command, then `npm run tg:commands:info` → "up to date".
+
+---
+
+## What the dry run found (2026-11-30, TEST project only)
+
+A fake client was onboarded end to end on localhost with the TEST database:
+lint passed, both builds were clean and isolated, a bind code claimed once,
+a test lead was stored under the new business with 3 Telegram and 2 email fake
+requests, and a lead posted to the demo host stayed under the demo business.
+One step failed on the first pass: copying the demo file left the demo
+`biz.url`, `seoTitle` and canonical in the "new" client's page. The linter now
+refuses a `biz.url` that disagrees with `domain` and any demo host/name in the
+file; step 2 above names those values. All fake rows, files and chats were
+deleted; the TEST counts returned exactly to baseline (2 businesses, 1 lead,
+0 chats, 25 events). No production writes were made.

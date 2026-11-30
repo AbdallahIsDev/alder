@@ -9,6 +9,7 @@ One line per document. The code is the source of truth; these explain how to wor
 | [`WHOP.md`](WHOP.md) | The payment provider: fees, payouts from Egypt, reserves, what may be sold, the API/webhook model, and how it feeds `applyPayment()`. |
 | [`legal-drafts/`](legal-drafts/README.md) | **Drafts, not legal advice**: terms of service, a privacy notice for form visitors and a data processing summary, stating what the software actually does. For a lawyer to review. |
 | [`ONBOARDING.md`](ONBOARDING.md) | The long version of onboarding: the `businesses` row, minting a bind code, the bot menu and buttons, and the first test lead end to end. |
+| [`FIRST_CLIENT_PLAYBOOK.md`](FIRST_CLIENT_PLAYBOOK.md) | Today's operator steps for client number one, in order, with a command or dashboard path and a verify line for each; states that one Vercel project serves one built client today. |
 | [`EMAIL_SYSTEM.md`](EMAIL_SYSTEM.md) | How the emails and Telegram alerts are built and sent: brand tokens, templates, the outbound timeout, and the test hooks. |
 | [`TEST_PROJECT.md`](TEST_PROJECT.md) | Pointing the suite at a separate Supabase project: create it, fill `.env.test`, run `npm run test:env-check`, apply migrations, run. |
 | [`MANUAL_TESTING.md`](MANUAL_TESTING.md) | The three-account script: every tap and the exact text it must produce, including the billing and lifecycle rows, plus the isolation checklist. |

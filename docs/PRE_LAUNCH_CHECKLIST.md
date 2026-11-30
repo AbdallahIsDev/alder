@@ -1,139 +1,175 @@
 # Pre-launch checklist
 
-What must be true before the first paying customer is switched on. Each line
-is one check you can do in a few minutes. Do them in order: the later ones
-assume the earlier ones.
+Three stages. Do them in order; the later ones assume the earlier ones.
+Classification comes from the read-only readiness audit
+(`_debug/readiness-report.md`, 2026-11-30). Each line is a check you can do in
+a few minutes. General setup is in `docs/OPERATIONS.md` §§1, 6b and 7; the
+operator's exact order for client one is `docs/FIRST_CLIENT_PLAYBOOK.md`.
 
-This list is about the billing and lifecycle rules. The general setup
-(secrets, mail domain, Telegram commands) is in `docs/OPERATIONS.md`,
-sections 1, 6b and 7.
+**What the code already pins:** Gate CL (no dead links, clean title), Gate IX
+(per-client `indexable`, no global noindex header) and Gate LC (no demo values
+in a real client) are green. Those checks do not replace the owner/dashboard
+checks below.
 
-## 1. Database
+---
 
-- [ ] Migration `0006_business_billing.sql` is applied to production. Check:
-      a business screen in `/businesses` ends with `Billing: not tracked`,
-      not `Billing: unavailable`.
-- [ ] Migration `0007_lifecycle.sql` is applied to production. Check in the
-      SQL editor: `select count(*) from public.business_events;` answers a
-      number, and `select held_at from public.leads limit 1;` does not fail.
-- [ ] Applying them changed nothing for the existing businesses: every
-      `paid_until` is NULL, so no business is billed yet.
+## Before recording and sending the demo
 
-## 2. Configuration
+The demo page is technically clean. These are the last things that would look
+wrong in a screen recording or in a cold email.
 
-- [ ] `OPERATOR_CHAT_ID` is set. `/id` in the operator chat returns the same
-      number.
-- [ ] `OPERATOR_EMAIL` is set to an inbox a person reads. It is the Reply-To
-      of every billing email and the fallback for operator alerts.
-- [ ] `SUPPORT_TELEGRAM_URL` in `lib/lifecycle-config.js` opens the right
-      Telegram account. Tap **Contact support** in a notice on the test
-      project to check.
-- [ ] The durations in `lib/lifecycle-config.js` are the ones in the
-      customer's terms: reminder 3 days before, grace 5 days, suspended 10
-      days, termination at 15 days, data kept 60 days.
-- [ ] `npm run tg:commands` has been run since `/status` was added. The
-      command menu of an owner chat lists `/status`.
-- [ ] The daily cron runs: the Vercel log of yesterday has a `billing_job`
-      line and a `notice_audit` line.
+- [ ] The recording is labelled as a **demo**. The page still shows invented
+      values: the 555 phone, `hello@alder-roofing.vercel.app`, the founder
+      story, the 4.8 / 314 / 276 / 20 stats and the two trust badges. They are
+      listed in `clients/alder.json` under `demoValues` for fast replacement.
+- [ ] The title, description and OG title have no emoji (Gate CL). The horse
+      seen in a browser-tool screenshot is the tool's marker, not page text.
+- [ ] The footer has no dead links: no `href="#"`, no social icons and no
+      Privacy/Terms links for the demo (Gate CL). Check the rendered footer.
+- [ ] No console errors, broken images or horizontal overflow at 375 px and
+      desktop; load `https://alder-roofing.vercel.app` and check both viewports.
+- [ ] The hero video plays. The mobile file is ~10 MB and the desktop 4K file
+      ~28 MB, so playback on a throttled connection is progressive, not instant.
+- [ ] Outreach copy does not promise SEO to a prospect while the demo itself
+      is non-indexable. A real client gets `indexable: true` before go-live.
+- [ ] Support channel in `lib/lifecycle-config.js` and `OPERATOR_EMAIL` are
+      inboxes a person reads; tap **Contact support** in a TEST notice.
 
-## 3. One full rehearsal on the TEST project
+---
 
-Run steps 27b to 27n of `docs/MANUAL_TESTING.md` with a phone you hold.
+## Before the first PAYING client
 
-- [ ] Each notice arrives in Telegram and by email, with the right date.
-- [ ] No line of a Telegram notice wraps in the middle of a sentence on your
-      phone.
-- [ ] **Contact support** opens the support chat. Replying to the email
-      reaches `OPERATOR_EMAIL`.
+### Hosting, email and database (commercial readiness)
+
+- [ ] **Vercel Pro**, not Hobby. Vercel's terms restrict Hobby to personal,
+      non-commercial use. Where: dashboard → team → Settings → Billing.
+      Current 2 daily crons fit either plan; domains are not the blocker.
+- [ ] **Supabase Pro** (strongly advised). Supabase **pauses free projects
+      after about 7 days of low activity**; a paused project does not answer,
+      so `/api/lead` 500s and **form submissions are lost** — there is no local
+      buffer. Paid projects do not pause and add 7-day daily backups. Where:
+      dashboard → production project → Project Settings → Billing / Usage.
+- [ ] **Resend domain verified** (DKIM + SPF) and `MAIL_FROM` on that domain.
+      Where: Resend dashboard → Domains, then Vercel env.
+- [ ] **`MAIL_REDIRECT_TO` removed from production**, then `/api/health`
+      reports `mail_redirect_active: false`. While it is set, every recipient
+      is redirected and the subject is prefixed `[TEST …]`.
+- [ ] Resend plan matches the volume. Free is 3,000/month and **100/day**;
+      a lead can send two emails, so the default cap of 40 auto-replies plus
+      owner alerts approaches the daily ceiling. At the limit Resend answers
+      429 and **does not queue or retry**.
+- [ ] Payment provider account live and payout route confirmed on its
+      dashboard: fees, payout method and the Egypt-specific options in
+      `docs/WHOP.md`. There is no payment code; the operator presses
+      **Extend 30 days** by hand.
+
+### Client configuration
+
+- [ ] `npm run client:check -- <slug>` passes with no warnings: no 555 phone,
+      no placeholder email, no demo founder/stats/trust badges, `owner_email`
+      present, `legal.privacy` and `legal.terms` https URLs, `indexable` an
+      explicit boolean, and a real domain that matches `biz.url`.
+- [ ] **`indexable: true` before go-live** for the client. The build then
+      writes `index,follow`, a real `robots.txt` with a sitemap line and a
+      `sitemap.xml` (Gate IX). The global `X-Robots-Tag` is gone from
+      `vercel.json`; a client must opt in through its own config.
+- [ ] Reviewed Privacy and Terms pages are live at the URLs in `legal`, and
+      the footer links point at them (Gate CL).
+- [ ] `businesses.site_host` is the exact production Host. Canonical, OG and
+      the fail-closed tenant lookup all use it.
+- [ ] The Vercel project for this client is built with `CLIENT=<slug>`:
+      one Vercel project serves **one built client** today (proof and steps in
+      `docs/FIRST_CLIENT_PLAYBOOK.md`). Check `dist/index.html` carries only
+      this client's name and no `{{` token.
+- [ ] All copied demo content replaced: photos, hero video, phone, address,
+      hours, area, Google review URL, `seoTitle`, `desc`, `keywords`,
+      `rating`, `reviews`, `roofs`, `warranty`, trust badges and social URLs.
+
+### Legal, money and people
+
+- [ ] **Lawyer review** of `docs/legal-drafts/` before a customer signs.
+      Include the **fake reviews and stats on client sites**: a rating of 4.8
+      from 314 reviews, 276 roofs, a 20-year warranty, "Licensed and insured"
+      and the founder story must be real for that business or removed. The
+      drafts are developer-written, are not legal advice, and carry
+      `[REVIEW FLAG]` blanks (`docs/legal-drafts/LAWYER_REVIEW.md`).
+- [ ] The accepted terms state the same durations as
+      `lib/lifecycle-config.js`: reminder 3 days, grace 5, suspended 10,
+      termination at 15, data kept 60, one payment 30 days.
+- [ ] The customer's privacy notice names us as the operator of the form.
+- [ ] Decide the refund rule and whether to auto-renew; neither exists in code.
+      Do not ship the empty bracket in `terms-of-service.md` §8.
+- [ ] `OPERATOR_CHAT_ID` set; `/id` in that chat returns the same number.
+- [ ] `OPERATOR_EMAIL` set to a read inbox (Reply-To of billing email,
+      fallback for operator alarms).
+- [ ] `npm run tg:commands` run since `/status` was added;
+      `npm run tg:commands:info` says both menus are up to date.
+- [ ] `SUPPORT_TELEGRAM_URL` opens the right account; tap **Contact support**.
+- [ ] Business status is `active`, not `demo`; the owner's phone is connected;
+      `owner_email` is the customer's real address.
+- [ ] Yesterday's Vercel log has `billing_job` and `notice_audit` lines, and
+      `/api/health` has `webhook_secret_set: true`, `salt_set: true`,
+      `mail_redirect_active: false`, `review_links_invalid: 0`.
+
+### Rehearsal on the TEST project, with a phone you hold
+
+- [ ] Migrations `0006_business_billing.sql` and `0007_lifecycle.sql` applied
+      to production; a `/businesses` screen ends with `Billing: not tracked`,
+      `select count(*) from public.business_events` returns a number, and
+      `select held_at from public.leads limit 1` does not fail.
+- [ ] Every production `paid_until` is still NULL before the first payment.
+- [ ] Steps 27b–27n of `docs/MANUAL_TESTING.md` run end to end: every notice
+      arrives by Telegram and email with the right date; no line wraps
+      mid-sentence; support link and email Reply-To work.
 - [ ] While suspended: `/status` answers, `/leads` shows nothing, a form
-      submission is saved and the visitor is told to call.
-- [ ] While terminated: the estimate form is replaced by "This website is
-      currently unavailable." (no form, no progress, no close button, no
-      navigation) and a POST to `/api/lead` for that host answers 410 and stores
-      nothing. The rest of the page still loads.
-- [ ] `GET /api/site-state` on the real host answers `{"ok":true,"state":"served"}`
-      while active and `{"ok":true,"state":"terminated"}` after Terminate;
-      an unknown host answers `{"ok":false,"state":"served"}` with HTTP 200.
-      Every answer carries `cache-control: no-store`.
-- [ ] After **Extend 30 days**: the service is back, the held leads are in
-      `/leads`, and no row was deleted at any step.
-- [ ] `public.business_events` has an `expected` row and an outcome row for
-      every notice of the rehearsal.
-- [ ] Replace phone, end to end: steps 6a, 6b and 6c of
-      `docs/MANUAL_TESTING.md`. The question appears, **Cancel** leaves the old
-      phone connected, and **Confirm replace** ends its access, mints a new
-      invite, and answers "Already replaced." on a second tap.
-- [ ] Re-run every billing lifecycle stage on the TEST project: reminder,
-      overdue, final warning, suspension, termination warning, termination and
-      **Extend 30 days** restore (steps 27b to 27n of `docs/MANUAL_TESTING.md`;
-      rules in `docs/OPERATIONS.md` section 3b). Step 27g leaves the business
-      `active`, so the billing job enforces it.
-- [ ] The form itself, on a real phone: every field draws the same 1px border
-      at rest; tapping a field changes that border's colour and draws no ring;
-      Tab draws the accent ring; no dropdown row shows a bar down its edge; every
-      button shows a pointer. The consent line under the form reads
-      "We only use your details to contact you about your estimate."
-- [ ] The draft: type an answer, close the form, reopen it — the step and the
-      answers come back with **Start over**. Clear the tab's storage and reopen
-      after a day-old stamp: nothing is restored, and no card looks chosen.
-- [ ] The invitation: after the delay the dialog opens by itself and NO field,
-      card or radio is focused or ringed; the X closes it and it does not come
-      back in that tab.
-- [ ] On a business still marked `demo`, expect no billing enforcement at all
-      (`docs/OPERATIONS.md` section 3b). Check only the off-state behaviour:
-      suspended holds the form and tells the visitor to call; terminated makes
-      the form unavailable and stores nothing; `/status` answers with no lead
-      detail. No billing notice or state change is due on a demo.
+      submission is held and the visitor is told to call.
+- [ ] While terminated: the form is replaced by "This website is currently
+      unavailable.", a POST to `/api/lead` answers 410 and stores nothing.
+- [ ] `GET /api/site-state` answers `served`, `suspended`, `terminated` and
+      `{ok:false,state:'served'}` for an unknown host, always `no-store`.
+- [ ] After **Extend 30 days**: service back, held leads visible, no row
+      deleted; `business_events` has an `expected` and an outcome row per
+      notice.
+- [ ] Replace phone end to end (steps 6a, 6b, 6c of `docs/MANUAL_TESTING.md`).
+- [ ] On a demo business, expect no billing enforcement: check only the
+      off-state behaviour.
+- [ ] Form borders, focus ring, pointer, draft restore and auto-invitation
+      checked on a real phone, not only in Chrome/JSDOM. Native Telegram
+      rendering and Safari/Firefox are still unverified.
 
-## 4. The customer's paperwork
+### Switching the customer on
 
-- [ ] The customer has read and accepted the terms. The drafts are in
-      `docs/legal-drafts/`. **They are drafts written by a developer, not
-      legal advice. Have a lawyer review them before a customer signs.** The
-      review flags and proposed clauses for the gaps are indexed in
-      `docs/legal-drafts/LAWYER_REVIEW.md`.
-- [ ] The terms the customer accepted state the same durations as
-      `lib/lifecycle-config.js`.
-- [ ] The customer's website has a privacy notice that names you as the
-      service that stores form submissions.
-- [ ] You know how the customer pays, and where you will see that a payment
-      arrived. The system does not see payments: you press **Extend 30 days**.
-- [ ] The payment provider account is live and can pay out: fees, payout method
-      and the Egypt-specific options are in `docs/WHOP.md`. Confirm the payout
-      route on the dashboard before the first customer pays.
+- [ ] Press **Extend 30 days** the day the payment arrives; screen shows
+      `Paid until: <date>`. Put date minus three days in your own calendar.
+- [ ] Send one test lead with an inbox you control; verify the success view,
+      the owner alert, the auto-reply and the single review link. Delete the
+      test lead and its events afterwards.
 
-## 4b. Stage-2 gates, before the first live payment
+---
 
-There is no payment-provider integration yet (roadmap). These are gates for
-when it is built, not checks of code that exists today.
+## After about 5 clients
 
-- [ ] Whop sandbox webhooks: replay the same `webhook-id`, send a duplicate and
-      send an older event after a newer one; check the handler answers 2xx
-      within five seconds and does not double-apply a payment. Reference
-      `docs/WHOP.md` sections 6.4 and 6.7. Sandbox does not cover every live
-      payment method.
-- [ ] Hosting: Vercel Hobby is non-commercial and allows one cron run per job
-      per day. Decide and switch to a commercially permitted plan (Pro or
-      another host) before taking payment. `docs/OPERATIONS.md` section 8 and
-      `SESSION_HANDOFF.md` section 7, fact 1.
-
-## 5. Switching the customer on
-
-- [ ] The business's status is `active`, not `demo`. A demo business is never
-      billed and never suspended.
-- [ ] The owner's phone is connected (`Telegram: Connected`).
-- [ ] `owner_email` is the customer's real address.
-- [ ] Press **Extend 30 days** on the day the first payment arrives. The
-      screen says `Paid until: <date>`. Billing for this business starts now.
-- [ ] Put the date minus three days in your own calendar for the first cycle,
-      and compare with the reminder the system sends.
-
-## 6. Every month, per customer
-
-- [ ] A payment arrived: press **Extend 30 days**, the same day.
-- [ ] Read the `Billing today` message when it comes. `Notice not delivered`
-      means a customer does not know what is about to happen: contact them
-      yourself.
-- [ ] A business terminated more than 60 days ago: decide with the customer,
-      then delete it with the offboard script (`docs/OPERATIONS.md`, section
-      2). Nothing deletes it for you.
+- [ ] Retention: decide with the customer, then use `npm run offboard -- <slug>
+      --yes --confirm <slug> --i-know-this-is-prod` for a business terminated
+      more than 60 days ago. Nothing deletes it for you; there is no purge job.
+- [ ] Read `Billing today` every month and press **Extend 30 days** the same
+      day a payment arrives. Contact a client yourself on `Notice not delivered`.
+- [ ] Host-based page renderer, per-site email logo and per-request noindex
+      (`docs/MULTI_TENANT_DESIGN.md` §7 steps 6–8) so one project can serve
+      several clients without one build each.
+- [ ] Automated domain attach and business-row provisioning
+      (`new-client` / `publish-client`) so onboarding takes minutes, not an
+      afternoon. Move the hero videos and OG image out of the deployment.
+- [ ] Whop integration: sandbox webhook replay, duplicate and out-of-order
+      delivery checks (`docs/WHOP.md` §§6.4, 6.7); answer 2xx within 5 s.
+- [ ] Notification outbox, uptime/outage alerting, per-client summary schedule
+      (needs an hourly cron on Pro), keyset paging for `/leads`.
+- [ ] Export button, request-deletion workflow and a purge job matching the
+      60-day promise; lawyer review of the final wording.
+- [ ] Supabase legacy JWT keys swapped for `sb_publishable_` / `sb_secret_`
+      values before early 2027 (tighten `db-wall` first).
+- [ ] `sharp@0.34.5` dev-only High advisory fixed in `0.35.5`.
+- [ ] Telegram named lead buttons and merging `/remove_lead` into the lead
+      detail; revisit a library only for real sessions or sustained 429s.
+- [ ] Add an index on `lead_events (kind, created_at)` if health/selfcheck
+      scans become slow.

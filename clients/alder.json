@@ -36,10 +36,12 @@
     "reviews": "314",
     "roofs": "276",
     "warranty": "20",
-    "facebook": "#",
-    "instagram": "#",
-    "youtube": "#",
-    "google": "#"
+    "trust1": "Licensed and insured",
+    "trust2": "Locally owned",
+    "facebook": "",
+    "instagram": "",
+    "youtube": "",
+    "google": ""
   },
   "copy": {
     "heroBadge": "Roof replacement across {{area}}",
@@ -124,5 +126,20 @@
   },
   "domain": "https://alder-roofing.vercel.app",
   "vercelProdHost": "alder-roofing.vercel.app",
+  "indexable": false,
+  "demo": true,
+  "demoNote": "DEMO ONLY — every path in demoValues is invented for the recording. Replace all of them before a real client goes live; client:check refuses a non-demo client that still has them.",
+  "demoValues": [
+    "biz.phone",
+    "biz.email",
+    "biz.founder",
+    "biz.rating",
+    "biz.reviews",
+    "biz.roofs",
+    "biz.warranty",
+    "biz.trust1",
+    "copy.about2"
+  ],
+  "legal": { "privacy": "", "terms": "" },
   "lastmod": "2026-10-03"
 }

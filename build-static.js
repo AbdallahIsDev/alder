@@ -33,6 +33,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { checkClient } from './lib/client-check.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -82,6 +83,16 @@ catch (e) { fail('clients/' + opt.client + '.json is not valid JSON: ' + e.messa
 if (!clientFile || typeof clientFile !== 'object' || !clientFile.biz || typeof clientFile.biz !== 'object') {
   fail('clients/' + opt.client + '.json needs a "biz" object.');
 }
+/* A real client may not inherit a demo placeholder or omit a live setting.
+   The demo and the sample client declare "demo": true and only get warnings. */
+if (clientFile.demo !== true) {
+  let lint;
+  try { lint = checkClient(opt.client, __dirname); }
+  catch (e) { fail('client check could not run: ' + String(e.message).slice(0, 120)); }
+  if (!lint.ok) {
+    fail('clients/' + opt.client + '.json is not ready for a real client:\n  ' + lint.errors.join('\n  '));
+  }
+}
 
 /* Every template key must be present, so no value can silently fall back to the
    template's client. Unknown keys are a typo, not a feature. */
@@ -96,7 +107,8 @@ if (extraBizKeys.length) {
   fail('clients/' + opt.client + '.json biz has unknown key(s): ' + extraBizKeys.join(', ')
     + '. Remove them or add them to the template BIZ.');
 }
-const allowedExtra = new Set(['copy', 'domain', 'lastmod', 'sender', 'vercelProdHost']);
+const allowedExtra = new Set(['copy', 'domain', 'lastmod', 'sender', 'vercelProdHost',
+  'social', 'legal', 'indexable', 'demo', 'demoNote', 'demoValues', 'ownerEmail']);
 const unknownKeys = Object.keys(clientFile).filter(k => k !== 'slug' && k !== 'biz' && !allowedExtra.has(k));
 if (unknownKeys.length) fail('clients/' + opt.client + '.json has unknown key(s): ' + unknownKeys.join(', ') + '.');
 if (!String(clientFile.vercelProdHost || '').trim()) {
@@ -123,6 +135,14 @@ if (clientFile.domain) {
   try { biz.prodHost = new URL(clientFile.domain).hostname; } catch { /* the domain check below fails with a clear message */ }
 }
 if (clientFile.vercelProdHost) biz.prodVercelHost = String(clientFile.vercelProdHost);
+/* Legal links are optional client config, not page code. An absent URL becomes an
+   empty token and step 3 removes the whole anchor, so no href="#" can ship. */
+const legalCfg = clientFile.legal && typeof clientFile.legal === 'object' ? clientFile.legal : {};
+biz.privacyUrl = String(legalCfg.privacy || '').trim();
+biz.termsUrl = String(legalCfg.terms || '').trim();
+/* One switch, default off: the demo is never indexed by accident. */
+const indexable = clientFile.indexable === true;
+biz.robotsContent = indexable ? 'index,follow' : 'noindex,nofollow';
 if (opt.config) {
   if (!fs.existsSync(opt.config)) fail('Config file not found: ' + opt.config);
   let over; try { over = JSON.parse(fs.readFileSync(opt.config, 'utf8')); } catch (e) { fail('Config is not valid JSON: ' + e.message); }
@@ -175,9 +195,11 @@ html = html
   .replace(/[ \t]*html\.biz-pending body \{ visibility: hidden \}\r?\n/, '');
 if (/biz-pending/.test(html)) warnings.push('The "biz-pending" guard was only partly removed. Check the <head> script and the CSS.');
 
-/* ---- 3. social icons with an empty link disappear (same as the runtime) ---- */
-html = html.replace(/<div class="ft-social">[\s\S]*?<\/div>/, group =>
+/* ---- 3. optional footer links with an empty URL disappear (same as the runtime) ---- */
+html = html.replace(/<div class="ft-social"[^>]*>[\s\S]*?<\/div>/, group =>
   group.replace(/<a href="\{\{(\w+)\}\}"[^>]*>[\s\S]*?<\/a>/g, (a, key) => (key in biz && biz[key].trim() === '' ? '' : a)));
+html = html.replace(/<div class="ft-legal"[^>]*>[\s\S]*?<\/div>/, group =>
+  group.replace(/<a href="\{\{(privacyUrl|termsUrl)\}\}"[^>]*>[\s\S]*?<\/a>/g, (a, key) => (biz[key].trim() === '' ? '' : a)));
 
 /* ---- 4. replace the tokens, but only in markup (never inside script, style or comments) ---- */
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -316,8 +338,9 @@ if (fs.existsSync(assets) && path.resolve(outDir) !== path.dirname(path.resolve(
   // it cpSync recreates the link and Windows refuses (EPERM).
   fs.cpSync(assets, path.join(outDir, 'assets'), { recursive: true, dereference: true }); copied = ' (assets/ copied)';
 }
-/* robots.txt and sitemap.xml are generated from the client's own address, in the
-   same CRLF form the static files used. Nothing here is shared between clients. */
+/* robots.txt and sitemap.xml are generated from the client's own address and its
+   "indexable" switch, in the same CRLF form the static files used. A client kept
+   off the index disallows everything and has no sitemap at all. */
 {
   const domain = String(clientFile.domain || '').replace(/\/+$/, '');
   if (!/^https:\/\/[a-z0-9.-]+$/i.test(domain)) {
@@ -327,7 +350,9 @@ if (fs.existsSync(assets) && path.resolve(outDir) !== path.dirname(path.resolve(
   if (!/^\d{4}-\d{2}-\d{2}$/.test(lastmod)) {
     fail('clients/' + opt.client + '.json lastmod must be YYYY-MM-DD.');
   }
-  const robots = 'User-agent: *\r\nAllow: /\r\n\r\nSitemap: ' + domain + '/sitemap.xml\r\n';
+  const robots = indexable
+    ? 'User-agent: *\r\nAllow: /\r\n\r\nSitemap: ' + domain + '/sitemap.xml\r\n'
+    : 'User-agent: *\r\nDisallow: /\r\n';
   const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\r\n'
     + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\r\n'
     + '  <url>\r\n'
@@ -338,7 +363,9 @@ if (fs.existsSync(assets) && path.resolve(outDir) !== path.dirname(path.resolve(
     + '  </url>\r\n'
     + '</urlset>\r\n';
   fs.writeFileSync(path.join(outDir, 'robots.txt'), robots);
-  fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemap);
+  const mapPath = path.join(outDir, 'sitemap.xml');
+  if (indexable) fs.writeFileSync(mapPath, sitemap);
+  else fs.rmSync(mapPath, { force: true }); /* a previous build into this dir may have left one */
 }
 
 /* ---- 10. the web app manifest, generated from BIZ ----

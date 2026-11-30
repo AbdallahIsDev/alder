@@ -28,6 +28,8 @@
     "reviews": "12",
     "roofs": "34",
     "warranty": "10",
+    "trust1": "Sample badge one",
+    "trust2": "Sample badge two",
     "facebook": "",
     "instagram": "",
     "youtube": "",
@@ -116,6 +118,9 @@
   },
   "domain": "https://northline.example",
   "vercelProdHost": "northline.vercel.app",
+  "indexable": true,
+  "demo": true,
+  "legal": { "privacy": "https://northline.example/privacy", "terms": "https://northline.example/terms" },
   "lastmod": "2026-01-01",
   "sender": "alerts@northline.example"
 }
