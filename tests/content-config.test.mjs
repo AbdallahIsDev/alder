@@ -213,6 +213,46 @@ try {
       'alts, reviews, stars and slider labels come from config',
       `missing=${missing.join(',') || 'none'} hard=${hard.length} baked=${baked}`);
   }
+  /* CC12: no visible form word, validation error or status remains inline. */
+  {
+    const cfg = JSON.parse(read('clients/alder.json')).copy;
+    const hard = ['>What do you need help with?</h3>', 'Choose what you need help with.',
+      'Enter your 5-digit ZIP code.', 'We only use your details', 'We got your request.',
+      'What happens next', 'This website is currently unavailable.', 'Request saved',
+      'You’re offline.', "setNext('Try again')", "alder-est-draft-v1",
+      'aria-label="Free estimate request"', 'placeholder="5 digits"']
+      .filter((s) => html.includes(s));
+    const js = ['formErrService', 'formErrZip', 'formErrHome', 'formErrAge', 'formErrTiming',
+      'formErrName', 'formErrPhone', 'formErrEmail', 'formErrNotes', 'formHeldText',
+      'formUnavailableText2', 'formThanksTemplate', 'formStatusSent', 'formRetryLabel']
+      .filter((k) => !html.includes('BIZ.' + k));
+    const built = fs.readFileSync(path.join(OUT, 'alder', 'index.html'), 'utf8');
+    const baked = built.includes(cfg.formConsentLine) && built.includes(cfg.formStep1Heading)
+      && built.includes(cfg.formThanksLead) && built.includes(cfg.formNextStep3);
+    line(hard.length === 0 && js.length === 0 && baked, 'CC12',
+      'form labels, errors and statuses are client data',
+      `hard=${hard.length} missingJS=${js.join(',') || 'none'} baked=${baked}`);
+  }
+  /* CC12: no visible form word, validation error or status remains inline. */
+  {
+    const cfg = JSON.parse(read('clients/alder.json')).copy;
+    const hard = ['>What do you need help with?</h3>', 'Choose what you need help with.',
+      'Enter your 5-digit ZIP code.', 'We only use your details', 'We got your request.',
+      'What happens next', 'This website is currently unavailable.', 'Request saved',
+      'You’re offline.', "setNext('Try again')", "alder-est-draft-v1",
+      'aria-label="Free estimate request"', 'placeholder="5 digits"']
+      .filter((s) => html.includes(s));
+    const js = ['formErrService', 'formErrZip', 'formErrHome', 'formErrAge', 'formErrTiming',
+      'formErrName', 'formErrPhone', 'formErrEmail', 'formErrNotes', 'formHeldText',
+      'formUnavailableText2', 'formThanksTemplate', 'formStatusSent', 'formRetryLabel']
+      .filter((k) => !html.includes('BIZ.' + k));
+    const built = fs.readFileSync(path.join(OUT, 'alder', 'index.html'), 'utf8');
+    const baked = built.includes(cfg.formConsentLine) && built.includes(cfg.formStep1Heading)
+      && built.includes(cfg.formThanksLead) && built.includes(cfg.formNextStep3);
+    line(hard.length === 0 && js.length === 0 && baked, 'CC12',
+      'form labels, errors and statuses are client data',
+      `hard=${hard.length} missingJS=${js.join(',') || 'none'} baked=${baked}`);
+  }
 } catch (e) {
   line(false, 'CC0', 'content-config harness ran', (e && e.message ? e.message : String(e)).slice(0, 120));
 } finally {

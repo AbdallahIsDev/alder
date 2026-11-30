@@ -86,6 +86,19 @@ const build = (client) => {
 
 try {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  /* The page source is the key-placeholder view. JSDOM needs the same page with
+     the demo client's BIZ values filled into the runtime config block, so the
+     scripts see the real labels and storage prefix the build would bake. */
+  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'clients', 'alder.json'), 'utf8'));
+  const devHtml = html.replace(/<script>\s*\/\* =+ BUSINESS CONFIG[\s\S]*?<\/script>/, (block) => {
+    let out = block;
+    for (const [k, v] of Object.entries({ ...cfg.biz, ...cfg.copy })) {
+      out = out.split("'" + k + ": ''").join("'" + k + ": " + JSON.stringify(v));
+      out = out.split(k + ": '',").join(k + ': ' + JSON.stringify(v) + ',');
+      out = out.split(k + ": '{{" + k + "}}'").join(k + ': ' + JSON.stringify(v));
+    }
+    return out;
+  });
   const css = fs.readFileSync(path.join(ROOT, 'assets/css/styles.css'), 'utf8');
   const tokensCss = fs.readFileSync(path.join(ROOT, 'assets/css/tokens.generated.css'), 'utf8');
   const leadSrc = fs.readFileSync(path.join(ROOT, 'api/lead.js'), 'utf8');
@@ -147,7 +160,7 @@ try {
 
   /* MD6: the page's own scripts, in JSDOM. */
   {
-    const dom = new JSDOM(html, {
+    const dom = new JSDOM(devHtml, {
       runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://alder.test/',
       virtualConsole: new (await import('jsdom')).VirtualConsole(),   // external scripts are not loaded: their errors are noise
       beforeParse(window) {
@@ -234,7 +247,7 @@ try {
      measures 192px, about 6.6px a character. 34 characters keeps every one of
      them on a single line at 320, 375 and desktop width. */
   {
-    const d = new JSDOM(html).window.document;
+    const d = new JSDOM(devHtml, { runScripts: 'dangerously', url: 'https://alder.test/' }).window.document;
     const pane = d.querySelector('.est-done');
     // MEANING CHANGE 2026-11-28 (item 16): a held answer inserts its amber
     // notice box between the heading and the recap. It is hidden on the normal
@@ -276,7 +289,7 @@ try {
       const errors = [];
       const vc = new VirtualConsole();
       vc.on('jsdomError', (e) => errors.push(String((e && e.message) || e)));
-      const dom = new JSDOM(html, {
+      const dom = new JSDOM(devHtml, {
         runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://alder.test/', virtualConsole: vc,
         beforeParse(window) {
           window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
@@ -375,7 +388,7 @@ try {
     const { VirtualConsole } = await import('jsdom');
     const boot = ({ width = 1024, rectBottom = 100, seed = {}, visibility = 'visible' } = {}) => {
       const timers = [], vis = { now: visibility };
-      const dom = new JSDOM(html, {
+      const dom = new JSDOM(devHtml, {
         runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://alder.test/', virtualConsole: new VirtualConsole(),
         beforeParse(window) {
           window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
@@ -481,7 +494,7 @@ try {
   {
     const { VirtualConsole } = await import('jsdom');
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    const dom = new JSDOM(html, {
+    const dom = new JSDOM(devHtml, {
       runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', virtualConsole: new VirtualConsole(),
       beforeParse(window) {
         window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
@@ -646,8 +659,9 @@ try {
     // shows focus only by turning its one border primary — no outer outline.
     const noFieldOutline = /\.f input:focus-visible,\s*\.f textarea:focus-visible,\s*\.sel-btn:focus-visible,\s*\.opt :is\(input, \[type="radio"\]\):focus-visible\s*\{\s*outline:\s*none/.test(css)
       && /\.est :focus-visible\s*\{\s*outline:\s*2px solid var\(--sel\)/.test(css);
-    const consent = (html.match(/We only use your details to contact you about your estimate\./g) || []).length === 1
-      && !/We only use your details to contact you|by support|Support has reactivated/.test(html.replace(/We only use your details to contact you about your estimate\./g, ''));
+    const consent = html.includes('{{formConsentLine}}')
+      && cfg.copy.formConsentLine === 'We only use your details to contact you about your estimate.'
+      && !/by support|Support has reactivated/.test(html);
     const openFn = (() => { const a = html.indexOf('function open(t, auto)'), b = html.indexOf('function close()', a); return a > -1 && b > a ? html.slice(a, b) : ''; })();
     const dialogFirst = /var byVisitor = auto !== true;/.test(openFn) && /else if \(byVisitor \|\| restored\) focusFirst\(\);/.test(openFn)
       && /if \(!dlg\.contains\(document\.activeElement\)\) dlg\.focus\(\{ preventScroll: true \}\)/.test(openFn);
@@ -668,7 +682,7 @@ try {
     const boot = (extra) => {
       const vc = new VirtualConsole();
       vc.on('jsdomError', () => {});
-      const dom = new JSDOM(html, {
+      const dom = new JSDOM(devHtml, {
         runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://alder.test/', virtualConsole: vc,
         beforeParse(window) {
           window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
@@ -739,7 +753,7 @@ try {
   {
     const { VirtualConsole } = await import('jsdom');
     const vc = new VirtualConsole();
-    const dom = new JSDOM(html, {
+    const dom = new JSDOM(devHtml, {
       runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://alder.test/', virtualConsole: vc,
       beforeParse(window) {
         window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
@@ -788,7 +802,7 @@ try {
      with the warning badge and notice box still hidden. */
   {
     const { VirtualConsole } = await import('jsdom');
-    const dom = new JSDOM(html, {
+    const dom = new JSDOM(devHtml, {
       runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://alder.test/', virtualConsole: new VirtualConsole(),
       beforeParse(window) {
         window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });

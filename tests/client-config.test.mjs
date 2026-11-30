@@ -250,7 +250,7 @@ try {
 
   /* C7 */
   const clash = JSON.parse(JSON.stringify(alder));
-  clash.copy = { name: 'collides' };
+  clash.copy.name = 'collides';
   const ck = tempClient('t-clash', clash);
   const r7 = build(['--client', ck, '--out', outPath('clash')]);
   line(r7.status === 1 && /collide with BIZ: name/.test(String(r7.stderr || '')), 'C7', 'a copy key cannot shadow BIZ',
