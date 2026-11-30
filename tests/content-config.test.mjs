@@ -55,6 +55,37 @@ try {
   const sourceCta = /<div class="cta-actions"[\s\S]*?<\/div>\s*<p class="micro">\{\{ctaNote\}\}<\/p>/.test(ctaOf(html));
   line(sourceHeroClean && sourceCta, 'CC1', 'hero is one clean block; note follows the CTA button',
     `heroClean=${sourceHeroClean} ctaNote=${sourceCta}`);
+
+  /* CC3: every button label and icon position is config-driven. */
+  {
+    const labels = ['btnEstimate', 'btnInspection', 'btnProjects', 'btnClose', 'btnBack', 'btnStartOver', 'btnContinue', 'btnSend'];
+    const missing = labels.filter((k) => !html.includes('{{' + k + '}}'));
+    const hard = ['>Get a Free Estimate', '>Get a Free Inspection', '>See Our Recent Roofs', '>Send my request', '>Back</button>', '>Start over</button>']
+      .filter((s) => html.includes(s));
+    const positions = ['btnEstimateIcon', 'btnInspectionIcon', 'btnProjectsIcon']
+      .filter((k) => !html.includes('{{' + k + '}}'));
+    const arrow = !html.includes('d="{{btnArrowPath}}"');
+    const css = read('assets/css/styles.css');
+    const rules = css.includes('.btn[data-icon="left"]') && css.includes('.btn[data-icon="none"] i');
+    const cfg = JSON.parse(read('clients/alder.json')).copy;
+    const defaults = cfg.btnEstimateIcon === 'right' && cfg.btnInspectionIcon === 'right' && cfg.btnProjectsIcon === 'none';
+    const example = JSON.parse(read('clients/example.json')).copy;
+    const variant = example.btnEstimateIcon === 'left' && example.btnInspectionIcon === 'none';
+    line(missing.length === 0 && hard.length === 0 && positions.length === 0 && !arrow && rules && defaults && variant, 'CC3',
+      'button labels, icon positions and arrow come from config',
+      `missing=${missing.join(',') || 'none'} hard=${hard.length} pos=${positions.length} arrow=${arrow} rules=${rules} defaults=${defaults} variant=${variant}`);
+  }
+
+  /* CC4: the built page keeps a runtime config for labels written by JS. */
+  {
+    const built = fs.readFileSync(path.join(OUT, 'alder', 'index.html'), 'utf8');
+    const cfg = JSON.parse(read('clients/alder.json')).copy;
+    const ok = built.includes('window.BIZ=') && built.includes('BIZ.btnSend')
+      && built.includes(cfg.btnEstimate) && built.includes(cfg.btnInspection)
+      && /data-icon="right"/.test(built);
+    line(ok, 'CC4', 'built page keeps BIZ for JS labels and bakes button config',
+      `BIZ=${built.includes('window.BIZ=')} js=${built.includes('BIZ.btnSend')} labels=${built.includes(cfg.btnEstimate)} icon=${/data-icon="right"/.test(built)}`);
+  }
 } catch (e) {
   line(false, 'CC0', 'content-config harness ran', (e && e.message ? e.message : String(e)).slice(0, 120));
 } finally {

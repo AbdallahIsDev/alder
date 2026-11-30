@@ -351,6 +351,19 @@
       color: #fff
     }
 
+    /* A button's icon position is client data, not page code. The default is
+       right (today's look); "left" mirrors the box and swaps the padding, and
+       "none" drops the icon entirely. The label always sits in .bl. */
+    .btn[data-icon="left"] {
+      flex-direction: row-reverse;
+      padding-right: calc(var(--btn-pad) + 8px);
+      padding-left: var(--btn-pad)
+    }
+
+    .btn[data-icon="none"] i {
+      display: none
+    }
+
     .btn svg {
       width: 18px;
       height: 18px
