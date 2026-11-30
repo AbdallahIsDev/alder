@@ -3663,6 +3663,14 @@
       gap: 8px 20px
     }
 
+    /* The 44px back-to-top square sits over the last trust label at 375px when
+       the footer is tall. Reserve its lane instead of shifting the whole cluster. */
+    @media (max-width: 700px) {
+      .ft-legal {
+        padding-right: 64px
+      }
+    }
+
     .ft-trust>span {
       display: flex;
       align-items: center;
