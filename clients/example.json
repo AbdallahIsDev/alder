@@ -114,7 +114,8 @@
     "heroTitleB": "under it. We build it that way.",
     "servicesTitleA": "Sample ways we ",
     "servicesTitleB": "sample care",
-    "servicesTitleC": " of a sample roof"
+    "servicesTitleC": " of a sample roof",
+    "ctaNote": "This note comes from the client file, under the final CTA button."
   },
   "domain": "https://northline.example",
   "vercelProdHost": "northline.vercel.app",

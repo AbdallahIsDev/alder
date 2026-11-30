@@ -1751,6 +1751,13 @@
       font-weight: 400
     }
 
+    /* The same reply promise that used to sit under the hero buttons now sits
+       directly under the final CTA button, in white on the accent ground. */
+    .cta-sec .micro {
+      margin: 0;
+      color: #fff
+    }
+
     .cta-actions {
       display: flex;
       flex-wrap: wrap;

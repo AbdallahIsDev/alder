@@ -122,7 +122,8 @@
     "heroTitleB": "under it. We build it that way.",
     "servicesTitleA": "Four ways we ",
     "servicesTitleB": "take care",
-    "servicesTitleC": " of your roof"
+    "servicesTitleC": " of your roof",
+    "ctaNote": "Free, no obligation. We’ll reply within {{reply}}."
   },
   "domain": "https://alder-roofing.vercel.app",
   "vercelProdHost": "alder-roofing.vercel.app",
