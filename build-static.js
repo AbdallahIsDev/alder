@@ -444,7 +444,19 @@ let copied = '';
 if (fs.existsSync(assets) && path.resolve(outDir) !== path.dirname(path.resolve(opt.input))) {
   // dereference: assets/ may be a junction (the test dev root links it). Without
   // it cpSync recreates the link and Windows refuses (EPERM).
-  if (process.env.ALDER_SKIP_ASSET_COPY === '1') { copied = ' (assets copy skipped)'; } else { fs.cpSync(assets, path.join(outDir, 'assets'), { recursive: true, dereference: true }); copied = ' (assets/ copied)'; }
+  if (process.env.ALDER_SKIP_ASSET_COPY === '1') { copied = ' (assets copy skipped)'; } else {
+    const destAssets = path.join(outDir, 'assets');
+    /* Vercel's dev build can leave a dist/assets directory behind. cpSync
+       refuses to merge a junction source into an existing directory
+       (ERR_FS_CP_NON_DIR_TO_DIR), so copy the resolved children instead of
+       the junction itself. No delete: the host's safe-delete shim owns rmSync. */
+    const srcAssets = fs.realpathSync(assets);
+    fs.mkdirSync(destAssets, { recursive: true });
+    for (const entry of fs.readdirSync(srcAssets)) {
+      fs.cpSync(path.join(srcAssets, entry), path.join(destAssets, entry), { recursive: true, force: true });
+    }
+    copied = ' (assets/ copied)';
+  }
 }
 /* robots.txt and sitemap.xml are generated from the client's own address and its
    "indexable" switch, in the same CRLF form the static files used. A client kept
