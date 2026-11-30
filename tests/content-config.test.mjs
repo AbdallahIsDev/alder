@@ -168,6 +168,30 @@ try {
       'missing images show a cream block, never a gradient or a path',
       `cream=${cream} noGradient=${noGradient} noLabel=${noLabel} slots=${allSlots} reviews=${rvCream}`);
   }
+  /* CC10: head, structured data, logo and manifest follow the client file. */
+  {
+    const a = JSON.parse(read('clients/alder.json'));
+    const e = JSON.parse(read('clients/example.json'));
+    const builtA = fs.readFileSync(path.join(OUT, 'alder', 'index.html'), 'utf8');
+    const builtE = fs.readFileSync(path.join(OUT, 'example', 'index.html'), 'utf8');
+    const hard = ['"@type": "RoofingContractor"', '"name": "Roofing services"',
+      '"name": "Full roof replacement"', 'fill="#D93917"'].filter((s) => html.includes(s));
+    const ld = (s) => (/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(s) || [, ''])[1];
+    const aOk = ld(builtA).includes('"@type": "' + a.biz.schemaType + '"')
+      && ld(builtA).includes('"name": "' + a.copy.service1Title + '"')
+      && ld(builtA).includes('"name": "' + a.biz.serviceCatalogName + '"');
+    const eOk = ld(builtE).includes('"@type": "' + e.biz.schemaType + '"')
+      && ld(builtE).includes('"name": "' + e.copy.service1Title + '"');
+    const mf = fs.readFileSync(path.join(OUT, 'alder', 'site.webmanifest'), 'utf8');
+    const manifest = JSON.parse(mf);
+    const mfOk = manifest.lang === a.biz.manifestLang
+      && JSON.stringify(manifest.categories) === JSON.stringify(['business', 'home'])
+      && manifest.theme_color === a.biz.themeColor;
+    const logo = html.includes('d="{{logoRoofPath}}"') && html.includes('d="{{logoHousePath}}"');
+    line(hard.length === 0 && aOk && eOk && mfOk && logo, 'CC10',
+      'head, JSON-LD, logo and manifest are client data',
+      `hard=${hard.length} alder=${aOk} example=${eOk} manifest=${mfOk} logo=${logo}`);
+  }
 } catch (e) {
   line(false, 'CC0', 'content-config harness ran', (e && e.message ? e.message : String(e)).slice(0, 120));
 } finally {

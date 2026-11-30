@@ -98,7 +98,7 @@ if (clientFile.demo !== true) {
 /* Every template key must be present, so no value can silently fall back to the
    template's client. Unknown keys are a typo, not a feature. */
 const templateKeys = Object.keys(template);
-const missingKeys = templateKeys.filter(k => !(k in clientFile.biz));
+const missingKeys = templateKeys.filter(k => !(k in clientFile.biz) && !(k in (clientFile.copy || {})));
 if (missingKeys.length) {
   fail('clients/' + opt.client + '.json is missing: ' + missingKeys.join(', ')
     + '. Every key the template defines must be present, or a value would come from another client.');
@@ -117,8 +117,19 @@ if (!String(clientFile.vercelProdHost || '').trim()) {
 }
 const copy = clientFile.copy && typeof clientFile.copy === 'object' ? clientFile.copy : {};
 const copyKeys = Object.keys(copy);
-const clash = copyKeys.filter(k => k in template);
+const clash = copyKeys.filter(k => k in clientFile.biz);
 if (clash.length) fail('clients/' + opt.client + '.json copy key(s) collide with BIZ: ' + clash.join(', ') + '.');
+
+/* A copy key no token uses is a typo or a leftover: it would sit in the file
+   looking like it does something. The reverse (a token with no key) already fails.
+   This runs before the schema so a stray key is named as unused, not as unknown. */
+{
+  const used = new Set([...html.matchAll(/\{\{(\w+)\}\}/g)].map(m => m[1]));
+  const unused = copyKeys.filter(k => !used.has(k));
+  if (unused.length) {
+    fail('clients/' + opt.client + '.json copy key(s) not used by the page: ' + unused.join(', ') + '.');
+  }
+}
 
 /* The schema is the contract between the page and a client file. A missing key
    leaves a visible slot blank; an unknown key is a typo; an empty required key
@@ -133,16 +144,6 @@ if (missingCopy.length || unknownCopy.length || emptyCopy.length || badIcons.len
     + (unknownCopy.length ? '\n  unknown: ' + unknownCopy.join(', ') : '')
     + (emptyCopy.length ? '\n  empty: ' + emptyCopy.join(', ') : '')
     + (badIcons.length ? '\n  bad icon position: ' + badIcons.join(', ') + ' (use ' + iconPositions.join(', ') + ')' : ''));
-}
-
-/* A copy key no token uses is a typo or a leftover: it would sit in the file
-   looking like it does something. The reverse (a token with no key) already fails. */
-{
-  const used = new Set([...html.matchAll(/\{\{(\w+)\}\}/g)].map(m => m[1]));
-  const unused = copyKeys.filter(k => !used.has(k));
-  if (unused.length) {
-    fail('clients/' + opt.client + '.json copy key(s) not used by the page: ' + unused.join(', ') + '.');
-  }
 }
 
 /* ---- merge client overrides ---- */
@@ -177,7 +178,8 @@ if (!biz.year) biz.year = new Date().getFullYear();
 biz.url = String(biz.url || '').trim().replace(/\/+$/, '');
 if (biz.url) biz.url += '/';                                  /* canonical, og:url and the og:image base are the same absolute URL */
 biz.seoTitle = String(biz.seoTitle || '').trim() ||
-  (String(biz.name) + ' | Roof replacement in ' + String(biz.base || biz.area));
+  (String(biz.name) + ' | ' + (String(biz.category || '').trim() ? String(biz.category).trim() + ' in ' : '')
+   + String(biz.base || biz.area));
 if (Array.isArray(biz.keywords)) biz.keywords = biz.keywords.join(', ');
 biz.ogImage = String(biz.ogImage || '').replace(/^\/+/, '');  /* path only; the absolute URL is url + ogImage */
 if (!biz.url) warnings.push('BIZ.url is empty, so canonical, og:url and og:image cannot be absolute. Link previews need a real domain.');
@@ -401,6 +403,7 @@ if (fs.existsSync(mfSrc)) {
   let mf;
   try { mf = JSON.parse(filled); } catch (e) { fail('site.webmanifest is not valid JSON after the tokens were filled: ' + e.message); }
 
+  mf.categories = String(biz.manifestCategories || '').split(',').map(s => s.trim()).filter(Boolean);
   /* the installability contract, checked here rather than in a browser: a name, a short name that
      fits under the launcher icon, a start_url, a standalone display, and 192 + 512 any icons. */
   ['name', 'short_name', 'start_url', 'display', 'icons'].forEach(k => { if (!mf[k]) fail('site.webmanifest is missing "' + k + '".'); });

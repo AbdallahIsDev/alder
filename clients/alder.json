@@ -42,7 +42,16 @@
     "instagram": "",
     "youtube": "",
     "google": "",
-    "brandAccent": "."
+    "brandAccent": ".",
+    "category": "Roofing",
+    "schemaType": "RoofingContractor",
+    "serviceCatalogName": "Roofing services",
+    "locale": "en_US",
+    "themeColor": "#1C1F24",
+    "logoRoofPath": "M64 240L256 80L448 240V296L256 136L64 296Z",
+    "logoHousePath": "M256 172L400 292V432H288V344H224V432H112V292Z",
+    "manifestLang": "en",
+    "manifestCategories": "business, home"
   },
   "copy": {
     "heroBadge": "Roof replacement across {{area}}",
