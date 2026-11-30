@@ -86,6 +86,22 @@ try {
     line(ok, 'CC4', 'built page keeps BIZ for JS labels and bakes button config',
       `BIZ=${built.includes('window.BIZ=')} js=${built.includes('BIZ.btnSend')} labels=${built.includes(cfg.btnEstimate)} icon=${/data-icon="right"/.test(built)}`);
   }
+
+  /* CC5: all four stats (including the 4th) have value/prefix/suffix/label in config. */
+  {
+    const cfg = JSON.parse(read('clients/alder.json')).copy;
+    const fields = ['Value', 'Prefix', 'Suffix', 'Dec', 'Label'];
+    const missing = [1, 2, 3, 4].flatMap((n) => fields.filter((f) => !('stat' + n + f in cfg)));
+    const hardcoded = ['data-to="100"', '<i>+</i>', '<i>★</i>', '<i>yr</i>', '<i>%</i>']
+      .filter((s) => html.includes(s));
+    const built = fs.readFileSync(path.join(OUT, 'alder', 'index.html'), 'utf8');
+    const statsSection = (/<section class="stats"[\s\S]*?<\/section>/.exec(built) || [''])[0];
+    const baked = cfg.stat4Value === '100' && statsSection.includes('>' + cfg.stat4Value + '<') && statsSection.includes(cfg.stat4Suffix);
+    const decimals = /data-dec="1"/.test(statsSection) && /minimumFractionDigits: d, maximumFractionDigits: d/.test(html);
+    line(missing.length === 0 && hardcoded.length === 0 && baked && decimals, 'CC5',
+      'four stats fully configured; decimals and suffixes survive the count-up',
+      `missing=${missing.join(',') || 'none'} hard=${hardcoded.length} baked=${baked} decimals=${decimals}`);
+  }
 } catch (e) {
   line(false, 'CC0', 'content-config harness ran', (e && e.message ? e.message : String(e)).slice(0, 120));
 } finally {
