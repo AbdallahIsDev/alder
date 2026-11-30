@@ -176,7 +176,14 @@
     "ariaFooter": "Site footer",
     "ariaMainNav": "Main",
     "ariaMobileNav": "Mobile",
-    "ariaBackTop": "Back to top"
+    "ariaBackTop": "Back to top",
+    "footerAbout1": "About",
+    "footerAbout2": "How we work",
+    "footerServicesTitle": "Services",
+    "footerServices1": "Roof replacement",
+    "footerServices2": "Storm and hail damage",
+    "footerServices3": "Repairs and leak detection",
+    "footerServices4": "Free roof inspection"
   },
   "domain": "https://alder-roofing.vercel.app",
   "vercelProdHost": "alder-roofing.vercel.app",

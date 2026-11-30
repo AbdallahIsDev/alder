@@ -168,7 +168,14 @@
     "ariaFooter": "Sample ariaFooter",
     "ariaMainNav": "Sample ariaMainNav",
     "ariaMobileNav": "Sample ariaMobileNav",
-    "ariaBackTop": "Sample ariaBackTop"
+    "ariaBackTop": "Sample ariaBackTop",
+    "footerAbout1": "Sample footerAbout1",
+    "footerAbout2": "Sample footerAbout2",
+    "footerServicesTitle": "Sample footerServicesTitle",
+    "footerServices1": "Sample footerServices1",
+    "footerServices2": "Sample footerServices2",
+    "footerServices3": "Sample footerServices3",
+    "footerServices4": "Sample footerServices4"
   },
   "domain": "https://northline.example",
   "vercelProdHost": "northline.vercel.app",

@@ -134,6 +134,25 @@ try {
       'all section headings and aria labels come from config',
       `missing=${missing.join(',') || 'none'} hard=${hard.length} baked=${baked}`);
   }
+
+  /* CC8: every footer column label, link and bottom badge is config-driven. */
+  {
+    const cfg = JSON.parse(read('clients/alder.json'));
+    const keys = ['footerAboutTitle', 'footerAbout1', 'footerAbout2', 'footerProjectsLabel', 'footerReviewsLabel',
+      'footerFaqLabel', 'footerServicesTitle', 'footerServices1', 'footerServices2', 'footerServices3', 'footerServices4',
+      'footerContactTitle', 'footerCopyright', 'footerPrivacyLabel', 'footerTermsLabel'];
+    const missing = keys.filter((k) => typeof cfg.copy[k] !== 'string' || !html.includes('{{' + k + '}}'));
+    const hard = ['>About</a>', '>How we work</a>', '>Services</h3>', '>Roof replacement</a>',
+      '>Storm and hail damage</a>', '>Repairs and leak detection</a>', '>Free roof inspection</a>']
+      .filter((s) => html.includes(s));
+    const built = fs.readFileSync(path.join(OUT, 'alder', 'index.html'), 'utf8');
+    const contact = built.includes(cfg.biz.phone) && built.includes(cfg.biz.email) && built.includes(cfg.biz.address);
+    const badges = cfg.biz.trust1 === 'Licensed and insured' && cfg.biz.trust2 === 'Locally owned'
+      && built.includes(cfg.biz.trust1) && built.includes(cfg.biz.trust2);
+    line(missing.length === 0 && hard.length === 0 && contact && badges, 'CC8',
+      'footer columns, links, contact rows and badges come from config',
+      `missing=${missing.join(',') || 'none'} hard=${hard.length} contact=${contact} badges=${badges}`);
+  }
 } catch (e) {
   line(false, 'CC0', 'content-config harness ran', (e && e.message ? e.message : String(e)).slice(0, 120));
 } finally {
