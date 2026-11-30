@@ -277,6 +277,73 @@ try {
     line(ok, 'C8', 'an unsafe or empty slug is refused: ' + JSON.stringify(bad),
       `exit=${r.status} ${err[0] ? err[0].slice(0, 40) : ''}`);
   }
+  /* C12: asset paths are a client map, including the inline video TIERS. */
+  {
+    const cfg = JSON.parse(JSON.stringify(alder));
+    cfg.assets = {
+      'assets/images/cta-roof.webp': 'assets/images/cta-roof-v2.webp',
+      'assets/images/hero/hero-4k.av1.mp4': 'assets/images/hero/hero-4k-v2.av1.mp4',
+    };
+    const k = tempClient('t-assets', cfg);
+    const r = build(['--client', k, '--out', outPath('assets')]);
+    const page = r.status === 0 ? fs.readFileSync(outPath('assets'), 'utf8') : '';
+    line(r.status === 0 && page.includes('cta-roof-v2.webp') && page.includes('hero-4k-v2.av1.mp4')
+      && !page.includes('assets/images/cta-roof.webp'), 'C12', 'asset overrides reach markup and the video script',
+      `exit=${r.status}`);
+    cfg.assets = { 'bad': 'assets/images/x.webp' };
+    const bad = tempClient('t-assets-bad', cfg);
+    const rb = build(['--client', bad, '--out', outPath('assets-bad')]);
+    line(rb.status === 1 && /invalid mapping/.test(String(rb.stderr || '')),
+      'C12', 'an invalid asset mapping is refused', `exit=${rb.status}`);
+  }
+
+  /* C13: the social list can change count, order, labels and sameAs. */
+  {
+    const cfg = JSON.parse(JSON.stringify(alder));
+    cfg.social = [
+      { platform: 'google', url: 'https://example.test/g', label: 'Reviews at Example' },
+      { platform: 'instagram', url: 'https://example.test/i', label: 'Photos at Example' },
+    ];
+    const k = tempClient('t-social', cfg);
+    const r = build(['--client', k, '--out', outPath('social')]);
+    const page = r.status === 0 ? fs.readFileSync(outPath('social'), 'utf8') : '';
+    const social = (/<div class="ft-social"[^>]*>([\s\S]*?)<\/div>/.exec(page) || ['', ''])[1];
+    line(r.status === 0 && (social.match(/<a /g) || []).length === 2
+      && page.includes('aria-label="Reviews at Example"') && page.includes('aria-label="Photos at Example"')
+      && (() => { const m = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(page);
+           if (!m) return false; const g = JSON.parse(m[1])['@graph'];
+           return JSON.stringify(g[0].sameAs) === JSON.stringify(['https://example.test/g', 'https://example.test/i']); })(),
+    'C13', 'the social list drives icons, labels and structured data', `exit=${r.status}`);
+    cfg.social = [{ platform: 'tiktok', url: 'https://example.test/t', label: 'TikTok' }];
+    const bad = tempClient('t-social-bad', cfg);
+    const rb = build(['--client', bad, '--out', outPath('social-bad')]);
+    line(rb.status === 1 && /no template glyph/.test(String(rb.stderr || '')),
+      'C13', 'an unknown social platform is refused', `exit=${rb.status}`);
+  }
+
+  /* C14: footer link lists and OfferCatalog entries are real lists. */
+  {
+    const cfg = JSON.parse(JSON.stringify(alder));
+    cfg.lists.footerAbout = [
+      { label: 'Our story', href: '#about' },
+      { label: 'The process', href: '#how-we-work' },
+    ];
+    cfg.lists.offers = ['First service', 'Second service'];
+    const k = tempClient('t-lists', cfg);
+    const r = build(['--client', k, '--out', outPath('lists')]);
+    const page = r.status === 0 ? fs.readFileSync(outPath('lists'), 'utf8') : '';
+    const ul = (/<ul[^>]*data-list="footerAbout"[^>]*>([\s\S]*?)<\/ul>/.exec(page) || ['', ''])[1];
+    const offers = (/"itemListElement":\s*(\[[\s\S]*?\])/.exec(page) || ['', ''])[1];
+    line(r.status === 0 && (ul.match(/<li>/g) || []).length === 2 && offers.includes('First service')
+      && offers.includes('Second service') && !offers.includes('Full roof replacement'),
+    'C14', 'footer and offer lists can shrink', `exit=${r.status}`);
+    cfg.lists.footerAbout = [{ label: 'External', href: 'https://example.test/' }];
+    const bad = tempClient('t-lists-bad', cfg);
+    const rb = build(['--client', bad, '--out', outPath('lists-bad')]);
+    line(rb.status === 1 && /unknown anchor/.test(String(rb.stderr || '')),
+      'C14', 'a list anchor outside the six sections is refused', `exit=${rb.status}`);
+  }
+
 } catch (e) {
   line(false, 'C0', 'client-config harness ran', e && e.message ? e.message.slice(0, 80) : 'threw');
 } finally {

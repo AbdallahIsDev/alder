@@ -84,6 +84,21 @@ catch (e) { fail('clients/' + opt.client + '.json is not valid JSON: ' + e.messa
 if (!clientFile || typeof clientFile !== 'object' || !clientFile.biz || typeof clientFile.biz !== 'object') {
   fail('clients/' + opt.client + '.json needs a "biz" object.');
 }
+/* Optional asset overrides: the template keeps the demo paths; a client maps the
+   old relative path to its own file. Applies to markup AND the inline video TIERS
+   script, so the browser never sees a path the build did not approve. */
+if (clientFile.assets !== undefined) {
+  if (!clientFile.assets || typeof clientFile.assets !== 'object' || Array.isArray(clientFile.assets)) {
+    fail('clients/' + opt.client + '.json assets must be an object of "assets/..." path mappings.');
+  }
+  for (const [from, to] of Object.entries(clientFile.assets)) {
+    if (!/^assets\/[\w./-]+$/.test(from) || typeof to !== 'string' || !/^assets\/[\w./-]+$/.test(to)) {
+      fail('clients/' + opt.client + '.json assets: invalid mapping ' + JSON.stringify(from) + ' → ' + JSON.stringify(to));
+    }
+    html = html.split(from).join(to);
+  }
+}
+
 /* A real client may not inherit a demo placeholder or omit a live setting.
    The demo and the sample client declare "demo": true and only get warnings. */
 if (clientFile.demo !== true) {
@@ -108,7 +123,7 @@ if (extraBizKeys.length) {
   fail('clients/' + opt.client + '.json biz has unknown key(s): ' + extraBizKeys.join(', ')
     + '. Remove them or add them to the template BIZ.');
 }
-const allowedExtra = new Set(['copy', 'mail', 'domain', 'lastmod', 'sender', 'vercelProdHost',
+const allowedExtra = new Set(['copy', 'mail', 'assets', 'lists', 'domain', 'lastmod', 'sender', 'vercelProdHost',
   'social', 'legal', 'indexable', 'demo', 'demoNote', 'demoValues', 'ownerEmail']);
 const unknownKeys = Object.keys(clientFile).filter(k => k !== 'slug' && k !== 'biz' && !allowedExtra.has(k));
 if (unknownKeys.length) fail('clients/' + opt.client + '.json has unknown key(s): ' + unknownKeys.join(', ') + '.');
@@ -214,6 +229,7 @@ html = html
 if (/biz-pending/.test(html)) warnings.push('The "biz-pending" guard was only partly removed. Check the <head> script and the CSS.');
 
 /* ---- 3. optional footer links with an empty URL disappear (same as the runtime) ---- */
+const templateSocialHtml = html;   /* keep the glyphs: a client list may replace what the demo hid */
 html = html.replace(/<div class="ft-social"[^>]*>[\s\S]*?<\/div>/, group =>
   group.replace(/<a href="\{\{(\w+)\}\}"[^>]*>[\s\S]*?<\/a>/g, (a, key) => (key in biz && biz[key].trim() === '' ? '' : a)));
 html = html.replace(/<div class="ft-legal"[^>]*>[\s\S]*?<\/div>/, group =>
@@ -221,6 +237,73 @@ html = html.replace(/<div class="ft-legal"[^>]*>[\s\S]*?<\/div>/, group =>
 
 /* ---- 4. replace the tokens, but only in markup (never inside script, style or comments) ---- */
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/* ---- 3b. optional social list. Clients that need a different set of icons (or a
+   different count) supply "social": [{ platform, url, label }]. Unknown platforms
+   and non-https URLs fail the build; the icon itself stays a fixed structural
+   glyph copied from the template, never client data. Clients without the array
+   keep the legacy facebook/instagram/google token slots. */
+if (clientFile.social !== undefined) {
+  if (!Array.isArray(clientFile.social)) fail('clients/' + opt.client + '.json social must be an array.');
+  const groupRe = /(<div class="ft-social"[^>]*>)([\s\S]*?)(<\/div>)/;
+  const group = groupRe.exec(html);
+  const templateGroup = groupRe.exec(templateSocialHtml);
+  if (!group || !templateGroup) fail('The template has no .ft-social block to fill from the social list.');
+  const glyphs = {};
+  for (const m of templateGroup[2].matchAll(/<a href="\{\{(\w+)\}\}"[^>]*>[\s\S]*?<\/a>/g)) glyphs[m[1]] = m[0];
+  const live = [];
+  for (const item of clientFile.social) {
+    if (!item || typeof item !== 'object') fail('clients/' + opt.client + '.json social items must be objects.');
+    const platform = String(item.platform || '');
+    const url = String(item.url || '').trim();
+    const label = String(item.label || '').trim();
+    if (!glyphs[platform]) fail('clients/' + opt.client + '.json social platform "' + platform + '" has no template glyph (use ' + Object.keys(glyphs).join(', ') + ').');
+    if (!url) continue;                                          /* an empty URL removes the icon, as before */
+    if (!/^https:\/\//.test(url)) fail('clients/' + opt.client + '.json social URLs must be https.');
+    if (!label) fail('clients/' + opt.client + '.json social label is required for ' + platform + '.');
+    const oldAria = /aria-label="\{\{brand\}\} on [^"]+"/.exec(glyphs[platform]);
+    if (!oldAria) fail('The template social glyph for ' + platform + ' has no aria-label.');
+    live.push({ url, label, anchor: glyphs[platform].replace('{{' + platform + '}}', esc(url)).replace(oldAria[0], 'aria-label="' + esc(label) + '"') });
+  }
+  html = html.replace(groupRe, (_all, open, _old, close) => open + live.map(x => x.anchor).join('') + close);
+  html = html.replace(/"sameAs":\s*\[[^\]]*\]/, () => '"sameAs": ' + JSON.stringify(live.map(x => x.url)));
+}
+
+/* ---- 3c. optional real lists. A client may have more or fewer footer links and
+   offers than the demo. The source keeps a fully tokenised fallback list for the
+   dev page; when "lists" is present the build replaces only the marked <ul>s and
+   the OfferCatalog array. Anchors stay structural and are validated. */
+if (clientFile.lists !== undefined) {
+  if (!clientFile.lists || typeof clientFile.lists !== 'object' || Array.isArray(clientFile.lists)) {
+    fail('clients/' + opt.client + '.json lists must be an object.');
+  }
+  const L = clientFile.lists;
+  const anchors = new Set(['#about', '#how-we-work', '#projects', '#reviews', '#faq', '#services']);
+  for (const name of ['footerAbout', 'footerServices']) {
+    if (!(name in L)) continue;
+    if (!Array.isArray(L[name])) fail('clients/' + opt.client + '.json lists.' + name + ' must be an array.');
+    const rows = L[name].map((item) => {
+      if (!item || typeof item !== 'object') fail('clients/' + opt.client + '.json lists.' + name + ' items must be objects.');
+      const label = String(item.label || '').trim(), href = String(item.href || '').trim();
+      if (!label) fail('clients/' + opt.client + '.json lists.' + name + ' has an empty label.');
+      if (!anchors.has(href)) fail('clients/' + opt.client + '.json lists.' + name + ' has an unknown anchor: ' + href);
+      return '<li><a href="' + esc(href) + '">' + esc(label) + '</a></li>';
+    });
+    const re = new RegExp('(<ul[^>]*data-list="' + name + '"[^>]*>)[\\s\\S]*?(<\\/ul>)');
+    if (!re.test(html)) fail('The template has no data-list="' + name + '" list.');
+    html = html.replace(re, (_all, open, close) => open + rows.join('') + close);
+  }
+  if ('offers' in L) {
+    if (!Array.isArray(L.offers) || !L.offers.length || L.offers.some(s => !String(s || '').trim())) {
+      fail('clients/' + opt.client + '.json lists.offers must be a non-empty array of service names.');
+    }
+    const block = JSON.stringify(L.offers.map(name => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: String(name) } })), null, 2);
+    const re = /("itemListElement":\s*)\[[\s\S]*?\](\s*\n\s*\})/;
+    if (!re.test(html)) fail('The template has no OfferCatalog itemListElement to fill from lists.offers.');
+    html = html.replace(re, (_all, open, close) => open + block + close);
+  }
+}
+
 const jsonEsc = s => JSON.stringify(s).slice(1, -1);
 const unknown = new Set(), used = new Set();
 const fill = (text, enc) => text.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in biz)) { unknown.add(k); return m; } used.add(k); return enc(biz[k]); });

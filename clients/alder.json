@@ -4,7 +4,7 @@
     "slug": "alder-demo",
     "name": "Alder Roofing",
     "brand": "Alder",
-    "founder": "[Founder name]",
+    "founder": "Nathan",
     "phone": "(555) 018-4400",
     "countryCode": "+1",
     "email": "hello@alder-roofing.vercel.app",
@@ -73,7 +73,7 @@
     "stat3Label": "Workmanship warranty",
     "stat4Label": "In-house crews",
     "aboutEyebrow": "About {{brand}}",
-    "aboutSignature": "Nathan {{brand}}",
+    "aboutSignature": "{{founder}} {{brand}}",
     "aboutRole": "Founder, {{name}}",
     "servicesEyebrow": "What we do",
     "servicesIntro": "Whether it’s a leak or a full replacement, you get the same crew and the same straight answers.",
@@ -380,5 +380,54 @@
     "timingPlanning": "Just planning ahead",
     "ageLabel": "Roof age",
     "emailSubject": "Your roofing estimate request"
+  },
+  "assets": {},
+  "lists": {
+    "footerAbout": [
+      {
+        "label": "About",
+        "href": "#about"
+      },
+      {
+        "label": "How we work",
+        "href": "#how-we-work"
+      },
+      {
+        "label": "Projects",
+        "href": "#projects"
+      },
+      {
+        "label": "Reviews",
+        "href": "#reviews"
+      },
+      {
+        "label": "FAQ",
+        "href": "#faq"
+      }
+    ],
+    "footerServices": [
+      {
+        "label": "Roof replacement",
+        "href": "#services"
+      },
+      {
+        "label": "Storm and hail damage",
+        "href": "#services"
+      },
+      {
+        "label": "Repairs and leak detection",
+        "href": "#services"
+      },
+      {
+        "label": "Free roof inspection",
+        "href": "#services"
+      }
+    ],
+    "offers": [
+      "Full roof replacement",
+      "Storm and hail damage",
+      "Repairs and leak detection",
+      "Free roof inspection"
+    ]
   }
 }

@@ -65,7 +65,7 @@
     "stat3Label": "Sample stat3Label",
     "stat4Label": "Sample stat4Label",
     "aboutEyebrow": "Sample aboutEyebrow",
-    "aboutSignature": "Sample aboutSignature",
+    "aboutSignature": "{{founder}} {{brand}}",
     "aboutRole": "Sample aboutRole",
     "servicesEyebrow": "Sample servicesEyebrow",
     "servicesIntro": "Sample servicesIntro",
@@ -361,5 +361,54 @@
     "timingPlanning": "Just planning ahead",
     "ageLabel": "Roof age",
     "emailSubject": "Your roofing estimate request"
+  },
+  "assets": {},
+  "lists": {
+    "footerAbout": [
+      {
+        "label": "Sample footerAbout1",
+        "href": "#about"
+      },
+      {
+        "label": "Sample footerAbout2",
+        "href": "#how-we-work"
+      },
+      {
+        "label": "Sample footerProjectsLabel",
+        "href": "#projects"
+      },
+      {
+        "label": "Sample footerReviewsLabel",
+        "href": "#reviews"
+      },
+      {
+        "label": "Sample footerFaqLabel",
+        "href": "#faq"
+      }
+    ],
+    "footerServices": [
+      {
+        "label": "Sample footerServices1",
+        "href": "#services"
+      },
+      {
+        "label": "Sample footerServices2",
+        "href": "#services"
+      },
+      {
+        "label": "Sample footerServices3",
+        "href": "#services"
+      },
+      {
+        "label": "Sample footerServices4",
+        "href": "#services"
+      }
+    ],
+    "offers": [
+      "Sample service1Title",
+      "Sample service2Title",
+      "Sample service3Title",
+      "Sample service4Title"
+    ]
   }
 }
