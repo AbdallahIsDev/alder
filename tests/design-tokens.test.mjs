@@ -27,8 +27,13 @@ const line = (ok, id, what, d) => {
 
 {
   const same = JSON.stringify(T) === JSON.stringify(GEN);
-  const cssOk = [`--box-radius: ${T.radius.box}`, `--radius-image: ${T.radius.image}`,
-    `--radius-section: ${T.radius.section}`, `--radius-arrow: ${T.radius.arrowSquare}`]
+  const cssOk = [`--radius: ${T.radius.base}`,
+    `--box-radius: calc(var(--radius) * ${T.radius.box})`,
+    `--radius-image: calc(var(--radius) * ${T.radius.image})`,
+    `--radius-section: calc(var(--radius) * ${T.radius.section})`,
+    `--radius-arrow: calc(var(--radius) * ${T.radius.arrowSquare})`,
+    `--radius-faq-card: calc(var(--radius) * ${T.radius.faqCard})`,
+    `--radius-cta-image: calc(var(--radius) * ${T.radius.ctaImage})`]
     .every((s) => CSS.includes(s));
   line(same && cssOk, 'DT2', 'generated CSS and email JSON match the token file',
     `json=${same} css=${cssOk}`);
@@ -40,10 +45,13 @@ const line = (ok, id, what, d) => {
     'api/lead.js', 'lib/owner-mail-failure.js',
   ];
   const numeric = /border-radius:\s*\d+px/i;
+  const pxInTokens = /border-radius:\s*\d+px/i.test(read('design-tokens.json'));
   const offenders = files.filter((f) => numeric.test(read(f)));
-  const tokenHas = /"box":\s*"12px"/.test(read('design-tokens.json'));
-  line(offenders.length === 0 && tokenHas, 'DT1', 'no hardcoded px radius outside the token file',
-    `offenders=${offenders.join(',') || 'none'} default=${T.radius.box}`);
+  const tokenHas = T.radius.base === '4px' && Object.keys(T.radius)
+    .filter((k) => k !== 'base' && k !== 'email')
+    .every((k) => typeof T.radius[k] === 'number');
+  line(offenders.length === 0 && tokenHas && !pxInTokens, 'DT1', 'one 4px base; every other radius a multiple',
+    `offenders=${offenders.join(',') || 'none'} base=${T.radius.base}`);
 }
 
 {

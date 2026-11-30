@@ -4720,8 +4720,9 @@
       }
     }
 
-    /* ONE base radius, --box-radius, comes from design-tokens.json via
-       tokens.generated.css. Every visible box is listed below, including the
+    /* ONE base radius, --radius (4px), comes from design-tokens.json via
+       tokens.generated.css; --box-radius is 3x that base. Every visible box is
+       listed below, including the
        menu close button and the DEV panel boxes. Images are listed too because
        a parent's radius does not clip a child without overflow:hidden. The few
        boxes that need a different multiple of the same token are overridden just
@@ -4807,29 +4808,39 @@
       background: var(--bx-fill)
     }
 
-    /* Standalone images (About, services, before/after viewer, CTA) and the review cards
-       take 2x the base = 24px. A review card's inner image sits inside the card's padding,
-       so it takes 1x = 12px. The CTA section itself takes 4x = 48px. */
+    /* ONE base: --radius is 4px. The list above takes 3x = 12px. Standalone images
+       (About, services, before/after, review cards) take 2x = 8px; a review card's
+       inner image sits inside the card padding and takes 3x = 12px. The CTA section
+       takes 12x = 48px, its image 3x = 12px, the FAQ item container 3x = 12px, and the
+       primary button's white arrow square 1x = 4px. Every radius is a multiple of the
+       base token; no raw px radius is written outside design-tokens.json. */
     .photo,
     .ph,
     .ph::after,
     .frame,
-    .cta-img,
     .rv,
     .rv-media {
-      border-radius: calc(var(--box-radius) * 2) !important
+      border-radius: var(--radius-image) !important
     }
 
     .rv-media img {
       border-radius: var(--box-radius) !important
     }
 
-    .cta-sec {
-      border-radius: calc(var(--box-radius) * 4) !important
+    .fi {
+      border-radius: var(--radius-faq-card) !important
     }
 
-    /* The arrow square sits inside the button's right padding (6px) plus 1px, so with a
-       12px button radius its own radius is 7px. */
+    .cta-img,
+    .cta-img .ph,
+    .cta-img img {
+      border-radius: var(--radius-cta-image) !important
+    }
+
+    .cta-sec {
+      border-radius: var(--radius-section) !important
+    }
+
     html.bx .bx-p i {
       border-radius: var(--radius-arrow) !important
     }

@@ -27,9 +27,9 @@
 //       dots, step squares, before/after arrows and tags, review cards and images,
 //       FAQ cards, all modal option cards, fields, checkboxes, the close button and
 //       the whole success screen; round-by-design and full-screen layers stay out
-//   MD15 the primary CTA's white square is a real rounded box (7px) permanently
-//   MD16 the permanent radii: 12px base, 24px standalone images and review cards,
-//       12px review-card image, 48px CTA section, one resting border per field
+//   MD15 the primary CTA's white square is a real rounded box (4px) permanently
+//   MD16 one 4px base: 12px boxes/FAQ cards/CTA image/review-card image, 8px standalone
+//       images, 48px CTA section, 4px arrow square, one resting border per field
 //       with focus changing its colour only, and ONE accent focus ring
 //   MD22 resting look: no accent bar on the selected dropdown row (weight + the
 //       accent check mark instead), a pointer on every pressable button, no ring
@@ -846,25 +846,29 @@ try {
 
   /* MD15: the white arrow square on every primary CTA is painted by the button-hover
      system as a background gradient on .bx-p, not by <i>. It is now a REAL rounded box
-     permanently, 7px (12px button radius minus the 6px right padding plus 1px). */
+     permanently, 4px (one base radius). */
   {
     const bxOff = /html\.bx \.bx-p\s*\{\s*background-image:\s*none/.test(css);
     const bxOn = /html\.bx \.bx-p i\s*\{\s*background:\s*var\(--bx-fill\)/.test(css);
     const bxRadius = /html\.bx \.bx-p i\s*\{\s*border-radius:\s*var\(--radius-arrow\)/.test(css);
     line(bxOff && bxOn && bxRadius, 'MD15',
-      'primary CTA square is a real box with a 7px radius',
+      'primary CTA square is a real box with a 4px radius',
       `off=${bxOff} on=${bxOn} radius=${bxRadius}`);
   }
 
   /* MD16: the permanent radii and the single focus ring. */
   {
-    const base = /--box-radius:\s*12px/.test(tokensCss) && /--radius-image:\s*24px/.test(tokensCss)
-      && /--radius-section:\s*48px/.test(tokensCss) && /--radius-arrow:\s*7px/.test(tokensCss);
-    const dbl = /calc\(var\(--box-radius\) \* 2\)/.test(css);
-    const quad = /calc\(var\(--box-radius\) \* 4\)/.test(css);
+    const base = /--radius:\s*4px/.test(tokensCss) && /--box-radius:\s*calc\(var\(--radius\) \* 3\)/.test(tokensCss)
+      && /--radius-image:\s*calc\(var\(--radius\) \* 2\)/.test(tokensCss)
+      && /--radius-section:\s*calc\(var\(--radius\) \* 12\)/.test(tokensCss)
+      && /--radius-arrow:\s*calc\(var\(--radius\) \* 1\)/.test(tokensCss);
+    const dbl = /\.photo,[\s\S]{0,200}\.rv-media\s*\{\s*border-radius:\s*var\(--radius-image\)/.test(css);
+    const faq = /\.fi\s*\{\s*border-radius:\s*var\(--radius-faq-card\)/.test(css);
+    const ctaImage = /\.cta-img,\s*\.cta-img \.ph,\s*\.cta-img img\s*\{\s*border-radius:\s*var\(--radius-cta-image\)/.test(css);
+    const arrow = /html\.bx \.bx-p i\s*\{\s*border-radius:\s*var\(--radius-arrow\)/.test(css);
     const img12 = /\.rv-media img\s*\{\s*border-radius:\s*var\(--box-radius\)/.test(css);
-    const images = /\.photo,[\s\S]{0,200}\.ph,[\s\S]{0,200}\.frame,[\s\S]{0,200}\.cta-img,[\s\S]{0,200}\.rv,[\s\S]{0,200}\.rv-media\s*\{\s*border-radius:\s*calc\(var\(--box-radius\) \* 2\)/.test(css);
-    const cta = /\.cta-sec\s*\{\s*border-radius:\s*calc\(var\(--box-radius\) \* 4\)/.test(css);
+    const images = /\.photo[\s\S]{0,140}border-radius:\s*var\(--radius-image\)/.test(css);
+    const cta = /\.cta-sec\s*\{\s*border-radius:\s*var\(--radius-section\)/.test(css);
     const ctaFill = /\.page\s*\{[^}]*background:\s*linear-gradient\([^}]*var\(--ink\)/.test(css);
     const totRing = /class="ring"[\s\S]{0,140}<path d="M13 1H35A12 12/.test(html);
     /* One resting border for input, textarea and the themed dropdown; focus
@@ -910,9 +914,9 @@ try {
     line(badge && warning && amber && wrapName, 'MD27',
       'warning badge + amber notice above recap, long headings wrap',
       `badge=${badge} warning=${warning} amber=${amber} wrap=${wrapName}`);
-    line(base && dbl && quad && img12 && images && cta && ctaFill && totRing && singleRing, 'MD16',
-      '12px base, 24px images/cards, 48px CTA, footer corners, rounded back-to-top, one ring',
-      `base=${base} dbl=${dbl} quad=${quad} img12=${img12} images=${images} cta=${cta} fill=${ctaFill} tot=${totRing} ring=${singleRing}`);
+    line(base && dbl && faq && ctaImage && arrow && img12 && images && cta && ctaFill && totRing && singleRing, 'MD16',
+      '4px base; 12px boxes/FAQ/CTA image, 8px images, 48px CTA, 4px arrow, one ring',
+      `base=${base} img=${dbl} faq=${faq} ctaImg=${ctaImage} arrow=${arrow} reviewImg=${img12} images=${images} cta=${cta} fill=${ctaFill} tot=${totRing} ring=${singleRing}`);
   }
 } catch (e) {
   line(false, 'MD0', 'modal suite threw', (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : String(e)));
