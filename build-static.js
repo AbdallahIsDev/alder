@@ -34,7 +34,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { checkClient } from './lib/client-check.js';
-import { copyKeys as schemaCopyKeys, nonEmptyCopy, iconPositionKeys, iconPositions } from './lib/client-schema.js';
+import { copyKeys as schemaCopyKeys, nonEmptyCopy, iconPositions, buttonIconSlots, buttonIconNames, buttonIconNameKeys, buttonIconPositionKeys, allButtonIconKeys } from './lib/client-schema.js';
 import { iconSvg, ICON_NAMES } from './lib/icons.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -175,7 +175,7 @@ if (clash.length) fail('clients/' + opt.client + '.json copy key(s) collide with
    looking like it does something. The reverse (a token with no key) already fails.
    This runs before the schema so a stray key is named as unused, not as unknown. */
 {
-  const used = new Set([...html.matchAll(/\{\{(\w+)\}\}/g)].map(m => m[1]));
+  const used = new Set([...html.matchAll(/\{\{(\w+)\}\}/g)].map(m => m[1]).concat(allButtonIconKeys));
   const unused = copyKeys.filter(k => !used.has(k));
   if (unused.length) {
     fail('clients/' + opt.client + '.json copy key(s) not used by the page: ' + unused.join(', ') + '.');
@@ -188,13 +188,14 @@ if (clash.length) fail('clients/' + opt.client + '.json copy key(s) collide with
 const missingCopy = schemaCopyKeys.filter(k => !copyKeys.includes(k));
 const unknownCopy = copyKeys.filter(k => !schemaCopyKeys.includes(k));
 const emptyCopy = nonEmptyCopy.filter(k => !String(copy[k] ?? '').trim());
-const badIcons = iconPositionKeys.filter(k => !iconPositions.includes(copy[k]));
+const badIcons = buttonIconPositionKeys.filter(k => !iconPositions.includes(copy[k]))
+  .concat(buttonIconNameKeys.filter(k => !buttonIconNames.includes(copy[k])));
 if (missingCopy.length || unknownCopy.length || emptyCopy.length || badIcons.length) {
   fail('clients/' + opt.client + '.json copy does not match lib/client-schema.js:'
     + (missingCopy.length ? '\n  missing: ' + missingCopy.join(', ') : '')
     + (unknownCopy.length ? '\n  unknown: ' + unknownCopy.join(', ') : '')
     + (emptyCopy.length ? '\n  empty: ' + emptyCopy.join(', ') : '')
-    + (badIcons.length ? '\n  bad icon position: ' + badIcons.join(', ') + ' (use ' + iconPositions.join(', ') + ')' : ''));
+    + (badIcons.length ? '\n  bad button icon: ' + badIcons.join(', ') + ' (use ' + iconPositions.join(', ') + ' / ' + buttonIconNames.join(', ') + ')' : ''));
 }
 
 /* ---- merge client overrides ---- */
@@ -372,6 +373,25 @@ if (clientFile.lists !== undefined) {
 } else {
   /* No lists at all means no contact rows either. */
   html = html.replace(/<div class="ft-col" data-contact-col\b[^>]*>[\s\S]*?<\/div>/, '');
+}
+
+/* ---- 3d. button icons: name and position come from config per slot, never
+   from a token in path data. The dev page keeps a fixed fallback glyph. */
+{
+  const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+  for (const slot of buttonIconSlots) {
+    const name = String(copy['btn' + cap(slot) + 'Icon'] || 'none');
+    const pos = String(copy['btn' + cap(slot) + 'IconPosition'] || 'none');
+    const glyph = iconSvg(name);
+    const re = new RegExp('(<(?:a|button)\\b[^>]*data-icon-slot="' + slot + '"[^>]*>)([\\s\\S]*?)(<\\/(?:a|button)>)', 'g');
+    html = html.replace(re, (_all, open, inner, close) => {
+      const found = /(<i\b[^>]*>)[\s\S]*?(<\/i>)|(<svg\b[^>]*>)[\s\S]*?(<\/svg>)/.exec(inner);
+      const label = found ? inner.slice(0, found.index) + inner.slice(found.index + found[0].length) : inner;
+      const wrapped = found && found[1] ? '<i>' + glyph + '</i>' : glyph;
+      const icon = pos !== 'none' && glyph ? wrapped : '';
+      return open + (pos === 'left' ? icon + label : label + icon) + close;
+    });
+  }
 }
 
 const jsonEsc = s => JSON.stringify(s).slice(1, -1);

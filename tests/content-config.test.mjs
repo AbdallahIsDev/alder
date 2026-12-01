@@ -63,18 +63,18 @@ try {
     const missing = labels.filter((k) => !html.includes('{{' + k + '}}'));
     const hard = ['>Get a Free Estimate', '>Get a Free Inspection', '>See Our Recent Roofs', '>Send my request', '>Back</button>', '>Start over</button>']
       .filter((s) => html.includes(s));
-    const positions = ['btnEstimateIcon', 'btnInspectionIcon', 'btnProjectsIcon']
-      .filter((k) => !html.includes('{{' + k + '}}'));
+    const positions = ['btnEstimateIconPosition', 'btnInspectionIconPosition', 'btnProjectsIconPosition']
+      .filter((k) => !JSON.parse(read('clients/alder.json')).copy[k]);
     const arrow = !html.includes('d="{{btnArrowPath}}"');
-    const css = read('assets/css/styles.css');
-    const rules = css.includes('.btn[data-icon="left"]') && css.includes('.btn[data-icon="none"] i');
+    const slots = (html.match(/data-icon-slot="/g) || []).length;
     const cfg = JSON.parse(read('clients/alder.json')).copy;
-    const defaults = cfg.btnEstimateIcon === 'right' && cfg.btnInspectionIcon === 'right' && cfg.btnProjectsIcon === 'none';
+    const defaults = cfg.btnEstimateIcon === 'arrow-right' && cfg.btnInspectionIcon === 'arrow-right'
+      && cfg.btnProjectsIcon === 'none' && cfg.btnCallIcon === 'phone' && cfg.btnCallIconPosition === 'left';
     const example = JSON.parse(read('clients/example.json')).copy;
-    const variant = example.btnEstimateIcon === 'left' && example.btnInspectionIcon === 'none';
-    line(missing.length === 0 && hard.length === 0 && positions.length === 0 && !arrow && rules && defaults && variant, 'CC3',
+    const variant = example.btnEstimateIcon === 'arrow-up-right' && example.btnEstimateIconPosition === 'left';
+    line(missing.length === 0 && hard.length === 0 && positions.length === 0 && arrow && slots >= 17 && defaults && variant, 'CC3',
       'button labels, icon positions and arrow come from config',
-      `missing=${missing.join(',') || 'none'} hard=${hard.length} pos=${positions.length} arrow=${arrow} rules=${rules} defaults=${defaults} variant=${variant}`);
+      `missing=${missing.join(',') || 'none'} hard=${hard.length} pos=${positions.length} arrow=${arrow} slots=${slots} defaults=${defaults} variant=${variant}`);
   }
 
   /* CC4: the built page keeps a runtime config for labels written by JS. */
@@ -83,9 +83,10 @@ try {
     const cfg = JSON.parse(read('clients/alder.json')).copy;
     const ok = built.includes('window.BIZ=') && built.includes('BIZ.btnSend')
       && built.includes(cfg.btnEstimate) && built.includes(cfg.btnInspection)
-      && /data-icon="right"/.test(built);
+      && built.includes('data-icon-slot="estimate"')
+      && built.includes('<path d="M3 8h10M9 4l4 4-4 4"/>');
     line(ok, 'CC4', 'built page keeps BIZ for JS labels and bakes button config',
-      `BIZ=${built.includes('window.BIZ=')} js=${built.includes('BIZ.btnSend')} labels=${built.includes(cfg.btnEstimate)} icon=${/data-icon="right"/.test(built)}`);
+      `BIZ=${built.includes('window.BIZ=')} js=${built.includes('BIZ.btnSend')} labels=${built.includes(cfg.btnEstimate)} icon=${built.includes('<path d="M3 8h10M9 4l4 4-4 4"/>')}`);
   }
 
   /* CC5: all four stats (including the 4th) have value/prefix/suffix/label in config. */
@@ -312,7 +313,7 @@ try {
 
   /* CC15: schema keys and page tokens are the same set, in both directions. */
   {
-    const { copyKeys } = await import('../lib/client-schema.js');
+    const { copyKeys, allButtonIconKeys } = await import('../lib/client-schema.js');
     const vm = await import('node:vm');
     const lit = /var BIZ = (\{[\s\S]*?\n\});/.exec(html);
     if (!lit) { line(false, 'CC15', 'the BIZ literal is present', 'missing'); }
@@ -324,9 +325,9 @@ try {
       const templateKeys = new Set(Object.keys(template));
       const jsKeys = new Set([...html.matchAll(/\bBIZ\.(\w+)/g)].map(m => m[1]));
       /* These six are derived by build-static.js, not declared in the template. */
-      const derived = new Set(['prodHost', 'prodVercelHost', 'robotsContent', 'tel', 'privacyUrl', 'termsUrl']);
+      const derived = new Set(['prodHost', 'prodVercelHost', 'robotsContent', 'tel', 'privacyUrl', 'termsUrl', ...allButtonIconKeys]);
       const unknown = [...tokens].filter(k => !copyKeys.includes(k) && !templateKeys.has(k) && !derived.has(k));
-      const unused = copyKeys.filter(k => !tokens.has(k) && !jsKeys.has(k));
+      const unused = copyKeys.filter(k => !tokens.has(k) && !jsKeys.has(k) && !derived.has(k));
       line(unknown.length === 0 && unused.length === 0, 'CC15',
         'every page key is in the schema and every schema key is used',
         `tokens=${tokens.size} unknown=${unknown.join(',') || 'none'} unused=${unused.join(',') || 'none'}`);
