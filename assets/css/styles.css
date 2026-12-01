@@ -1797,7 +1797,9 @@
 
     /* footer socials */
     .ft {
-      border-top: 1px solid rgb(255 255 255/.12)
+      /* No top border: the CTA sits over the footer with 48px bottom corners,
+         and a 1px line across the seam reads as a stray rule under it. */
+      border-top: 0
     }
 
     .ft-social {
