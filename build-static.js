@@ -35,6 +35,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { checkClient } from './lib/client-check.js';
 import { copyKeys as schemaCopyKeys, nonEmptyCopy, iconPositionKeys, iconPositions } from './lib/client-schema.js';
+import { iconSvg, ICON_NAMES } from './lib/icons.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -300,6 +301,30 @@ if (clientFile.lists !== undefined) {
     if (!re.test(html)) fail('The template has no data-list="' + name + '" list.');
     html = html.replace(re, (_all, open, close) => open + rows.join('') + close);
   }
+  /* The fourth footer column exists only when the client supplies contact rows.
+     Label is an aria-label, never a new visible line: the demo's look is unchanged. */
+  const contact = L.footerContact;
+  if (!Array.isArray(contact) || contact.length === 0) {
+    html = html.replace(/<div class="ft-col" data-contact-col\b[^>]*>[\s\S]*?<\/div>/, '');
+  } else {
+    const rows = contact.map((item) => {
+      if (!item || typeof item !== 'object') fail('clients/' + opt.client + '.json lists.footerContact items must be objects.');
+      const label = String(item.label || '').trim(), value = String(item.value || '').trim();
+      const href = String(item.href || '').trim();
+      const icon = String(item.icon || 'none').trim();
+      if (!label || !value) fail('clients/' + opt.client + '.json lists.footerContact needs label and value.');
+      if (href && !/^(?:tel:|mailto:|https:\/\/)/.test(href)) fail('clients/' + opt.client + '.json lists.footerContact href must be tel:, mailto: or https://');
+      if (icon && !ICON_NAMES.includes(icon)) fail('clients/' + opt.client + '.json lists.footerContact has an unknown icon: ' + icon);
+      const glyph = iconSvg(icon);
+      const body = glyph + esc(value);
+      return href
+        ? '<li><a href="' + esc(href) + '" aria-label="' + esc(label) + '">' + body + '</a></li>'
+        : '<li aria-label="' + esc(label) + '">' + body + '</li>';
+    });
+    const re = /(<ul[^>]*data-list="footerContact"[^>]*>)[\s\S]*?(<\/ul>)/;
+    if (!re.test(html)) fail('The template has no data-list="footerContact" list.');
+    html = html.replace(re, (_all, open, close) => open + rows.join('') + close);
+  }
   if ('offers' in L) {
     if (!Array.isArray(L.offers) || !L.offers.length || L.offers.some(s => !String(s || '').trim())) {
       fail('clients/' + opt.client + '.json lists.offers must be a non-empty array of service names.');
@@ -309,6 +334,9 @@ if (clientFile.lists !== undefined) {
     if (!re.test(html)) fail('The template has no OfferCatalog itemListElement to fill from lists.offers.');
     html = html.replace(re, (_all, open, close) => open + block + close);
   }
+} else {
+  /* No lists at all means no contact rows either. */
+  html = html.replace(/<div class="ft-col" data-contact-col\b[^>]*>[\s\S]*?<\/div>/, '');
 }
 
 const jsonEsc = s => JSON.stringify(s).slice(1, -1);

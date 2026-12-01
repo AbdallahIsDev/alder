@@ -404,6 +404,30 @@
         "href": "#services"
       }
     ],
+    "footerContact": [
+      {
+        "label": "Phone",
+        "value": "(555) 010-2200",
+        "href": "tel:+15550102200",
+        "icon": "none"
+      },
+      {
+        "label": "Email",
+        "value": "hello@northline.example",
+        "href": "mailto:hello@northline.example",
+        "icon": "none"
+      },
+      {
+        "label": "Address",
+        "value": "9 Sample Street, Springfield, IL",
+        "icon": "none"
+      },
+      {
+        "label": "Hours",
+        "value": "Mon to Sat, 8am to 6pm",
+        "icon": "none"
+      }
+    ],
     "offers": [
       "Sample service1Title",
       "Sample service2Title",

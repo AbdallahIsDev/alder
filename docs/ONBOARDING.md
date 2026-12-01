@@ -66,7 +66,7 @@ unused key. The renames below are complete; do not use the old numbered names.
 | `mail.*` | `serviceReplacement`, `serviceStorm`, `serviceRepair`, `serviceInspection`, `homeHouse`, `homeMulti`, `homeCommercial`, `homeOther`, `timingAsap`, `timingMonth`, `timingQuarter`, `timingPlanning`, `ageLabel`, `emailSubject` | Email/notification labels and the customer mailto subject. All must be non-empty. |
 | `assets` | optional object mapping `assets/...` paths to new `assets/...` paths | Applies to markup and the inline hero-video TIERS script. |
 | `social` | optional array of `{ platform, url, label }`; platform `facebook`, `instagram` or `google` | Changes icon count/order and JSON-LD `sameAs`. URLs must be https; labels become aria-labels. Omit the array to keep the legacy `biz.*` slots. |
-| `lists` | `footerAbout`, `footerServices`: arrays of `{ label, href }`; `offers`: array of service names | `href` is limited to `#about`, `#how-we-work`, `#projects`, `#reviews`, `#faq`, `#services` so a client cannot ship a dead anchor. |
+| `lists` | `footerAbout`, `footerServices`: arrays of `{ label, href }`; `footerContact`: array of `{ label, value, href?, icon? }`; `offers`: array of service names | Footer-link `href` is limited to `#about`, `#how-we-work`, `#projects`, `#reviews`, `#faq`, `#services`. Contact `href` may be `tel:`, `mailto:` or `https://`; `icon` is one of `phone`, `arrow-right`, `arrow-up-right`, `mail`, `calendar`, `none`. The contact column renders only when it has items; labels become aria-labels, not new visible lines. A non-demo client needs at least one contact item. |
 
 Structural values are deliberately **not** client keys: section anchors and ids,
 the 4-step flow and its dots, aria semantics, structural SVG glyphs, animation

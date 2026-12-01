@@ -84,7 +84,12 @@ Fill the renamed and newer groups too:
 - `lists.footerAbout` and `lists.footerServices` are arrays of `{ label, href }`;
   `href` may only be `#about`, `#how-we-work`, `#projects`, `#reviews`, `#faq`
   or `#services`. `lists.offers` is an array of service names for the JSON-LD
-  catalog. A client may have more or fewer items than the demo.
+  catalog. `lists.footerContact` is an array of `{ label, value, href?, icon? }`
+  for the fourth footer column: `href` may be `tel:`, `mailto:` or `https://`,
+  `icon` is one of `phone`, `arrow-right`, `arrow-up-right`, `mail`, `calendar`,
+  `none`, and the whole column disappears when the array is empty. A non-demo
+  client needs at least one contact item. A client may have more or fewer items
+  than the demo.
 - `social` is optional: an array of `{ platform, url, label }` with platform
   `facebook`, `instagram` or `google`. It changes the icon count and the
   structured-data `sameAs`. Leave it out to keep the legacy `biz.facebook`,

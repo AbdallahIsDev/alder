@@ -423,6 +423,30 @@
         "href": "#services"
       }
     ],
+    "footerContact": [
+      {
+        "label": "Phone",
+        "value": "(555) 018-4400",
+        "href": "tel:+15550184400",
+        "icon": "none"
+      },
+      {
+        "label": "Email",
+        "value": "hello@alder-roofing.vercel.app",
+        "href": "mailto:hello@alder-roofing.vercel.app",
+        "icon": "none"
+      },
+      {
+        "label": "Address",
+        "value": "123 Main Street, Des Moines, IA",
+        "icon": "none"
+      },
+      {
+        "label": "Hours",
+        "value": "Mon to Fri, 7am to 5pm",
+        "icon": "none"
+      }
+    ],
     "offers": [
       "Full roof replacement",
       "Storm and hail damage",
