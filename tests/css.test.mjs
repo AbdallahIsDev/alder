@@ -128,6 +128,15 @@ try {
   line(callOk && hoverOk && ghostOk, 'CSS4', 'modal Call is filled, hover keeps it filled',
     `call=${callOk} hover=${hoverOk} close=${ghostOk}`);
 
+  /* CSS9: the one shared radius list and the CTA section use squircle corners;
+     round-by-design elements are deliberately outside that list. */
+  {
+    const count = css.split('corner-shape: superellipse(4)').length - 1;
+    const dbg = css.slice(css.indexOf('.dbg input.dbg-num')).includes('corner-shape: superellipse(4)');
+    const cta = css.slice(css.indexOf('.cta-sec {')).includes('corner-shape: superellipse(4)');
+    line(count >= 2 && dbg && cta, 'CSS9', 'squircle (superellipse 4) corners on the shared radius list and CTA', 'count=' + count);
+  }
+
   /* CSS8: progressive fallbacks use a token + @supports, never two declarations
      of the same property in one block. Biome flags those as suspicious. */
   {

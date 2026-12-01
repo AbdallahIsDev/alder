@@ -291,7 +291,7 @@
 
     /* BUTTON SIZE: every button gets its height from ONE token, --btn-h (48px; the header buttons drop to 44px, see below).
        Height is fixed and the content is centred, so primary and secondary buttons are sized the same way.
-       --btn-square is the arrow square's side: height - 8px, so 40px at 48px and 36px at 44px. The primary button's right
+       --btn-square is the arrow square's side: height - 10px, so 38px at 48px and 34px at 44px. The primary button's right
        padding is a fixed 4px; its left padding is --btn-pad + 8px (14px at 48px). */
     /* A button is a button: the pointer says so everywhere, and a disabled
        one says it cannot be pressed. Written with :where() so no selector here
@@ -306,7 +306,7 @@
 
     .btn {
       --btn-h: 48px;
-      --btn-square: calc(var(--btn-h) - 8px);
+      --btn-square: calc(var(--btn-h) - 10px);
       --btn-pad: calc((var(--btn-h) - 36px) / 2);
       display: inline-flex;
       align-items: center;
@@ -3198,12 +3198,12 @@
     }
 
     /* The Continue button uses the same arrow square as the page's primary CTA:
-       40px white box, 18px arrow, flush to the 4px right padding. */
+       38px white box at the 48px height, 18px arrow, flush to the 4px right padding. */
     .est-next i {
       display: grid;
       place-items: center;
-      width: 40px;
-      height: 40px;
+      width: var(--btn-square);
+      height: var(--btn-square);
       flex: none;
       background: #fff;
       color: var(--accent);
@@ -4824,7 +4824,8 @@
     .dbg .dbg-toggle,
     .dbg button,
     .dbg input.dbg-num {
-      border-radius: var(--box-radius) !important
+      border-radius: var(--box-radius) !important;
+      corner-shape: superellipse(4)
     }
 
     /* The primary CTA's white square is painted as a background gradient on .bx-p by the
@@ -4866,7 +4867,8 @@
     }
 
     .cta-sec {
-      border-radius: var(--radius-section) !important
+      border-radius: var(--radius-section) !important;
+      corner-shape: superellipse(4)
     }
 
     html.bx .bx-p i {

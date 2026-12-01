@@ -669,7 +669,7 @@ try {
       && /function focusInviteOption\(\)[\s\S]*?querySelector\('\.opt input:not\(:disabled\)'\)/.test(html)
       && /if \(!dlg\.contains\(document\.activeElement\)\) dlg\.focus\(\{ preventScroll: true \}\)/.test(openFn);
     const arrowCss = css.slice(css.indexOf('.est-next i'), css.indexOf('.est-next i') + 220);
-    const arrowSquare = arrowCss.includes('width: 40px') && arrowCss.includes('height: 40px') && arrowCss.includes('background: #fff');
+    const arrowSquare = arrowCss.includes('width: var(--btn-square)') && arrowCss.includes('height: var(--btn-square)') && arrowCss.includes('background: #fff');
     const inviteAuto = /open\(t, true\)/.test((() => { const a = html.indexOf('function invite()'), b = html.indexOf('/* The delay is a wait', a); return a > -1 && b > a ? html.slice(a, b) : ''; })())
       && /open\(a\)/.test(html);
     line(noBar && accentCheck && pointer && mouseNoRing && noFieldOutline && consent && dialogFirst && arrowSquare && inviteAuto, 'MD22',

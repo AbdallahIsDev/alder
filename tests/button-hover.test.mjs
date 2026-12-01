@@ -32,7 +32,7 @@ for (const v of variants) {
   });
   const got = parseAll(out[1280] || '');
   const rest = got[0], hover = got[1];
-  const square = 40;
+  const square = 38;
   const okRest = !!rest && rest.cls.includes('bx-p') && rest.bg === v.bg
     && rest.badge === v.badge && rest.badgeColor === v.badgeColor && rest.size === square + 'px ' + square + 'px'
     && rest.padR === '4px' && rest.iW === square && rest.iH === square;
