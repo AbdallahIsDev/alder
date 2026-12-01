@@ -79,4 +79,61 @@ export async function withBuiltPage({ outDir, port = 8891, viewports, commands, 
   }
 }
 
+export function browserBatch(session, commands, bail = true) {
+  fs.mkdirSync(path.join(ROOT, '_debug', 'browser-tmp'), { recursive: true });
+  return run(['--session', session, 'batch'].concat(bail ? ['--bail'] : []), JSON.stringify(commands));
+}
+
+export async function withLoopback(root, port, fn, urlPath = 'index.html') {
+  const server = spawn(process.execPath, ['scripts/serve.mjs', String(port)], { cwd: root, stdio: 'ignore' });
+  const url = `http://127.0.0.1:${port}/${urlPath}`;
+  try {
+    let up = false;
+    for (let i = 0; i < 40; i++) {
+      const r = spawnSync(process.execPath, ['-e',
+        `fetch(${JSON.stringify(url)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))`], { encoding: 'utf8' });
+      if (r.status === 0) { up = true; break; }
+      await new Promise((res) => setTimeout(res, 100));
+    }
+    if (!up) throw new Error('local server did not start');
+    return await fn(url);
+  } finally {
+    server.kill();
+  }
+}
+
+/** Capture the six comparison views for one page, at both widths. */
+export function captureSet(session, url, outDir, prefix) {
+  fs.mkdirSync(outDir, { recursive: true });
+  const meta = {};
+  const rects = 'JSON.stringify((function(){var o={y:window.scrollY};[".hero .micro",".cta-sec .micro",".cta-img","video",".hero-poster",".masthead .btn:not(.phone)",".hero-in",".cta-body",".ft"].forEach(function(s,i){var e=document.querySelector(s),r=e?e.getBoundingClientRect():null;o["r"+i]=r?{x:r.left,y:r.top+window.scrollY,w:r.width,h:r.height}:null});return o})())';
+  for (const w of [375, 1280]) {
+    const shot = (name) => path.join(outDir, `${prefix}-${w}-${name}.png`).replace(/\\/g, '/');
+    const scroll = (sel) => `window.scrollTo(0,document.querySelector("${sel}").getBoundingClientRect().top+window.scrollY)`;
+    const views = ['header', 'hero', 'cta', 'footer', 'button-rest'];
+    const cmds = [
+      ['open', url], ['set', 'viewport', String(w), '900'], ['wait', '900'],
+      ['eval', 'document.querySelector(".dbg") && document.querySelector(".dbg").remove()'],
+      ['eval', 'document.documentElement.style.scrollBehavior="auto"'],
+      ['eval', 'window.scrollTo(0,0)'], ['wait', '350'], ['screenshot', shot('header')], ['eval', rects],
+      ['eval', scroll('.hero')], ['wait', '450'], ['screenshot', shot('hero')], ['eval', rects],
+      ['eval', scroll('.cta-sec')], ['wait', '450'], ['screenshot', shot('cta')], ['eval', rects],
+      ['eval', scroll('footer')], ['wait', '450'], ['screenshot', shot('footer')], ['eval', rects],
+      ['eval', 'window.scrollTo(0,0)'], ['wait', '250'],
+      ['screenshot', shot('button-rest')], ['eval', rects],
+    ];
+    if (w === 1280) {
+      cmds.push(['hover', '.masthead .btn:not(.phone)'], ['wait', '650'], ['screenshot', shot('button-hover')], ['eval', rects]);
+      views.push('button-hover');
+    } else fs.copyFileSync(shot('button-rest'), shot('button-hover'));
+    const log = browserBatch(session, cmds, false);
+    const hits = log.split('\n').map((l) => l.trim()).filter((l) => l.startsWith('"{') && l.endsWith('}"'));
+    meta[w] = {};
+    views.forEach((v, i) => { meta[w][v] = hits[i] ? JSON.parse(JSON.parse(hits[i])) : {}; });
+    if (w === 375) meta[w]['button-hover'] = meta[w]['button-rest'];
+  }
+  browserBatch(session, [['close']]);
+  return meta;
+}
+
 import { fileURLToPath } from 'node:url';

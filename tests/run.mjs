@@ -82,6 +82,7 @@ const DEFAULT_SUITES = [
   { file: 'tests/logo.test.mjs', needsHttp: false },
   { file: 'tests/button-icons.test.mjs', needsHttp: false },
   { file: 'tests/button-hover.test.mjs', needsHttp: false },
+  { file: 'tests/visual-regression.test.mjs', needsHttp: false },
   { file: 'tests/disk-preflight.test.mjs', needsHttp: false },
   { file: 'tests/skip-summary.test.mjs', needsHttp: false },
   { file: 'tests/delete-scripts.test.mjs', needsHttp: false },
