@@ -31,7 +31,9 @@ for (const slug of ['alder', 'example']) {
   for (const slot of buttonIconSlots) {
     const name = String(cfg.copy['btn' + cap(slot) + 'Icon']);
     const pos = String(cfg.copy['btn' + cap(slot) + 'IconPosition']);
-    for (const el of doc.querySelectorAll('[data-icon-slot="' + slot + '"]')) {
+    const slotsFound = doc.querySelectorAll('[data-icon-slot="' + slot + '"]');
+    if (!slotsFound.length) bad.push(slot + ': no button slot');
+    for (const el of slotsFound) {
       const icon = el.querySelector('svg, i svg');
       const label = el.querySelector('span.bl, span');
       const has = !!icon && (icon.querySelector('use')?.getAttribute('href') === '#i-phone'
