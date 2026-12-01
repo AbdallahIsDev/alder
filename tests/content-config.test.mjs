@@ -190,7 +190,7 @@ try {
     const mfOk = manifest.lang === a.biz.manifestLang
       && JSON.stringify(manifest.categories) === JSON.stringify(['business', 'home'])
       && manifest.theme_color === a.biz.themeColor;
-    const logo = html.includes('d="{{logoRoofPath}}"') && html.includes('d="{{logoHousePath}}"');
+    const logo = html.includes('data-logo-mark') && !/d="\{\{logo/.test(html) && JSON.parse(read('clients/alder.json')).logo.svg.includes('<path');
     line(hard.length === 0 && aOk && eOk && mfOk && logo, 'CC10',
       'head, JSON-LD, logo and manifest are client data',
       `hard=${hard.length} alder=${aOk} example=${eOk} manifest=${mfOk} logo=${logo}`);

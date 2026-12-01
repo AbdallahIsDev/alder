@@ -41,7 +41,7 @@ const run = (args, input) => {
 };
 
 /** Build once, serve on a loopback port, run one batch per viewport, close everything. */
-export async function withBuiltPage({ outDir, port = 8891, viewports, commands, session }) {
+export async function withBuiltPage({ outDir, port = 8891, viewports, commands, session, urlPath }) {
   fs.mkdirSync(path.join(ROOT, '_debug', 'browser-tmp'), { recursive: true });
   const build = spawnSync(process.execPath,
     ['build-static.js', 'index.html', '--out', path.join(path.relative(ROOT, outDir), 'index.html')],
@@ -50,7 +50,7 @@ export async function withBuiltPage({ outDir, port = 8891, viewports, commands, 
 
   const server = spawn(process.execPath, ['scripts/serve.mjs', String(port)], { cwd: ROOT, stdio: 'ignore' });
   const rel = path.relative(ROOT, outDir).replace(/\\/g, '/');
-  const url = `http://127.0.0.1:${port}/${rel}/index.html`;
+  const url = `http://127.0.0.1:${port}/${urlPath || rel + '/index.html'}`;
   const sid = session || `ui-${process.pid}`;
   try {
     let up = false;

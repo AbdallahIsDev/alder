@@ -111,6 +111,41 @@ if (clientFile.demo !== true) {
   }
 }
 
+/* ---- 2b. the brand mark comes from config, never from a placeholder token.
+   The template carries a neutral fallback glyph for the dev page; the build
+   replaces it with the configured inline SVG or image, or removes it entirely.
+   Only fixed shape tags and paint attributes cross this boundary. */
+{
+  const markRe = /<svg\b([^>]*\bdata-logo-mark\b[^>]*)>[\s\S]*?<\/svg>/g;
+  const logo = clientFile.logo;
+  if (!logo || !logo.type) {
+    html = html.replace(markRe, '');
+  } else if (logo.type === 'svg') {
+    const inner = String(logo.svg || '');
+    if (!inner || inner.includes('{{') || /<script|on[a-z]+\s*=|url\s*\(|<\/svg>|<foreignObject/i.test(inner)) {
+      fail('clients/' + opt.client + '.json logo.svg is not a safe inline SVG fragment.');
+    }
+    const allowed = /^<\/?(?:path|rect|circle|g)\b[^>]*>$/;
+    const tags = inner.match(/<\/?[a-zA-Z]+[^>]*>/g) || [];
+    if (!tags.length || tags.some((t) => !allowed.test(t))) {
+      fail('clients/' + opt.client + '.json logo.svg may contain only path, rect, circle and g shapes.');
+    }
+    const attrs = inner.match(/\s([a-zA-Z-]+)\s*=/g) || [];
+    const okAttrs = new Set([' d=', ' fill=', ' stroke=', ' stroke-width=', ' x=', ' y=', ' width=', ' height=', ' rx=', ' ry=', ' cx=', ' cy=', ' r=', ' transform=', ' viewBox=']);
+    if (attrs.some((a) => !okAttrs.has(a))) fail('clients/' + opt.client + '.json logo.svg has a disallowed SVG attribute.');
+    const viewBox = String(logo.viewBox || '').trim();
+    const boxAttr = /^[\d.\s-]+$/.test(viewBox) ? viewBox : '0 0 512 512';
+    html = html.replace(markRe, (_all, attrs) =>
+      '<svg' + attrs.replace(/viewBox="[^"]*"/, 'viewBox="' + boxAttr + '"') + '>' + inner + '</svg>');
+  } else if (logo.type === 'image') {
+    const src = String(logo.src || '').trim();
+    if (!/^assets\/[\w./-]+$/.test(src)) fail('clients/' + opt.client + '.json logo.src must be an assets/... path.');
+    html = html.replace(markRe, '<img data-logo-mark src="' + esc(src) + '" alt="" width="40" height="40">');
+  } else {
+    fail('clients/' + opt.client + '.json logo.type must be svg or image.');
+  }
+}
+
 /* Every template key must be present, so no value can silently fall back to the
    template's client. Unknown keys are a typo, not a feature. */
 const templateKeys = Object.keys(template);
@@ -124,7 +159,7 @@ if (extraBizKeys.length) {
   fail('clients/' + opt.client + '.json biz has unknown key(s): ' + extraBizKeys.join(', ')
     + '. Remove them or add them to the template BIZ.');
 }
-const allowedExtra = new Set(['copy', 'mail', 'assets', 'lists', 'domain', 'lastmod', 'sender', 'vercelProdHost',
+const allowedExtra = new Set(['copy', 'mail', 'assets', 'lists', 'logo', 'domain', 'lastmod', 'sender', 'vercelProdHost',
   'social', 'legal', 'indexable', 'demo', 'demoNote', 'demoValues', 'ownerEmail']);
 const unknownKeys = Object.keys(clientFile).filter(k => k !== 'slug' && k !== 'biz' && !allowedExtra.has(k));
 if (unknownKeys.length) fail('clients/' + opt.client + '.json has unknown key(s): ' + unknownKeys.join(', ') + '.');

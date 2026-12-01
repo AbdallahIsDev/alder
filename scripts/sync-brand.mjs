@@ -156,7 +156,7 @@ function logoSvg(houseFill) {
     + `<path fill="${houseFill}" d="M256 172L400 292V432H288V344H224V432H112V292Z"/>`
     + '</svg>';
 }
-const logoMatch = page.match(/<a class="logo"[^>]*><svg viewBox="0 0 512 512"[\s\S]*?<\/svg>/);
+const logoMatch = page.match(/<a class="logo"[^>]*><svg\b[^>]*data-logo-mark[^>]*>[\s\S]*?<\/svg>/);
 let logo = null;
 if (logoMatch) {
   fs.mkdirSync(LOGO_DIR, { recursive: true });
