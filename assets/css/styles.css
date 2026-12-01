@@ -290,9 +290,8 @@
 
     /* BUTTON SIZE: every button gets its height from ONE token, --btn-h (48px; the header buttons drop to 44px, see below).
        Height is fixed and the content is centred, so primary and secondary buttons are sized the same way.
-       --btn-pad is the gap between the 36px band (arrow square / label / icon) and the button's edge: (height - 2px border - 36px) / 2,
-       so 6px at 48px and 4px at 44px. The primary button uses it on the right (the square keeps the same space on top, right
-       and bottom); its left padding is --btn-pad + 8px (14px at 48px). */
+       --btn-square is the arrow square's side: height - 8px, so 40px at 48px and 36px at 44px. The primary button's right
+       padding is a fixed 4px; its left padding is --btn-pad + 8px (14px at 48px). */
     /* A button is a button: the pointer says so everywhere, and a disabled
        one says it cannot be pressed. Written with :where() so no selector here
        starts a line with a word and a colon (that reads as a declaration). */
@@ -306,12 +305,13 @@
 
     .btn {
       --btn-h: 48px;
+      --btn-square: calc(var(--btn-h) - 8px);
       --btn-pad: calc((var(--btn-h) - 36px) / 2);
       display: inline-flex;
       align-items: center;
       gap: 12px;
       height: var(--btn-h);
-      padding: 0 var(--btn-pad) 0 calc(var(--btn-pad) + 8px);
+      padding: 0 4px 0 calc(var(--btn-pad) + 8px);
       font: 550 var(--fs) var(--f2);
       text-decoration: none;
       border: 1px solid transparent;
@@ -327,8 +327,8 @@
     .btn i {
       display: grid;
       place-items: center;
-      width: 36px;
-      height: 36px;
+      width: var(--btn-square);
+      height: var(--btn-square);
       background: var(--accent);
       color: #fff
     }
@@ -4233,7 +4233,7 @@
     /* ===== BUTTON HOVER: fill + roll (locked) =====
        The <html> tag carries a static class "bx"; it is only there to raise these selectors above .btn.dark and friends.
        The script wraps the label text in <span class="bx-l"> and, for the phone button, the icon in <span class="bx-ic">.
-       Both are exactly 36px tall, the band between the button's vertical padding (6px, or 4px in the 44px header buttons), with
+       Both are exactly 36px tall, the label band between the button's vertical padding, with
        overflow clipped, so they are the clip box. Inside, the real text is transparent (it only sizes the box) and the label is drawn
        by the span's ::before (the visible copy) and ::after (the copy waiting below), from its data-label. Because the clip box does
        not move and the copies only translate, the copies start to disappear as soon as they reach the padding area and nothing
@@ -4415,7 +4415,7 @@
     }
 
     /* the square's colour moves from <i> into the button's own background, a 36px square pinned where the square is
-       (1px border + --btn-pad from the right edge, centred vertically), which grows to the full box on hover */
+       (1px border + 4px from the right edge, centred vertically), which grows to the full box on hover */
     html.bx .bx-p i {
       background: transparent
     }
@@ -4425,8 +4425,8 @@
       background-repeat: no-repeat;
       background-origin: border-box;
       background-clip: border-box;
-      background-size: 36px 36px;
-      background-position: calc(100% - 1px - var(--btn-pad)) 50%;
+      background-size: var(--btn-square) var(--btn-square);
+      background-position: calc(100% - 5px) 50%;
       transition: background-size var(--bx-d) var(--bx-ease), background-position var(--bx-d) var(--bx-ease)
     }
 

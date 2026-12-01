@@ -85,7 +85,7 @@ export function browserBatch(session, commands, bail = true) {
 }
 
 export async function withLoopback(root, port, fn, urlPath = 'index.html') {
-  const server = spawn(process.execPath, ['scripts/serve.mjs', String(port)], { cwd: root, stdio: 'ignore' });
+  const server = spawn(process.execPath, [path.join(ROOT, 'scripts', 'serve.mjs'), String(port)], { cwd: root, stdio: 'ignore' });
   const url = `http://127.0.0.1:${port}/${urlPath}`;
   try {
     let up = false;
@@ -125,8 +125,12 @@ export function captureSet(session, url, outDir, prefix) {
     if (w === 1280) {
       cmds.push(['hover', '.masthead .btn:not(.phone)'], ['wait', '650'], ['screenshot', shot('button-hover')], ['eval', rects]);
       views.push('button-hover');
-    } else fs.copyFileSync(shot('button-rest'), shot('button-hover'));
+    }
     const log = browserBatch(session, cmds, false);
+    if (w === 375) {
+      if (!fs.existsSync(shot('button-rest'))) { console.error('CAPTURE_FAIL', log.slice(-1500)); throw new Error('capture failed'); }
+      fs.copyFileSync(shot('button-rest'), shot('button-hover'));
+    }
     const hits = log.split('\n').map((l) => l.trim()).filter((l) => l.startsWith('"{') && l.endsWith('}"'));
     meta[w] = {};
     views.forEach((v, i) => { meta[w][v] = hits[i] ? JSON.parse(JSON.parse(hits[i])) : {}; });

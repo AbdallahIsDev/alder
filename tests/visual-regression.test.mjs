@@ -13,8 +13,10 @@ import { browserBatch, captureSet, withLoopback } from './browser-probe.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REF_COMMIT = '4d39e72';
-const REF_ROOT = path.join(ROOT, '_debug', 'visual-ref');
-const OUT = path.join(ROOT, '_debug', 'visual-compare');
+const SCRATCH = path.resolve(process.env.VISUAL_SCRATCH || 'D:/alder-scratch/visual-scratch');
+const REF_ROOT = path.join(SCRATCH, 'ref');
+const OUT = path.join(SCRATCH, 'compare');
+const CURRENT = path.join(ROOT, '_debug', 'visual-current');
 let total = 0, failed = 0;
 const line = (ok, id, what, d) => {
   total++; if (!ok) failed++;
@@ -23,6 +25,9 @@ const line = (ok, id, what, d) => {
 const run = (cmd, args, cwd) => spawnSync(cmd, args, { cwd: cwd || ROOT, encoding: 'utf8' });
 
 /* ---- reference worktree from main, created and removed with git only ---- */
+fs.mkdirSync(SCRATCH, { recursive: true });
+fs.mkdirSync(path.join(OUT, 'current'), { recursive: true });
+if (!fs.existsSync(CURRENT)) fs.symlinkSync(path.join(OUT, 'current'), CURRENT, 'junction');
 if (!fs.existsSync(path.join(REF_ROOT, '.git'))) {
   const r = run('git', ['worktree', 'add', '--detach', REF_ROOT, REF_COMMIT]);
   if (r.status !== 0) throw new Error('cannot create reference worktree: ' + (r.stderr || '').slice(0, 200));
@@ -32,7 +37,7 @@ if (!fs.existsSync(nm)) fs.symlinkSync(path.join(ROOT, 'node_modules'), nm, 'jun
 const refBuild = run(process.execPath, ['build-static.js', 'index.html', '--out', 'dist/index.html'], REF_ROOT);
 line(refBuild.status === 0, 'VR0', `reference built from main @ ${REF_COMMIT}`, `exit=${refBuild.status}`);
 
-const curBuild = run(process.execPath, ['build-static.js', 'index.html', '--out', path.join(path.relative(ROOT, OUT), 'current/index.html')]);
+const curBuild = run(process.execPath, ['build-static.js', 'index.html', '--out', path.join('_debug', 'visual-current', 'index.html')]);
 line(curBuild.status === 0, 'VR1', 'current built page from the branch', `exit=${curBuild.status}`);
 
 const views = ['header', 'hero', 'cta', 'footer', 'button-rest', 'button-hover'];
@@ -42,7 +47,7 @@ await withLoopback(REF_ROOT, 8896, async (url) => {
 }, 'dist/index.html');
 await withLoopback(ROOT, 8897, async (url) => {
   curMeta = captureSet('vr-cur', url, path.join(OUT, 'cur'), 'cur');
-}, path.join(path.relative(ROOT, OUT), 'current/index.html').replace(/\\/g, '/'));
+}, '_debug/visual-current/index.html');
 
 const inMask = (x, y, rect) => !!rect && x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h;
 for (const w of [375, 1280]) {

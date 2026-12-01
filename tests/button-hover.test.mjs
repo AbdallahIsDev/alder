@@ -24,7 +24,7 @@ const variants = [
 ];
 
 for (const v of variants) {
-  const expr = 'JSON.stringify((function(){var b=document.querySelector("' + v.sel + '"),i=b.querySelector("i"),l=b.querySelector(".bx-l");return {cls:b.className,bg:getComputedStyle(b).backgroundColor,badge:i?getComputedStyle(i).backgroundColor:"",badgeColor:i?getComputedStyle(i).color:"",size:getComputedStyle(b).backgroundSize,after:l?getComputedStyle(l,"::after").transform:""}})())';
+  const expr = 'JSON.stringify((function(){var b=document.querySelector("' + v.sel + '"),i=b.querySelector("i"),l=b.querySelector(".bx-l");return {cls:b.className,bg:getComputedStyle(b).backgroundColor,badge:i?getComputedStyle(i).backgroundColor:"",badgeColor:i?getComputedStyle(i).color:"",size:getComputedStyle(b).backgroundSize,after:l?getComputedStyle(l,"::after").transform:"",padR:getComputedStyle(b).paddingRight,btnH:Math.round(b.getBoundingClientRect().height),iW:i?Math.round(i.getBoundingClientRect().width):0,iH:i?Math.round(i.getBoundingClientRect().height):0}})())';
   const commands = [['eval', expr], ['hover', v.sel], ['wait', '650'], ['eval', expr]];
   const out = await withBuiltPage({
     outDir: path.join(ROOT, '_debug', 'hover-build'), port: 8895, viewports: [1280],
@@ -32,12 +32,14 @@ for (const v of variants) {
   });
   const got = parseAll(out[1280] || '');
   const rest = got[0], hover = got[1];
+  const square = 40;
   const okRest = !!rest && rest.cls.includes('bx-p') && rest.bg === v.bg
-    && rest.badge === v.badge && rest.badgeColor === v.badgeColor && rest.size === '36px 36px';
+    && rest.badge === v.badge && rest.badgeColor === v.badgeColor && rest.size === square + 'px ' + square + 'px'
+    && rest.padR === '4px' && rest.iW === square && rest.iH === square;
   const okHover = !!hover && hover.size === 'calc(100% + 2px) calc(100% + 2px)'
     && hover.after === 'none' && rest && rest.after !== 'none';
   line(okRest, 'BH1', `${v.name} primary resting colours match main`,
-    rest ? `bg=${rest.bg} badge=${rest.badge}/${rest.badgeColor} size=${rest.size} cls=${rest.cls}` : 'no result');
+    rest ? `bg=${rest.bg} badge=${rest.badge}/${rest.badgeColor} size=${rest.size} padR=${rest.padR} square=${rest.iW}x${rest.iH} h=${rest.btnH}` : 'no result');
   line(okHover, 'BH2', `${v.name} square expands and label rolls on hover`,
     hover ? `size=${hover.size} after=${hover.after}` : 'no result');
 }
