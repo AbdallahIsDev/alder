@@ -4,7 +4,7 @@
   --box-radius: calc(var(--radius) * 1);
   --radius-box: calc(var(--radius) * 1);
   --radius-image: calc(var(--radius) * 1);
-  --radius-section: calc(var(--radius) * 1);
+  --radius-section: calc(var(--radius) * 12);
   --radius-arrow: calc(var(--radius) * 1);
   --radius-nojs: calc(var(--radius) * 1);
   --radius-api-card: calc(var(--radius) * 1);

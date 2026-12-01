@@ -28,9 +28,9 @@
 //       FAQ cards, all modal option cards, fields, checkboxes, the close button and
 //       the whole success screen; round-by-design and full-screen layers stay out
 //   MD15 the primary CTA's white square is a real rounded box (4px) permanently
-//   MD16 one 4px base: 4px boxes/images/section/review image/arrow square, 12px
-//       only on FAQ item containers and the CTA image (owner's rule, 2026-12-01);
-//       one resting border per field
+//   MD16 one 4px base: 4px boxes/images/review image/arrow square, 12px only
+//       on FAQ item containers and the CTA image, 48px on the CTA section
+//       (owner's rule, 2026-12-01); one resting border per field
 //       with focus changing its colour only, and ONE accent focus ring
 //   MD22 resting look: no accent bar on the selected dropdown row (weight + the
 //       accent check mark instead), a pointer on every pressable button, no ring
@@ -875,7 +875,7 @@ try {
   {
     const base = /--radius:\s*4px/.test(tokensCss) && /--box-radius:\s*calc\(var\(--radius\) \* 1\)/.test(tokensCss)
       && /--radius-image:\s*calc\(var\(--radius\) \* 1\)/.test(tokensCss)
-      && /--radius-section:\s*calc\(var\(--radius\) \* 1\)/.test(tokensCss)
+      && /--radius-section:\s*calc\(var\(--radius\) \* 12\)/.test(tokensCss)
       && /--radius-faq-card:\s*calc\(var\(--radius\) \* 3\)/.test(tokensCss)
       && /--radius-cta-image:\s*calc\(var\(--radius\) \* 3\)/.test(tokensCss)
       && /--radius-arrow:\s*calc\(var\(--radius\) \* 1\)/.test(tokensCss);
@@ -887,7 +887,7 @@ try {
     const images = /\.photo[\s\S]{0,140}border-radius:\s*var\(--radius-image\)/.test(css);
     const cta = /\.cta-sec\s*\{\s*border-radius:\s*var\(--radius-section\)/.test(css);
     const ctaFill = /\.page\s*\{[^}]*background:\s*linear-gradient\([^}]*var\(--ink\)/.test(css);
-    const totRing = /class="ring"[\s\S]{0,140}<path d="M13 1H35A12 12/.test(html);
+    const totRing = /class="ring"[\s\S]{0,140}<path d="M5 1H43A4 4/.test(html);
     /* One resting border for input, textarea and the themed dropdown; focus
        changes its COLOUR (accent) and nothing else. The white --ctl-focus
        border is gone, and an open dropdown no longer repaints its border. */
@@ -932,7 +932,7 @@ try {
       'warning badge + amber notice above recap, long headings wrap',
       `badge=${badge} warning=${warning} amber=${amber} wrap=${wrapName}`);
     line(base && dbl && faq && ctaImage && arrow && img12 && images && cta && ctaFill && totRing && singleRing, 'MD16',
-      '4px base; 12px only FAQ/CTA image, 4px everywhere else, one ring',
+      '4px base; 12px FAQ/CTA image, 48px CTA section, 4px elsewhere, one ring',
       `base=${base} img=${dbl} faq=${faq} ctaImg=${ctaImage} arrow=${arrow} reviewImg=${img12} images=${images} cta=${cta} fill=${ctaFill} tot=${totRing} ring=${singleRing}`);
   }
 } catch (e) {

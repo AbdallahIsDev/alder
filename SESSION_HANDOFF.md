@@ -196,20 +196,21 @@ no `.env` (`tests/dev-root.mjs`).
 - The permanent base radius is **4 px**, one token `--radius: 4px` in
   `design-tokens.json`. EVERY rounded rectangle uses `calc(var(--radius) * 1)`,
   including buttons, inputs, option cards, cards, images, the modal, section
-  containers and non-circular badges. The ONLY 3× (12 px) exceptions are the
-  CTA section image and the FAQ item containers, both requested by the owner.
-  Circles and pills (`50%`, `999px`) are unchanged; full-viewport overlays and
-  SVG paths stay out. No raw px radius remains in the page CSS. Gate R checks
-  tokens, CSS text and computed styles at 375 and 1280; MD16 pins the same rule.
+  containers and non-circular badges. The 3× (12 px) exceptions are the CTA
+  section image and the FAQ item containers; the CTA section itself is 12×
+  (48 px), as the owner asked on 2026-12-01. Circles and pills (`50%`, `999px`)
+  are unchanged; full-viewport overlays stay out. No raw px radius remains in
+  the page CSS. Gate R checks tokens, CSS text and computed styles at 375 and
+  1280; MD16 pins the same rule.
 - The DEV-gated debug menu has **no corner-radius control**; it keeps only the
   auto-open delay inputs. The radius is permanent, in the stylesheet. A later
   round may add a 4 px / 12 px panel option that switches the base; the token
   structure leaves that open.
-- The CTA section is 4 px like everything else; the page's bottom strip is still
-  painted in `var(--ink)`.
+- The CTA section is 48 px; the page's bottom strip is still painted in
+  `var(--ink)`.
 - The back-to-top button's progress ring is a rounded square with the same
-  4 px radius as the button. `pathLength="100"` and the scroll-progress dash are
-  unchanged.
+  4 px radius as the button (path `M5 1H43A4 4…`). `pathLength="100"` and the
+  scroll-progress dash are unchanged.
 - The brand mark is top-level `logo` in a client file: `{type:"svg", viewBox, svg}` or `{type:"image", src}`. No logo config means no mark element. SVG colours must be `currentColor` or `var(--accent)`, never hex. The template keeps a fixed fallback glyph for the dev preview; `build-static.js` replaces it at build time.
 - `lists.footerContact` is an array of `{label, value, href?, icon?}` for the fourth footer column. Labels are aria-labels only; href is `tel:`, `mailto:` or `https://`. No rows means no column and no title. A non-demo client needs at least one row (Gate FC / `client:check`).
 - Buttons take an icon name and an independent position from config: `btn<Slot>Icon` (`phone`, `arrow-right`, `arrow-up-right`, `mail`, `calendar`, `none`) and `btn<Slot>IconPosition` (`left`, `right`, `none`) for the nine slots call, estimate, projects, inspection, close, next, back, restart, send. Call-button numbers come from `biz.phone`. Dev placeholders never enter SVG path data or any other attribute.
@@ -652,6 +653,7 @@ green; the operator order is `docs/FIRST_CLIENT_PLAYBOOK.md`.
 | 2026-11-30 | `content-config-pass`: every visible heading, eyebrow, label, alt, aria-label, option, error, status, consent and copyright line is a `copy.*` key; email labels/subject are `mail.*`; section-prefixed key names replace the numbered/offset names; four stats are full fields; brand suffix, logo geometry, schema type, locale, theme colour and manifest fields are `biz.*`. Footer links, OfferCatalog offers and social icons can be real config arrays (`lists.*`, `social[]`); `assets` maps a client's image/video paths, including the inline video TIERS. `biz.founder` feeds `aboutSignature`. Guards CC13-CC17 fail on unconfigured visible text, page-script literals, unknown/unused keys, a missing runtime BIZ and the dev-placeholder stat crash. Fixed a stray `/a>` text node, hardcoded mobile-nav labels and "Choose one", and a built-page `BIZ is not defined` error (runtime copy now sits in `<head>`). Full suite on TEST: 53 suites / 754 of 755 assertions; the one red (`D6` per-chat rate limit) passed 120/120 when that suite was rerun alone, so it is a minute-boundary flake, not a code change. Owner then ruled: do not run the full suite again. C1 HTML and manifest baselines moved with the cause. |
 | 2026-11-30 | PR #51 merged to `origin/main` at `f6e6421` after the gates above. Vercel production deployment Ready. Smoke on `https://alder-roofing.vercel.app`: no console errors, no `.dbg`, `?dev=1`/`?debug=1` denied, 0 dead footer links, title without emoji, CTA image and FAQ cards 12 px, base `calc(4px * 3)`. One `ZZ PROD CHECK` lead with `(555) 123-4567` and a test email stored `+15551234567` and wrote `created`/`tg_sent`/`email_owner_sent`/`autoreply_sent`; deleted with all events; lead count 11 → 12 → 11. |
 | 2026-12-01 | `ui-regressions-fix` (PR #53, 11 commits): repaired the visual regressions introduced by `content-config-pass`. Root causes: extra `</div>` in `.cta-in`; stale radius multipliers with `!important` overrides; `{{...}}` tokens in SVG path data; no config logo/contact list; `firstText()` in the hover script could not find labels wrapped in `.bl`, so `.bx-p` was never added. New config: top-level `logo`, `lists.footerContact`, nine `btn<Slot>Icon` + `btn<Slot>IconPosition` pairs. Base radius is now 4 px on every rounded rectangle; only the CTA image and FAQ items keep 12 px. Dev placeholders are confined to visible text nodes. Gates: 15 DB-free suites / 118 assertions green (no full suite, per owner); mutation checks recorded for radius, CTA, contact, logo and icon slots. Review artefact `_debug/patches/ui-regressions-fix-review.diff`: 112,465 bytes / 1,653 lines, `git apply --check` OK, secret counts 50 secret-word / 6 demo emails / 6 demo phones. PR #53 merged to `origin/main` at `108233c`; Vercel production Ready. Smoke: no console errors or `.dbg`, `?dev=1`/`?debug=1` show no DEV panel, no dead footer links, clean title, 4 px base / 12 px CTA image and FAQ, two-column CTA, filled contact column, visible header/footer logo, hover expands the square. One `ZZ PROD CHECK` lead with `(555) 123-4567` returned HTTP 200, stored `+15551234567` with all four events, then was deleted with its events; lead count 11 → 12 → 11. |
+| 2026-12-01 | `radius-followup`: CTA section radius set to 12× = 48 px (owner request), and the back-to-top progress ring path changed from `A12 12` to `A4 4` so the outline follows the 4 px button. Gate R now asserts the 48 px section and the ring path; MD16 updated. Targeted gates: radius 4/4, modal 29/29, design tokens 4/4, CSS 8/8, visual regression 14/14, content-config 20/20. |
 
 ---
 
