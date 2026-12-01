@@ -48,8 +48,6 @@
     "serviceCatalogName": "Roofing services",
     "locale": "en_US",
     "themeColor": "#1C1F24",
-    "logoRoofPath": "M64 240L256 80L448 240V296L256 136L64 296Z",
-    "logoHousePath": "M256 172L400 292V432H288V344H224V432H112V292Z",
     "manifestLang": "en",
     "manifestCategories": "business, home",
     "storageKeyPrefix": "alder"
@@ -144,10 +142,6 @@
     "btnStartOver": "Start over",
     "btnContinue": "Continue",
     "btnSend": "Send my request",
-    "btnEstimateIcon": "right",
-    "btnInspectionIcon": "right",
-    "btnProjectsIcon": "none",
-    "btnArrowPath": "M3 8h10M9 4l4 4-4 4",
     "stat1Value": "{{roofs}}",
     "stat1Prefix": "",
     "stat1Suffix": "+",
@@ -342,7 +336,25 @@
     "dbgDelayDesktopAria": "Auto-open delay desktop in milliseconds",
     "dbgDelayMobileAria": "Auto-open delay mobile in milliseconds",
     "dbgTitle": "Debug",
-    "dbgExpandAria": "Expand debug panel"
+    "dbgExpandAria": "Expand debug panel",
+    "btnCallIcon": "phone",
+    "btnCallIconPosition": "left",
+    "btnEstimateIcon": "arrow-right",
+    "btnEstimateIconPosition": "right",
+    "btnProjectsIcon": "none",
+    "btnProjectsIconPosition": "none",
+    "btnInspectionIcon": "arrow-right",
+    "btnInspectionIconPosition": "right",
+    "btnCloseIcon": "none",
+    "btnCloseIconPosition": "none",
+    "btnNextIcon": "arrow-right",
+    "btnNextIconPosition": "right",
+    "btnBackIcon": "none",
+    "btnBackIconPosition": "none",
+    "btnRestartIcon": "none",
+    "btnRestartIconPosition": "none",
+    "btnSendIcon": "none",
+    "btnSendIconPosition": "none"
   },
   "domain": "https://alder-roofing.vercel.app",
   "vercelProdHost": "alder-roofing.vercel.app",
@@ -423,11 +435,40 @@
         "href": "#services"
       }
     ],
+    "footerContact": [
+      {
+        "label": "Phone",
+        "value": "(555) 018-4400",
+        "href": "tel:+15550184400",
+        "icon": "none"
+      },
+      {
+        "label": "Email",
+        "value": "hello@alder-roofing.vercel.app",
+        "href": "mailto:hello@alder-roofing.vercel.app",
+        "icon": "none"
+      },
+      {
+        "label": "Address",
+        "value": "123 Main Street, Des Moines, IA",
+        "icon": "none"
+      },
+      {
+        "label": "Hours",
+        "value": "Mon to Fri, 7am to 5pm",
+        "icon": "none"
+      }
+    ],
     "offers": [
       "Full roof replacement",
       "Storm and hail damage",
       "Repairs and leak detection",
       "Free roof inspection"
     ]
+  },
+  "logo": {
+    "type": "svg",
+    "viewBox": "0 0 512 512",
+    "svg": "<path fill=\"var(--accent)\" d=\"M64 240L256 80L448 240V296L256 136L64 296Z\"/><rect x=\"336\" y=\"96\" width=\"56\" height=\"104\" fill=\"var(--accent)\"/><path fill=\"currentColor\" d=\"M256 172L400 292V432H288V344H224V432H112V292Z\"/>"
   }
 }

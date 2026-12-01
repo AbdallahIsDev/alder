@@ -68,6 +68,16 @@ try {
     for (const [re, to] of swap) v = v.replace(re, to);
     clean.copy[k] = v;
   }
+  /* Contact rows are their own config list; a real client cannot inherit the demo's. */
+  clean.lists.footerContact = clean.lists.footerContact.map((it) => ({
+    ...it,
+    value: String(it.value).replace('(555) 018-4400', '(515) 222-3344')
+      .replace('hello@alder-roofing.vercel.app', 'hello@cleanroofing.com')
+      .replace('123 Main Street, Des Moines, IA', '1 Main Street, Springfield')
+      .replace('Mon to Fri, 7am to 5pm', 'Mon to Fri, 8am to 5pm'),
+    href: String(it.href || '').replace('+15550184400', '+15152223344')
+      .replace('hello@alder-roofing.vercel.app', 'hello@cleanroofing.com'),
+  }));
   clean.demo = false;
   clean.demoValues = [];
   clean.indexable = true;

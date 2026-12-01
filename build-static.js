@@ -34,7 +34,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { checkClient } from './lib/client-check.js';
-import { copyKeys as schemaCopyKeys, nonEmptyCopy, iconPositionKeys, iconPositions } from './lib/client-schema.js';
+import { copyKeys as schemaCopyKeys, nonEmptyCopy, iconPositions, buttonIconSlots, buttonIconNames, buttonIconNameKeys, buttonIconPositionKeys, allButtonIconKeys } from './lib/client-schema.js';
+import { iconSvg, ICON_NAMES } from './lib/icons.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -110,6 +111,41 @@ if (clientFile.demo !== true) {
   }
 }
 
+/* ---- 2b. the brand mark comes from config, never from a placeholder token.
+   The template carries a neutral fallback glyph for the dev page; the build
+   replaces it with the configured inline SVG or image, or removes it entirely.
+   Only fixed shape tags and paint attributes cross this boundary. */
+{
+  const markRe = /<svg\b([^>]*\bdata-logo-mark\b[^>]*)>[\s\S]*?<\/svg>/g;
+  const logo = clientFile.logo;
+  if (!logo || !logo.type) {
+    html = html.replace(markRe, '');
+  } else if (logo.type === 'svg') {
+    const inner = String(logo.svg || '');
+    if (!inner || inner.includes('{{') || /<script|on[a-z]+\s*=|url\s*\(|<\/svg>|<foreignObject/i.test(inner)) {
+      fail('clients/' + opt.client + '.json logo.svg is not a safe inline SVG fragment.');
+    }
+    const allowed = /^<\/?(?:path|rect|circle|g)\b[^>]*>$/;
+    const tags = inner.match(/<\/?[a-zA-Z]+[^>]*>/g) || [];
+    if (!tags.length || tags.some((t) => !allowed.test(t))) {
+      fail('clients/' + opt.client + '.json logo.svg may contain only path, rect, circle and g shapes.');
+    }
+    const attrs = inner.match(/\s([a-zA-Z-]+)\s*=/g) || [];
+    const okAttrs = new Set([' d=', ' fill=', ' stroke=', ' stroke-width=', ' x=', ' y=', ' width=', ' height=', ' rx=', ' ry=', ' cx=', ' cy=', ' r=', ' transform=', ' viewBox=']);
+    if (attrs.some((a) => !okAttrs.has(a))) fail('clients/' + opt.client + '.json logo.svg has a disallowed SVG attribute.');
+    const viewBox = String(logo.viewBox || '').trim();
+    const boxAttr = /^[\d.\s-]+$/.test(viewBox) ? viewBox : '0 0 512 512';
+    html = html.replace(markRe, (_all, attrs) =>
+      '<svg' + attrs.replace(/viewBox="[^"]*"/, 'viewBox="' + boxAttr + '"') + '>' + inner + '</svg>');
+  } else if (logo.type === 'image') {
+    const src = String(logo.src || '').trim();
+    if (!/^assets\/[\w./-]+$/.test(src)) fail('clients/' + opt.client + '.json logo.src must be an assets/... path.');
+    html = html.replace(markRe, '<img data-logo-mark src="' + esc(src) + '" alt="" width="40" height="40">');
+  } else {
+    fail('clients/' + opt.client + '.json logo.type must be svg or image.');
+  }
+}
+
 /* Every template key must be present, so no value can silently fall back to the
    template's client. Unknown keys are a typo, not a feature. */
 const templateKeys = Object.keys(template);
@@ -123,7 +159,7 @@ if (extraBizKeys.length) {
   fail('clients/' + opt.client + '.json biz has unknown key(s): ' + extraBizKeys.join(', ')
     + '. Remove them or add them to the template BIZ.');
 }
-const allowedExtra = new Set(['copy', 'mail', 'assets', 'lists', 'domain', 'lastmod', 'sender', 'vercelProdHost',
+const allowedExtra = new Set(['copy', 'mail', 'assets', 'lists', 'logo', 'domain', 'lastmod', 'sender', 'vercelProdHost',
   'social', 'legal', 'indexable', 'demo', 'demoNote', 'demoValues', 'ownerEmail']);
 const unknownKeys = Object.keys(clientFile).filter(k => k !== 'slug' && k !== 'biz' && !allowedExtra.has(k));
 if (unknownKeys.length) fail('clients/' + opt.client + '.json has unknown key(s): ' + unknownKeys.join(', ') + '.');
@@ -139,7 +175,7 @@ if (clash.length) fail('clients/' + opt.client + '.json copy key(s) collide with
    looking like it does something. The reverse (a token with no key) already fails.
    This runs before the schema so a stray key is named as unused, not as unknown. */
 {
-  const used = new Set([...html.matchAll(/\{\{(\w+)\}\}/g)].map(m => m[1]));
+  const used = new Set([...html.matchAll(/\{\{(\w+)\}\}/g)].map(m => m[1]).concat(allButtonIconKeys));
   const unused = copyKeys.filter(k => !used.has(k));
   if (unused.length) {
     fail('clients/' + opt.client + '.json copy key(s) not used by the page: ' + unused.join(', ') + '.');
@@ -152,13 +188,14 @@ if (clash.length) fail('clients/' + opt.client + '.json copy key(s) collide with
 const missingCopy = schemaCopyKeys.filter(k => !copyKeys.includes(k));
 const unknownCopy = copyKeys.filter(k => !schemaCopyKeys.includes(k));
 const emptyCopy = nonEmptyCopy.filter(k => !String(copy[k] ?? '').trim());
-const badIcons = iconPositionKeys.filter(k => !iconPositions.includes(copy[k]));
+const badIcons = buttonIconPositionKeys.filter(k => !iconPositions.includes(copy[k]))
+  .concat(buttonIconNameKeys.filter(k => !buttonIconNames.includes(copy[k])));
 if (missingCopy.length || unknownCopy.length || emptyCopy.length || badIcons.length) {
   fail('clients/' + opt.client + '.json copy does not match lib/client-schema.js:'
     + (missingCopy.length ? '\n  missing: ' + missingCopy.join(', ') : '')
     + (unknownCopy.length ? '\n  unknown: ' + unknownCopy.join(', ') : '')
     + (emptyCopy.length ? '\n  empty: ' + emptyCopy.join(', ') : '')
-    + (badIcons.length ? '\n  bad icon position: ' + badIcons.join(', ') + ' (use ' + iconPositions.join(', ') + ')' : ''));
+    + (badIcons.length ? '\n  bad button icon: ' + badIcons.join(', ') + ' (use ' + iconPositions.join(', ') + ' / ' + buttonIconNames.join(', ') + ')' : ''));
 }
 
 /* ---- merge client overrides ---- */
@@ -300,6 +337,30 @@ if (clientFile.lists !== undefined) {
     if (!re.test(html)) fail('The template has no data-list="' + name + '" list.');
     html = html.replace(re, (_all, open, close) => open + rows.join('') + close);
   }
+  /* The fourth footer column exists only when the client supplies contact rows.
+     Label is an aria-label, never a new visible line: the demo's look is unchanged. */
+  const contact = L.footerContact;
+  if (!Array.isArray(contact) || contact.length === 0) {
+    html = html.replace(/<div class="ft-col" data-contact-col\b[^>]*>[\s\S]*?<\/div>/, '');
+  } else {
+    const rows = contact.map((item) => {
+      if (!item || typeof item !== 'object') fail('clients/' + opt.client + '.json lists.footerContact items must be objects.');
+      const label = String(item.label || '').trim(), value = String(item.value || '').trim();
+      const href = String(item.href || '').trim();
+      const icon = String(item.icon || 'none').trim();
+      if (!label || !value) fail('clients/' + opt.client + '.json lists.footerContact needs label and value.');
+      if (href && !/^(?:tel:|mailto:|https:\/\/)/.test(href)) fail('clients/' + opt.client + '.json lists.footerContact href must be tel:, mailto: or https://');
+      if (icon && !ICON_NAMES.includes(icon)) fail('clients/' + opt.client + '.json lists.footerContact has an unknown icon: ' + icon);
+      const glyph = iconSvg(icon);
+      const body = glyph + esc(value);
+      return href
+        ? '<li><a href="' + esc(href) + '" aria-label="' + esc(label) + '">' + body + '</a></li>'
+        : '<li aria-label="' + esc(label) + '">' + body + '</li>';
+    });
+    const re = /(<ul[^>]*data-list="footerContact"[^>]*>)[\s\S]*?(<\/ul>)/;
+    if (!re.test(html)) fail('The template has no data-list="footerContact" list.');
+    html = html.replace(re, (_all, open, close) => open + rows.join('') + close);
+  }
   if ('offers' in L) {
     if (!Array.isArray(L.offers) || !L.offers.length || L.offers.some(s => !String(s || '').trim())) {
       fail('clients/' + opt.client + '.json lists.offers must be a non-empty array of service names.');
@@ -308,6 +369,28 @@ if (clientFile.lists !== undefined) {
     const re = /("itemListElement":\s*)\[[\s\S]*?\](\s*\n\s*\})/;
     if (!re.test(html)) fail('The template has no OfferCatalog itemListElement to fill from lists.offers.');
     html = html.replace(re, (_all, open, close) => open + block + close);
+  }
+} else {
+  /* No lists at all means no contact rows either. */
+  html = html.replace(/<div class="ft-col" data-contact-col\b[^>]*>[\s\S]*?<\/div>/, '');
+}
+
+/* ---- 3d. button icons: name and position come from config per slot, never
+   from a token in path data. The dev page keeps a fixed fallback glyph. */
+{
+  const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+  for (const slot of buttonIconSlots) {
+    const name = String(copy['btn' + cap(slot) + 'Icon'] || 'none');
+    const pos = String(copy['btn' + cap(slot) + 'IconPosition'] || 'none');
+    const glyph = iconSvg(name);
+    const re = new RegExp('(<(?:a|button)\\b[^>]*data-icon-slot="' + slot + '"[^>]*>)([\\s\\S]*?)(<\\/(?:a|button)>)', 'g');
+    html = html.replace(re, (_all, open, inner, close) => {
+      const found = /(<i\b[^>]*>)[\s\S]*?(<\/i>)|(<svg\b[^>]*>)[\s\S]*?(<\/svg>)/.exec(inner);
+      const label = found ? inner.slice(0, found.index) + inner.slice(found.index + found[0].length) : inner;
+      const wrapped = found && found[1] ? '<i>' + glyph + '</i>' : glyph;
+      const icon = pos !== 'none' && glyph ? wrapped : '';
+      return open + (pos === 'left' ? icon + label : label + icon) + close;
+    });
   }
 }
 

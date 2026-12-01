@@ -66,7 +66,7 @@ Fill the renamed and newer groups too:
 
 - `biz.brandAccent` (the suffix after the wordmark), `biz.schemaType`,
   `biz.serviceCatalogName`, `biz.category`, `biz.locale`, `biz.themeColor`,
-  `biz.logoRoofPath`, `biz.logoHousePath`, `biz.manifestLang`,
+  `biz.manifestLang`,
   `biz.manifestCategories`, `biz.storageKeyPrefix`. `aboutSignature` should read
   `{{founder}} {{brand}}` so the founder slot has one source of truth.
 - `copy.*` uses section prefixes (`about`, `ba`, `cta`, `faq`, `footer`, `form`,
@@ -81,10 +81,17 @@ Fill the renamed and newer groups too:
   `homeCommercial`, `homeOther`, `timingAsap`, `timingMonth`, `timingQuarter`,
   `timingPlanning`, `ageLabel`, `emailSubject`) must be non-empty. They drive
   the email rows and the customer's prefilled mailto subject.
+- `logo` is the brand mark: `{ "type": "svg", "viewBox": "0 0 512 512", "svg": "..." }` with fixed shape tags, or `{ "type": "image", "src": "assets/..." }`. Colours use `currentColor` or `var(--accent)`. Omit it to render no mark.
+- `logo` is the brand mark: `{ "type": "svg", "viewBox": "0 0 512 512", "svg": "..." }` with fixed shape tags, or `{ "type": "image", "src": "assets/..." }`. Colours use `currentColor` or `var(--accent)`. Omit it to render no mark.
 - `lists.footerAbout` and `lists.footerServices` are arrays of `{ label, href }`;
   `href` may only be `#about`, `#how-we-work`, `#projects`, `#reviews`, `#faq`
   or `#services`. `lists.offers` is an array of service names for the JSON-LD
-  catalog. A client may have more or fewer items than the demo.
+  catalog. `lists.footerContact` is an array of `{ label, value, href?, icon? }`
+  for the fourth footer column: `href` may be `tel:`, `mailto:` or `https://`,
+  `icon` is one of `phone`, `arrow-right`, `arrow-up-right`, `mail`, `calendar`,
+  `none`, and the whole column disappears when the array is empty. A non-demo
+  client needs at least one contact item. A client may have more or fewer items
+  than the demo.
 - `social` is optional: an array of `{ platform, url, label }` with platform
   `facebook`, `instagram` or `google`. It changes the icon count and the
   structured-data `sameAs`. Leave it out to keep the legacy `biz.facebook`,
