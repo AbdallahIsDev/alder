@@ -884,8 +884,8 @@ offers **Start over**, which empties the form and the storage.
 
 **Where the focus goes.** A form the visitor opened on purpose focuses its
 first field. The invitation that opens by itself (10 s desktop, 8 s phone,
-once per tab session) focuses the dialog itself, so no field, card or radio
-looks chosen or ringed before anybody answered. Closing the dialog during a
+once per tab session) highlights its first option card, so no field or radio
+looks chosen and the dialog itself draws no ring. Closing the dialog during a
 send is allowed and keeps the request's idempotency key; reopening it resumes
 the same request instead of sending a second one.
 

@@ -864,7 +864,7 @@
         </section>
 
       </div>
-      <div class="est-nav" data-page-node-id="B0vLwWBf8QZmtP3QryfKqN"><button type="button" class="est-back" data-icon-slot="back" hidden data-page-node-id="KdU69DFQ25ZkHhJAJb2BtG">{{btnBack}}</button><button type="button" class="est-restart" data-icon-slot="restart" hidden>{{btnStartOver}}</button><button type="button" class="btn est-next" data-icon-slot="next" data-page-node-id="GqYjko1IZEPPNsCjIYbbP6"><span data-page-node-id="NXOfcbOSJzA3VMKsplP7sg">{{btnContinue}}</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" data-page-node-id="1PePcnFJ6Wt3C9HaAmPjy8"><path d="M3 8h10M9 4l4 4-4 4" data-page-node-id="pEOMI0T8tw3vyLiPr1Gl5M"/></svg></button></div>
+      <div class="est-nav" data-page-node-id="B0vLwWBf8QZmtP3QryfKqN"><button type="button" class="est-back" data-icon-slot="back" hidden data-page-node-id="KdU69DFQ25ZkHhJAJb2BtG">{{btnBack}}</button><button type="button" class="est-restart" data-icon-slot="restart" hidden>{{btnStartOver}}</button><button type="button" class="btn est-next" data-icon-slot="next" data-page-node-id="GqYjko1IZEPPNsCjIYbbP6"><span data-page-node-id="NXOfcbOSJzA3VMKsplP7sg">{{btnContinue}}</span><i class="est-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" data-page-node-id="1PePcnFJ6Wt3C9HaAmPjy8"><path d="M3 8h10M9 4l4 4-4 4" data-page-node-id="pEOMI0T8tw3vyLiPr1Gl5M"/></svg></i></button></div>
     </form>
   </div>
 </div>
@@ -1581,6 +1581,7 @@ var BIZ = {
     tn.parentNode.replaceChild(w, tn); w.appendChild(tn);
   }
   function build(btn) {
+    if (btn.classList.contains('est-next')) return;   /* the modal CTA keeps its own arrow square */
     if (btn.__bx) return;
     var ic = btn.querySelector(':scope > i'), tn, sv, sp, w;
     if (ic) {
@@ -2475,6 +2476,11 @@ function normalizePhone(raw, cfg, strict) {
     var c = panes[step].querySelector('input:not([type=radio]):not([type=checkbox]),select,textarea') || panes[step].querySelector('input[type=radio]:checked,input[type=radio]');
     if (c) c.focus({ preventScroll: true });
   }
+  function focusInviteOption() {
+    if (state !== 'edit') return;
+    var c = panes[step].querySelector('.opt input:not(:disabled)');
+    if (c) c.focus({ preventScroll: true });
+  }
 
   /* ---------- continue / send ---------- */
   function advance() {
@@ -2709,10 +2715,11 @@ function normalizePhone(raw, cfg, strict) {
     setTimeout(function () {
       if (resuming) setBusy(true);                             /* the old request still owns the screen */
       else if (state === 'sent') focusSent();
-      /* An auto-opened dialog focuses ITSELF: nothing is answered yet, and a
-         focused card or radio would read as a choice. A dialog the visitor
-         opened on purpose goes straight to its first field. */
+      /* An auto-opened dialog highlights the first answer, not the panel:
+         the visitor sees what to pick, and no ring is drawn around the dialog.
+         A dialog the visitor opened on purpose goes straight to its first field. */
       else if (byVisitor || restored) focusFirst();             /* a restored draft continues where it was */
+      else focusInviteOption();                                 /* the invitation: highlight the first answer */
       if (!dlg.contains(document.activeElement)) dlg.focus({ preventScroll: true });
     }, 60);
   }

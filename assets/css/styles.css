@@ -259,7 +259,8 @@
       /* The CTA is pulled down over the footer by a negative margin equal to
          this padding. Its 48px bottom corners must reveal the footer's colour,
          not white, so the bottom strip of the page ground is dark. */
-      background: linear-gradient(to bottom, #fff calc(100% - var(--gap)), var(--ink) calc(100% - var(--gap)))
+      background: linear-gradient(to bottom, #fff calc(100% - var(--gap)), var(--ink) calc(100% - var(--gap)));
+      overflow: hidden
     }
 
     /* Every image slot is one solid cream block while it is empty. No gradient and
@@ -2497,6 +2498,13 @@
       outline-offset: 2px
     }
 
+    /* The dialog only takes focus as a fallback; it must never draw the primary
+       ring around the whole panel. An invitation highlights its first option. */
+    .est-dialog:focus,
+    .est-dialog:focus-visible {
+      outline: none
+    }
+
     /* Item 15: the answer panel is a static region, not a control. Focusing it
        after a mouse submit drew a red ring around the whole card; the heading
        takes focus instead, and neither draws an outline. */
@@ -3173,7 +3181,7 @@
       align-items: center;
       gap: 12px;
       min-height: 52px;
-      padding: 0 22px 0 26px;
+      padding: 0 4px 0 26px;
       background: var(--est-btn);
       color: #fff;
       border: 1px solid transparent;
@@ -3187,6 +3195,19 @@
       height: 18px;
       flex: none;
       transition: transform .25s cubic-bezier(.2, .7, .2, 1)
+    }
+
+    /* The Continue button uses the same arrow square as the page's primary CTA:
+       40px white box, 18px arrow, flush to the 4px right padding. */
+    .est-next i {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      flex: none;
+      background: #fff;
+      color: var(--accent);
+      border-radius: var(--radius-arrow)
     }
 
     .est-next:hover:not(:disabled) {
@@ -3211,7 +3232,8 @@
       cursor: progress
     }
 
-    .est-next.busy svg {
+    .est-next.busy svg,
+    .est-next.busy i {
       display: none
     }
 

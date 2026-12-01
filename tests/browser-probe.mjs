@@ -67,6 +67,7 @@ export async function withBuiltPage({ outDir, port = 8891, viewports, commands, 
         ['open', url],
         ['set', 'viewport', String(w), '900'],
         ['wait', '700'],
+        ['eval', 'try{sessionStorage.setItem(window.AUTO.invitedKey,"1")}catch(e){};var m=document.getElementById("est");if(m&&m.classList.contains("open")){var c=m.querySelector("[data-close]");if(c)c.click()}'],
         ...commands,
       ];
       const text = run(['--session', sid, 'batch', '--bail'], JSON.stringify(cmds));

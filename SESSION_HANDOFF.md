@@ -166,8 +166,13 @@ no `.env` (`tests/dev-root.mjs`).
   select's default is not one), is less than 24 hours old, and does not
   contradict answers already in the open form; otherwise it is cleared. It
   restores its step and offers **Start over**. A dialog the visitor opened goes
-  to its first field; the automatic invitation focuses the dialog itself, so
-  nothing looks chosen or ringed. `MD9`/`MD23` pin it (part 5).
+  to its first field; the automatic invitation highlights its first answer, so
+  nothing looks chosen and no ring is drawn around the panel. `MD9`/`MD23` pin
+  it (part 5).
+- The modal's Continue button uses the same 40 px white arrow square as the page
+  CTA (18 px arrow, 4 px right padding). `lib/icons.js` renders the two arrow
+  paths on a 16-unit viewBox; a 16-unit path inside the old 24-unit box was the
+  reason every configured arrow looked two thirds too small.
 - The thank-you screen is three groups, each one beat of the reveal: the mark
   with a split heading ("Thanks." + "We got your request."), the tinted recap,
   then "What happens next" with Close and Call. Delays 160/240/320 ms after the
@@ -660,6 +665,7 @@ green; the operator order is `docs/FIRST_CLIENT_PLAYBOOK.md`.
 | 2026-12-01 | `radius-followup`: CTA section radius set to 12× = 48 px (owner request), and the back-to-top progress ring path changed from `A12 12` to `A4 4` so the outline follows the 4 px button. Gate R now asserts the 48 px section and the ring path; MD16 updated. Targeted gates: radius 4/4, modal 29/29, design tokens 4/4, CSS 8/8, visual regression 14/14, content-config 20/20. |
 | 2026-12-01 | `radius-followup` follow-up: removed the footer's `border-top: 1px solid rgb(255 255 255/.12)`, which read as a stray full-width line under the CTA's 48 px bottom corners. `.ft` now has `border-top: 0`; `CL2` asserts the computed footer border is 0 px at 375 and 1280. Targeted gates: CTA layout 2/2, visual regression 14/14, CSS 8/8, modal 29/29, radius 4/4. |
 | 2026-12-01 | `radius-followup` button sizing: primary arrow square is now 40 × 40 px on 48 px buttons (36 × 36 on the 44 px header variant) via `--btn-square`, and the button's right padding is 4 px. `BH1` asserts both. Visual-regression scratch moved to `D:/alder-scratch/visual-scratch` so the two reference builds do not fill the C: volume. Targeted gates: button hover 6/6, visual regression 14/14, CSS 8/8, modal 29/29, radius 4/4, CTA layout 2/2, content-config 20/20, design tokens 4/4. |
+| 2026-12-01 | Auto invitation no longer rings the whole dialog: it focuses the first option card, and `.est-dialog:focus-visible` draws no outline. The modal Continue button now carries a 40 px white arrow square. `lib/icons.js` gives arrow paths a 16-unit viewBox, fixing the two-thirds-size arrow everywhere (header, hero, CTA, modal). `MD22`/`MD23` assert the new focus target and square; browser tests suppress the invitation so it cannot cover a probe. Targeted gates: modal 29/29, button hover 6/6, CSS 8/8, button icons 2/2, content-config 20/20. |
 
 ---
 

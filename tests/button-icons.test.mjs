@@ -48,6 +48,8 @@ for (const slug of ['alder', 'example']) {
       if (slot === 'call' && !el.textContent.includes(cfg.biz.phone)) bad.push('call: phone text missing');
     }
   }
+  const arrow = doc.querySelector('[data-icon-slot="estimate"] svg');
+  if (arrow && arrow.getAttribute('viewBox') !== '0 0 16 16') bad.push('arrow viewBox ' + arrow.getAttribute('viewBox'));
   const tokens = [...doc.querySelectorAll('*')].some((e) => [...e.attributes].some((a) => a.value.includes('{{')));
   line(r.status === 0 && !bad.length && !tokens, slug === 'alder' ? 'BI1' : 'BI2',
     `${slug}: icons, positions and phone number from config`,

@@ -37,7 +37,7 @@
 //       on a mouse press, one consent sentence, and an auto-open that focuses
 //       the dialog rather than a field
 //   MD23 a draft is restored only when it holds a real answer, is from this day
-//       and does not contradict the live form; an invitation focuses the dialog
+//       and does not contradict the live form; an invitation highlights the first option
 //
 // Mutations (each breaks the check named):
 //   put a literal title back into an option                      -> MD1, MD3
@@ -648,8 +648,8 @@ try {
   /* MD22: the resting look of the form's controls, as words in the source.
      One border per control, the selected dropdown row told apart by weight and
      the accent check mark (never by an accent bar), a pointer on every pressable
-     button, one consent sentence, and an auto-opened dialog that takes the focus
-     itself instead of landing on a field nobody chose. */
+     button, one consent sentence, and an auto-opened dialog that highlights its
+     first answer instead of ringing the whole panel. */
   {
     const noBar = !/box-shadow:\s*inset 3px 0 0 var\(--accent\)/.test(css)
       && /\.sel-list li\[aria-selected="true"\]\s*\{[^}]*box-shadow:\s*none/.test(css);
@@ -665,12 +665,16 @@ try {
       && !/by support|Support has reactivated/.test(html);
     const openFn = (() => { const a = html.indexOf('function open(t, auto)'), b = html.indexOf('function close()', a); return a > -1 && b > a ? html.slice(a, b) : ''; })();
     const dialogFirst = /var byVisitor = auto !== true;/.test(openFn) && /else if \(byVisitor \|\| restored\) focusFirst\(\);/.test(openFn)
+      && /else focusInviteOption\(\);/.test(openFn)
+      && /function focusInviteOption\(\)[\s\S]*?querySelector\('\.opt input:not\(:disabled\)'\)/.test(html)
       && /if \(!dlg\.contains\(document\.activeElement\)\) dlg\.focus\(\{ preventScroll: true \}\)/.test(openFn);
+    const arrowCss = css.slice(css.indexOf('.est-next i'), css.indexOf('.est-next i') + 220);
+    const arrowSquare = arrowCss.includes('width: 40px') && arrowCss.includes('height: 40px') && arrowCss.includes('background: #fff');
     const inviteAuto = /open\(t, true\)/.test((() => { const a = html.indexOf('function invite()'), b = html.indexOf('/* The delay is a wait', a); return a > -1 && b > a ? html.slice(a, b) : ''; })())
       && /open\(a\)/.test(html);
-    line(noBar && accentCheck && pointer && mouseNoRing && noFieldOutline && consent && dialogFirst && inviteAuto, 'MD22',
-      'one border, accent check mark, pointer buttons, keyboard-only ring, auto-open focus',
-      `bar=${noBar} check=${accentCheck} ptr=${pointer} noRing=${mouseNoRing} fieldRing=${noFieldOutline} consent=${consent} focus=${dialogFirst} auto=${inviteAuto}`);
+    line(noBar && accentCheck && pointer && mouseNoRing && noFieldOutline && consent && dialogFirst && arrowSquare && inviteAuto, 'MD22',
+      'one border, accent check mark, pointer buttons, keyboard-only ring, auto-open option focus, arrow square',
+      `bar=${noBar} check=${accentCheck} ptr=${pointer} noRing=${mouseNoRing} fieldRing=${noFieldOutline} consent=${consent} focus=${dialogFirst} arrow=${arrowSquare} auto=${inviteAuto}`);
   }
 
   /* MD23: a draft is only restored when it can be a continuation: it holds a
@@ -725,8 +729,8 @@ try {
       && live.d.contains(live.d.activeElement) && live.d.activeElement !== live.d.querySelector('.est-dialog');
     live.w.close();
 
-    /* D. an invitation opens by itself and the dialog takes the focus: no field,
-       card or radio may look chosen or ringed on its own */
+    /* D. an invitation opens by itself and highlights the first answer: no
+       radio may look chosen, and the dialog itself must not take the focus */
     let timers = [];
     const auto = boot((window) => {
       const t = window.setTimeout;
@@ -737,13 +741,14 @@ try {
     if (inv.length === 1) inv[0].fn();
     await wait(220);
     const autoFocus = auto.d.getElementById('est').classList.contains('open')
-      && auto.d.activeElement === auto.d.querySelector('.est-dialog')
+      && auto.d.activeElement === auto.d.querySelector('.opt input[name="service"]')
       && !auto.d.querySelector('input[name="service"]:checked')
+      && auto.d.activeElement !== auto.d.querySelector('.est-dialog')
       && auto.d.querySelector('.est-restart').hidden === true;
     auto.w.close();
 
     line(staleIgnored && emptyIgnored && liveRestored && autoFocus, 'MD23',
-      'a stale or empty draft is not restored; an invitation focuses the dialog',
+      'a stale or empty draft is not restored; an invitation highlights the first answer',
       `stale=${staleIgnored} empty=${emptyIgnored} live=${liveRestored} auto=${autoFocus}`);
   }
 
