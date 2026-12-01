@@ -76,6 +76,7 @@ const DEFAULT_SUITES = [
   { file: 'tests/owner-mail-failure.test.mjs', needsHttp: false },
   { file: 'tests/prelaunch-consistency.test.mjs', needsHttp: false },
   { file: 'tests/design-tokens.test.mjs', needsHttp: false },
+  { file: 'tests/radius.test.mjs', needsHttp: false },
   { file: 'tests/disk-preflight.test.mjs', needsHttp: false },
   { file: 'tests/skip-summary.test.mjs', needsHttp: false },
   { file: 'tests/delete-scripts.test.mjs', needsHttp: false },

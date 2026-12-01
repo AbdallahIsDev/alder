@@ -1522,7 +1522,7 @@
       flex: none;
       width: 48px;
       height: 48px;
-      border-radius: 3rem;
+      border-radius: 50%;
       background: var(--c);
       color: #fff;
       font-size: 20px;
@@ -4728,14 +4728,13 @@
     }
 
     /* ONE base radius, --radius (4px), comes from design-tokens.json via
-       tokens.generated.css; --box-radius is 3x that base. Every visible box is
-       listed below, including the
-       menu close button and the DEV panel boxes. Images are listed too because
-       a parent's radius does not clip a child without overflow:hidden. The few
-       boxes that need a different multiple of the same token are overridden just
-       below. Deliberately NOT listed: full-viewport overlays (.est, .est-scrim,
-       .menu, .pre), things that must stay round by design (.av, the busy
-       spinner) and SVG paths. */
+       tokens.generated.css; --box-radius is 1x that base. Every visible box is
+       listed below, including the menu close button and the DEV panel boxes.
+       Images are listed too because a parent's radius does not clip a child
+       without overflow:hidden. The two intentional 3x exceptions (FAQ item
+       container and CTA image) are overridden just below. Deliberately NOT
+       listed: full-viewport overlays (.est, .est-scrim, .menu, .pre), things
+       that stay round by design (.av, pills, the busy spinner) and SVG paths. */
     .btn,
     .btn i,
     .menu-btn,
@@ -4815,12 +4814,10 @@
       background: var(--bx-fill)
     }
 
-    /* ONE base: --radius is 4px. The list above takes 3x = 12px. Standalone images
-       (About, services, before/after, review cards) take 2x = 8px; a review card's
-       inner image sits inside the card padding and takes 3x = 12px. The CTA section
-       takes 12x = 48px, its image 3x = 12px, the FAQ item container 3x = 12px, and the
-       primary button's white arrow square 1x = 4px. Every radius is a multiple of the
-       base token; no raw px radius is written outside design-tokens.json. */
+    /* ONE base: --radius is 4px. The list above takes 1x = 4px. The only 3x
+       exceptions (12px) are the CTA image and the FAQ item container, both
+       explicitly requested. Every radius is a multiple of the base token; no
+       raw px radius is written outside design-tokens.json. */
     .photo,
     .ph,
     .ph::after,
