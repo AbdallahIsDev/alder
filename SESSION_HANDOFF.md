@@ -193,27 +193,26 @@ no `.env` (`tests/dev-root.mjs`).
   there. All constants in one `AUTO` object in `index.html`, also exposed on
   `window` and editable from the DEV-gated debug menu (in memory only; the timer
   already scheduled at load is unaffected).
-- The permanent corner radius is **12 px**, set once as `--box-radius: 12px`.
-  It applies to EVERY visible box: buttons, badge and label dots (`::before`),
-  step squares, before/after arrows and tags, FAQ cards, the modal's option
-  cards, fields, checkboxes (row and box), the close button and the whole
-  success screen. Multiples of the SAME token cover the exceptions: 24 px
-  (2×) for standalone images (About, services, before/after viewer, CTA) and
-  for review cards; 12 px for the image inside a review card (24 px card minus
-  its padding); 48 px (4×) for the CTA section; 7 px for the white arrow square
-  inside a primary button (12 px button radius − 6 px right padding + 1 px).
-  That square is a real background on `<i>`, not the hover gradient, so it can
-  be rounded. Three things stay out: full-viewport overlays (`.est`,
-  `.est-scrim`, `.menu`, the disabled preloader), round-by-design avatars and
-  the busy spinner, and SVG paths.
+- The permanent base radius is **4 px**, one token `--radius: 4px` in
+  `design-tokens.json`. EVERY rounded rectangle uses `calc(var(--radius) * 1)`,
+  including buttons, inputs, option cards, cards, images, the modal, section
+  containers and non-circular badges. The ONLY 3× (12 px) exceptions are the
+  CTA section image and the FAQ item containers, both requested by the owner.
+  Circles and pills (`50%`, `999px`) are unchanged; full-viewport overlays and
+  SVG paths stay out. No raw px radius remains in the page CSS. Gate R checks
+  tokens, CSS text and computed styles at 375 and 1280; MD16 pins the same rule.
 - The DEV-gated debug menu has **no corner-radius control**; it keeps only the
-  auto-open delay inputs. The radius is permanent, in the stylesheet.
-- The CTA section's 48 px bottom corners reveal the footer colour, not the
-  page's white ground: the bottom strip of `.page` is painted in `var(--ink)`.
+  auto-open delay inputs. The radius is permanent, in the stylesheet. A later
+  round may add a 4 px / 12 px panel option that switches the base; the token
+  structure leaves that open.
+- The CTA section is 4 px like everything else; the page's bottom strip is still
+  painted in `var(--ink)`.
 - The back-to-top button's progress ring is a rounded square with the same
-  12 px radius as the button, so the outline no longer draws a sharp square
-  inside a rounded box. `pathLength="100"` and the scroll-progress dash are
+  4 px radius as the button. `pathLength="100"` and the scroll-progress dash are
   unchanged.
+- The brand mark is top-level `logo` in a client file: `{type:"svg", viewBox, svg}` or `{type:"image", src}`. No logo config means no mark element. SVG colours must be `currentColor` or `var(--accent)`, never hex. The template keeps a fixed fallback glyph for the dev preview; `build-static.js` replaces it at build time.
+- `lists.footerContact` is an array of `{label, value, href?, icon?}` for the fourth footer column. Labels are aria-labels only; href is `tel:`, `mailto:` or `https://`. No rows means no column and no title. A non-demo client needs at least one row (Gate FC / `client:check`).
+- Buttons take an icon name and an independent position from config: `btn<Slot>Icon` (`phone`, `arrow-right`, `arrow-up-right`, `mail`, `calendar`, `none`) and `btn<Slot>IconPosition` (`left`, `right`, `none`) for the nine slots call, estimate, projects, inspection, close, next, back, restart, send. Call-button numbers come from `biz.phone`. Dev placeholders never enter SVG path data or any other attribute.
 - Form focus shows ONE ring, the accent `:focus-visible` outline. The old white
   focus border on inputs and the open select was removed, and the `--ctl-focus`
   token went with it in the lifecycle round: every field (text box, textarea,
@@ -652,6 +651,7 @@ green; the operator order is `docs/FIRST_CLIENT_PLAYBOOK.md`.
 | 2026-11-30 | `first-client-prep` (items 1-6): footer social/legal links became config-driven (no `href="#"`); per-client `indexable` replaced the global noindex header; the demo's invented values were marked in `clients/alder.json` and the trust badges moved into config; `npm run client:check -- <slug>` refuses demo values and missing live settings in a real client and runs inside the build; `docs/FIRST_CLIENT_PLAYBOOK.md` records the operator order and proves one Vercel project serves one built client today; `docs/PRE_LAUNCH_CHECKLIST.md` reclassified into demo / paying client / ~5 clients. New gates CL, IX, LC. C1 baselines moved deliberately with the cause named; C17's before/after meaning recorded. TEST dry run cleaned back to baseline. |
 | 2026-11-30 | `content-config-pass`: every visible heading, eyebrow, label, alt, aria-label, option, error, status, consent and copyright line is a `copy.*` key; email labels/subject are `mail.*`; section-prefixed key names replace the numbered/offset names; four stats are full fields; brand suffix, logo geometry, schema type, locale, theme colour and manifest fields are `biz.*`. Footer links, OfferCatalog offers and social icons can be real config arrays (`lists.*`, `social[]`); `assets` maps a client's image/video paths, including the inline video TIERS. `biz.founder` feeds `aboutSignature`. Guards CC13-CC17 fail on unconfigured visible text, page-script literals, unknown/unused keys, a missing runtime BIZ and the dev-placeholder stat crash. Fixed a stray `/a>` text node, hardcoded mobile-nav labels and "Choose one", and a built-page `BIZ is not defined` error (runtime copy now sits in `<head>`). Full suite on TEST: 53 suites / 754 of 755 assertions; the one red (`D6` per-chat rate limit) passed 120/120 when that suite was rerun alone, so it is a minute-boundary flake, not a code change. Owner then ruled: do not run the full suite again. C1 HTML and manifest baselines moved with the cause. |
 | 2026-11-30 | PR #51 merged to `origin/main` at `f6e6421` after the gates above. Vercel production deployment Ready. Smoke on `https://alder-roofing.vercel.app`: no console errors, no `.dbg`, `?dev=1`/`?debug=1` denied, 0 dead footer links, title without emoji, CTA image and FAQ cards 12 px, base `calc(4px * 3)`. One `ZZ PROD CHECK` lead with `(555) 123-4567` and a test email stored `+15551234567` and wrote `created`/`tg_sent`/`email_owner_sent`/`autoreply_sent`; deleted with all events; lead count 11 → 12 → 11. |
+| 2026-12-01 | `ui-regressions-fix` (PR #53, 11 commits): repaired the visual regressions introduced by `content-config-pass`. Root causes: extra `</div>` in `.cta-in`; stale radius multipliers with `!important` overrides; `{{...}}` tokens in SVG path data; no config logo/contact list; `firstText()` in the hover script could not find labels wrapped in `.bl`, so `.bx-p` was never added. New config: top-level `logo`, `lists.footerContact`, nine `btn<Slot>Icon` + `btn<Slot>IconPosition` pairs. Base radius is now 4 px on every rounded rectangle; only the CTA image and FAQ items keep 12 px. Dev placeholders are confined to visible text nodes. Gates: 15 DB-free suites / 118 assertions green (no full suite, per owner); mutation checks recorded for radius, CTA, contact, logo and icon slots. Review artefact `_debug/patches/ui-regressions-fix-review.diff`: 112,465 bytes / 1,653 lines, `git apply --check` OK, secret counts 50 secret-word / 6 demo emails / 6 demo phones. PR #53 merged to `origin/main` at `108233c`; Vercel production Ready. Smoke: no console errors or `.dbg`, `?dev=1`/`?debug=1` show no DEV panel, no dead footer links, clean title, 4 px base / 12 px CTA image and FAQ, two-column CTA, filled contact column, visible header/footer logo, hover expands the square. One `ZZ PROD CHECK` lead with `(555) 123-4567` returned HTTP 200, stored `+15551234567` with all four events, then was deleted with its events; lead count 11 → 12 → 11. |
 
 ---
 
@@ -765,3 +765,4 @@ Open after the 2026-11-17 modal round:
     email, so no autoreply could be sent (by design), and it was deleted before
     the successful attempt. The `.dbg` panel is local-only and absent in
     production.
+ 16. `ui-regressions-fix` (2026-12-01): no full suite was run, per the owner's standing rule; 15 DB-free suites were run individually. The visual regression gate masks the fine print that moved from hero to CTA, the CTA image slot, animated hero media and the added footer contact column, so it cannot catch a change inside those masked rectangles; the dedicated geometry, radius, layout, colour and hover gates cover them instead. The dev preview now renders `preview` in button labels instead of `{{token}}` text, because placeholders are not allowed in the `data-label` attribute the hover CSS reads. Real phones, Safari/Firefox and the Vercel dashboard were not exercised; production was checked in headless Chromium only.
