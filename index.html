@@ -1568,7 +1568,13 @@ var BIZ = {
      <span class="bx-l"> and the phone icon in <span class="bx-ic">: fixed 34px boxes that clip the rolling copies. Where there is an
      arrow or icon, a second copy of that <svg> is added (hidden until the roll runs).
      Primary = has the arrow square (<i>). Phone = icon + number. Secondary = ghost without an icon. */
-  function firstText(el) { for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) return n; return null; }
+  function firstText(el) {
+    var n;
+    for (n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) return n;
+    var bl = el.querySelector(':scope > .bl');                 /* config-wrapped label */
+    if (bl) for (n = bl.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) return n;
+    return null;
+  }
   function twin(svg) { var c = svg.cloneNode(true); c.classList.add('bx-2'); c.setAttribute('aria-hidden', 'true'); return c; }
   function label(tn) {
     var w = document.createElement('span'); w.className = 'bx-l'; w.setAttribute('data-label', tn.nodeValue.replace(/\{\{\w+\}\}/g, 'preview').trim());
