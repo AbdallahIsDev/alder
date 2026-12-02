@@ -113,4 +113,22 @@ TEST` note or a `CHANGES WHEN WEBHOOK IS BUILT` note. No PDF is written until
 they are all gone. Internal documents may keep their flags; they are not
 rendered.
 
-Text in [square brackets] is a blank to fill in.
+## Checks before you publish
+
+- [ ] Every number in the customer text matches the table above (3 reminder,
+      5 grace, 10 suspended, 15 termination, 60 retention, 30 per period). No
+      other duration is written into a draft.
+- [ ] `npm run legal:build` exits 0: no `[square-bracket]` blanks, no
+      `REVIEW FLAG`, no `TO VERIFY AFTER WEBHOOK TEST`, no `CHANGES WHEN
+      WEBHOOK IS BUILT` and no unresolved `{{token}}` in customer-facing text.
+      PDFs are in `_debug/legal-pdf/`.
+- [ ] The three PDFs are uploaded to Whop's **Settings → Terms and tax →
+      Policy documents**: Terms of Service, Privacy policy, Return policy.
+- [ ] **Require terms and conditions acceptance** is switched on in Whop.
+- [ ] Open the checkout as a buyer: check whether the support address in the
+      owner's Whop details is visible to buyers. Those details currently show
+      a home address. If buyers can see it and that is not intended, replace
+      it in Whop before taking money.
+- [ ] The product page and FAQ use the same words as `what-is-included.md`
+      and link to the same documents as the PDFs. No second, older copy of
+      the policies is reachable.
