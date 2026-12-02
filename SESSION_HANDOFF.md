@@ -11,7 +11,7 @@ is gone on purpose, except for a short log at the end.
 > change it in the same task, not later. `AGENTS.md` carries the same rule for any
 > agent working in this repo. Never write a secret value in this file; names only.
 
-**Last updated:** 2026-11-29.
+**Last updated:** 2026-12-02.
 
 ---
 
@@ -99,6 +99,29 @@ no `.env` (`tests/dev-root.mjs`).
 
 **Lifecycle and money**
 
+- **2026-12-02, legal-drafts round (owner decisions).** The seller brand is
+  **Akora**. The product is a hosted service (website, request form, Telegram
+  and email alerts), not code and not the site as property: 499 USD for each
+  period of 30 days, billed recurring through Whop. The 30 days start on the
+  payment date Whop shows, even though publishing comes later. The grace days
+  after the due date are part of what gives the days back. Publish after
+  payment within 3 business days on a temporary address; that number is an
+  owner-set value written once in `docs/legal-drafts/README.md`, not a code
+  constant. The only automatic refund is a full period when we miss publish
+  because of us. The business buys, renews and owns its own domain at a
+  registrar of its choice; we only connect it and never ask for a registrar
+  password. The business owns its content and claims; no invented reviews or
+  numbers. The terms are written once for all niches and are separate from a
+  client's own website legal pages.
+- Whop is merchant of record for card-network rules and settlement only.
+  `docs/WHOP.md` says tax is the seller's unless the Whop tax service is
+  switched on; the enabled mode is **not verified**. No Whop webhook exists:
+  money is still recorded by hand with Extend 30 days, and the webhook
+  changes the payment-date/period-end source when built.
+- No lawyer has reviewed the drafts. The owner decided on 2026-12-02 to wait
+  until about 5 clients; this is a recorded decision and a standing risk, not
+  advice. `npm run legal:build` renders the Whop PDFs and fails while any
+  customer-facing blank or review flag remains.
 - Every duration lives in `lib/lifecycle-config.js` and nowhere else: reminder at
   D−3, grace 5 days, suspended 10 days, termination at D+15, one payment = 30
   days, data kept 60 days. `BL1d` fails if the support address is written
@@ -343,7 +366,8 @@ a client config into `dist/`), `images`, `icons`, `og`, `db:apply`,
 `bind -- <slug>`, `tg:commands` / `tg:commands:info`, `purge:expired`,
 `delete:lead`, `offboard`, `test:env-check`, `test:port-guard`,
 `client:check -- <slug>` (demo values and missing live settings; also run by
-the build for non-demo clients).
+the build for non-demo clients), `legal:build` (renders Whop legal PDFs into
+`_debug/legal-pdf/`; fails on customer-facing blanks and flags).
 Tests: `node tests/run.mjs [suites...]`.
 
 Key files: `api/{lead,tg,review,health,selfcheck,digest,billing}.js`;
@@ -579,7 +603,10 @@ the drafts, including the fake reviews/stats on client sites; `tg:commands`
 after deploy; migrations already applied; one full billing rehearsal on TEST
 with a phone. New client work: `indexable: true` before go-live, legal URLs in
 the config, `npm run client:check -- <slug>` clean. Gates CL, IX and LC are
-green; the operator order is `docs/FIRST_CLIENT_PLAYBOOK.md`.
+green; the operator order is `docs/FIRST_CLIENT_PLAYBOOK.md` and the sales
+flow is `docs/ONBOARDING_FLOW.md`. Buyer docs and the three Whop PDFs come
+from `docs/legal-drafts/`; `npm run legal:build` must exit 0 and the
+pre-publish checks there must be ticked before taking money.
 
 ---
 
@@ -651,6 +678,7 @@ green; the operator order is `docs/FIRST_CLIENT_PLAYBOOK.md`.
 | 2026-11-30 | `first-client-prep` (items 1-6): footer social/legal links became config-driven (no `href="#"`); per-client `indexable` replaced the global noindex header; the demo's invented values were marked in `clients/alder.json` and the trust badges moved into config; `npm run client:check -- <slug>` refuses demo values and missing live settings in a real client and runs inside the build; `docs/FIRST_CLIENT_PLAYBOOK.md` records the operator order and proves one Vercel project serves one built client today; `docs/PRE_LAUNCH_CHECKLIST.md` reclassified into demo / paying client / ~5 clients. New gates CL, IX, LC. C1 baselines moved deliberately with the cause named; C17's before/after meaning recorded. TEST dry run cleaned back to baseline. |
 | 2026-11-30 | `content-config-pass`: every visible heading, eyebrow, label, alt, aria-label, option, error, status, consent and copyright line is a `copy.*` key; email labels/subject are `mail.*`; section-prefixed key names replace the numbered/offset names; four stats are full fields; brand suffix, logo geometry, schema type, locale, theme colour and manifest fields are `biz.*`. Footer links, OfferCatalog offers and social icons can be real config arrays (`lists.*`, `social[]`); `assets` maps a client's image/video paths, including the inline video TIERS. `biz.founder` feeds `aboutSignature`. Guards CC13-CC17 fail on unconfigured visible text, page-script literals, unknown/unused keys, a missing runtime BIZ and the dev-placeholder stat crash. Fixed a stray `/a>` text node, hardcoded mobile-nav labels and "Choose one", and a built-page `BIZ is not defined` error (runtime copy now sits in `<head>`). Full suite on TEST: 53 suites / 754 of 755 assertions; the one red (`D6` per-chat rate limit) passed 120/120 when that suite was rerun alone, so it is a minute-boundary flake, not a code change. Owner then ruled: do not run the full suite again. C1 HTML and manifest baselines moved with the cause. |
 | 2026-11-30 | PR #51 merged to `origin/main` at `f6e6421` after the gates above. Vercel production deployment Ready. Smoke on `https://alder-roofing.vercel.app`: no console errors, no `.dbg`, `?dev=1`/`?debug=1` denied, 0 dead footer links, title without emoji, CTA image and FAQ cards 12 px, base `calc(4px * 3)`. One `ZZ PROD CHECK` lead with `(555) 123-4567` and a test email stored `+15551234567` and wrote `created`/`tg_sent`/`email_owner_sent`/`autoreply_sent`; deleted with all events; lead count 11 → 12 → 11. |
+| 2026-12-02 | `legal-drafts-update`: service terms rewritten for the Akora subscription, Whop recurring billing, payment-date start, one publish-time refund, domain and content responsibility; new buyer privacy notice, return policy, what-is-included page, domain guide and `docs/ONBOARDING_FLOW.md`; visitor privacy and processing summary aligned; lawyer flags updated; README publish notes, pre-publish checks and `npm run legal:build`; FIRST_CLIENT_PLAYBOOK domain step corrected. Documentation and one npm script only. |
 | 2026-12-01 | `ui-regressions-fix` (PR #53, 11 commits): repaired the visual regressions introduced by `content-config-pass`. Root causes: extra `</div>` in `.cta-in`; stale radius multipliers with `!important` overrides; `{{...}}` tokens in SVG path data; no config logo/contact list; `firstText()` in the hover script could not find labels wrapped in `.bl`, so `.bx-p` was never added. New config: top-level `logo`, `lists.footerContact`, nine `btn<Slot>Icon` + `btn<Slot>IconPosition` pairs. Base radius is now 4 px on every rounded rectangle; only the CTA image and FAQ items keep 12 px. Dev placeholders are confined to visible text nodes. Gates: 15 DB-free suites / 118 assertions green (no full suite, per owner); mutation checks recorded for radius, CTA, contact, logo and icon slots. Review artefact `_debug/patches/ui-regressions-fix-review.diff`: 112,465 bytes / 1,653 lines, `git apply --check` OK, secret counts 50 secret-word / 6 demo emails / 6 demo phones. PR #53 merged to `origin/main` at `108233c`; Vercel production Ready. Smoke: no console errors or `.dbg`, `?dev=1`/`?debug=1` show no DEV panel, no dead footer links, clean title, 4 px base / 12 px CTA image and FAQ, two-column CTA, filled contact column, visible header/footer logo, hover expands the square. One `ZZ PROD CHECK` lead with `(555) 123-4567` returned HTTP 200, stored `+15551234567` with all four events, then was deleted with its events; lead count 11 → 12 → 11. |
 
 ---
@@ -766,3 +794,4 @@ Open after the 2026-11-17 modal round:
     the successful attempt. The `.dbg` panel is local-only and absent in
     production.
  16. `ui-regressions-fix` (2026-12-01): no full suite was run, per the owner's standing rule; 15 DB-free suites were run individually. The visual regression gate masks the fine print that moved from hero to CTA, the CTA image slot, animated hero media and the added footer contact column, so it cannot catch a change inside those masked rectangles; the dedicated geometry, radius, layout, colour and hover gates cover them instead. The dev preview now renders `preview` in button labels instead of `{{token}}` text, because placeholders are not allowed in the `data-label` attribute the hover CSS reads. Real phones, Safari/Firefox and the Vercel dashboard were not exercised; production was checked in headless Chromium only.
+ 17. `legal-drafts-update` (2026-12-02): docs only. The Whop tax mode is not verified; the webhook, automatic refund and chargeback actions are not built; Whop's exact cancellation clicks, retry times and what a buyer sees in checkout support details are not verified. `npm run legal:build` is expected to fail until the owner fills the customer-facing blanks. No full suite was run, per the owner's standing rule.

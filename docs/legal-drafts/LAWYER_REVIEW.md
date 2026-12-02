@@ -4,7 +4,9 @@ Internal index of review flags and proposed clauses. Not legal advice. Not for
 customers. A lawyer who knows the law of the place where the owner and the
 customers do business must review and adapt this before any customer signs.
 
-Use it with `terms-of-service.md`, `privacy-notice.md` and
+Use it with `terms-of-service.md`, `service-privacy-notice.md`,
+`refund-and-cancellation-policy.md`, `what-is-included.md`,
+`domain-guide-for-clients.md`, `privacy-notice.md` and
 `data-processing-summary.md` in this folder. Those drafts say what the code
 does; this file marks what the code does not decide. Every **[REVIEW FLAG]**
 is a blank for the owner and the lawyer, not a promise already made.
@@ -94,63 +96,143 @@ in what format, and within how many days of the request? Does asking for
 deletion before 60 days end the service as well? Is a manual-only service
 acceptable to promise in a customer contract?
 
-## 4. Refund and chargeback
+## 4. Refund and chargeback (recurring Whop billing)
 
-**Fact.** There is no payment integration and no amount stored anywhere in
-the code. A refund rule is therefore a blank, not a behaviour. `WHOP.md`
+**Fact.** The service is sold as a 499 USD subscription for each period of 30
+days through Whop. The owner decided that the 30 days start on the payment
+date Whop shows, and that there is one automatic refund: a full refund of the
+period if we do not publish the website in time because of us. No amount,
+refund rule or chargeback rule exists in the code. There is no Whop webhook
+yet: a payment is still recorded by hand with **Extend 30 days**. `docs/WHOP.md`
 section 4 says the seller, not Whop, decides refunds and chargebacks and bears
-the $15 chargeback fee. `docs/OPERATIONS.md` section 3b has unbuilt design
-notes only: a refund would mean termination, and a chargeback would mean
-suspension until resolved. `terms-of-service.md` section 8 still carries an
-empty refund bracket.
+the 15 USD chargeback fee; Whop is merchant of record for card-network rules
+and settlement only. `docs/OPERATIONS.md` section 3b has unbuilt design notes:
+a refund would mean Terminate, and a chargeback would mean suspension until
+resolved. The public drafts carry the publish-time refund and a flagged blank
+for every other case.
 
-**Proposed clause.** "If you stop the service before the end of a paid period,
-[refund rule for the unused days: for the owner and lawyer]. If a payment is
-charged back, we may suspend the service while the matter is resolved
-[decision needed]. Fees charged by the payment provider are [who bears them]."
+**Proposed clause.** "If we do not publish your website within the stated time
+because of us, you get a full refund of that period. If you cancel after a
+paid period has started, the part already used is not refunded. Any other
+refund is decided by us in writing. A disputed charge follows Whop's process;
+the seller bears Whop's chargeback fee."
 
-**[REVIEW FLAG]** Owner and lawyer decision. Do not promise an automatic
-refund or an automatic chargeback action: neither exists in the code. Decide
-the formula, who pays the chargeback fee, and whether a contested payment
-suspends access. Align this clause with the section 8 bracket in
-`terms-of-service.md`.
+**[REVIEW FLAG]** Owner and lawyer decision. Decide the formula for other
+refunds, what "because of us" means, who pays the chargeback fee (the owner's
+decision today follows `docs/WHOP.md`), and whether a disputed payment
+suspends access. **[TO VERIFY AFTER WEBHOOK TEST]** Neither an automatic
+refund nor an automatic chargeback action exists in the code today. Do not
+publish the drafts until the flagged blank is filled.
 
-## 5. A late payment starts a fresh 30 days
+## 5. The paid period starts on the Whop payment date
 
-**Fact.** Recording a payment calls `applyPayment()`. The new `paid_until` is
-`max(paid_until, now) + 30 days`: from the old end date if the business is
-still paid, from the current date if it is overdue or has never been billed.
-A paid period is never shortened. A second tap answers "Already extended."
-and changes nothing. The operator records each payment by hand.
+**Fact.** The owner decided that the 30 days start on the payment date shown
+by Whop, even though the website is published afterwards. The grace period
+after the due date is part of what gives the days back: the service keeps
+working for those days, so a payment made inside grace does not take them
+away. The code still records money by hand: `applyPayment()` sets the new
+`paid_until` to `max(paid_until, now) + 30 days`, from the old end date when
+still paid and from now when overdue. A second tap answers "Already extended."
+and changes nothing. **[CHANGES WHEN WEBHOOK IS BUILT]** The webhook is
+designed to take the period end from Whop rather than from the moment the
+delivery arrives.
 
-**Proposed clause.** "If you pay after the due date, a new 30-day period
-starts on the day we record your payment. If you pay before your current
-period ends, the new period starts when the current one ends, so you lose no
-days. We never shorten a period you have already paid for."
+**Proposed clause.** "Each period of 30 days starts on the payment date shown
+by Whop. The service is published after payment. The grace days after the due
+date are days you have already received: if you pay inside that window, the
+new 30 days still start on Whop's payment date and the grace days are not
+taken away from you."
 
-**[REVIEW FLAG]** "The day we record" is not the day the customer sent the
-money; is that wording fair, and should a bank delay count? Dates in the
-system are UTC — does the contract need to say so? How are part-months and
-short/long months handled?
+**[REVIEW FLAG]** "Payment date shown by Whop" is not necessarily the day the
+customer sent the money. Is that wording fair, and should a bank delay count?
+Dates in the system are UTC — does the contract need to say so? How are
+part-months and short or long months handled?
 
-## 6. Auto-renewal and cancellation disclosure
+## 6. Automatic renewal and cancellation disclosure
 
-**Fact.** The code does not auto-charge and does not renew anything. There is
-no payment-provider code; a payment is a date the operator enters with
-**Extend 30 days**. A provider is only a roadmap item (`SESSION_HANDOFF.md`
-section 9). `terms-of-service.md` section 2 says the customer pays in advance,
-and section 8 says the customer can stop by telling us in writing.
+**Fact.** The service is sold with automatic recurring Whop billing: Whop
+charges every 30 days until the buyer cancels. `docs/WHOP.md` section 6.6 says
+Whop retries a failed renewal for five days and may then cancel the
+membership; access during that window depends on the seller's checkout
+setting; the exact retry times are not documented. The code does not charge
+and does not renew: there is no provider code, and a payment is a date the
+operator enters with **Extend 30 days**. **[CHANGES WHEN WEBHOOK IS BUILT]**
+Payment dates and membership status will come from Whop. Today a cancellation
+by message is handled by a person in Whop; there is no API call. Our own
+grace, suspension and termination still follow `lib/lifecycle-config.js`
+(grace 5 days, suspension at 5 days, termination at 15 days after the due
+date), independent of Whop's retry schedule.
 
-**Proposed clause.** "The service does not renew itself and does not charge
-you automatically. Each 30-day period is paid in advance. You can end the
-service at any time by telling us in writing. [If automatic renewal is
-introduced, the disclosure, the renewal date and the cancellation steps go
-here, before the first live payment.]"
+**Proposed clause.** "You are charged every 30 days until you cancel. You can
+cancel in Whop or by writing to us. Cancelling stops the next charge; the
+service runs to the end of the paid period. A failed payment is retried by
+Whop on its own schedule; our own grace and suspension periods run from the
+due date as set out in the terms."
 
-**[REVIEW FLAG]** Owner and lawyer decision: whether to turn on auto-renewal
-at all, and if so what disclosure is legally required, how the customer
-cancels, and how much notice is needed. The clause above must not survive a
-decision to auto-charge; the wording would then be false.
+**[REVIEW FLAG]** Owner and lawyer decision: what disclosure is legally
+required for automatic renewal, how much notice of a renewal or price change
+is needed, whether a cancellation by message is enough, and how the two
+clocks (Whop's retries and our grace) must be described so a buyer is not
+misled. **[TO VERIFY AFTER WEBHOOK TEST]** Exact Whop cancellation clicks,
+retry times and access behaviour during a failed renewal.
+
+## 7. Payment-date start of the period (decision record)
+
+**[REVIEW FLAG]** The owner decided on 2026-12-02 that the 30 days start on
+the payment date shown by Whop, not on the publish date. Decide whether the
+buyer must be told this before paying and where the statement must appear.
+`what-is-included.md` and `terms-of-service.md` both state it.
+
+## 8. Publish-time refund (decision record)
+
+**[REVIEW FLAG]** The owner decided on 2026-12-02 that a full refund of the
+period is automatic if we do not publish within the stated time because of
+us. Decide what counts as "because of us" (for example a missing domain from
+the business is not), how the refund is issued, and who checks the clock.
+All other refund cases remain a blank in `refund-and-cancellation-policy.md`.
+
+## 9. Domain responsibility (decision record)
+
+**[REVIEW FLAG]** The owner decided on 2026-12-02 that the business buys,
+renews and owns its own domain at a registrar of its choice, that we only
+connect it, and that we never buy or renew a domain for a business. If the
+domain expires, is moved or its DNS changes, the site on it stops and that is
+the business's responsibility. Decide whether this need is prominent enough
+in `what-is-included.md` and `domain-guide-for-clients.md`.
+
+## 10. Content and claims responsibility (decision record)
+
+**[REVIEW FLAG]** The owner decided on 2026-12-02 that the business must own
+or have the right to use the photos, logo, name and reviews it gives us, and
+that statements such as "licensed" or "insured" must be true. We do not
+publish invented reviews or numbers on a client's website. Decide whether a
+written confirmation from the business is needed before launch.
+
+## 11. Automatic renewal disclosure (separate from section 6)
+
+**[REVIEW FLAG]** The owner decided on 2026-12-02 to sell a recurring
+subscription rather than a one-off payment. Section 6 records the code and
+payment facts; this item is the open disclosure decision: wording, timing,
+where the buyer sees it, and what happens if the buyer misses the renewal
+notice. Do not reuse the old sentence "the service does not renew itself":
+it is false for this sale.
+
+## 12. Governing law with an owner and customers in different countries
+
+**[REVIEW FLAG]** The owner is in one country and buyers may be in others.
+The governing-law blank in `terms-of-service.md` must be filled with a real
+choice by the owner and checked by the lawyer. Decide the court or forum and
+whether a local consumer law overrides the choice for any buyer. No law is
+named in these drafts on purpose.
+
+## 13. No lawyer has reviewed anything yet (recorded decision and standing risk)
+
+**Fact.** On 2026-12-02 the owner decided to wait for lawyer review until
+about 5 clients. This is a recorded owner decision, not advice. The standing
+risk is that every document in this folder is unreviewed while it is used
+with real buyers, and that a lawyer may later require changes to text already
+shown to those buyers. Keep this item open until a lawyer has reviewed the
+documents; do not delete it because the first sale went well.
 
 ## What is fact / what is a decision
 
@@ -159,6 +241,10 @@ decision to auto-charge; the wording would then be false.
 | Held leads | form stores with `held_at`; Telegram notice names a sanitised first name only, daily email is count-only; released on Reactivate or Extend | [REVIEW FLAG] first-name disclosure while suspended; how long leads may be held; what if never restored |
 | Site when off | full landing page still served; form holds when suspended; when terminated the form is replaced by one neutral sentence (from `/api/site-state`) and stores nothing; whole-host holding page not built | which of the three site options applies; misleading-advertising risk of the rest of the page; notice before a change |
 | Retention and export | 60 days; no purge job; export is a manual database query; deletion is a manual script | "may" vs "will" delete; export format and deadline; manual-only promise |
-| Refund and chargeback | no payments and no amounts in code | refund formula; chargeback action and who pays the fee |
-| Late payment | `max(paid_until, now) + 30 days`; a paid period never shortens | "recorded" vs "paid" day; UTC vs local date; part-months |
-| Auto-renewal and cancellation | no auto-charge, no provider code | whether to auto-renew; disclosure text; cancellation route and notice |
+| Refund and chargeback | no amounts or refund rules in code; no webhook; Whop fee 15 USD per chargeback per `docs/WHOP.md` | publish-time refund details; other refund formula; dispute action; who pays fee |
+| Start of period | code uses `max(paid_until, now) + 30 days` when Extend is pressed; owner decided Whop's payment date starts the period | "payment date" wording, UTC vs local dates, part-months |
+| Auto-renewal and cancellation | sold as recurring Whop subscription; code does not charge; no webhook; Whop retries 5 days, exact schedule unconfirmed | disclosure text, cancellation route, notice period, two-clock explanation |
+| Domain | business buys and owns it; we only connect it; client guide gives DNS records, never asks for a password | how prominent the responsibility must be |
+| Content and claims | site starts from template plus public information; no invented reviews or numbers | written confirmation before launch |
+| Governing law | no law named in any draft | owner's choice of law and forum; local consumer law |
+| Legal review | none; owner decided to wait until about 5 clients | standing risk until a lawyer reviews |

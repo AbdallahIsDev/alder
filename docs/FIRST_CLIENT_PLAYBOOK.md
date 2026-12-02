@@ -123,12 +123,18 @@ dot). Never insert through the anon key or a browser.
 where slug = '<slug>';` returns one `active` row. A client without `site_host`
 is never served and its form fails closed with 404.
 
-### 5. Buy or receive the client's domain
-Register the domain with the registrar of your choice, or receive access from
-the client. Keep the invoice: Vercel domain registration is at-cost and is not
-included in Pro.
+### 5. The business buys its own domain
 
-**Verify:** you can edit the DNS zone for `<client-domain>`.
+The business buys, renews and owns the domain at a registrar of its choice. We
+never buy or renew a domain for a business. Ask only for the domain name and
+the registrar's name, then send the DNS records for the client to add
+themselves. **Never ask for their registrar password.** See
+`docs/legal-drafts/domain-guide-for-clients.md` and the decision record in
+`docs/ONBOARDING_FLOW.md`. Keep the site on the temporary address with
+`indexable: false` until the domain is connected.
+
+**Verify:** you have the exact domain name and registrar name, and the client
+has confirmed they can add DNS records at their registrar.
 
 ### 6. Create or reuse the Vercel project, attach the domain and DNS
 Vercel dashboard → **Add New → Project** → import `AbdallahIsDev/alder` → set

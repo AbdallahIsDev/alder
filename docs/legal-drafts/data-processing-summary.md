@@ -8,8 +8,12 @@ agreement.
 
 - **The business** decides what the form asks and what the requests are used
   for (in most laws: the controller).
-- **[Your legal name]** stores and delivers the requests for the business (in
-  most laws: the processor).
+- **[Your legal name]**, trading as Akora, stores and delivers the requests for
+  the business (in most laws: the processor).
+- **Whop** takes the business's subscription payment in its own checkout. It
+  does not receive form requests. **[REVIEW FLAG]** The roles for the
+  business's own account and billing data (as set out in
+  `service-privacy-notice.md`) need the owner's and lawyer's decision.
 
 ## The data
 
@@ -21,21 +25,25 @@ agreement.
 | Telegram chat ids of the connected phones | the business's staff | table `business_chats` |
 | Owner email, business name, paid-until date | the business | table `businesses` |
 | Which notice was sent, by which channel, with which result | the business | table `business_events` (no text, no address) |
+| Subscription and payment status | the business | Whop's own systems; we do not store card details |
 
 ## Where it is stored and who carries it
 
-- Database: [provider, region].
-- Hosting: [provider, region].
-- Email: [provider].
+- Database: Supabase Postgres, `us-east-1`.
+- Hosting: Vercel.
+- Email: Resend.
 - Telegram, for the alerts.
+- Whop, for the subscription payment only (its own checkout and records).
 
 ## Who can see what
 
 - The business's connected chats and email: the full request.
 - The operator's Telegram screens: the service, the status and the age of a
   request only.
+- Whop: the business's payment and membership details, under Whop's own terms.
 - The operator, with database access: everything. Access is by [who, how it
-  is protected].
+  is protected]. **[REVIEW FLAG]** Name the people and the protection before
+  this summary is used for an agreement.
 
 ## The life of the data
 
