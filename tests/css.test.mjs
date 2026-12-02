@@ -128,13 +128,15 @@ try {
   line(callOk && hoverOk && ghostOk, 'CSS4', 'modal Call is filled, hover keeps it filled',
     `call=${callOk} hover=${hoverOk} close=${ghostOk}`);
 
-  /* CSS9: the one shared radius list and the CTA section use squircle corners;
-     round-by-design elements are deliberately outside that list. */
+  /* CSS9: squircle corners use superellipse(2); a supporting browser gets
+     the 16px (4x4) base, the generated 4px token is the fallback. */
   {
-    const count = css.split('corner-shape: superellipse(4)').length - 1;
-    const dbg = css.slice(css.indexOf('.dbg input.dbg-num')).includes('corner-shape: superellipse(4)');
-    const cta = css.slice(css.indexOf('.cta-sec {')).includes('corner-shape: superellipse(4)');
-    line(count >= 2 && dbg && cta, 'CSS9', 'squircle (superellipse 4) corners on the shared radius list and CTA', 'count=' + count);
+    const count = css.split('corner-shape: superellipse(2)').length - 1;
+    const support = css.slice(css.indexOf('@supports (corner-shape: superellipse(2))'));
+    const base16 = support.includes('--radius: 16px') && support.includes('--radius-section: 48px') && support.includes('--radius-arrow: 4px');
+    const dbg = css.slice(css.indexOf('.dbg input.dbg-num')).includes('corner-shape: superellipse(2)');
+    const cta = css.slice(css.indexOf('.cta-sec {')).includes('corner-shape: superellipse(2)');
+    line(count >= 2 && dbg && cta && base16, 'CSS9', 'squircle corners, 16px base, 4px fallback', 'count=' + count + ' base16=' + base16);
   }
 
   /* CSS8: progressive fallbacks use a token + @supports, never two declarations

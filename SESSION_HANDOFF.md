@@ -221,8 +221,10 @@ no `.env` (`tests/dev-root.mjs`).
   right padding is a fixed 4 px; the label side keeps `--btn-pad + 8px`.
   `BH1` pins the size and padding at 1280.
 - Every box in the shared radius list, and the CTA section, uses
-  `corner-shape: superellipse(4)` for squircle corners; round-by-design
-  elements (avatars, pills, spinner) stay outside that list.
+  `corner-shape: superellipse(2)`. A supporting browser gets a 16 px base radius
+  (4 px × 4); the generated 4 px token is the fallback. The 12 px FAQ/CTA image
+  and the 48 px CTA section stay pinned; round-by-design elements stay outside
+  the list.
 - The brand mark is top-level `logo` in a client file: `{type:"svg", viewBox, svg}` or `{type:"image", src}`. No logo config means no mark element. SVG colours must be `currentColor` or `var(--accent)`, never hex. The template keeps a fixed fallback glyph for the dev preview; `build-static.js` replaces it at build time.
 - `lists.footerContact` is an array of `{label, value, href?, icon?}` for the fourth footer column. Labels are aria-labels only; href is `tel:`, `mailto:` or `https://`. No rows means no column and no title. A non-demo client needs at least one row (Gate FC / `client:check`).
 - Buttons take an icon name and an independent position from config: `btn<Slot>Icon` (`phone`, `arrow-right`, `arrow-up-right`, `mail`, `calendar`, `none`) and `btn<Slot>IconPosition` (`left`, `right`, `none`) for the nine slots call, estimate, projects, inspection, close, next, back, restart, send. Call-button numbers come from `biz.phone`. Dev placeholders never enter SVG path data or any other attribute.
@@ -670,6 +672,7 @@ green; the operator order is `docs/FIRST_CLIENT_PLAYBOOK.md`.
 | 2026-12-01 | `radius-followup` button sizing: primary arrow square is now 40 × 40 px on 48 px buttons (36 × 36 on the 44 px header variant) via `--btn-square`, and the button's right padding is 4 px. `BH1` asserts both. Visual-regression scratch moved to `D:/alder-scratch/visual-scratch` so the two reference builds do not fill the C: volume. Targeted gates: button hover 6/6, visual regression 14/14, CSS 8/8, modal 29/29, radius 4/4, CTA layout 2/2, content-config 20/20, design tokens 4/4. |
 | 2026-12-01 | Auto invitation no longer rings the whole dialog: it focuses the first option card, and `.est-dialog:focus-visible` draws no outline. The modal Continue button now carries a 40 px white arrow square. `lib/icons.js` gives arrow paths a 16-unit viewBox, fixing the two-thirds-size arrow everywhere (header, hero, CTA, modal). `MD22`/`MD23` assert the new focus target and square; browser tests suppress the invitation so it cannot cover a probe. Targeted gates: modal 29/29, button hover 6/6, CSS 8/8, button icons 2/2, content-config 20/20. |
 | 2026-12-02 | `--btn-square` is now `calc(var(--btn-h) - 10px)`: 38 × 38 px at 48 px, 34 × 34 px at 44 px. The modal Continue square follows the same token. Squircle corners (`corner-shape: superellipse(4)`) now apply to the shared radius list and the CTA section; round-by-design elements stay out. `CSS9` pins the squircle, `BH1` and `MD22` expect 38 px. Gates: CSS 9/9, modal 29/29, button hover 6/6. |
+| 2026-12-02 | Squircle follow-up: `corner-shape: superellipse(2)`. The `@supports` block raises `--radius` from the 4 px fallback to 16 px (4 × 4); `--radius-arrow` stays 4 px and the 12 px FAQ/CTA image and 48 px CTA section stay pinned. `CSS9` and `MD16` assert both paths. Gates: CSS 9/9, modal 29/29. |
 
 ---
 

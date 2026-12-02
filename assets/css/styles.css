@@ -4751,10 +4751,24 @@
       }
     }
 
-    /* ONE base radius, --radius (4px), comes from design-tokens.json via
-       tokens.generated.css; --box-radius is 1x that base. Every visible box is
-       listed below, including the menu close button and the DEV panel boxes.
-       Images are listed too because a parent's radius does not clip a child
+    /* SQUIRCLE SUPPORT: a browser that understands corner-shape gets the
+       4x base radius (4px * 4 = 16px). The fallback is the generated 4px
+       token. The 3x and 12x exceptions keep their designed sizes; the arrow
+       square stays crisp so it does not turn into a circle. */
+    @supports (corner-shape: superellipse(2)) {
+      :root {
+        --radius: 16px;
+        --radius-arrow: 4px;
+        --radius-faq-card: 12px;
+        --radius-cta-image: 12px;
+        --radius-section: 48px
+      }
+    }
+
+    /* ONE base radius comes from design-tokens.json via tokens.generated.css:
+       4px as the fallback, 16px under the squircle @supports block above.
+       --box-radius is 1x that base. Every visible box is listed below,
+       images are listed too because a parent's radius does not clip a child
        without overflow:hidden. The two intentional 3x exceptions (FAQ item
        container and CTA image) are overridden just below. Deliberately NOT
        listed: full-viewport overlays (.est, .est-scrim, .menu, .pre), things
@@ -4825,7 +4839,7 @@
     .dbg button,
     .dbg input.dbg-num {
       border-radius: var(--box-radius) !important;
-      corner-shape: superellipse(4)
+      corner-shape: superellipse(2)
     }
 
     /* The primary CTA's white square is painted as a background gradient on .bx-p by the
@@ -4868,7 +4882,7 @@
 
     .cta-sec {
       border-radius: var(--radius-section) !important;
-      corner-shape: superellipse(4)
+      corner-shape: superellipse(2)
     }
 
     html.bx .bx-p i {
