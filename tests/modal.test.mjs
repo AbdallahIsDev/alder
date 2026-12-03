@@ -28,7 +28,7 @@
 //       FAQ cards, all modal option cards, fields, checkboxes, the close button and
 //       the whole success screen; round-by-design and full-screen layers stay out
 //   MD15 the primary CTA's white square is a real rounded box (4px) permanently
-//   MD16 base radius: 4px fallback, 16px under squircle support; 12px only
+//   MD16 one 4px base: 4px boxes/images/review image/arrow square, 12px only
 //       on FAQ item containers and the CTA image, 48px on the CTA section
 //       (owner's rule, 2026-12-01); one resting border per field
 //       with focus changing its colour only, and ONE accent focus ring
@@ -884,7 +884,6 @@ try {
       && /--radius-faq-card:\s*calc\(var\(--radius\) \* 3\)/.test(tokensCss)
       && /--radius-cta-image:\s*calc\(var\(--radius\) \* 3\)/.test(tokensCss)
       && /--radius-arrow:\s*calc\(var\(--radius\) \* 1\)/.test(tokensCss);
-    const sup = css.slice(css.indexOf('@supports (corner-shape: superellipse(2))')).includes('--radius: 16px');
     const dbl = /\.photo,[\s\S]{0,200}\.rv-media\s*\{\s*border-radius:\s*var\(--radius-image\)/.test(css);
     const faq = /\.fi\s*\{\s*border-radius:\s*var\(--radius-faq-card\)/.test(css);
     const ctaImage = /\.cta-img,\s*\.cta-img \.ph,\s*\.cta-img img\s*\{\s*border-radius:\s*var\(--radius-cta-image\)/.test(css);
@@ -937,8 +936,8 @@ try {
     line(badge && warning && amber && wrapName, 'MD27',
       'warning badge + amber notice above recap, long headings wrap',
       `badge=${badge} warning=${warning} amber=${amber} wrap=${wrapName}`);
-    line(base && sup && dbl && faq && ctaImage && arrow && img12 && images && cta && ctaFill && totRing && singleRing, 'MD16',
-      '4px fallback / 16px squircle base; 12px FAQ/CTA image, 48px CTA section, one ring',
+    line(base && dbl && faq && ctaImage && arrow && img12 && images && cta && ctaFill && totRing && singleRing, 'MD16',
+      '4px base; 12px FAQ/CTA image, 48px CTA section, 4px elsewhere, one ring',
       `base=${base} img=${dbl} faq=${faq} ctaImg=${ctaImage} arrow=${arrow} reviewImg=${img12} images=${images} cta=${cta} fill=${ctaFill} tot=${totRing} ring=${singleRing}`);
   }
 } catch (e) {

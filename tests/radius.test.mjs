@@ -6,9 +6,8 @@
 //
 // R1  every non-exception radius token is exactly one base; the CTA image and
 //     FAQ items keep 3x, the CTA section 12x. No raw px radius in page CSS/HTML.
-// R2  computed styles at 375 and 1280 agree: 16px base under squircle
-//     support, 12px CTA image and FAQ items, 48px CTA section, 4px arrow
-//     square, circles/pills unchanged.
+// R2  computed styles at 375 and 1280 agree: 4px elsewhere, 12px CTA image and
+//     FAQ items, 48px CTA section, circles/pills unchanged.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,10 +30,9 @@ const exceptions = T.radius.faqCard === 3 && T.radius.ctaImage === 3 && T.radius
 const cssText = ['assets/css/styles.css', 'assets/css/tokens.generated.css', 'index.html']
   .map(read).join('\n');
 const raw = [...cssText.matchAll(/border-radius:\s*\d+(?:\.\d+)?(?:px|rem|em)\b/gi)].map((m) => m[0]);
-const support16 = cssText.slice(cssText.indexOf('@supports (corner-shape: superellipse(2))')).includes('--radius: 16px');
-line(BASE === '4px' && support16 && wrong.length === 0 && exceptions && raw.length === 0, 'R1',
-  '4px fallback / 16px squircle base; 12px FAQ/CTA image, 48px CTA section',
-  `base=${BASE} support16=${support16} wrong=${wrong.join(',') || 'none'} exceptions=${exceptions} raw=${raw.join(',') || 'none'}`);
+line(BASE === '4px' && wrong.length === 0 && exceptions && raw.length === 0, 'R1',
+  'one 4px base; 1x elsewhere, 3x FAQ/CTA image, 12x CTA section; no raw radius',
+  `base=${BASE} wrong=${wrong.join(',') || 'none'} exceptions=${exceptions} raw=${raw.join(',') || 'none'}`);
 
 const sel = ['.btn', '.btn i', '.bar', '.card', '.photo', '.ph', '.cta-img', '.cta-img img',
   '.ft-social a', '.opt', '.f input', '.est-dialog', '.fi', '.cta-sec', '.q', '.rv', '.tag'];
@@ -56,8 +54,7 @@ for (const w of [375, 1280]) {
   const bad = got ? Object.entries(got).filter(([k, v]) => {
     if (v === 'missing') return false;                     // no such element on this page
     if (k === '.f input') return v !== '50%';              // pill by design, unchanged
-    if (k === '.btn i') return v !== '4px';              // arrow square stays crisp
-    const want = k === '.cta-sec' ? '48px' : (k === '.cta-img' || k === '.cta-img img' || k === '.fi' ? '12px' : '16px');
+    const want = k === '.cta-sec' ? '48px' : (k === '.cta-img' || k === '.cta-img img' || k === '.fi' ? '12px' : '4px');
     return v !== want;
   }) : [['<no result>', String((results[w] || '').slice(0, 120))]];
   line(bad.length === 0, 'R2', `computed radii at ${w}px`,
