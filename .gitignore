@@ -17,6 +17,7 @@ _shots/
 # client.json carries a real phone number and business details; only the
 # .example template belongs in the repo.
 client.json
+/clients/samples/
 .env
 .env.*
 # .env.* would also swallow the template; the template carries names only and must ship.

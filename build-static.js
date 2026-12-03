@@ -71,10 +71,11 @@ catch (e) { fail('The BIZ object does not parse: ' + e.message); }
 
 /* ---- the client file: every client value comes from clients/<slug>.json ---- */
 opt.client = String(opt.client || process.env.CLIENT || 'alder').trim();
-/* A slug is a file name. Nothing else reaches the filesystem. */
-if (!/^[a-z0-9][a-z0-9-]*$/.test(opt.client)) {
-  fail('Invalid client slug "' + opt.client + '". Use lowercase letters, digits and hyphens, starting with a letter or digit.');
+/* A slug is a file name, optionally under the ignored samples/ folder. */
+if (!/^(?:samples\/)?[a-z0-9][a-z0-9-]*$/.test(opt.client)) {
+  fail('Invalid client slug "' + opt.client + '". Use <slug> or samples/<slug> with lowercase letters, digits and hyphens.');
 }
+const isSample = opt.client.startsWith('samples/');
 const clientPath = path.join(__dirname, 'clients', opt.client + '.json');
 if (!fs.existsSync(clientPath)) {
   fail('clients/' + opt.client + '.json not found. Pass --client <slug> or set CLIENT=<slug>.');
@@ -85,6 +86,7 @@ catch (e) { fail('clients/' + opt.client + '.json is not valid JSON: ' + e.messa
 if (!clientFile || typeof clientFile !== 'object' || !clientFile.biz || typeof clientFile.biz !== 'object') {
   fail('clients/' + opt.client + '.json needs a "biz" object.');
 }
+if (isSample && clientFile.indexable === true) fail('sample configs must set indexable: false.');
 /* Optional asset overrides: the template keeps the demo paths; a client maps the
    old relative path to its own file. Applies to markup AND the inline video TIERS
    script, so the browser never sees a path the build did not approve. */
@@ -102,7 +104,7 @@ if (clientFile.assets !== undefined) {
 
 /* A real client may not inherit a demo placeholder or omit a live setting.
    The demo and the sample client declare "demo": true and only get warnings. */
-if (clientFile.demo !== true) {
+if (clientFile.demo !== true || isSample) {
   let lint;
   try { lint = checkClient(opt.client, __dirname); }
   catch (e) { fail('client check could not run: ' + String(e.message).slice(0, 120)); }
