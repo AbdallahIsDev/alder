@@ -220,7 +220,8 @@ no `.env` (`tests/dev-root.mjs`).
   `design-tokens.json`. EVERY rounded rectangle uses `calc(var(--radius) * 1)`,
   including buttons, inputs, option cards, cards, images, the modal, section
   containers and non-circular badges. The ONLY 3× (12 px) exceptions are the
-  CTA section image and the FAQ item containers, both requested by the owner.
+  CTA section image and the FAQ item containers, plus the 12× (48 px) CTA
+  section itself. The CTA section rule is written as `calc(var(--radius) * 12)`.
   Circles and pills (`50%`, `999px`) are unchanged; full-viewport overlays and
   SVG paths stay out. No raw px radius remains in the page CSS. Gate R checks
   tokens, CSS text and computed styles at 375 and 1280; MD16 pins the same rule.
@@ -228,8 +229,8 @@ no `.env` (`tests/dev-root.mjs`).
   auto-open delay inputs. The radius is permanent, in the stylesheet. A later
   round may add a 4 px / 12 px panel option that switches the base; the token
   structure leaves that open.
-- The CTA section is 4 px like everything else; the page's bottom strip is still
-  painted in `var(--ink)`.
+- The CTA section is 48 px (`calc(var(--radius) * 12)`); the page's bottom strip
+  is still painted in `var(--ink)`.
 - The back-to-top button's progress ring is a rounded square with the same
   4 px radius as the button. `pathLength="100"` and the scroll-progress dash are
   unchanged.
@@ -464,6 +465,21 @@ build refuses a sample with `indexable: true`. Images go through `npm run
 images` only; a changed image needs a new `-v2` filename because crawlers cache
 by URL.
 
+The debug panel also has **Show real content** (sessionStorage `dbgRealContent`,
+default OFF). ON fetches `/clients/alder.json` and fills the visible `{{tokens}}`
+in place; OFF restores the snapshots. It lives inside the DEBUG_PANEL_BUILD_STRIP
+block, so production builds contain neither the control nor the fetch.
+
+**How we work** — desktop (768 px and up) uses a full-bleed roof-slope motif:
+the SVG is a direct child of the section, so the dark fill and accent edge reach
+both viewport edges; the title group keeps `calc(100% - 2 * var(--pad))` and
+`margin-left: var(--pad)`, so its position is unchanged. One `PITCH = 0.628`
+builds the SVG edge and the three step positions; each block starts at the
+circle's left edge, all copy is left-aligned, and the ScrollTrigger writes `--p`
+on `.hws` so the SVG edge and mobile line share one progress source. Mobile
+below 768 px keeps the vertical line, square 4 px badges and the 48 px step gap;
+the line paints behind the badges. Pills, closing line and CTA are desktop only.
+
 **Lead intake** — `POST /api/lead`: honeypot, timing check, per-IP and per-business
 rate limits, allow-lists, shared-rule phone normalisation to E.164, idempotency key, duplicate
 advisory (30 days, never blocks), store first and notify second, replay
@@ -691,6 +707,9 @@ pre-publish checks there must be ticked before taking money.
 | 2026-12-03 | Sample-safety check: the initial local `indexable:false` build remained publicly accessible and exposed named canonical/social metadata. Default shared assets include Alder-branded OG artwork. No Vercel sample project was created. TEST env check was read-only. Report: `_debug/sample-safety.md`. |
 | 2026-12-03 | `sample-safety` test fix: `tests/browser-probe.mjs` copied the 375 px button-hover shot BEFORE the batch wrote the rest shot, which threw on clean scratch; the copy now runs after the batch. Both captures already remove the fixed `.dbg` panel (main's reference renders it on loopback, this branch strips it); the cause is named in comments and the pixel tolerance is unchanged. No product change. Duplicate "Images go through `npm run images`" paragraph removed from §5. 39 DB-free suites / 338 assertions green; full TEST suite not run. PR to main opened, not merged. |
 | 2026-12-03 | Sample-safety implementation: non-indexable builds omit canonical/social tags; debug panel requires localhost/127.0.0.1 plus `?debug=1`, `?dev=1` is localhost-only, production builds strip debug markup/script; sample configs live under ignored `clients/samples/`, warn like demo, and cannot build indexable. Prospect flow is video first, public unlisted URL after reply, teardown at 7 days. Commits: `3bf8809`, `4ec32ee`, `a601c4e`, `7443d09`. No push/PR/production write because final DB-free gate remained red. |
+| 2026-12-03 | CTA section radius is now the literal `calc(var(--radius) * 12)` (48 px), replacing `var(--radius-section)`. `MD16` and `R2` updated to the same value; no new UI tests were added. |
+| 2026-12-03 | How-we-work desktop redesign: roof-slope SVG and step positions share one `PITCH = 0.628` utility; desktop copy sits on the dark roof with duration pills, closing line and an estimate CTA. Mobile <768 px keeps the vertical line/badges, with a 48 px step gap. Existing ScrollTrigger now writes `--p` on `.hws-in` so the SVG edge and mobile line both read it. New copy keys in both client files and the schema. Build and content-config 20/20 pass; no new UI tests added. |
+| 2026-12-04 | How-we-work correction round: full-bleed SVG roof, title padding preserved, all step copy left-aligned from the circle's left edge, geometric `data-at` thresholds, CTA label white in rest/hover/focus, mobile square 4 px badges with the line behind them. Added DEV-only **Show real content** (`dbgRealContent`, default OFF) that fills from `clients/alder.json`; stripped from production. Debug-only diff: `_debug/patches/sample-safety-debug-content.diff`. Gates: CSS 8/8, modal 28/28, radius 3/3, content-config 20/20, button hover 6/6. |
 | 2026-12-01 | `ui-regressions-fix` (PR #53, 11 commits): repaired the visual regressions introduced by `content-config-pass`. Root causes: extra `</div>` in `.cta-in`; stale radius multipliers with `!important` overrides; `{{...}}` tokens in SVG path data; no config logo/contact list; `firstText()` in the hover script could not find labels wrapped in `.bl`, so `.bx-p` was never added. New config: top-level `logo`, `lists.footerContact`, nine `btn<Slot>Icon` + `btn<Slot>IconPosition` pairs. Base radius is now 4 px on every rounded rectangle; only the CTA image and FAQ items keep 12 px. Dev placeholders are confined to visible text nodes. Gates: 15 DB-free suites / 118 assertions green (no full suite, per owner); mutation checks recorded for radius, CTA, contact, logo and icon slots. Review artefact `_debug/patches/ui-regressions-fix-review.diff`: 112,465 bytes / 1,653 lines, `git apply --check` OK, secret counts 50 secret-word / 6 demo emails / 6 demo phones. PR #53 merged to `origin/main` at `108233c`; Vercel production Ready. Smoke: no console errors or `.dbg`, `?dev=1`/`?debug=1` show no DEV panel, no dead footer links, clean title, 4 px base / 12 px CTA image and FAQ, two-column CTA, filled contact column, visible header/footer logo, hover expands the square. One `ZZ PROD CHECK` lead with `(555) 123-4567` returned HTTP 200, stored `+15551234567` with all four events, then was deleted with its events; lead count 11 → 12 → 11. |
 
 ---

@@ -858,7 +858,8 @@ try {
     const arrow = /html\.bx \.bx-p i\s*\{\s*border-radius:\s*var\(--radius-arrow\)/.test(css);
     const img12 = /\.rv-media img\s*\{\s*border-radius:\s*var\(--box-radius\)/.test(css);
     const images = /\.photo[\s\S]{0,140}border-radius:\s*var\(--radius-image\)/.test(css);
-    const cta = /\.cta-sec\s*\{\s*border-radius:\s*var\(--radius-section\)/.test(css);
+    const ctaBlock = css.slice(css.lastIndexOf('.cta-sec {'), css.lastIndexOf('.cta-sec {') + 140);
+    const cta = ctaBlock.includes('border-radius: calc(var(--radius) * 12)');
     const ctaFill = /\.page\s*\{[^}]*background:\s*linear-gradient\([^}]*var\(--ink\)/.test(css);
     const totRing = /class="ring"[\s\S]{0,140}<path d="M13 1H35A12 12/.test(html);
     /* One resting border for input, textarea and the themed dropdown; focus
@@ -905,7 +906,7 @@ try {
       'warning badge + amber notice above recap, long headings wrap',
       `badge=${badge} warning=${warning} amber=${amber} wrap=${wrapName}`);
     line(base && dbl && faq && ctaImage && arrow && img12 && images && cta && ctaFill && totRing && singleRing, 'MD16',
-      '4px base; 12px only FAQ/CTA image, 4px everywhere else, one ring',
+      '4px base; 12px FAQ/CTA image, 48px CTA section, one ring',
       `base=${base} img=${dbl} faq=${faq} ctaImg=${ctaImage} arrow=${arrow} reviewImg=${img12} images=${images} cta=${cta} fill=${ctaFill} tot=${totRing} ring=${singleRing}`);
   }
 } catch (e) {
