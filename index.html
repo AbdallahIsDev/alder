@@ -107,41 +107,19 @@
        'slider' : the original three-photo slider, cloned out of <template id="hero-slider-template">.
        Every hero script reads this and does nothing when the mode it belongs to is off. -->
   <script>
-  /* DEBUG GATE (temporary). The panel and the hero switches are code in every build but only run on a
-     development origin, so the published site never renders them and never offers the old slider:
-       localhost / 127.0.0.1 / ::1 / *.local / file://   - always
-       a Vercel PREVIEW host with ?dev=1                 - sticky across the Hero reloads
-       the production host / a client domain             - never, even with ?dev=1
-     Everything below reads DEV. Deleting the panel means deleting this script, the .dbg markup, the DEBUG
-     CSS block and the DEBUG PANEL script; nothing else depends on it. */
-  var DEV = (function () {
-    try {
-      if (location.protocol === 'file:') return true;
-      var h = String(location.hostname || '').toLowerCase();
-      if (h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '[::1]' || /\.local$/.test(h)) return true;
-      /* Only a preview deployment may opt in by URL. The production alias and
-         every client domain are ordinary hosts: a query string cannot unlock them. */
-      var prod = document.documentElement.getAttribute('data-prod-host') || '';
-      var prodAlias = document.documentElement.getAttribute('data-prod-vercel-host') || '';
-      // Fail closed: an empty or unfilled host means the build is incomplete,
-      // so no Vercel host is trusted as a preview.
-      var prodKnown = !!prod && prod.charAt(0) !== '{';
-      var aliasKnown = !!prodAlias && prodAlias.charAt(0) !== '{';
-      var preview = /\.vercel\.app$/.test(h) && prodKnown && aliasKnown
-        && h !== prod && h !== prodAlias;
-      if (!preview) return false;
-      if (/[?&]dev=1(?:&|#|$)/.test(location.search)) {
-        try { sessionStorage.setItem('dbgDev', '1') } catch (e2) { }
-        return true;
-      }
-      return sessionStorage.getItem('dbgDev') === '1';
-    } catch (e) { return false; }
-  })();
+  /* Debug controls require both a local hostname and their own URL keyword.
+     Hostnames are checked at runtime; deployment config never grants access. */
+  var DEBUG_LOCAL_HOST = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  var DEBUG_KEYWORD = new URLSearchParams(location.search).get('debug') === '1';
+  var DEV_KEYWORD = new URLSearchParams(location.search).get('dev') === '1';
+  var DEBUG = DEBUG_LOCAL_HOST && DEBUG_KEYWORD;
+  var DEV = DEBUG_LOCAL_HOST && DEV_KEYWORD;
   if (!DEV) document.documentElement.classList.add('no-dev');
+  if (!DEBUG) document.documentElement.classList.add('no-debug');
 
   /* DEBUG (temporary): the mode can be set from the panel, which stores it and reloads. The URL wins, so
      ?hero=slider / ?hero=video also works and a stale sessionStorage value can always be overridden.
-     Anything other than 'slider' means 'video'. Storage keys: dbgHeroMode, dbgPanelOpen, dbgDev.
+     Anything other than 'slider' means 'video'. Storage keys: dbgHeroMode, dbgPanelOpen.
      Outside development this is locked to 'video' - the published hero is the only one reachable. */
   var HERO_MODE = (function () {
     try {
@@ -402,7 +380,7 @@
           : matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)').matches ? 'desktop'
             : 'tablet';
         /* read by the debug panel, which shows the tier and the file the browser actually settled on */
-        window.__heroTier = { tier: tier, list: TIERS[tier].map(function (s) { return s[0].split('/').pop() }) };
+        if (DEBUG) window.__heroTier = { tier: tier, list: TIERS[tier].map(function (s) { return s[0].split('/').pop() }) };
 
         var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
         if (matchMedia('(prefers-reduced-motion: reduce)').matches || (conn && conn.saveData)) {
@@ -410,7 +388,7 @@
           v.pause();
           v.load();                                            /* no sources to fetch: the poster stands in */
           box.classList.add('poster-only');
-          window.__heroTier.tier = 'poster-only';
+          if (DEBUG) window.__heroTier.tier = 'poster-only';
           return;
         }
 
@@ -420,7 +398,7 @@
            the element does the fallback itself. */
         var list = TIERS[tier].filter(function (s) { return v.canPlayType(s[1]) !== '' });
         if (!list.length) list = TIERS[tier];
-        window.__heroTier.picked = list.map(function (s) { return s[0].split('/').pop() });
+        if (DEBUG) window.__heroTier.picked = list.map(function (s) { return s[0].split('/').pop() });
         list.forEach(function (s) {
           var n = document.createElement('source');
           n.src = s[0];
@@ -676,6 +654,7 @@
       <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16.5V4M4.6 9.4 10 4l5.4 5.4"/></svg>
     </button>
 
+    <!-- DEBUG_PANEL_BUILD_STRIP_START -->
     <!-- DEBUG PANEL - prototype only. Hero type (video | slider), then the slider's own rows, then one
          read-only line saying which video file and tier is playing. The collapse toggle is the LAST row, so
          the panel opens upward and the button never jumps as rows are added; it starts collapsed. -->
@@ -711,6 +690,7 @@
       </div>
       <div class="dbg-row dbg-head"><span>{{dbgTitle}}</span><button type="button" class="dbg-toggle" aria-expanded="false" aria-controls="dbg-body" aria-label="{{dbgExpandAria}}"><svg viewBox="0 0 12 8" width="12" height="8" fill="none" aria-hidden="true"><path d="M1 6.5 6 1.5l5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     </div>
+    <!-- DEBUG_PANEL_BUILD_STRIP_END -->
 
     </main>
 
@@ -1306,7 +1286,7 @@ var BIZ = {
       const nx = S[(i + 1) % S.length].querySelector('img');
       if (nx && (nx.hasAttribute('data-src') || !nx.complete)) { heroTimer = setTimeout(heroNext, 400); return }   /* next slide still loading: wait, never crossfade to a half-loaded image */
       S[i].classList.remove('on'); i = (i + 1) % S.length; S[i].classList.add('on');
-      if (window.__dbgSyncUI) window.__dbgSyncUI();   /* DEBUG (temporary): keep the panel in step with the rotation */
+      if (DEBUG && window.__dbgSyncUI) window.__dbgSyncUI();
       if (heroOn) heroTimer = setTimeout(heroNext, D[i])
     };
     if (heroOn && S.length > 1) heroTimer = setTimeout(heroNext, D[0])
@@ -1322,6 +1302,7 @@ var BIZ = {
     if (!rm) document.querySelectorAll('[data-to]').forEach(el => { el.textContent = nf(0, +(el.dataset.dec || 0)); co.observe(el) });
 
 
+    /* DEBUG_PANEL_BUILD_STRIP_START */
     /* ================= DEBUG PANEL (TEMPORARY TESTING FEATURE) =================
        Everything this panel does lives in this block plus the .dbg markup, the "DEBUG (temporary)" CSS
        block, the one-line hook in heroNext, and the window.__heroTier object the video behaviour script
@@ -1330,7 +1311,7 @@ var BIZ = {
     (() => {
       const panel = document.querySelector('.dbg');
       if (!panel) return;
-      if (!DEV) { panel.remove(); return; }   /* production: not in the DOM at all, not merely hidden */
+      if (!DEBUG) { panel.remove(); return; }
       const read = panel.querySelector('.dbg-read');
       const html = document.documentElement;
 
@@ -1376,6 +1357,7 @@ var BIZ = {
           } catch (_) { }
           const u = new URL(location.href);
           u.searchParams.delete('hero');   /* the URL outranks storage, so drop it or the click would do nothing */
+          u.searchParams.set('dev', '1');
           location.replace(u.toString());
         });
       });
@@ -1522,6 +1504,7 @@ var BIZ = {
          reachable from this panel (the hero is video by default), so no visitor sees this. */
       setSlider(heroOn);
     })();
+    /* DEBUG_PANEL_BUILD_STRIP_END */
 </script>
 <!-- IMAGE REVEAL (separate script so an error elsewhere can never block it) -->
 <script>

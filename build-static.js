@@ -470,6 +470,20 @@ if (survivors.length) fail('placeholder tokens survived the build:\n' + survivor
 /* ---- 9. header comment, brand sync, and the output directory ----
    sync-brand.mjs writes lib/brand.generated.json and assets/email/*.png from the
    page's :root block and logo, so the emails always match the landing page. */
+/* Debug UI is source-only. Runtime host checks still protect the localhost page;
+   built client HTML contains neither the panel nor its control code. */
+function stripMarkedBlock(start, end) {
+  const escaped = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const startRe = new RegExp(escaped(start), 'g');
+  const endRe = new RegExp(escaped(end), 'g');
+  if ([...html.matchAll(startRe)].length !== 1 || [...html.matchAll(endRe)].length !== 1) {
+    fail('expected exactly one ' + start + ' / ' + end + ' marker pair.');
+  }
+  const blockRe = new RegExp(escaped(start) + '[\\s\\S]*?' + escaped(end));
+  html = html.replace(blockRe, '');
+}
+stripMarkedBlock('<!-- DEBUG_PANEL_BUILD_STRIP_START -->', '<!-- DEBUG_PANEL_BUILD_STRIP_END -->');
+stripMarkedBlock('/* DEBUG_PANEL_BUILD_STRIP_START */', '/* DEBUG_PANEL_BUILD_STRIP_END */');
 import { spawnSync } from 'node:child_process';
 const tokenSync = spawnSync(process.execPath, [path.join(__dirname, 'scripts', 'sync-design-tokens.mjs')], {
   cwd: __dirname, stdio: 'inherit',

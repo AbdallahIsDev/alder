@@ -496,7 +496,7 @@ try {
     const { VirtualConsole } = await import('jsdom');
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const dom = new JSDOM(devHtml, {
-      runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', virtualConsole: new VirtualConsole(),
+      runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/?debug=1', virtualConsole: new VirtualConsole(),
       beforeParse(window) {
         window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
         window.scrollTo = () => {};
@@ -526,8 +526,7 @@ try {
       `markup=${markup} wrote=${wrote} hi=${clampedHi} lo=${clampedLo} noStore=${noStorage} note=${note}`);
   }
 
-  /* MD17: the DEV gate must not be openable on a production host by URL. Local
-     and Vercel preview hosts may still use ?dev=1; the production alias may not. */
+  /* MD17: debug features are local-only and keyword gated at runtime. */
   {
     const { VirtualConsole } = await import('jsdom');
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -546,78 +545,48 @@ try {
       await wait(80);
       const noDev = dom.window.document.documentElement.classList.contains('no-dev');
       const panel = !!dom.window.document.querySelector('.dbg');
+      const noDebug = dom.window.document.documentElement.classList.contains('no-debug');
       dom.window.close();
-      return { noDev, panel };
+      return { noDev, noDebug, panel };
     };
-    const prod = await boot('https://alder-roofing.vercel.app/?dev=1');
-    const preview = await boot('https://alder-roofing-git-hardening.vercel.app/?dev=1');
-    const local = await boot('http://localhost:8791/?dev=1');
-    const noAlias = !/[?&]debug=1/.test(html);
-    line(prod.noDev && !preview.noDev && !local.noDev && noAlias, 'MD17',
-      'DEV panel: ?dev=1 denied on production, allowed on local and preview',
-      `prod=${prod.noDev} preview=${preview.noDev} local=${local.noDev} noAlias=${noAlias}`);
-  }
+    const cases = [
+      ['localhost no keyword', 'http://localhost:8791/', false, true],
+      ['127.0.0.1 no keyword', 'http://127.0.0.1:8791/', false, true],
+      ['localhost debug keyword', 'http://localhost:8791/?debug=1', true, true],
+      ['127.0.0.1 debug keyword', 'http://127.0.0.1:8791/?debug=1', true, true],
+      ['localhost both keywords', 'http://localhost:8791/?dev=1&debug=1', true, false],
+      ['localhost dev keyword', 'http://localhost:8791/?dev=1', false, false],
+      ['127.0.0.1 dev keyword', 'http://127.0.0.1:8791/?dev=1', false, false],
+      ['production alias no keyword', 'https://alder-roofing.vercel.app/', false, true],
+      ['production alias debug', 'https://alder-roofing.vercel.app/?debug=1', false, true],
+      ['production alias dev', 'https://alder-roofing.vercel.app/?dev=1', false, true],
+      ['preview no keyword', 'https://alder-roofing-git-a1b2c3.vercel.app/', false, true],
+      ['preview debug', 'https://alder-roofing-git-a1b2c3.vercel.app/?debug=1', false, true],
+      ['preview dev', 'https://alder-roofing-git-a1b2c3.vercel.app/?dev=1', false, true],
+      ['custom domain no keyword', 'https://roofing.example.com/', false, true],
+      ['custom domain debug', 'https://roofing.example.com/?debug=1', false, true],
+      ['custom domain dev', 'https://roofing.example.com/?dev=1', false, true],
+    ];
+    const results = await Promise.all(cases.map(async ([, url]) => boot(url)));
+    const ok = cases.every(([, , wantPanel, wantNoDev], i) =>
+      results[i].panel === wantPanel && results[i].noDev === wantNoDev
+        && results[i].noDebug === !wantPanel);
+    line(ok, 'MD17', 'debug panel and placeholder switch follow the localhost keyword matrix',
+      cases.map(([name], i) => `${name}:${Number(results[i].panel)}/${Number(!results[i].noDev)}`).join(' '));
 
-  /* MD20: production can also be reached through its Vercel alias. That host
-     must be denied as well as the client's own domain. */
-  {
-    const { VirtualConsole } = await import('jsdom');
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    const gateHtml = html.replace('{{prodHost}}', 'alder-roofing.vercel.app')
-      .replace('{{prodVercelHost}}', 'alder-roofing.vercel.app');
-    const boot = async (url) => {
-      const dom = new JSDOM(gateHtml, {
-        runScripts: 'dangerously', pretendToBeVisual: true, url, virtualConsole: new VirtualConsole(),
-        beforeParse(window) {
-          window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
-          window.scrollTo = () => {};
-          window.CSS = { supports: () => true };
-          window.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
-        },
-      });
-      await wait(80);
-      const noDev = dom.window.document.documentElement.classList.contains('no-dev');
-      dom.window.close();
-      return noDev;
-    };
-    const aliasDenied = await boot('https://alder-roofing.vercel.app/?dev=1');
-    const previewAllowed = !(await boot('https://alder-roofing-git-hardening.vercel.app/?dev=1'));
-    line(aliasDenied && previewAllowed, 'MD20',
-      'DEV gate denies the Vercel production alias, allows preview',
-      `aliasDenied=${aliasDenied} previewAllowed=${previewAllowed}`);
-  }
-
-  /* MD21: if either production host is missing or still a placeholder, the
-     gate fails closed: no Vercel host may be treated as a preview. */
-  {
-    const { VirtualConsole } = await import('jsdom');
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    const boot = async (variant) => {
-      const dom = new JSDOM(variant, {
-        runScripts: 'dangerously', pretendToBeVisual: true,
-        url: 'https://alder-roofing-git-x.vercel.app/?dev=1', virtualConsole: new VirtualConsole(),
-        beforeParse(window) {
-          window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
-          window.scrollTo = () => {};
-          window.CSS = { supports: () => true };
-          window.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
-        },
-      });
-      await wait(80);
-      const noDev = dom.window.document.documentElement.classList.contains('no-dev');
-      dom.window.close();
-      return noDev;
-    };
-    const good = html.replace('{{prodHost}}', 'alder-roofing.vercel.app').replace('{{prodVercelHost}}', 'alder-roofing.vercel.app');
-    const emptyHost = good.replace('data-prod-host="alder-roofing.vercel.app"', 'data-prod-host=""');
-    const placeholderHost = good.replace('data-prod-host="alder-roofing.vercel.app"', 'data-prod-host="{{prodHost}}"');
-    const emptyAlias = good.replace('data-prod-vercel-host="alder-roofing.vercel.app"', 'data-prod-vercel-host=""');
-    const placeholderAlias = good.replace('data-prod-vercel-host="alder-roofing.vercel.app"', 'data-prod-vercel-host="{{prodVercelHost}}"');
-    const denied = await Promise.all([emptyHost, placeholderHost, emptyAlias, placeholderAlias].map(boot));
-    const previewOk = !(await boot(good));
-    line(denied.every(Boolean) && previewOk, 'MD21',
-      'DEV gate fails closed on missing or placeholder production hosts',
-      `denied=${denied.map(Number).join('')} preview=${previewOk}`);
+    const builtPath = path.join(OUT, 'production-html', 'index.html');
+    const built = spawnSync(process.execPath, ['build-static.js', 'index.html', '--client', 'alder', '--out', builtPath], {
+      cwd: ROOT, encoding: 'utf8', timeout: 120000,
+      env: { ...process.env, ALDER_SKIP_ASSET_COPY: '1' },
+    });
+    const builtHtml = built.status === 0 && fs.existsSync(builtPath) ? fs.readFileSync(builtPath, 'utf8') : '';
+    const visibleHtml = builtHtml.replace(/<script\b[\s\S]*?<\/script>/gi, '')
+      .replace(/<style\b[\s\S]*?<\/style>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
+    const panelMarkup = /class="[^"]*\bdbg\b/.test(visibleHtml);
+    const panelText = /(?:DEBUG PANEL|Collapse debug panel|Expand debug panel|Auto-open ms|Hero type)/i.test(visibleHtml);
+    line(built.status === 0 && !panelMarkup && !panelText, 'MD17',
+      'production HTML omits debug panel markup and visible strings',
+      `exit=${built.status} markup=${panelMarkup} text=${panelText}`);
   }
 
   /* MD19: the auto-open guard must measure the masthead (hero + stats), not

@@ -4011,10 +4011,8 @@
 
     /* ===== DEBUG (temporary) - hero type / video source / slider audit =====
        Remove this block together with the .dbg markup and the DEBUG PANEL script. */
-    /* The panel is markup in every build but only renders on a development origin (see the DEBUG GATE script
-       in <head>). Hiding it here as well as removing the node keeps it out of the first paint on a slow
-       connection, where the end-of-body script can run after the browser has already drawn. */
-    html.no-dev .dbg {
+    /* Hide before first paint unless the runtime host and URL keyword both allow it. */
+    html.no-debug .dbg {
       display: none !important
     }
 
