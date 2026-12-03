@@ -410,7 +410,12 @@ if (unknown.size) fail('Unknown token(s) in the HTML: ' + [...unknown].map(k => 
    Only inside <head>, and only meta/link, so no body markup can be hit. */
 const headStart = html.search(/<head\b[^>]*>/i), headEnd = html.search(/<\/head>/i);
 if (headStart > -1 && headEnd > headStart) {
-  const head = html.slice(headStart, headEnd).replace(/[ \t]*<(?:meta|link)\b[^>]*?\b(?:content|href)=""[^>]*>[ \t]*\r?\n?/gi, '');
+  let head = html.slice(headStart, headEnd).replace(/[ \t]*<(?:meta|link)\b[^>]*?\b(?:content|href)=""[^>]*>[ \t]*\r?\n?/gi, '');
+  if (!indexable) {
+    head = head
+      .replace(/[ \t]*<link\b(?=[^>]*\brel=["'][^"']*\bcanonical\b[^"']*["'])[^>]*>[ \t]*\r?\n?/gi, '')
+      .replace(/[ \t]*<meta\b(?=[^>]*\b(?:property|name)=["'](?:og:|twitter:))[^>]*>[ \t]*\r?\n?/gi, '');
+  }
   html = html.slice(0, headStart) + head + html.slice(headEnd);
 }
 
