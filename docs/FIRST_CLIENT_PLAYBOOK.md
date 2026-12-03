@@ -39,6 +39,51 @@ bot, Supabase database and Resend account can still serve all of them.
 
 ## Steps, in order
 
+## Prospect samples: video first, URL after reply
+
+Record a walkthrough from localhost and send the video first. No sample URL is
+published until the prospect replies. Then create an unlisted sample only for
+that prospect, with `clients/samples/<slug>.json`; build it using
+`npm run build -- --client samples/<slug>` and check it using
+`npm run client:check -- samples/<slug>`. The sample must have
+`indexable: false`; the build rejects an indexable sample. An unlisted URL is
+public to anyone who receives it, and no password gate is configured.
+
+Approved owner wording: “prepared for you, not listed publicly, I take it down
+after 7 days”. Do not claim secrecy, permanent erasure, bespoke design, or name
+the page's source layout style.
+
+Copy only the verified business name, public phone, address or area, and hours
+from its public Google profile. Never copy Google photos or reviews. Keep all
+other fields neutral or hidden, including ratings, review text, project photos,
+credentials, founder details, and unverified claims. The default
+`assets/images/og-image.jpg` carries Alder branding and claims; do not use it
+for a sample. A non-indexable build omits canonical, Open Graph, and Twitter
+tags, while indexable-client tags remain unchanged.
+
+### Sample teardown after 7 days
+
+1. Stop sending the URL and record the slug/project/deployment/domain only.
+2. Vercel Dashboard → project → **Settings → General → Delete Project**.
+   This removes the project, deployments, project env vars, and project domains.
+   Verify its URL is unavailable. If the project stays, remove all deployments,
+   project env vars, and domains manually.
+3. TEST row: run `npm run offboard -- <slug>` with TEST credentials, review the
+   dry-run counts, then run `npm run offboard -- <slug> --yes --confirm <slug>`
+   against TEST. Production row: dry-run first with production credentials;
+   after checking the slug and counts, run
+   `npm run offboard -- <slug> --yes --confirm <slug> --i-know-this-is-prod`.
+4. Remove `clients/samples/<slug>.json` and sample-only assets/build output.
+5. Verify the old URL and database rows are gone. Git history/clones, cached
+   pages/assets, provider logs/backups, and sent Telegram/email messages can
+   survive; none can be recalled by this checklist.
+
+The default OG image contains Alder branding and claims even though the
+non-indexable page no longer emits social metadata. Other shared assets also
+need review before any sample publication.
+
+---
+
 ### 1. Gather the client's content
 Collect: real photographs (hero, crew, before/after pairs), the hero video or
 permission to reuse the shared one, the real phone number and calling code,
