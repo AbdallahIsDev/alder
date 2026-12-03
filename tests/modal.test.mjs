@@ -290,8 +290,12 @@ try {
       const errors = [];
       const vc = new VirtualConsole();
       vc.on('jsdomError', (e) => errors.push(String((e && e.message) || e)));
+      /* The draft must be checked with the DEBUG panel and placeholder mode
+         actually enabled: under the new rule both need a local host and their
+         own keyword. A non-local boot silently disables both, so the storage
+         assertions would never see their keys. */
       const dom = new JSDOM(devHtml, {
-        runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://alder.test/', virtualConsole: vc,
+        runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/?debug=1&dev=1', virtualConsole: vc,
         beforeParse(window) {
           window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
           window.scrollTo = () => {};
