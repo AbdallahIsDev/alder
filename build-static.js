@@ -417,6 +417,18 @@ let ldCount = 0;
 function finishPage(source, pb, meta) {
 let html = source;
 const biz = pb;
+/* per-page head: a sub-page drops the home's business data (it adds only the data it has), a
+   non-indexable page drops the search and share tags, and a page's own structured data is added. */
+if (meta.dropLd) html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/gi, '');
+if (meta.noSeo) {
+  html = html.replace(/<head\b[\s\S]*?<\/head>/i, head => head
+    .replace(/[ \t]*<meta (?:property="og:[^"]*"|name="twitter:[^"]*")[^>]*>[ \t]*\r?\n?/g, '')
+    .replace(/[ \t]*<link rel="canonical"[^>]*>[ \t]*\r?\n?/g, ''));
+}
+if (meta.ld && meta.ld.length) {
+  const blocks = meta.ld.map(obj => '<script type="application/ld+json">' + JSON.stringify(obj, null, 2).replace(/</g, '\\u003c') + '</script>').join('\n  ');
+  html = html.replace(/<\/head>/i, () => '  ' + blocks + '\n</head>');
+}
 const fill = (text, enc) => text.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in biz)) { unknown.add(k); return m; } used.add(k); return enc(biz[k]); });
 const parts = html.split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->)/i);
 html = parts.map((seg, i) => {
@@ -562,12 +574,28 @@ const SHELL = {
 };
 const plan = planPages(site, biz.url).filter(p => IMPLEMENTED.has(p.id));
 const pageOutputs = [];
+/* A sub-page sits one folder down: root-relative links start at the site root (assets/ -> /assets/,
+   #top -> /, #anchor -> /#anchor). The estimate anchor is left for the no-JS step below. */
+const toSiteRoot = (text) => text
+  .replace(/(["'=(\s,])assets\//g, '$1/assets/')
+  .replace(/(<a\b[^>]*?)href="#top"/g, '$1href="/"')
+  .replace(/(<a\b[^>]*?)href="#(?!estimate-form")/g, '$1href="/#');
 for (const p of plan) {
   const isHome = p.id === 'home';
-  const meta = isHome ? { title: biz.seoTitle, desc: biz.desc, ld: [], noSeo: false } : pageMeta(p, { biz, site, plan });
+  const meta = isHome
+    ? { title: biz.seoTitle, desc: biz.desc, ld: [], noSeo: false, dropLd: false }
+    : Object.assign(pageMeta(p, { biz, site, plan }), {
+      /* a sub-page of a non-indexable client, and the 404 page, carry no search or share tags */
+      noSeo: !indexable || p.id === 'notFound', dropLd: true,
+    });
   const url = isHome ? biz.url : biz.url.replace(/\/+$/, '') + p.path;
-  const pb = Object.assign({}, biz, { seoTitle: meta.title, desc: meta.desc, url });
-  const source = isHome ? html : SHELL.head + SHELL.chrome + renderPage(p, { biz, site, plan }) + SHELL.mainTail + SHELL.after;
+  const pb = Object.assign({}, biz, { seoTitle: meta.title, desc: meta.desc, url,
+    robotsContent: meta.noSeo ? 'noindex,nofollow' : biz.robotsContent });
+  const source = isHome
+    ? html
+    /* the home's .masthead (header, menu and hero) is never closed in the template; a sub-page closes it
+       after the header and menu so the dark band covers only the header, not the page content */
+    : toSiteRoot(SHELL.head + SHELL.chrome + '</div>' + renderPage(p, { biz, site, plan }) + SHELL.mainTail + SHELL.after);
   const out = finishPage(applyChrome(source, { biz, site, plan }, p), pb, meta);
   const file = isHome ? path.resolve(opt.out) : path.join(outDir, p.dir, p.file);
   pageOutputs.push({ page: p, file, html: out, title: meta.title, desc: meta.desc });

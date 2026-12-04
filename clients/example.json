@@ -1,5 +1,6 @@
 {
   "slug": "example-demo",
+  "contentSet": "roofing",
   "biz": {
     "slug": "example-demo",
     "name": "Northline Roofing",

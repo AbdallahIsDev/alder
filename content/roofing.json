@@ -2,15 +2,53 @@
   "name": "roofing",
   "label": "Roofing contractor (neutral defaults)",
   "pages": {
-    "about": { "label": "About" },
-    "services": { "label": "Services" },
-    "projects": { "label": "Projects" },
-    "reviews": { "label": "Reviews" },
-    "faq": { "label": "FAQ" },
-    "areas": { "label": "Service areas" },
-    "contact": { "label": "Contact" },
-    "privacy": { "label": "Privacy" },
-    "terms": { "label": "Terms" }
+    "about": {
+      "label": "About",
+      "description": "About {{name}}."
+    },
+    "services": {
+      "label": "Services",
+      "description": "Services from {{name}}."
+    },
+    "projects": {
+      "label": "Projects",
+      "description": "Projects from {{name}}."
+    },
+    "reviews": {
+      "label": "Reviews",
+      "description": "Reviews of {{name}}."
+    },
+    "faq": {
+      "label": "FAQ",
+      "description": "Frequently asked questions about {{name}}."
+    },
+    "areas": {
+      "label": "Service areas",
+      "description": "Service areas of {{name}}."
+    },
+    "contact": {
+      "label": "Contact",
+      "description": "Contact {{name}} by phone, email or the estimate form."
+    },
+    "privacy": {
+      "label": "Privacy",
+      "description": "How {{name}} handles personal information on this website."
+    },
+    "terms": {
+      "label": "Terms",
+      "description": "Terms of use for this website, operated by {{name}}."
+    }
   },
-  "copy": {}
+  "copy": {
+    "contactEyebrow": "Contact",
+    "contactTitleA": "Get in ",
+    "contactTitleB": "touch",
+    "contactIntro": "Call, email, or send your details through the estimate form.",
+    "contactPhoneLabel": "Phone",
+    "contactEmailLabel": "Email",
+    "contactAddressLabel": "Address",
+    "contactAreaLabel": "Service area",
+    "contactHoursLabel": "Hours",
+    "contactEmergencyTitle": "Emergencies"
+  }
 }

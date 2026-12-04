@@ -1,5 +1,9 @@
 {
   "slug": "alder-demo",
+  "contentSet": "roofing",
+  "pages": {
+    "contact": { "on": true }
+  },
   "biz": {
     "slug": "alder-demo",
     "name": "Alder Roofing",

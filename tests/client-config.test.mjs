@@ -89,7 +89,9 @@ const OUT = path.join(ROOT, '_debug', 'client-build');
 // 2026-12-04 (multipage-site item 2): the header navigation and the footer link lists are generated from
 // pages and services. No sub-page is built yet, so the home nav is empty until they are; this hash moves
 // again as each page lands.
-const BASELINE = 'c2ea800022c12931ff3772c4e4cfd1f64099520a727f2d094ab293e7ca3d2b37';
+// 2026-12-04 (multipage-site item 3): the home before/after script tolerates a page with no .ba section
+// (sub-pages); the home markup is unchanged. The hash also reflects the contact-page wiring above.
+const BASELINE = 'e40ae3627487166069d0d6104637e675989ac3a8cf30484943633a19f4705e88';
 const BASELINE_MANIFEST = '5c71e53e4c518db5f535ca7c2db7213b3f3f039139349ee538daa8850d041bee';
 const BASELINE_ROBOTS = 'a8f31103361fca68bef71fc69cff844b7c23bd3d64d2b872d74690cbda656bfc';
 const BASELINE_SITEMAP = 'missing';

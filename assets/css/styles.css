@@ -4848,3 +4848,87 @@
     html.bx .bx-p i {
       border-radius: var(--radius-arrow) !important
     }
+
+    /* --- Sub-pages (multi-page build). Tokens only: no new colour, font, shadow or radius. --- */
+    /* The page head is an ink band like the home hero, so the fixed header keeps its contrast. */
+    .page-head {
+      background: var(--ink);
+      color: var(--white);
+      padding: calc(var(--gap) * .5 + 72px) 0 calc(var(--gap) * .5)
+    }
+
+    .page-head .sec-head {
+      gap: 12px
+    }
+
+    .page-head .label {
+      color: var(--muted)
+    }
+
+    .page-head .sub2 {
+      color: var(--muted);
+      max-width: 36em
+    }
+
+    .page-title {
+      font-size: clamp(32px, 3.6vw, 44px);
+      font-weight: 450;
+      letter-spacing: -.035em;
+      line-height: 1.05;
+      color: var(--white);
+      max-width: 16em
+    }
+
+    .contact-grid {
+      display: grid;
+      gap: 40px
+    }
+
+    .contact-list {
+      display: grid;
+      gap: 20px
+    }
+
+    .contact-list>div {
+      display: grid;
+      gap: 4px;
+      border-top: var(--border-hairline) solid var(--cream);
+      padding-top: 16px
+    }
+
+    .contact-list dt {
+      font-size: .875em;
+      color: var(--color-muted)
+    }
+
+    .contact-list dd {
+      color: var(--ink);
+      font-size: 1.125em
+    }
+
+    .contact-list a {
+      color: var(--ink)
+    }
+
+    .contact-note {
+      border-left: 2px solid var(--accent);
+      padding-left: 16px
+    }
+
+    .contact-note-title {
+      font-size: 1.125em;
+      color: var(--ink);
+      font-weight: 450
+    }
+
+    .contact-map {
+      position: relative;
+      aspect-ratio: 4 / 3
+    }
+
+    @media (min-width: 900px) {
+      .contact-grid {
+        grid-template-columns: 1fr 1fr;
+        align-items: start
+      }
+    }
