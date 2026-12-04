@@ -86,7 +86,10 @@ const OUT = path.join(ROOT, '_debug', 'client-build');
 // 2026-12-04 (multipage-site item 1): the runtime window.BIZ object gains one key, siteRoot (the
 // shared origin for og:image and JSON-LD on every page). Every other line of the built home page is
 // identical to the previous build; the visible page does not change.
-const BASELINE = 'fa50b96af8ebb85ecfbb936da03fbc2c8e049800db5ee1f4b036b44f49812d3a';
+// 2026-12-04 (multipage-site item 2): the header navigation and the footer link lists are generated from
+// pages and services. No sub-page is built yet, so the home nav is empty until they are; this hash moves
+// again as each page lands.
+const BASELINE = 'c2ea800022c12931ff3772c4e4cfd1f64099520a727f2d094ab293e7ca3d2b37';
 const BASELINE_MANIFEST = '5c71e53e4c518db5f535ca7c2db7213b3f3f039139349ee538daa8850d041bee';
 const BASELINE_ROBOTS = 'a8f31103361fca68bef71fc69cff844b7c23bd3d64d2b872d74690cbda656bfc';
 const BASELINE_SITEMAP = 'missing';
@@ -333,27 +336,22 @@ try {
       'C13', 'an unknown social platform is refused', `exit=${rb.status}`);
   }
 
-  /* C14: footer link lists and OfferCatalog entries are real lists. */
+  /* C14: OfferCatalog entries are real lists; footer links are no longer client data. */
   {
     const cfg = JSON.parse(JSON.stringify(alder));
-    cfg.lists.footerAbout = [
-      { label: 'Our story', href: '#about' },
-      { label: 'The process', href: '#how-we-work' },
-    ];
     cfg.lists.offers = ['First service', 'Second service'];
     const k = tempClient('t-lists', cfg);
     const r = build(['--client', k, '--out', outPath('lists')]);
     const page = r.status === 0 ? fs.readFileSync(outPath('lists'), 'utf8') : '';
-    const ul = (/<ul[^>]*data-list="footerAbout"[^>]*>([\s\S]*?)<\/ul>/.exec(page) || ['', ''])[1];
     const offers = (/"itemListElement":\s*(\[[\s\S]*?\])/.exec(page) || ['', ''])[1];
-    line(r.status === 0 && (ul.match(/<li>/g) || []).length === 2 && offers.includes('First service')
+    line(r.status === 0 && offers.includes('First service')
       && offers.includes('Second service') && !offers.includes('Full roof replacement'),
-    'C14', 'footer and offer lists can shrink', `exit=${r.status}`);
+    'C14', 'OfferCatalog entries can shrink', `exit=${r.status}`);
     cfg.lists.footerAbout = [{ label: 'External', href: 'https://example.test/' }];
     const bad = tempClient('t-lists-bad', cfg);
     const rb = build(['--client', bad, '--out', outPath('lists-bad')]);
-    line(rb.status === 1 && /unknown anchor/.test(String(rb.stderr || '')),
-      'C14', 'a list anchor outside the six sections is refused', `exit=${rb.status}`);
+    line(rb.status === 1 && /no longer read/.test(String(rb.stderr || '')),
+      'C14', 'a client footer link list is refused (links come from pages)', `exit=${rb.status}`);
   }
 
 } catch (e) {

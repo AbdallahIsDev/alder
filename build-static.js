@@ -37,7 +37,7 @@ import { checkClient } from './lib/client-check.js';
 import { copyKeys as schemaCopyKeys, nonEmptyCopy, iconPositions, buttonIconSlots, buttonIconNames, buttonIconNameKeys, buttonIconPositionKeys, allButtonIconKeys } from './lib/client-schema.js';
 import { iconSvg, ICON_NAMES } from './lib/icons.js';
 import { resolveSite, loadContentSet, planPages, navPages } from './lib/site.js';
-import { IMPLEMENTED, pageMeta, renderPage } from './lib/pages.js';
+import { IMPLEMENTED, pageMeta, renderPage, applyChrome } from './lib/pages.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -348,20 +348,9 @@ if (clientFile.lists !== undefined) {
     fail('clients/' + opt.client + '.json lists must be an object.');
   }
   const L = clientFile.lists;
-  const anchors = new Set(['#about', '#how-we-work', '#projects', '#reviews', '#faq', '#services']);
+  /* Footer link lists are not client data: they come from the page plan (lib/pages.js applyChrome). */
   for (const name of ['footerAbout', 'footerServices']) {
-    if (!(name in L)) continue;
-    if (!Array.isArray(L[name])) fail('clients/' + opt.client + '.json lists.' + name + ' must be an array.');
-    const rows = L[name].map((item) => {
-      if (!item || typeof item !== 'object') fail('clients/' + opt.client + '.json lists.' + name + ' items must be objects.');
-      const label = String(item.label || '').trim(), href = String(item.href || '').trim();
-      if (!label) fail('clients/' + opt.client + '.json lists.' + name + ' has an empty label.');
-      if (!anchors.has(href)) fail('clients/' + opt.client + '.json lists.' + name + ' has an unknown anchor: ' + href);
-      return '<li><a href="' + esc(href) + '">' + esc(label) + '</a></li>';
-    });
-    const re = new RegExp('(<ul[^>]*data-list="' + name + '"[^>]*>)[\\s\\S]*?(<\\/ul>)');
-    if (!re.test(html)) fail('The template has no data-list="' + name + '" list.');
-    html = html.replace(re, (_all, open, close) => open + rows.join('') + close);
+    if (name in L) fail('clients/' + opt.client + '.json lists.' + name + ' is no longer read: footer links come from the pages and services in the config.');
   }
   /* The fourth footer column exists only when the client supplies contact rows.
      Label is an aria-label, never a new visible line: the demo's look is unchanged. */
@@ -579,7 +568,7 @@ for (const p of plan) {
   const url = isHome ? biz.url : biz.url.replace(/\/+$/, '') + p.path;
   const pb = Object.assign({}, biz, { seoTitle: meta.title, desc: meta.desc, url });
   const source = isHome ? html : SHELL.head + SHELL.chrome + renderPage(p, { biz, site, plan }) + SHELL.mainTail + SHELL.after;
-  const out = finishPage(source, pb, meta);
+  const out = finishPage(applyChrome(source, { biz, site, plan }, p), pb, meta);
   const file = isHome ? path.resolve(opt.out) : path.join(outDir, p.dir, p.file);
   pageOutputs.push({ page: p, file, html: out, title: meta.title, desc: meta.desc });
 }

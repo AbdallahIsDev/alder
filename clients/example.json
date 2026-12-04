@@ -52,11 +52,6 @@
     "ctaSub": "This is sample copy. It proves the CTA text comes from the client file, not from the page.",
     "footerLine": "Sample footer line for the second client.",
     "ogAlt": "Sample share card for {{name}}.",
-    "navServices": "Sample navServices",
-    "navHowWeWork": "Sample navHowWeWork",
-    "navProjects": "Sample navProjects",
-    "navReviews": "Sample navReviews",
-    "navFaq": "Sample navFaq",
     "heroSubtitle": "Sample heroSubtitle",
     "stat1Label": "Sample stat1Label",
     "stat2Label": "Sample stat2Label",
@@ -108,9 +103,6 @@
     "dbgSlider": "Sample dbgSlider",
     "dbgAvif": "Sample dbgAvif",
     "footerAboutTitle": "Sample footerAboutTitle",
-    "footerProjectsLabel": "Sample footerProjectsLabel",
-    "footerReviewsLabel": "Sample footerReviewsLabel",
-    "footerFaqLabel": "Sample footerFaqLabel",
     "footerContactTitle": "Sample footerContactTitle",
     "footerCopyright": "Sample footerCopyright",
     "footerPrivacyLabel": "Sample footerPrivacyLabel",
@@ -173,13 +165,7 @@
     "ariaMainNav": "Sample ariaMainNav",
     "ariaMobileNav": "Sample ariaMobileNav",
     "ariaBackTop": "Sample ariaBackTop",
-    "footerAbout1": "Sample footerAbout1",
-    "footerAbout2": "Sample footerAbout2",
     "footerServicesTitle": "Sample footerServicesTitle",
-    "footerServices1": "Sample footerServices1",
-    "footerServices2": "Sample footerServices2",
-    "footerServices3": "Sample footerServices3",
-    "footerServices4": "Sample footerServices4",
     "preloaderLabel": "Sample preloaderLabel",
     "preloaderNote": "Sample preloaderNote",
     "heroSlide1Alt": "Sample heroSlide1Alt",
@@ -376,46 +362,6 @@
   },
   "assets": {},
   "lists": {
-    "footerAbout": [
-      {
-        "label": "Sample footerAbout1",
-        "href": "#about"
-      },
-      {
-        "label": "Sample footerAbout2",
-        "href": "#how-we-work"
-      },
-      {
-        "label": "Sample footerProjectsLabel",
-        "href": "#projects"
-      },
-      {
-        "label": "Sample footerReviewsLabel",
-        "href": "#reviews"
-      },
-      {
-        "label": "Sample footerFaqLabel",
-        "href": "#faq"
-      }
-    ],
-    "footerServices": [
-      {
-        "label": "Sample footerServices1",
-        "href": "#services"
-      },
-      {
-        "label": "Sample footerServices2",
-        "href": "#services"
-      },
-      {
-        "label": "Sample footerServices3",
-        "href": "#services"
-      },
-      {
-        "label": "Sample footerServices4",
-        "href": "#services"
-      }
-    ],
     "footerContact": [
       {
         "label": "Phone",

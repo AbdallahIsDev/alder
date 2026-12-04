@@ -60,11 +60,6 @@
     "ctaSub": "Tell us a little about your roof. We’ll reply within {{reply}} with a clear written price. No obligation.",
     "footerLine": "Roofs built by our own crew, never subcontractors, with a clear written price up front.",
     "ogAlt": "A roofer in a hard hat kneeling on a new shingle roof with a nail gun, beside the {{name}} logo and the line Your roof protects everything under it.",
-    "navServices": "Services",
-    "navHowWeWork": "How We Work",
-    "navProjects": "Projects",
-    "navReviews": "Reviews",
-    "navFaq": "FAQ",
     "heroSubtitle": "Every {{brand}} roof is built by our own crew, never subcontractors, with materials chosen to\n              last. You get a clear written price up front, and it doesn’t change halfway through.",
     "stat1Label": "Roofs completed",
     "stat2Label": "On Google · {{reviews}} reviews",
@@ -116,9 +111,6 @@
     "dbgSlider": "Slider",
     "dbgAvif": "AVIF",
     "footerAboutTitle": "Company",
-    "footerProjectsLabel": "Projects",
-    "footerReviewsLabel": "Reviews",
-    "footerFaqLabel": "FAQ",
     "footerContactTitle": "Contact",
     "footerCopyright": "© {{year}} {{name}}. All rights reserved.",
     "footerPrivacyLabel": "Privacy",
@@ -181,13 +173,7 @@
     "ariaMainNav": "Main",
     "ariaMobileNav": "Mobile",
     "ariaBackTop": "Back to top",
-    "footerAbout1": "About",
-    "footerAbout2": "How we work",
     "footerServicesTitle": "Services",
-    "footerServices1": "Roof replacement",
-    "footerServices2": "Storm and hail damage",
-    "footerServices3": "Repairs and leak detection",
-    "footerServices4": "Free roof inspection",
     "preloaderLabel": "Initialising",
     "preloaderNote": "Roof system spec — rev. A",
     "heroSlide1Alt": "{{brand}} crew replacing a roof, half finished, on a stone home",
@@ -395,46 +381,6 @@
   },
   "assets": {},
   "lists": {
-    "footerAbout": [
-      {
-        "label": "About",
-        "href": "#about"
-      },
-      {
-        "label": "How we work",
-        "href": "#how-we-work"
-      },
-      {
-        "label": "Projects",
-        "href": "#projects"
-      },
-      {
-        "label": "Reviews",
-        "href": "#reviews"
-      },
-      {
-        "label": "FAQ",
-        "href": "#faq"
-      }
-    ],
-    "footerServices": [
-      {
-        "label": "Roof replacement",
-        "href": "#services"
-      },
-      {
-        "label": "Storm and hail damage",
-        "href": "#services"
-      },
-      {
-        "label": "Repairs and leak detection",
-        "href": "#services"
-      },
-      {
-        "label": "Free roof inspection",
-        "href": "#services"
-      }
-    ],
     "footerContact": [
       {
         "label": "Phone",
