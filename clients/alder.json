@@ -85,6 +85,7 @@
     "service4Desc": "An honest look at your roof’s condition, with photos and no pressure to buy.",
     "servicesPrompt": "Not sure what you need?",
     "howEyebrow": "How we work",
+    "howSub": "A clear process keeps the work moving and the outcome easy to understand.",
     "step1Title": "We inspect and quote",
     "step1Desc": "We look at your roof in person, take photos, and send a written price within {{reply}}.",
     "step2Title": "We plan the job",
@@ -354,7 +355,12 @@
     "btnRestartIcon": "none",
     "btnRestartIconPosition": "none",
     "btnSendIcon": "none",
-    "btnSendIconPosition": "none"
+    "btnSendIconPosition": "none",
+    "step1Fact": "Within 1 business day",
+    "step2Fact": "Permits handled",
+    "step3Fact": "Written warranty",
+    "howClosing": "From first call to final shingle, we handle it all.",
+    "howCtaLabel": "Get a free estimate"
   },
   "domain": "https://alder-roofing.vercel.app",
   "vercelProdHost": "alder-roofing.vercel.app",

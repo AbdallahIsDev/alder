@@ -32,6 +32,10 @@ const write = (slug, obj) => {
 const temp = [];
 const cleanSlug = 'audit-check-clean';
 const dirtySlug = 'audit-check-dirty';
+const sampleSlug = 'samples/audit-check-sample';
+const sampleDir = path.join(ROOT, 'clients', 'samples');
+const sampleFile = path.join(sampleDir, 'audit-check-sample.json');
+let createdSampleDir = false;
 try {
   const base = read('alder');
   const clean = JSON.parse(JSON.stringify(base));
@@ -125,10 +129,47 @@ try {
     '--out', path.join(ROOT, '_debug', 'client-check', 'index.html')], { cwd: ROOT, encoding: 'utf8' });
   line(built.status === 1 && /555|demo value|owner_email/.test(built.stderr), 'LC5',
     'build refuses a dirty non-demo client', 'exit=' + built.status);
+
+  createdSampleDir = !fs.existsSync(sampleDir);
+  fs.mkdirSync(sampleDir, { recursive: true });
+  const sample = JSON.parse(JSON.stringify(base));
+  sample.slug = sampleSlug;
+  sample.biz.slug = sampleSlug;
+  sample.demo = false;
+  sample.indexable = false;
+  fs.writeFileSync(sampleFile, JSON.stringify(sample, null, 2) + '\n');
+  temp.push(sampleFile);
+
+  const ignored = spawnSync('git', ['check-ignore', '-q', '--', path.relative(ROOT, sampleFile)], { cwd: ROOT });
+  line(ignored.status === 0, 'LC6', 'clients/samples config files are ignored by Git', 'exit=' + ignored.status);
+  const sampleResult = checkClient(sampleSlug, ROOT);
+  line(sampleResult.demo && sampleResult.ok && sampleResult.errors.length === 0 && sampleResult.warnings.length > 0,
+    'LC6', 'sample configs report placeholders as warnings and pass',
+    `demo=${sampleResult.demo} errors=${sampleResult.errors.length} warnings=${sampleResult.warnings.length}`);
+  const sampleCli = spawnSync(process.execPath, ['scripts/client-check.mjs', sampleSlug], { cwd: ROOT, encoding: 'utf8' });
+  line(sampleCli.status === 0 && /WARN/.test(sampleCli.stdout + sampleCli.stderr), 'LC6',
+    'client:check accepts a sample path and prints warnings', 'exit=' + sampleCli.status);
+
+  sample.indexable = true;
+  fs.writeFileSync(sampleFile, JSON.stringify(sample, null, 2) + '\n');
+  const rejected = spawnSync(process.execPath, ['build-static.js', 'index.html', '--client', sampleSlug,
+    '--out', path.join(ROOT, '_debug', 'client-check', 'indexed-sample', 'index.html')], { cwd: ROOT, encoding: 'utf8' });
+  line(rejected.status === 1 && /sample.*indexable|indexable.*sample/i.test(rejected.stderr), 'LC6',
+    'build refuses an indexable sample', 'exit=' + rejected.status);
+  line(!fs.existsSync(path.join(ROOT, '_debug', 'client-check', 'indexed-sample', 'index.html')), 'LC6',
+    'rejected sample build writes no HTML');
+
+  sample.indexable = false;
+  fs.writeFileSync(sampleFile, JSON.stringify(sample, null, 2) + '\n');
+  const sampleBuild = spawnSync(process.execPath, ['build-static.js', 'index.html', '--client', sampleSlug,
+    '--out', path.join(ROOT, '_debug', 'client-check', 'sample', 'index.html')], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
+  line(sampleBuild.status === 0 && fs.existsSync(path.join(ROOT, '_debug', 'client-check', 'sample', 'index.html')),
+    'LC6', 'build accepts a non-indexable sample slug', 'exit=' + sampleBuild.status);
 } catch (err) {
   line(false, 'LCX', 'the gate ran to completion', String(err && err.message || err).slice(0, 140));
 } finally {
   for (const f of temp) fs.rmSync(f, { force: true });
+  if (createdSampleDir) fs.rmdirSync(sampleDir);
 }
 console.log(`\n${total - failed}/${total} passed`);
 if (failed) process.exitCode = 1;

@@ -113,6 +113,10 @@ export function captureSet(session, url, outDir, prefix) {
     const views = ['header', 'hero', 'cta', 'footer', 'button-rest'];
     const cmds = [
       ['open', url], ['set', 'viewport', String(w), '900'], ['wait', '900'],
+      /* The reference is built from main @ 4d39e72, where the fixed .dbg panel
+         still rendered on a loopback host. This branch removes that panel from
+         the build entirely. Hide it in BOTH captures so the comparison ignores
+         only that region; the pixel tolerance below is unchanged. */
       ['eval', 'document.querySelector(".dbg") && document.querySelector(".dbg").remove()'],
       ['eval', 'document.documentElement.style.scrollBehavior="auto"'],
       ['eval', 'window.scrollTo(0,0)'], ['wait', '350'], ['screenshot', shot('header')], ['eval', rects],
@@ -125,8 +129,11 @@ export function captureSet(session, url, outDir, prefix) {
     if (w === 1280) {
       cmds.push(['hover', '.masthead .btn:not(.phone)'], ['wait', '650'], ['screenshot', shot('button-hover')], ['eval', rects]);
       views.push('button-hover');
-    } else fs.copyFileSync(shot('button-rest'), shot('button-hover'));
+    }
     const log = browserBatch(session, cmds, false);
+    /* The 375 px hover view is the rest shot: copy it only after the batch has
+       written that file. Copying before the batch fails on clean scratch dirs. */
+    if (w !== 1280) fs.copyFileSync(shot('button-rest'), shot('button-hover'));
     const hits = log.split('\n').map((l) => l.trim()).filter((l) => l.startsWith('"{') && l.endsWith('}"'));
     meta[w] = {};
     views.forEach((v, i) => { meta[w][v] = hits[i] ? JSON.parse(JSON.parse(hits[i])) : {}; });

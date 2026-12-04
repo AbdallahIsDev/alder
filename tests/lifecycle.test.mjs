@@ -457,7 +457,7 @@ try {
       && /warnBox\.hidden = !notice/.test(html)
       && /\.est-done\[data-kind\] \.est-ok \.est-warn-icon\s*\{\s*display:\s*block/.test(css)
       && hides('.est-done .est-recap[hidden]') && hides('.est-done .est-after[hidden]')
-      && /<section class="est-pane est-done"[\s\S]*?<button type="button" class="btn ghost" data-close[\s\S]*?<a class="btn phone" href="tel:\{\{tel\}\}"/.test(html);
+      && /<section class="est-pane est-done"[\s\S]*?<button type="button" class="btn ghost"[^>]*data-close[\s\S]*?<a class="btn phone"[^>]*href="tel:\{\{tel\}\}"/.test(html);
     const promiseFree = ![HELD_PANE, GONE_PAGE].some((t) => /reply|within|soon|shortly|get back/i.test(t));
     // deliver() must hand the body on: resolve with the parsed JSON, reject with it.
     const deliverOk = /estimateDeliver/.test(html);

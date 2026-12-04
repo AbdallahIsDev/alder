@@ -81,12 +81,16 @@ const OUT = path.join(ROOT, '_debug', 'client-build');
    client's themeColor, manifestLang and manifestCategories instead of a fixed
    file. Robots and sitemap are unchanged. Independently reproduced with
    `npm run build` (--client alder) on this branch. */
-// 2026-11-30 second move: the runtime window.BIZ copy moved from before </body>
-// into <head>, because inline body scripts read BIZ while parsing. Hash only.
-const BASELINE = '5431386c8ee4a6b029e805b2feaa2929956b49b478d03c3c30a3122db36e0848';
+// 2026-12-03 (sample-safety, item 2): moved deliberately because built pages
+// now omit the debug panel markup and panel script. Hash only; client data,
+// robots, and manifest expectations are unchanged.
+const BASELINE = 'c646d8d466314fae864702761c0951617fb6751b566e6562fe9b7d7b1b60ce7f';
 const BASELINE_MANIFEST = '5c71e53e4c518db5f535ca7c2db7213b3f3f039139349ee538daa8850d041bee';
 const BASELINE_ROBOTS = 'a8f31103361fca68bef71fc69cff844b7c23bd3d64d2b872d74690cbda656bfc';
 const BASELINE_SITEMAP = 'missing';
+
+/* 2026-12-03 (sample-safety, item 1): non-indexable builds omit canonical,
+   Open Graph and Twitter tags. Rebuilt from this branch with --client alder. */
 
 let total = 0;
 let failed = 0;
@@ -122,7 +126,7 @@ try {
   const hr = fs.existsSync(path.join(dir1, 'robots.txt')) ? sha(path.join(dir1, 'robots.txt')) : 'missing';
   const hs = fs.existsSync(path.join(dir1, 'sitemap.xml')) ? sha(path.join(dir1, 'sitemap.xml')) : 'missing';
   line(h1 === BASELINE && hm === BASELINE_MANIFEST && hr === BASELINE_ROBOTS && hs === BASELINE_SITEMAP, 'C1',
-    'Alder is byte-identical to the origin/main build',
+    'Alder build matches the pinned baseline',
     `html=${h1.slice(0, 8)} man=${hm.slice(0, 6)} robots=${hr.slice(0, 6)} map=${hs.slice(0, 6)}`);
 
   /* C9: the email brand name follows the client file, not the blank template. */
@@ -137,8 +141,9 @@ try {
      assertion also required the demo robots.txt and sitemap.xml to carry that
      host. The demo is now non-indexable, so robots.txt disallows everything and
      no sitemap is written; the host rule now applies to the page plus robots.txt,
-     and the absence of a sitemap is asserted here and in Gate IX. A host that
-     does not resolve must still appear nowhere in a generated file. */
+     and the absence of a sitemap is asserted here and in Gate IX. Since
+     2026-12-03 the demo has no canonical/share tags; host attributes remain
+     checked for the runtime debug gate. */
   {
     const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'clients', 'alder.json'), 'utf8'));
     const host = 'alder-roofing.vercel.app';
@@ -147,16 +152,16 @@ try {
     const noMap = !fs.existsSync(path.join(OUT, 'alder', 'sitemap.xml'));
     const files = [out, robots];
     const expected = [
-      'rel="canonical" href="https://' + host + '/"',
       'data-prod-host="' + host + '"',
       'data-prod-vercel-host="' + host + '"',
     ];
+    const noShare = !/<link\b(?=[^>]*\brel="canonical")[^>]*>|<(?:meta|link)\b(?=[^>]*(?:property|name)="(?:og:|twitter:))[^>]*>/i.test(out);
     const stale = ['alderroof.com', 'www.alderroof.com'].filter((v) => files.some((f) => f.includes(v)));
     const ok = cfg.domain === 'https://' + host && cfg.vercelProdHost === host
-      && expected.every((v) => out.includes(v)) && /Disallow:\s*\//i.test(robots) && noMap
+      && expected.every((v) => out.includes(v)) && noShare && /Disallow:\s*\//i.test(robots) && noMap
       && stale.length === 0;
     line(ok, 'C17', 'demo client generates only the real Vercel host',
-      `cfg=${cfg.domain} expected=${expected.filter((v) => out.includes(v)).length}/${expected.length} noMap=${noMap} stale=${stale.join('|') || 'none'}`);
+      `cfg=${cfg.domain} expected=${expected.filter((v) => out.includes(v)).length}/${expected.length} noShare=${noShare} noMap=${noMap} stale=${stale.join('|') || 'none'}`);
   }
 
   /* C2 — and C12/C13 ride along with the same build. */

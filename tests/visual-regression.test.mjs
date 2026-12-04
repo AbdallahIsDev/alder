@@ -36,6 +36,10 @@ const curBuild = run(process.execPath, ['build-static.js', 'index.html', '--out'
 line(curBuild.status === 0, 'VR1', 'current built page from the branch', `exit=${curBuild.status}`);
 
 const views = ['header', 'hero', 'cta', 'footer', 'button-rest', 'button-hover'];
+/* main @ 4d39e72 still rendered the fixed DEBUG panel on a loopback host, while
+   this branch strips that panel from the build. captureSet() removes .dbg in
+   both renders before each screenshot, so the comparison excludes only that
+   region. The pixel tolerance below is unchanged. */
 let refMeta = {}, curMeta = {};
 await withLoopback(REF_ROOT, 8896, async (url) => {
   refMeta = captureSet('vr-ref', url, path.join(OUT, 'ref'), 'ref');

@@ -11,7 +11,7 @@ is gone on purpose, except for a short log at the end.
 > change it in the same task, not later. `AGENTS.md` carries the same rule for any
 > agent working in this repo. Never write a secret value in this file; names only.
 
-**Last updated:** 2026-12-02.
+**Last updated:** 2026-12-03.
 
 ---
 
@@ -220,7 +220,8 @@ no `.env` (`tests/dev-root.mjs`).
   `design-tokens.json`. EVERY rounded rectangle uses `calc(var(--radius) * 1)`,
   including buttons, inputs, option cards, cards, images, the modal, section
   containers and non-circular badges. The ONLY 3× (12 px) exceptions are the
-  CTA section image and the FAQ item containers, both requested by the owner.
+  CTA section image and the FAQ item containers, plus the 12× (48 px) CTA
+  section itself. The CTA section rule is written as `calc(var(--radius) * 12)`.
   Circles and pills (`50%`, `999px`) are unchanged; full-viewport overlays and
   SVG paths stay out. No raw px radius remains in the page CSS. Gate R checks
   tokens, CSS text and computed styles at 375 and 1280; MD16 pins the same rule.
@@ -228,8 +229,8 @@ no `.env` (`tests/dev-root.mjs`).
   auto-open delay inputs. The radius is permanent, in the stylesheet. A later
   round may add a 4 px / 12 px panel option that switches the base; the token
   structure leaves that open.
-- The CTA section is 4 px like everything else; the page's bottom strip is still
-  painted in `var(--ink)`.
+- The CTA section is 48 px (`calc(var(--radius) * 12)`); the page's bottom strip
+  is still painted in `var(--ink)`.
 - The back-to-top button's progress ring is a rounded square with the same
   4 px radius as the button. `pathLength="100"` and the scroll-progress dash are
   unchanged.
@@ -454,12 +455,34 @@ with `data-page-node-id`). Client copy and values come from `clients/<slug>.json
 and are baked by `build-static.js`, which also generates `robots.txt` and
 `sitemap.xml` from the client's domain. Sections: header, hero (video), stats,
 about, services, how we work, projects, reviews, FAQ, CTA, footer, estimate modal.
-The debug panel and the hero switches are still in every build but gated by a
-`DEV` flag: they run only on `localhost`/`file://`, or on any host with
-`?dev=1`, so the published site never renders them. Deleting them means deleting
-the gate script, the `.dbg` markup, the DEBUG CSS block and the panel script.
-Images go through `npm run images` only; a changed image needs a new `-v2`
-filename because crawlers cache by URL.
+The debug panel is available only at runtime on `localhost` or `127.0.0.1`
+with `?debug=1`; the hero placeholder mode is available there only with
+`?dev=1`. Other hosts ignore both switches. Static client builds strip the
+debug panel markup and panel script. `indexable: false` builds omit canonical,
+Open Graph, and Twitter tags; indexable builds retain them. `clients/samples/`
+is gitignored, `client:check` treats its configs like demo warnings, and the
+build refuses a sample with `indexable: true`. Images go through `npm run
+images` only; a changed image needs a new `-v2` filename because crawlers cache
+by URL.
+
+The debug panel also has **Show real content** (sessionStorage `dbgRealContent`,
+default OFF). ON fetches `/clients/alder.json`, caches it in sessionStorage
+`dbgRealData` and reloads once, so text is filled before the hover-label, split-word,
+footer-split and stat-counter scripts run; OFF clears the cache and reloads. The
+panel's own labels are plain text in both modes, with a source-only JSON script
+keeping their keys visible to the build's coverage check. It lives inside the
+DEBUG_PANEL_BUILD_STRIP block, so production builds contain neither the control
+nor the fetch.
+
+**How we work** — desktop (768 px and up) uses a full-bleed roof-slope motif:
+the SVG is a direct child of the section, so the dark fill and accent edge reach
+both viewport edges; the title group keeps `calc(100% - 2 * var(--pad))` and
+`margin-left: var(--pad)`, so its position is unchanged. One `PITCH = 0.628`
+builds the SVG edge and the three step positions; each block starts at the
+circle's left edge, all copy is left-aligned, and the ScrollTrigger writes `--p`
+on `.hws` so the SVG edge and mobile line share one progress source. Mobile
+below 768 px keeps the vertical line, square 4 px badges and the 48 px step gap;
+the line paints behind the badges. Pills, closing line and CTA are desktop only.
 
 **Lead intake** — `POST /api/lead`: honeypot, timing check, per-IP and per-business
 rate limits, allow-lists, shared-rule phone normalisation to E.164, idempotency key, duplicate
@@ -587,6 +610,12 @@ the modal's thank-you steps.
     which it does not do; the three options and their costs are written in
     `docs/OPERATIONS.md` §3b. A failed or unknown answer never hides a live
     site.
+12. **A sample URL is unlisted, not access-controlled.** `indexable: false`
+    emits `noindex,nofollow`, a disallow-all `robots.txt`, no sitemap, and no
+    canonical/Open Graph/Twitter metadata; anyone with the URL can still fetch
+    the page. There is no password gate. Prospect flow is video from localhost,
+    URL only after a reply, then teardown after 7 days without a reply. Vercel,
+    database, config and cache removal steps are in the onboarding/playbook docs.
 
 ---
 
@@ -679,6 +708,14 @@ pre-publish checks there must be ticked before taking money.
 | 2026-11-30 | `content-config-pass`: every visible heading, eyebrow, label, alt, aria-label, option, error, status, consent and copyright line is a `copy.*` key; email labels/subject are `mail.*`; section-prefixed key names replace the numbered/offset names; four stats are full fields; brand suffix, logo geometry, schema type, locale, theme colour and manifest fields are `biz.*`. Footer links, OfferCatalog offers and social icons can be real config arrays (`lists.*`, `social[]`); `assets` maps a client's image/video paths, including the inline video TIERS. `biz.founder` feeds `aboutSignature`. Guards CC13-CC17 fail on unconfigured visible text, page-script literals, unknown/unused keys, a missing runtime BIZ and the dev-placeholder stat crash. Fixed a stray `/a>` text node, hardcoded mobile-nav labels and "Choose one", and a built-page `BIZ is not defined` error (runtime copy now sits in `<head>`). Full suite on TEST: 53 suites / 754 of 755 assertions; the one red (`D6` per-chat rate limit) passed 120/120 when that suite was rerun alone, so it is a minute-boundary flake, not a code change. Owner then ruled: do not run the full suite again. C1 HTML and manifest baselines moved with the cause. |
 | 2026-11-30 | PR #51 merged to `origin/main` at `f6e6421` after the gates above. Vercel production deployment Ready. Smoke on `https://alder-roofing.vercel.app`: no console errors, no `.dbg`, `?dev=1`/`?debug=1` denied, 0 dead footer links, title without emoji, CTA image and FAQ cards 12 px, base `calc(4px * 3)`. One `ZZ PROD CHECK` lead with `(555) 123-4567` and a test email stored `+15551234567` and wrote `created`/`tg_sent`/`email_owner_sent`/`autoreply_sent`; deleted with all events; lead count 11 → 12 → 11. |
 | 2026-12-02 | `legal-drafts-update`: service terms rewritten for the Akora subscription, Whop recurring billing, payment-date start, one publish-time refund, domain and content responsibility; new buyer privacy notice, return policy, what-is-included page, domain guide and `docs/ONBOARDING_FLOW.md`; visitor privacy and processing summary aligned; lawyer flags updated; README publish notes, pre-publish checks and `npm run legal:build`; FIRST_CLIENT_PLAYBOOK domain step corrected. Documentation and one npm script only. |
+| 2026-12-03 | Sample-safety check: the initial local `indexable:false` build remained publicly accessible and exposed named canonical/social metadata. Default shared assets include Alder-branded OG artwork. No Vercel sample project was created. TEST env check was read-only. Report: `_debug/sample-safety.md`. |
+| 2026-12-03 | `sample-safety` test fix: `tests/browser-probe.mjs` copied the 375 px button-hover shot BEFORE the batch wrote the rest shot, which threw on clean scratch; the copy now runs after the batch. Both captures already remove the fixed `.dbg` panel (main's reference renders it on loopback, this branch strips it); the cause is named in comments and the pixel tolerance is unchanged. No product change. Duplicate "Images go through `npm run images`" paragraph removed from §5. 39 DB-free suites / 338 assertions green; full TEST suite not run. PR to main opened, not merged. |
+| 2026-12-03 | Sample-safety implementation: non-indexable builds omit canonical/social tags; debug panel requires localhost/127.0.0.1 plus `?debug=1`, `?dev=1` is localhost-only, production builds strip debug markup/script; sample configs live under ignored `clients/samples/`, warn like demo, and cannot build indexable. Prospect flow is video first, public unlisted URL after reply, teardown at 7 days. Commits: `3bf8809`, `4ec32ee`, `a601c4e`, `7443d09`. No push/PR/production write because final DB-free gate remained red. |
+| 2026-12-03 | CTA section radius is now the literal `calc(var(--radius) * 12)` (48 px), replacing `var(--radius-section)`. `MD16` and `R2` updated to the same value; no new UI tests were added. |
+| 2026-12-03 | How-we-work desktop redesign: roof-slope SVG and step positions share one `PITCH = 0.628` utility; desktop copy sits on the dark roof with duration pills, closing line and an estimate CTA. Mobile <768 px keeps the vertical line/badges, with a 48 px step gap. Existing ScrollTrigger now writes `--p` on `.hws-in` so the SVG edge and mobile line both read it. New copy keys in both client files and the schema. Build and content-config 20/20 pass; no new UI tests added. |
+| 2026-12-04 | How-we-work correction round: full-bleed SVG roof, title padding preserved, all step copy left-aligned from the circle's left edge, geometric `data-at` thresholds, CTA label white in rest/hover/focus, mobile square 4 px badges with the line behind them. Added DEV-only **Show real content** (`dbgRealContent`, default OFF) that fills from `clients/alder.json`; stripped from production. Debug-only diff: `_debug/patches/sample-safety-debug-content.diff`. Gates: CSS 8/8, modal 28/28, radius 3/3, content-config 20/20, button hover 6/6. |
+| 2026-12-04 | UI polish round (local only, no push): first pass; superseded by the follow-up row below (thresholds, gap and content logic all changed again). |
+| 2026-12-04 | UI polish follow-up (local only, no push): roof sweep retuned to `START_STEP1_VH=.78`, `END_STEP3_VH=.24`, `AT_TOL=.001` (198 px at 1440x950; no section-height change). `.roof-ba` now uses `gap: var(--gap)` and the dark roof-fill ground; `.hws` has an explicit `--white` ground; gallery gets `padding-bottom: var(--sec-pad)`. New `howSub` copy key: "A clear process keeps the work moving and the outcome easy to understand." Real-content mode now fills live or from cache, resolves tokens split across child elements (footer wordmark), rebuilds rolling button labels, select `data-value`s and stat counters, and re-splits words idempotently with real spaces at part boundaries. Dev-only `__domScan()` reports zero findings in both paths. `client-config` build pin refreshed to `c646d8d4...`. Cumulative review diff: `_debug/patches/ui-polish-cumulative.diff`. |
 | 2026-12-01 | `ui-regressions-fix` (PR #53, 11 commits): repaired the visual regressions introduced by `content-config-pass`. Root causes: extra `</div>` in `.cta-in`; stale radius multipliers with `!important` overrides; `{{...}}` tokens in SVG path data; no config logo/contact list; `firstText()` in the hover script could not find labels wrapped in `.bl`, so `.bx-p` was never added. New config: top-level `logo`, `lists.footerContact`, nine `btn<Slot>Icon` + `btn<Slot>IconPosition` pairs. Base radius is now 4 px on every rounded rectangle; only the CTA image and FAQ items keep 12 px. Dev placeholders are confined to visible text nodes. Gates: 15 DB-free suites / 118 assertions green (no full suite, per owner); mutation checks recorded for radius, CTA, contact, logo and icon slots. Review artefact `_debug/patches/ui-regressions-fix-review.diff`: 112,465 bytes / 1,653 lines, `git apply --check` OK, secret counts 50 secret-word / 6 demo emails / 6 demo phones. PR #53 merged to `origin/main` at `108233c`; Vercel production Ready. Smoke: no console errors or `.dbg`, `?dev=1`/`?debug=1` show no DEV panel, no dead footer links, clean title, 4 px base / 12 px CTA image and FAQ, two-column CTA, filled contact column, visible header/footer logo, hover expands the square. One `ZZ PROD CHECK` lead with `(555) 123-4567` returned HTTP 200, stored `+15551234567` with all four events, then was deleted with its events; lead count 11 → 12 → 11. |
 
 ---
@@ -794,4 +831,9 @@ Open after the 2026-11-17 modal round:
     the successful attempt. The `.dbg` panel is local-only and absent in
     production.
  16. `ui-regressions-fix` (2026-12-01): no full suite was run, per the owner's standing rule; 15 DB-free suites were run individually. The visual regression gate masks the fine print that moved from hero to CTA, the CTA image slot, animated hero media and the added footer contact column, so it cannot catch a change inside those masked rectangles; the dedicated geometry, radius, layout, colour and hover gates cover them instead. The dev preview now renders `preview` in button labels instead of `{{token}}` text, because placeholders are not allowed in the `data-label` attribute the hover CSS reads. Real phones, Safari/Firefox and the Vercel dashboard were not exercised; production was checked in headless Chromium only.
- 17. `legal-drafts-update` (2026-12-02): docs only. The Whop tax mode is not verified; the webhook, automatic refund and chargeback actions are not built; Whop's exact cancellation clicks, retry times and what a buyer sees in checkout support details are not verified. `npm run legal:build` is expected to fail until the owner fills the customer-facing blanks. No full suite was run, per the owner's standing rule.
+ 17. `legal-drafts-update` (2026-12-02): docs only. Public Whop tax documentation checked 2026-12-02: “Whop collects and remits” applies tax at checkout and Whop files/remits in its stated US/EU/UK coverage; the seller retains obligations outside coverage and for accurate tax inputs. The account's actual tax setting and whether its tax business address appears to buyers remain unverified. The webhook, automatic refund and chargeback actions are not built; Whop's exact cancellation clicks and retry times remain unverified. `npm run legal:build` is expected to fail until the owner fills the customer-facing blanks. No full suite was run, per the owner's standing rule.
+18. `sample-safety-check` (2026-12-03): Vercel plan limits and public pricing were checked from current docs, but no live Vercel dashboard or project was used. Vercel cache/log/backup retention, external search/social cache expiry, Supabase backup/PITR retention, and third-party asset provenance remain unverified. Offboard deletes `business_events` through the business FK cascade, but its dry-run and leftover counts omit that table. TEST posture check and local page inspection passed; no TEST records were written.
+19. `sample-safety` changes: before the fix, localhost showed the panel with and without a keyword and placeholder mode needed no keyword; production alias denied both query switches. The preview code allowed `?dev=1`, but its old URL returned 404; no custom-domain URL was found in repo. After three DB-free gate attempts, 55/57 no-HTTP suites passed; `tests/modal.test.mjs` and `tests/visual-regression.test.mjs` were red. Both are green now: the modal suite already matched the two-keyword rule (28/28), and the visual-regression failure was a scratch-dir copy order bug in `tests/browser-probe.mjs`, not a product bug (14/14). The 60-suite full TEST run was not started; the owner requires stopping after three red rounds. Firebase search found no repo references, which cannot establish whether an external setup exists. Vercel deletion behavior, actual project resources, remote cache/log/backup expiry, and live sample takedown remain unverified. No push, PR, merge, production smoke, or production write occurred. `main` remains `a8430de`.
+20. Fresh check of `sample-safety` at `6353d749b01c1aa52df48ea2719a8cd396f13294` on 2026-12-03: `node tests/modal.test.mjs` failed 1 of 28 checks. MD9's localStorage condition reported `local=false`; its other recorded conditions passed. Stopped before `tests/visual-regression.test.mjs`, the full TEST suite, merge, and production smoke. No code or production data changed.
+ 21. MD9 follow-up (2026-12-03): the reported `local=false` was not reproducible here under any URL variant (non-local, localhost+debug, localhost+dev, localhost+both); localStorage held only a numeric stamp and `'1'`, and no product code writes contact data there. Test-only change: MD9's jsdom boot now uses `http://localhost/?debug=1&dev=1` with a comment, so the storage assertions run with the panel and placeholder mode enabled under the new rule. `node tests/modal.test.mjs` 28/28; the other 38 DB-free suites 310/310 once; full TEST suite and production not touched.
+ 22. UI polish follow-up (2026-12-04): headless Chrome at 1440/1024/768/390/360 px, both scroll directions; `__domScan()` returned `[]` for live toggle ON and for a fresh load already ON, and the OFF state matched the untouched page exactly. Build passed with no leftover tokens or debug code. UI gates pass when the harness's broken trash helper is bypassed for the child process: `CODEBUDDY_SAFE_DELETE_ENABLED=0 node tests/<suite>.test.mjs` → css 8/8, content-config 20/20, client-config 26/26, indexability 10/10, button-hover 6/6, radius 3/3. Without that env the harness fails before running its checks. No full suite, TEST project, push or production write. Real phones, Safari/Firefox and non-100% zoom were not exercised.

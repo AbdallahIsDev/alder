@@ -5,8 +5,8 @@
 //
 // R1  every non-exception radius token is exactly one base; only FAQ items and
 //     the CTA image keep three bases. No raw px radius in the page CSS or HTML.
-// R2  computed styles at 375 and 1280 agree: 4px everywhere, 12px on the two
-//     exceptions, circles/pills unchanged.
+// R2  computed styles at 375 and 1280 agree: 4px elsewhere, 12px on the two
+//     exceptions, 48px on the CTA section, circles/pills unchanged.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,7 +53,7 @@ for (const w of [375, 1280]) {
   const bad = got ? Object.entries(got).filter(([k, v]) => {
     if (v === 'missing') return false;                     // no such element on this page
     if (k === '.f input') return v !== '50%';              // pill by design, unchanged
-    const want = k === '.cta-img' || k === '.cta-img img' || k === '.fi' ? '12px' : '4px';
+    const want = k === '.cta-sec' ? '48px' : (k === '.cta-img' || k === '.cta-img img' || k === '.fi' ? '12px' : '4px');
     return v !== want;
   }) : [['<no result>', String((results[w] || '').slice(0, 120))]];
   line(bad.length === 0, 'R2', `computed radii at ${w}px`,
