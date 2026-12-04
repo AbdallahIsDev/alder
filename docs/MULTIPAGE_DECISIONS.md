@@ -71,3 +71,10 @@ safest choice; nothing here needed a question to the owner.
   sub-pages' markup is generated there. R2 needs an external browser tool and is not runnable here (logged in the handoff).
 - **Environment-only failures on base too.** Suites that need a database, `vercel dev`, a mail or Telegram stub, or the
   `agent-browser` CLI fail identically on a8430de. They are not caused by this branch and are listed in SESSION_HANDOFF.md.
+- **Home head follows the indexable rule (C1 re-pinned again, C17 meaning changed).** A non-indexable client's home
+  now drops canonical and OG tags, like every other page. Reason: the spec says non-indexable pages carry none.
+  The body is unchanged. C17 now asserts "no canonical" and still checks the production-host attributes.
+- **Contact lead path (tests/contact-lead.test.mjs).** The modal is opened from the contact page, and the delivery
+  is run in jsdom against a fake /api/lead on loopback. Not covered: stepping through the wizard by clicks (it
+  animates and waits on timers). Reason: a step-by-step jsdom drive is brittle; the wiring and the request are tested.
+- **Static page suite (tests/pages.test.mjs)** builds with assets copied, so the link check sees the real files.

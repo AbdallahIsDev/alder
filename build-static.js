@@ -583,7 +583,8 @@ const toSiteRoot = (text) => text
 for (const p of plan) {
   const isHome = p.id === 'home';
   const meta = isHome
-    ? { title: biz.seoTitle, desc: biz.desc, ld: [], noSeo: false, dropLd: false }
+    /* the home keeps its business data; a non-indexable client drops the search and share tags here too */
+    ? { title: biz.seoTitle, desc: biz.desc, ld: [], noSeo: !indexable, dropLd: false }
     : Object.assign(pageMeta(p, { biz, site, plan, copy }), {
       /* a sub-page of a non-indexable client, and the 404 page, carry no search or share tags */
       noSeo: !indexable || p.id === 'notFound', dropLd: true,

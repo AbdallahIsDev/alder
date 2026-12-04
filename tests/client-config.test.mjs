@@ -92,7 +92,8 @@ const OUT = path.join(ROOT, '_debug', 'client-build');
 // 2026-12-04 (multipage-site item 3): the home before/after script tolerates a page with no .ba section
 // (sub-pages); the home markup is unchanged. The hash also reflects the contact-page wiring above.
 // 2026-12-04: moved for multipage item 2 (nav and footer links come from config; the .ba guard for sub-pages).
-const BASELINE = '8c3f564dff59abbe1452efc8240a5f018ecad3f18438789f83844099965a5bc7';
+// 2026-12-04 (multipage): the demo home is non-indexable, so it drops canonical and OG tags like every other page.
+const BASELINE = '23b48c34801866725314ee8abfc12f54da7118c7a5953fae48b7cbbc19bae74a';
 const BASELINE_MANIFEST = '5c71e53e4c518db5f535ca7c2db7213b3f3f039139349ee538daa8850d041bee';
 const BASELINE_ROBOTS = 'a8f31103361fca68bef71fc69cff844b7c23bd3d64d2b872d74690cbda656bfc';
 const BASELINE_SITEMAP = 'missing';
@@ -155,17 +156,20 @@ try {
     const robots = fs.readFileSync(path.join(OUT, 'alder', 'robots.txt'), 'utf8');
     const noMap = !fs.existsSync(path.join(OUT, 'alder', 'sitemap.xml'));
     const files = [out, robots];
+    /* MEANING CHANGE 2026-12-04 (multipage): a non-indexable page carries no canonical, so the
+       demo page no longer names the host in a canonical link. The host still appears in the
+       production-host attributes, and the page must not carry a canonical at all. */
+    const noCanonical = !out.includes('rel="canonical"');
     const expected = [
-      'rel="canonical" href="https://' + host + '/"',
       'data-prod-host="' + host + '"',
       'data-prod-vercel-host="' + host + '"',
     ];
     const stale = ['alderroof.com', 'www.alderroof.com'].filter((v) => files.some((f) => f.includes(v)));
     const ok = cfg.domain === 'https://' + host && cfg.vercelProdHost === host
-      && expected.every((v) => out.includes(v)) && /Disallow:\s*\//i.test(robots) && noMap
+      && expected.every((v) => out.includes(v)) && noCanonical && /Disallow:\s*\//i.test(robots) && noMap
       && stale.length === 0;
     line(ok, 'C17', 'demo client generates only the real Vercel host',
-      `cfg=${cfg.domain} expected=${expected.filter((v) => out.includes(v)).length}/${expected.length} noMap=${noMap} stale=${stale.join('|') || 'none'}`);
+      `cfg=${cfg.domain} expected=${expected.filter((v) => out.includes(v)).length}/${expected.length} canonical=${!noCanonical} noMap=${noMap} stale=${stale.join('|') || 'none'}`);
   }
 
   /* C2 — and C12/C13 ride along with the same build. */
