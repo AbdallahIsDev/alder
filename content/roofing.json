@@ -127,6 +127,15 @@
       ]
     },
     {
+      "heading": "If the service is paused or has ended",
+      "paragraphs": [
+        "If {{legalBusinessName}} has paused its service, your request is still saved. The business gets a short message that a new request arrived, with no details about you, and it can read the request once the service is active again. Its owner email gets only a count of such requests, at most once a day. You get no confirmation email in this case, and the form asks you to call the business.",
+        "If the service has ended, the estimate form does not accept requests. It shows a message that the business is not accepting requests through the form and asks you to call. Nothing is stored and nothing is sent."
+      ],
+      "items": [],
+      "after": "Requests saved before the service ended are not deleted automatically. How long they are kept is set out under How long we keep it."
+    },
+    {
       "heading": "What is stored in your browser",
       "paragraphs": [
         "This website stores only the items below, in your browser. Nothing is stored in cookies."
