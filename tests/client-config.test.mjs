@@ -84,7 +84,7 @@ const OUT = path.join(ROOT, '_debug', 'client-build');
 // 2026-12-03 (sample-safety, item 2): moved deliberately because built pages
 // now omit the debug panel markup and panel script. Hash only; client data,
 // robots, and manifest expectations are unchanged.
-const BASELINE = '87124187921dcc8540fb8cd74d6db6a11989f9215e65b29d085ca82fd909cccf';
+const BASELINE = 'c646d8d466314fae864702761c0951617fb6751b566e6562fe9b7d7b1b60ce7f';
 const BASELINE_MANIFEST = '5c71e53e4c518db5f535ca7c2db7213b3f3f039139349ee538daa8850d041bee';
 const BASELINE_ROBOTS = 'a8f31103361fca68bef71fc69cff844b7c23bd3d64d2b872d74690cbda656bfc';
 const BASELINE_SITEMAP = 'missing';
