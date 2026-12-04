@@ -78,7 +78,18 @@
     "notFoundTitle": "Page not found",
     "notFoundText": "This page is not on the site. Use a link below.",
     "homeLabel": "Home",
-    "navHowWeWork": "How we work"
+    "navHowWeWork": "How we work",
+    "aboutValuesTitle": "What we value",
+    "aboutCredentialsTitle": "Credentials",
+    "servicesStepsTitle": "How an estimate works",
+    "estimateStep1Title": "Tell us about the job",
+    "estimateStep1Desc": "Use the estimate form or call. Describe the roof and what you need.",
+    "estimateStep2Title": "We confirm the details",
+    "estimateStep2Desc": "We check what you sent and ask about anything we still need.",
+    "estimateStep3Title": "You receive the estimate",
+    "estimateStep3Desc": "Nothing is agreed until you accept the estimate in writing.",
+    "servicesFaqTitle": "Common questions",
+    "faqExcerptLinkLabel": "All questions"
   },
   "privacySections": [
     {

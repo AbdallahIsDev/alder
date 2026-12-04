@@ -89,6 +89,11 @@ try {
     href: String(it.href || '').replace('+15550184400', '+15152223344')
       .replace('hello@alder-roofing.vercel.app', 'hello@cleanroofing.com'),
   }));
+  /* The About values are client text: the demo's sample values would fail this check, so the clean client has its own. */
+  clean.about = Object.assign({}, clean.about, { values: [
+    { title: 'Clear written estimates', text: 'We put the price and the scope in writing before any work starts.' },
+    { title: 'Local crews', text: 'The people who quote the job are the people who do it.' },
+  ] });
   clean.demo = false;
   clean.demoValues = [];
   clean.indexable = true;

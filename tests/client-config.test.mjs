@@ -89,7 +89,9 @@ const OUT = path.join(ROOT, '_debug', 'client-build');
 // 2026-12-04 (multipage-site item 3): the home before/after script tolerates a page with no .ba section
 // 2026-12-04: moved for multipage item 2 (nav and footer links come from config; the .ba guard for sub-pages).
 // 2026-12-04 (multipage): the demo home is non-indexable, so it drops canonical and OG tags like every other page.
-const BASELINE = '416f01d8b14b2b8af1499b21170ae0bd56519a9a5ebbd1ff9c47351710956f11';
+// 2026-12-04 (multipage item 5): the runtime window.BIZ object gains the copy keys of the new About and
+// Services sections (11 keys). The visible home is byte-identical apart from its BIZ line; the hash moves for that reason only.
+const BASELINE = '4c68f13ea0d4321b2726bfcc942d05f0fb1cacb80f135c395b94d8f24b952811';
 const BASELINE_MANIFEST = '5c71e53e4c518db5f535ca7c2db7213b3f3f039139349ee538daa8850d041bee';
 const BASELINE_ROBOTS = 'a8f31103361fca68bef71fc69cff844b7c23bd3d64d2b872d74690cbda656bfc';
 const BASELINE_SITEMAP = 'missing';

@@ -489,7 +489,24 @@
     "svg": "<path fill=\"var(--accent)\" d=\"M64 240L256 80L448 240V296L256 136L64 296Z\"/><rect x=\"336\" y=\"96\" width=\"56\" height=\"104\" fill=\"var(--accent)\"/><path fill=\"currentColor\" d=\"M256 172L400 292V432H288V344H224V432H112V292Z\"/>"
   },
   "about": {
-    "image": "assets/images/about-crew.webp"
+    "image": "assets/images/about-crew.webp",
+    "values": [
+      {
+        "title": "Demo value one",
+        "text": "Sample text for the demo. Replace it with what your business stands for.",
+        "demo": true
+      },
+      {
+        "title": "Demo value two",
+        "text": "Sample text for the demo. Replace it with what your business stands for.",
+        "demo": true
+      },
+      {
+        "title": "Demo value three",
+        "text": "Sample text for the demo. Replace it with what your business stands for.",
+        "demo": true
+      }
+    ]
   },
   "services": [
     {
