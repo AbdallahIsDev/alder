@@ -78,7 +78,12 @@ try {
       window.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } };
       window.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
       window.scrollTo = () => {};
-      window.fetch = (u, o) => fetch(new URL(u, base), o);
+      /* The page passes jsdom's AbortSignal; Node's fetch rejects a signal from another realm. The
+         test server answers at once, so the stub drops the signal and keeps the rest of the options. */
+      window.fetch = (u, o) => {
+        const { signal, ...rest } = o || {};
+        return fetch(new URL(u, base), rest);
+      };
     },
   });
   const w = dom.window;
