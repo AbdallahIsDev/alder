@@ -83,3 +83,14 @@ safest choice; nothing here needed a question to the owner.
   from the original home and the demo file. They are marked `demo: true` in `clients/alder.json`, and
   `npm run client:check` fails any non-demo client that still has them. Reason: the demo must show every page;
   the client file replaces them, and no sample text is ever shipped to a real client.
+
+## Projects detail (decided 2026-12-04, not built)
+
+- **Projects expandable detail is not built.** Each project card shows its title, type, location,
+  summary and image only (`lib/site.js` `projects`). A project has no detail page and no expandable
+  panel. Reason: the client file has no field for case detail (challenge, work done, photos, dates),
+  so a panel would need a schema change and client-supplied text that no client has written yet.
+  Revisit when a client has case detail to show; it would then be a new optional field per project,
+  hidden when empty, with its own decision entry.
+- **Project filter stays.** The Projects page filters cards by `type` (a small script that only hides
+  cards). No project data is invented to fill it; with no project, the page is not built.
