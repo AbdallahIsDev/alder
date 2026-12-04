@@ -163,7 +163,7 @@ const ldOf = (h) => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]
 const types = (p) => ldOf(p.html).map((x) => x['@type']);
 const faqPage = aPages.find((p) => p.url === '/faq/');
 const faqItems = faqPage ? (strip(faqPage.html).match(/class="fi"/g) || []).length : 0;
-const noFaqLd = aPages.filter((p) => types(p).includes('FAQPage') && !faqPage).length === 0;
+const noFaqLd = aPages.filter((p) => types(p).includes('FAQPage') && p.url !== '/faq/').length === 0;
 const svcLd = aPages.filter((p) => p.url.startsWith('/services/') && p.url !== '/services/');
 const noServiceLdWithoutPage = aPages.filter((p) => types(p).includes('Service') && !p.url.startsWith('/services/')).length === 0;
 const notLd = aPages.filter((p) => ['/privacy/', '/terms/', '/404.html'].includes(p.url) && types(p).length).map((p) => p.url);
