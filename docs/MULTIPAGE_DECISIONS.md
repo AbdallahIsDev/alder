@@ -78,3 +78,8 @@ safest choice; nothing here needed a question to the owner.
   is run in jsdom against a fake /api/lead on loopback. Not covered: stepping through the wizard by clicks (it
   animates and waits on timers). Reason: a step-by-step jsdom drive is brittle; the wiring and the request are tested.
 - **Static page suite (tests/pages.test.mjs)** builds with assets copied, so the link check sees the real files.
+- **Demo sample copy is visible on the demo site.** The demo's FAQ answers (timing, insurance, warranty wording),
+  service and project text, review quotes, stats (rating, years, warranty) and footer trust lines are sample text
+  from the original home and the demo file. They are marked `demo: true` in `clients/alder.json`, and
+  `npm run client:check` fails any non-demo client that still has them. Reason: the demo must show every page;
+  the client file replaces them, and no sample text is ever shipped to a real client.

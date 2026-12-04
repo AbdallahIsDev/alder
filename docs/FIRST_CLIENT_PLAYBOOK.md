@@ -226,3 +226,22 @@ refuses a `biz.url` that disagrees with `domain` and any demo host/name in the
 file; step 2 above names those values. All fake rows, files and chats were
 deleted; the TEST counts returned exactly to baseline (2 businesses, 1 lead,
 0 chats, 25 events). No production writes were made.
+
+## Multi-page client (added 2026-12-04)
+
+One client file, one content set and one image folder produce the whole site. The steps, in order:
+
+1. Copy `clients/example.json` to `clients/<slug>.json`. Set `contentSet` (today `roofing`), the domain and the owner email.
+2. Turn pages on or off in `pages`. Pages with no content stay off; the build refuses a page that is on with nothing in it.
+3. Fill `services` (2–4 process steps each, price factors as words only), `projects`, `reviews` (only real, sourced reviews,
+   with a source label), `faqGroups`, `serviceAreas`, `openingHours`, `contact`, `about`.
+4. Fill `legal.*` from the business's real details: business name, operator name, postal address, email, effective date,
+   governing law. Leave `legal.privacy` and `legal.terms` blank to use the built pages.
+5. Put real images in `assets/images` (or the client's image paths). A missing image shows a plain cream block, with no text.
+6. Run `npm run client:check -- <slug>`. Fix every named problem. Demo values and sample text must be removed.
+7. Run `npm run build` for the client. Check the URL list, the sitemap (indexable clients only) and the 404 page.
+8. Have the lawyer review the Privacy and Terms text (see `docs/legal-drafts/LAWYER_REVIEW.md`) before launch.
+
+**Time estimate (not measured on a real client).** For a client whose copy, photos and details already exist: about 3 to 5
+hours of operator time for steps 1–7. Add time for writing copy (the content set is neutral; a real client usually needs
+its own), for photographing projects, and for the lawyer's review, which is outside the operator's control.

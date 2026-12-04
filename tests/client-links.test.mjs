@@ -90,8 +90,9 @@ try {
     meta(/<meta name="description" content="([^"]*)"/),
     meta(/<meta property="og:title" content="([^"]*)"/)];
   const odd = texts.filter((t) => /[\u0000-\u001f\uD800-\uDFFF]|[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/u.test(t));
-  line(texts.every(Boolean) && odd.length === 0, 'CL3', 'title, description and OG have no emoji',
-    'fields=' + texts.length + ' odd=' + odd.length);
+  /* MEANING CHANGE 2026-12-04 (multipage): a non-indexable page carries no OG tags, so OG is checked only when present. */
+  line(texts[0] && texts[1] && odd.length === 0, 'CL3', 'title, description and OG (when present) have no emoji',
+    'fields=' + texts.filter(Boolean).length + ' odd=' + odd.length);
 
   const source = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   line(source.includes('{{facebook}}') && source.includes('{{privacyUrl}}')
@@ -109,7 +110,8 @@ try {
   const demoTexts = [metaFrom(demoHtml, /<title>([\s\S]*?)<\/title>/),
     metaFrom(demoHtml, /<meta property="og:title" content="([^"]*)"/)];
   const oddDemo = demoTexts.filter(t => /[\u0000-\u001f\uD800-\uDFFF]|[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/u.test(t));
-  line(demoTexts.every(Boolean) && oddDemo.length === 0, 'CL5', 'the demo title and OG have no emoji',
+  /* MEANING CHANGE 2026-12-04: the non-indexable demo carries no OG tag; the title is required, OG only when present. */
+  line(demoTexts[0] && oddDemo.length === 0, 'CL5', 'the demo title and OG (when present) have no emoji',
     'odd=' + oddDemo.length);
   line(html.includes('Family owned and operated') && !html.includes('Licensed and insured'), 'CL5',
     'trust badges come from the client config', 'demo=' + demoHtml.includes('Licensed and insured'));

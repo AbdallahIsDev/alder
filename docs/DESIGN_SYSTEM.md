@@ -104,3 +104,13 @@ means changing that one component and its token.
 
 Verified by the test suites in this repository (see the PR for the run). Not verified here:
 real phones, Safari and Firefox, Lighthouse scores, a live deploy. Those are listed in the PR.
+
+## Roof motif (sub-pages)
+
+The motif is the "How we work" idea: a diagonal gable line on the dark roof band, numbered circles on the line, a
+primary line that draws on scroll, circles that light up when reached, and a mobile fallback with a vertical rule and
+square badges. It is built by `roofMotif()` in `lib/pages.js`, which uses one shared pitch, `ROOF_PITCH` (6:12). That value
+is the only place the angle lives; swap it per trade. Motif sections are used only where the content has steps (the process
+on each service detail page). At most one per page. Animation uses transform, opacity and stroke only. With
+prefers-reduced-motion the final state shows. The decorative parts are aria-hidden; the steps are a semantic list.
+The home's own "How we work" section is unchanged.

@@ -182,3 +182,36 @@ Env var names the code reads (never values): `SUPABASE_URL`,
 `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `TELEGRAM_BOT_TOKEN`,
 `TELEGRAM_CHAT_ID`, `TELEGRAM_WEBHOOK_SECRET`, `RESEND_API_KEY`, `MAIL_FROM`,
 `MAIL_REDIRECT_TO`, `SITE_URL`, `IP_HASH_SALT`.
+
+## Multi-page site (added 2026-12-04)
+
+The site is built as one page per URL from `clients/<slug>.json` and the content set named by its `contentSet`
+(today: `content/roofing.json`). `npm run build` writes every page to `dist/` with directory URLs.
+
+**Pages.** `pages.<id>` in the client file turns a page on or off, sets its order and nav label. Off or empty pages
+never appear in the nav, the footer, the sitemap or the output. Page ids: `about`, `services`, `service` (one per
+configured service), `projects`, `reviews`, `faq`, `areas`, `contact`, `privacy`, `terms`, `notFound`.
+
+**Config keys.** `about` (image and alt), `services` (slug, title, summary, image, included, process 2–4 steps,
+priceFactors without digits or currency symbols, faq, related), `projects`, `reviews` (a source label is required),
+`faqGroups`, `serviceAreas` (off by default), `openingHours`, `contact` (emergencyNote, mapImage, mapAlt), `legal`
+(businessName, operatorName, address, email, effectiveDate, governingLaw; privacy and terms accept an https override).
+Demo items carry `"demo": true`; `npm run client:check -- <slug>` fails a non-demo client that still has them.
+
+**Section-prefix scheme.** Every copy key is named `<section><Thing>`, where `<section>` is the section that owns the
+text. The prefixes in use are: `about`, `aria`, `ba`, `btn`, `cta`, `dbg`, `faq`, `footer`, `form`, `hero`, `how`, `nav`,
+`not` (not-found), `og`, `preloader`, `project`/`projects`, `reviews`, `rv`, `service`/`services`, `stat`, `step`,
+`contact`, `areas`, `legal`, `privacy`, `terms`, `home`. Rules: a new section gets a new prefix, added to
+`lib/client-schema.js` (copyKeys), to the content set and to every client file that needs it. A key must exist in all
+three, or the build fails with "Unknown token(s)". Structural values (anchors, ids, aria semantics, SVG glyphs, animation
+constants, design tokens) are never client keys.
+
+**Adding a page.** Add the id to `PAGE_IDS` and the order to `DEFAULT_ORDER` in `lib/site.js`, a renderer in `lib/pages.js`
+(added to `renderPage`), its label, title and description in the content set's `pages`, its copy keys, and a line
+in `docs/MULTIPAGE_DECISIONS.md`. Then add a test assertion to `tests/pages.test.mjs`.
+
+**Adding a content set for another trade.** Copy `content/roofing.json` to `content/<name>.json`, rewrite the copy and
+the privacy/terms section text, and set `contentSet` in the client file. No code change is needed when the keys stay the
+same. The motif pitch is one shared value (`ROOF_PITCH` in `lib/pages.js`) that can be swapped per trade.
+
+**Out of scope (not built):** blog, online store, login, owner dashboard, database-backed pages.
