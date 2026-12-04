@@ -861,7 +861,9 @@ try {
     const ctaBlock = css.slice(css.lastIndexOf('.cta-sec {'), css.lastIndexOf('.cta-sec {') + 140);
     const cta = ctaBlock.includes('border-radius: calc(var(--radius) * 12)');
     const ctaFill = /\.page\s*\{[^}]*background:\s*linear-gradient\([^}]*var\(--ink\)/.test(css);
-    const totRing = /class="ring"[\s\S]{0,140}<path d="M13 1H35A12 12/.test(html);
+    /* The back-to-top progress ring is a rounded square at the base radius,
+       matching the button. Only the CTA image and FAQ items use 3x base. */
+    const totRing = /class="ring"[\s\S]{0,140}<path d="M5 1H43A4 4/.test(html);
     /* One resting border for input, textarea and the themed dropdown; focus
        changes its COLOUR (accent) and nothing else. The white --ctl-focus
        border is gone, and an open dropdown no longer repaints its border. */
