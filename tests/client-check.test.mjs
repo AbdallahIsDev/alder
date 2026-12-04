@@ -9,6 +9,9 @@
 //   LC3 the demo client only gets warnings and still passes
 //   LC4 `npm run client:check -- <slug>` is the readable operator command
 //   LC5 a build of a dirty non-demo client fails with the same list
+//   LC8 a clean client whose Privacy and Terms pages are on needs no legal URL, and builds
+//   LC9 a client whose Privacy or Terms page is off must give that legal URL (https)
+//   LC10 a supplied legal URL that is not https is refused, page on or off
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -105,6 +108,50 @@ try {
   line(good.ok && good.errors.length === 0, 'LC1', 'a clean non-demo client passes',
     'errors=' + good.errors.length + ' warnings=' + good.warnings.length);
 
+  /* LC8: pages on -> the built page is the legal link, so no URL is needed; the client still builds. */
+  const noUrlSlug = 'audit-check-nourl';
+  const noUrl = JSON.parse(JSON.stringify(clean));
+  noUrl.slug = noUrlSlug;
+  noUrl.biz.slug = noUrlSlug;
+  noUrl.legal.privacy = '';
+  noUrl.legal.terms = '';
+  noUrl.pages = Object.assign({}, noUrl.pages, { privacy: { on: true }, terms: { on: true } });
+  temp.push(write(noUrlSlug, noUrl));
+  const noUrlRes = checkClient(noUrlSlug, ROOT);
+  line(noUrlRes.ok && noUrlRes.errors.length === 0, 'LC8', 'pages on: a client needs no legal URL',
+    'errors=' + noUrlRes.errors.length + ' ' + noUrlRes.errors.join(' | '));
+  const noUrlOut = path.join(ROOT, '_debug', 'client-check', 'nourl', 'index.html');
+  const noUrlBuilt = spawnSync(process.execPath, ['build-static.js', 'index.html', '--client', noUrlSlug,
+    '--out', noUrlOut], { cwd: ROOT, encoding: 'utf8', timeout: 180000 });
+  const noUrlHtml = fs.existsSync(noUrlOut) ? fs.readFileSync(noUrlOut, 'utf8') : '';
+  line(noUrlBuilt.status === 0 && /href="\/privacy\/"/.test(noUrlHtml) && /href="\/terms\/"/.test(noUrlHtml), 'LC8',
+    'the no-URL client builds and links to the built legal pages', 'exit=' + noUrlBuilt.status);
+
+  /* LC9: a page that is off needs its URL, and an empty one is refused. */
+  const offSlug = 'audit-check-offurl';
+  const offUrl = JSON.parse(JSON.stringify(noUrl));
+  offUrl.slug = offSlug;
+  offUrl.biz.slug = offSlug;
+  offUrl.pages = Object.assign({}, offUrl.pages, { privacy: { on: false }, terms: { on: false } });
+  temp.push(write(offSlug, offUrl));
+  const offRes = checkClient(offSlug, ROOT);
+  const offText = offRes.errors.join(' | ');
+  line(!offRes.ok && offText.includes('missing legal URL: legal.privacy') && offText.includes('missing legal URL: legal.terms'),
+    'LC9', 'pages off: each legal URL is required', 'errors=' + offRes.errors.length);
+
+  /* LC10: a URL that is supplied must be https, with the page on or off. */
+  const badSlug = 'audit-check-badurl';
+  const bad2 = JSON.parse(JSON.stringify(noUrl));
+  bad2.slug = badSlug;
+  bad2.biz.slug = badSlug;
+  bad2.legal.privacy = 'http://cleanroofing.com/privacy';
+  bad2.legal.terms = 'cleanroofing.com/terms';
+  temp.push(write(badSlug, bad2));
+  const badRes = checkClient(badSlug, ROOT);
+  const badText = badRes.errors.join(' | ');
+  line(!badRes.ok && badText.includes('legal.privacy must be a full https://') && badText.includes('legal.terms must be a full https://'),
+    'LC10', 'a supplied legal URL that is not https is refused', 'errors=' + badRes.errors.length);
+
   const dirty = JSON.parse(JSON.stringify(base));
   dirty.slug = dirtySlug;
   dirty.biz.slug = dirtySlug;
@@ -112,6 +159,7 @@ try {
   dirty.demoValues = [];
   dirty.domain = 'https://dirtyroofing.com'; /* the canonical below still points at the demo */
   delete dirty.legal;
+  dirty.pages = Object.assign({}, dirty.pages, { privacy: { on: false }, terms: { on: false } });
   delete dirty.ownerEmail;
   delete dirty.indexable;
   temp.push(write(dirtySlug, dirty));

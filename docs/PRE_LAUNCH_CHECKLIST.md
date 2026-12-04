@@ -67,7 +67,8 @@ wrong in a screen recording or in a cold email.
 
 - [ ] `npm run client:check -- <slug>` passes with no warnings: no 555 phone,
       no placeholder email, no demo founder/stats/trust badges, `owner_email`
-      present, `legal.privacy` and `legal.terms` https URLs, `indexable` an
+      present, a `legal.privacy` / `legal.terms` https URL for each page that is
+      off (a page that is on needs none; any URL supplied must be https), `indexable` an
       explicit boolean, and a real domain that matches `biz.url`.
 - [ ] **`indexable: true` before go-live** for the client. The build then
       writes `index,follow`, a real `robots.txt` with a sitemap line and a
