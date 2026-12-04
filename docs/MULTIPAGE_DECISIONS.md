@@ -94,3 +94,14 @@ safest choice; nothing here needed a question to the owner.
   hidden when empty, with its own decision entry.
 - **Project filter stays.** The Projects page filters cards by `type` (a small script that only hides
   cards). No project data is invented to fill it; with no project, the page is not built.
+
+## Home sections: config-driven? (checked 2026-12-04)
+
+- **Home Projects, Reviews and FAQ are not config-driven and not hidden when empty.** They are template
+  markup in `index.html`, filled from copy keys (`project1Caption`..`project4Caption`, four fixed review cards
+  with bundled images, `faq1`..`faq6`). A build with `projects`, `reviews` and `faqGroups` set to `[]` still
+  renders all three sections (checked with a throwaway client, removed afterwards).
+- **Not changed here.** The instruction keeps the home the same except for nav and footer links, and these
+  sections carry the owner's UI polish. Making them read the config (and hide when empty) is a separate change
+  with its own visual check. The sub-pages (`/projects/`, `/reviews/`, `/faq/`) are config-driven and are not
+  built when their lists are empty.
