@@ -50,8 +50,9 @@ confirmation email.
 
 ## If the business's service has ended
 
-The form on this website is replaced by "This website is currently
-unavailable." It accepts nothing, so nothing new about you is stored. We do
+The form on this website is replaced by "This form is not available."
+with the words "This business isn't accepting requests through this form right
+now. Please call them directly." It accepts nothing, so nothing new about you is stored. We do
 not use the form to check who you are, and nothing you typed before that
 moment is shown to anyone else.
 
