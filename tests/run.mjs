@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { startFakes } from './fakes.mjs';
 import { isLoopback } from '../lib/outbound.js';
 import { loadEnv, isTestEnv, checkNotProduction, readEnvFile, sameSupabaseUrl } from '../lib/env.js';
@@ -28,6 +28,44 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MARKER = path.join(ROOT, '.test-mode');
 const LOG = path.join(ROOT, '_debug', 'vercel-dev.log');
 const API = 'http://localhost:3000/api/lead';
+/* Large, reproducible page builds belong to their suite's scratch space. Remove
+   them after assertions so a full run does not accumulate gigabytes in _debug. */
+const SUITE_SCRATCH = new Map([
+  ['tests/client-links.test.mjs', ['client-links']],
+  ['tests/indexability.test.mjs', ['indexability']],
+  ['tests/client-check.test.mjs', ['client-check']],
+  ['tests/css.test.mjs', ['css-build']],
+  ['tests/logo.test.mjs', ['logo-build']],
+  ['tests/button-icons.test.mjs', ['button-icons-alder', 'button-icons-example']],
+  ['tests/button-hover.test.mjs', ['hover-build']],
+  ['tests/radius.test.mjs', ['radius-build']],
+  ['tests/cta-layout.test.mjs', ['cta-layout-build']],
+  ['tests/footer-contact.test.mjs', ['footer-contact-demo', 'footer-contact-empty']],
+  ['tests/visual-regression.test.mjs', ['visual-compare', 'browser-tmp']],
+]);
+function cleanSuiteScratch(file) {
+  const root = path.join(ROOT, '_debug');
+  for (const name of SUITE_SCRATCH.get(file) || []) {
+    const target = path.join(root, name);
+    const relative = path.relative(root, target);
+    if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) continue;
+    try {
+      if (fs.existsSync(target) && !fs.lstatSync(target).isSymbolicLink()) {
+        fs.rmSync(target, { recursive: true, force: true });
+      }
+    } catch { /* cleanup must not hide the suite result */ }
+  }
+  if (file === 'tests/visual-regression.test.mjs') {
+    const ref = path.join(root, 'visual-ref');
+    try {
+      if (fs.existsSync(path.join(ref, '.git'))) {
+        const modules = path.join(ref, 'node_modules');
+        if (fs.existsSync(modules) && fs.lstatSync(modules).isSymbolicLink()) fs.unlinkSync(modules);
+        spawnSync('git', ['worktree', 'remove', '--force', ref], { cwd: ROOT, stdio: 'ignore' });
+      }
+    } catch { /* cleanup must not hide the suite result */ }
+  }
+}
 // Default when no suites are named on the command line. outbound is LAST on purpose:
 // its finally removes the .test-mode marker that the other suites rely on.
 /* needsHttp: the suite makes real HTTP calls through `vercel dev` (platform
@@ -585,6 +623,7 @@ try {
       c.stderr.on('data', scan('stderr', process.stderr));
       c.on('exit', (code) => resolve(code || 0));
     });
+    cleanSuiteScratch(suite.file);
     out(`runner  ${suite.file} ${((Date.now() - suiteStart) / 1000).toFixed(1)}s`);
     if (rc !== 0) { failed++; fail(`${suite.file} exited ${rc}`); }
   }

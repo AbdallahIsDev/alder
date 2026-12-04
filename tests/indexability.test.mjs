@@ -45,6 +45,10 @@ try {
   const demoRobots = fs.existsSync(path.join(OUT, 'demo', 'robots.txt')) ? read('demo', 'robots.txt') : '';
   line(demo.status === 0 && meta(demoHtml) === 'noindex,nofollow', 'IX1', 'the demo meta says noindex,nofollow',
     'meta=' + meta(demoHtml));
+  const demoHasCanonical = /<link\b(?=[^>]*\brel="canonical")[^>]*>/i.test(demoHtml);
+  const demoHasShareTags = /<(?:meta|link)\b(?=[^>]*(?:property|name)="(?:og:|twitter:))[^>]*>/i.test(demoHtml);
+  line(!demoHasCanonical && !demoHasShareTags, 'IX1', 'a non-indexable build omits canonical and share metadata',
+    `canonical=${demoHasCanonical} share=${demoHasShareTags}`);
   line(/User-agent:\s*\*\s/i.test(demoRobots) && /Disallow:\s*\/\s/i.test(demoRobots) && !/Allow:/.test(demoRobots),
     'IX1', 'the demo robots.txt disallows all', 'bytes=' + demoRobots.length);
   line(!fs.existsSync(path.join(OUT, 'demo', 'sitemap.xml')), 'IX1', 'the demo has no sitemap',
@@ -67,6 +71,11 @@ try {
   const sitemap = fs.existsSync(path.join(OUT, 'indexed', 'sitemap.xml')) ? read('indexed', 'sitemap.xml') : '';
   line(indexed.status === 0 && meta(html) === 'index,follow', 'IX2', 'a live client meta says index,follow',
     'meta=' + meta(html));
+  const indexedHasCanonical = /<link\b(?=[^>]*\brel="canonical")[^>]*>/i.test(html);
+  const indexedHasOg = /<meta\b(?=[^>]*\bproperty="og:title")[^>]*>/i.test(html);
+  const indexedHasTwitter = /<meta\b(?=[^>]*\bname="twitter:title")[^>]*>/i.test(html);
+  line(indexedHasCanonical && indexedHasOg && indexedHasTwitter, 'IX2', 'an indexable build keeps canonical and share metadata',
+    `canonical=${indexedHasCanonical} og=${indexedHasOg} twitter=${indexedHasTwitter}`);
   line(/Allow:\s*\//i.test(robots) && !/Disallow:\s*\//i.test(robots)
       && robots.includes('https://indexedroofing.com/sitemap.xml'), 'IX2', 'a live client robots.txt allows all',
     'bytes=' + robots.length);

@@ -71,6 +71,7 @@ try {
     c.legal = { privacy: 'https://linked.example/privacy', terms: 'https://linked.example/terms' };
     c.domain = 'https://linked.example';
     c.vercelProdHost = 'linked.vercel.app';
+    c.indexable = true;
     return c;
   });
   const linked = build(slug, 'linked');
@@ -107,12 +108,13 @@ try {
   line(demoCfg.demo === true && Array.isArray(demoCfg.demoValues)
       && wanted.every(k => demoCfg.demoValues.includes(k)), 'CL5',
     'demo values are marked in the client config', 'marked=' + (demoCfg.demoValues || []).length);
-  const demoTexts = [metaFrom(demoHtml, /<title>([\s\S]*?)<\/title>/),
-    metaFrom(demoHtml, /<meta property="og:title" content="([^"]*)"/)];
+  const demoTexts = [metaFrom(demoHtml, /<title>([\s\S]*?)<\/title>/)];
   const oddDemo = demoTexts.filter(t => /[\u0000-\u001f\uD800-\uDFFF]|[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/u.test(t));
-  /* MEANING CHANGE 2026-12-04: the non-indexable demo carries no OG tag; the title is required, OG only when present. */
-  line(demoTexts[0] && oddDemo.length === 0, 'CL5', 'the demo title and OG (when present) have no emoji',
-    'odd=' + oddDemo.length);
+  /* MEANING CHANGE 2026-12-04: the non-indexable demo carries no canonical and no Open Graph or Twitter tag;
+     the title is required and must have no emoji. */
+  const demoNoShare = !/<link\b(?=[^>]*\brel="canonical")[^>]*>|<(?:meta|link)\b(?=[^>]*(?:property|name)="(?:og:|twitter:))[^>]*>/i.test(demoHtml);
+  line(demoTexts.every(Boolean) && oddDemo.length === 0 && demoNoShare, 'CL5', 'the demo title has no emoji and no share metadata',
+    `odd=${oddDemo.length} noShare=${demoNoShare}`);
   line(html.includes('Family owned and operated') && !html.includes('Licensed and insured'), 'CL5',
     'trust badges come from the client config', 'demo=' + demoHtml.includes('Licensed and insured'));
 } catch (err) {

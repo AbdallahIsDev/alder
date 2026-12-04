@@ -73,6 +73,7 @@
     "service4Desc": "Sample service4Desc",
     "servicesPrompt": "Sample servicesPrompt",
     "howEyebrow": "Sample howEyebrow",
+    "howSub": "Sample howSub",
     "step1Title": "Sample step1Title",
     "step1Desc": "Sample step1Desc",
     "step2Title": "Sample step2Title",
@@ -333,7 +334,12 @@
     "btnRestartIcon": "none",
     "btnRestartIconPosition": "none",
     "btnSendIcon": "mail",
-    "btnSendIconPosition": "right"
+    "btnSendIconPosition": "right",
+    "step1Fact": "Sample step1Fact",
+    "step2Fact": "Sample step2Fact",
+    "step3Fact": "Sample step3Fact",
+    "howClosing": "Sample howClosing",
+    "howCtaLabel": "Sample howCtaLabel"
   },
   "domain": "https://northline.example",
   "vercelProdHost": "northline.vercel.app",

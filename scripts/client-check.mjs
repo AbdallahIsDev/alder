@@ -9,8 +9,8 @@ import { checkClient } from '../lib/client-check.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const slug = process.argv[2];
-if (!slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) {
-  console.error('client-check: usage: npm run client:check -- <slug>');
+if (!slug || !/^(?:samples\/)?[a-z0-9][a-z0-9-]*$/.test(slug)) {
+  console.error('client-check: usage: npm run client:check -- <slug|samples/<slug>>');
   process.exit(2);
 }
 let result;

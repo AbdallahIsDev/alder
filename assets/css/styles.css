@@ -26,6 +26,7 @@
       --muted: #a9adb3;
       --pad: clamp(20px, 4vw, 48px);
       --gap: clamp(72px, 10vw, 140px);
+      --sec-pad: var(--gap);
       --fs: clamp(14px, .5vw + 8.5px, 18px);
       --f: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       --f2: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
@@ -248,6 +249,16 @@
     .wrap {
       width: calc(100% - 2*var(--pad));
       margin-inline: auto
+    }
+
+    /* The roof section and the before/after gallery are one visual block with no gap.
+       The wrapper carries no ground of its own: only the gallery paints the dark tone. */
+    .roof-ba {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap);
+      background: var(--ink);
+      --roof-fill: var(--ink)
     }
 
     .page {
@@ -910,7 +921,7 @@
 
 
     /* split-text */
-    html.split-pending :is(.hero h1, .sub, .about-text .reveal, .about-sub, .sign p, .services h2, .services .intro, .card h3, .card p, .more p, .hws h2, .sec-head h2, .cta-sec h2, .cta-sub, .sec-head .sum, .sh-r p, .sub2, .hws .intro, .step h3, .step p) {
+    html.split-pending :is(.hero h1, .sub, .about-text .reveal, .about-sub, .sign p, .services h2, .services .intro, .card h3, .card p, .more p, .hws h2, .hws-sub, .sec-head h2, .cta-sec h2, .cta-sub, .sec-head .sum, .sh-r p, .sub2, .hws .intro, .step h3, .step p) {
       visibility: hidden
     }
 
@@ -945,24 +956,38 @@
       white-space: nowrap
     }
 
-    /* ===== HOW WE WORK (final): numbered squares on a progress line ===== */
+    /* ===== HOW WE WORK: roof slope on desktop, vertical line on phones ===== */
+    .hws {
+      position: relative;
+      overflow: clip;
+      background: var(--white);
+      --roof-fill: var(--ink);
+      --roof-pill: var(--ink2)
+    }
+
     .hws-in {
-      display: flex;
-      flex-direction: column;
-      gap: clamp(48px, 6vw, 88px);
-      --g: clamp(24px, 3vw, 48px)
+      position: relative;
+      display: block;
+      min-height: clamp(780px, 58vw, 900px);
+      --sq: 56px
     }
 
     .hws-head {
+      position: relative;
+      z-index: 3;
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
-      text-align: center
+      width: calc(100% - 2 * var(--pad));
+      max-width: 620px;
+      margin-left: var(--pad);
+      text-align: left;
+      padding-top: clamp(96px, 8vw, 128px)
     }
 
     .hws .label {
-      justify-content: center
+      justify-content: flex-start
     }
 
     .hws h2 {
@@ -974,69 +999,81 @@
       max-width: 14em
     }
 
+    .hws-sub {
+      max-width: 40ch;
+      color: var(--muted);
+      font-size: var(--fs)
+    }
+
+    /* Decorative roof: the polygon is the dark surface, the polyline is the
+       accent edge that draws with --p. */
+    .roof-slope {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      /* One pixel into the wrapper's dark gap: no hairline at the boundary at any zoom. */
+      height: calc(100% + 1px);
+      overflow: visible;
+      pointer-events: none
+    }
+
+    .roof-slope .roof-fill {
+      fill: var(--roof-fill)
+    }
+
+    .roof-slope .roof-line {
+      fill: none;
+      stroke-width: 3;
+      vector-effect: non-scaling-stroke;
+      stroke: var(--accent)
+      /* The stroke is revealed by [data-roof-slope]'s clip rect, driven by the same
+         scroll progress as the badges. A dash pattern wrapped onto the downslope. */
+    }
+
     .steps {
       list-style: none;
+      margin: 0;
       padding: 0;
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--g)
-    }
-
-    /* The connector is a pseudo-element, not a child: a <ol> may only contain <li>,
-       and the span made the list invalid (Lighthouse 'list'). Same box, same paint
-       order — ::before is the track, ::after the accent fill that reads --p. */
-    .steps::before {
-      content: "";
       position: absolute;
-      z-index: 0;
-      left: calc((100% - 2*var(--g))/6);
-      top: 27px;
-      width: calc(66.6667% + .6667*var(--g));
-      height: 2px;
-      background: var(--cream)
-    }
-
-    .steps::after {
-      content: "";
-      display: block;
-      position: absolute;
-      z-index: 0;
-      left: calc((100% - 2*var(--g))/6);
-      top: 27px;
-      width: calc(66.6667% + .6667*var(--g));
-      height: 2px;
-      background: var(--accent);
-      transform: scaleX(var(--p, 1));
-      transform-origin: left
+      inset: 0;
+      z-index: 2;
+      display: block
     }
 
     .step {
-      position: relative;
+      position: absolute;
+      left: calc(var(--x, 0%) - var(--sq) / 2);
+      top: var(--y, 0);
       z-index: 1;
+      width: clamp(180px, 22vw, 320px);
+      transform: translateY(calc(var(--sq) / -2));
       display: flex;
       flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 28px
+      align-items: flex-start;
+      gap: 18px;
+      text-align: left
     }
 
-    .steps {
-      --sq: 56px
-    }
-
-    /* size of the numbered square; the stacked layout reads it for the column and the line */
+    /* size of the numbered circle; the mobile layout reads --sq for its column */
     .step .n {
       display: grid;
       place-items: center;
       width: var(--sq);
       height: var(--sq);
-      background: var(--cream);
-      color: var(--ink);
+      background: var(--ink2);
+      color: var(--muted);
       font-size: 22px;
       font-weight: 500;
-      border: 1px solid #0000001a;
+      border: 1px solid rgb(255 255 255/.18);
       transition: background .45s ease, color .45s ease, border-color .45s ease
+    }
+
+    /* The shared radius list gives .step .n a 4px box; the desktop motif needs a circle. */
+    @media (min-width: 768px) {
+      .hws .step .n {
+        border-radius: 50% !important
+      }
     }
 
     .step.on .n,
@@ -1049,46 +1086,163 @@
     .step div {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 10px;
+      align-items: flex-start;
+      gap: 8px;
       width: 100%
     }
 
     .step h3 {
-      font-size: clamp(20px, 1.8vw, 26px);
+      font-size: clamp(20px, 1.6vw, 24px);
       font-weight: 550;
       letter-spacing: -.02em;
       line-height: 1.15;
-      color: var(--ink)
+      color: var(--cream);
+      opacity: .45;
+      transition: opacity .45s ease
     }
 
     .step p {
-      color: #4a4e56;
-      max-width: 34ch
+      color: var(--muted);
+      max-width: 30ch;
+      opacity: .45;
+      transition: opacity .45s ease
     }
 
-    @media (max-width: 900px) {
-      .steps {
-        grid-template-columns: 1fr;
-        gap: 36px
+    .step.on h3,
+    .step.on p,
+    html:not(.js) .step h3,
+    html:not(.js) .step p {
+      opacity: 1
+    }
+
+    .step-fact {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 4px 10px;
+      border: 1px solid rgb(255 255 255/.14);
+      border-radius: calc(var(--radius) * 999);
+      background: var(--roof-pill);
+      color: var(--cream);
+      font-size: 12px;
+      line-height: 1.2;
+      letter-spacing: .01em
+    }
+
+    .hws-close {
+      position: absolute;
+      right: 4%;
+      bottom: 7%;
+      z-index: 3;
+      width: min(320px, 32%);
+      color: var(--cream)
+    }
+
+    .hws-close p {
+      margin: 0 0 16px;
+      font-size: clamp(18px, 1.5vw, 22px);
+      font-weight: 600;
+      line-height: 1.25
+    }
+
+    .hws-close .btn {
+      background: var(--accent);
+      color: var(--white);
+      --bx-c: var(--white);
+      --bx-fill: var(--accent);
+      --bx-hc: var(--white)
+    }
+
+    html.bx .hws-close .bx-p {
+      --bx-c: var(--white);
+      --bx-fill: var(--accent);
+      --bx-hc: var(--white)
+    }
+
+    .hws-close .btn:focus-visible {
+      outline: 2px solid var(--white);
+      outline-offset: 3px
+    }
+
+    .hws-close .btn i {
+      background: var(--white);
+      color: var(--accent)
+    }
+
+    @media (max-width: 767px) {
+      .hws-in {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(48px, 6vw, 88px);
+        min-height: 0;
+        padding-inline: var(--pad);
+        --sq: 56px
       }
 
-      .steps::before,
-      .steps::after {
+      .hws-head {
+        align-items: center;
+        width: auto;
+        max-width: none;
+        margin-left: 0;
+        text-align: center;
+        padding-top: 0
+      }
+
+      .hws .label {
+        justify-content: center
+      }
+
+      .roof-slope,
+      .hws-close,
+      .step-fact {
+        display: none
+      }
+
+      .steps {
+        position: relative;
+        inset: auto;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: calc(var(--space-pad) * 2)
+      }
+
+      /* The connector is a pseudo-element, not a child: a <ol> may only contain <li>,
+         and the span made the list invalid (Lighthouse 'list'). Same box, same paint
+         order — ::before is the track, ::after the accent fill that reads --p. */
+      .steps::before {
+        content: "";
+        position: absolute;
+        z-index: 0;
         left: calc(var(--sq) / 2 - 1px);
         top: calc(var(--sq) / 2);
         bottom: calc(var(--last, var(--sq) / 2) - var(--sq) / 2);
         width: 2px;
-        height: auto
+        height: auto;
+        background: var(--cream)
       }
 
-      /* --last = height of step 3, set by script: the line stops at the centre of its square */
       .steps::after {
+        content: "";
+        display: block;
+        position: absolute;
+        z-index: 0;
+        left: calc(var(--sq) / 2 - 1px);
+        top: calc(var(--sq) / 2);
+        bottom: calc(var(--last, var(--sq) / 2) - var(--sq) / 2);
+        width: 2px;
+        height: auto;
+        background: var(--accent);
         transform: scaleY(var(--p, 1));
         transform-origin: top
       }
 
       .step {
+        position: relative;
+        left: auto;
+        top: auto;
+        z-index: 1;
+        width: auto;
+        transform: none;
         display: grid;
         grid-template-columns: var(--sq) 1fr;
         gap: 20px;
@@ -1100,12 +1254,31 @@
         width: auto;
         align-items: flex-start
       }
+
+      .step .n {
+        position: relative;
+        z-index: 2;
+        background: var(--cream);
+        color: var(--ink);
+        border-color: #0000001a;
+        border-radius: var(--radius) !important
+      }
+
+      .step h3 {
+        color: var(--ink);
+        opacity: 1
+      }
+
+      .step p {
+        color: #4a4e56;
+        opacity: 1
+      }
     }
 
     @media (max-width: 560px) {
       .steps {
         --sq: 40px;
-        gap: 28px
+        gap: calc(var(--space-pad) * 2)
       }
 
       .step {
@@ -1122,8 +1295,22 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      .hws,
+      .steps {
+        --p: 1 !important
+      }
+
       .step .n {
-        transition: none
+        transition: none;
+        background: var(--accent);
+        color: #fff;
+        border-color: transparent
+      }
+
+      .step h3,
+      .step p {
+        transition: none;
+        opacity: 1
       }
     }
 
@@ -2307,6 +2494,36 @@
       .ba .pair figcaption {
         text-align: center
       }
+    }
+
+    /* Reusable dark tone for the gallery. Full-bleed ground, same token as the roof fill,
+       so the two sections read as one surface without a wrapper background or a shadow. */
+    .ba[data-tone="dark"] {
+      width: 100%;
+      margin-inline: 0;
+      padding-inline: var(--pad);
+      padding-bottom: var(--sec-pad);
+      background: var(--roof-fill);
+      color: var(--cream)
+    }
+
+    .ba[data-tone="dark"] .sec-head h2,
+    .ba[data-tone="dark"] .label,
+    .ba[data-tone="dark"] .pair figcaption {
+      color: var(--cream)
+    }
+
+    .ba[data-tone="dark"] .ba-nav button,
+    .ba[data-tone="dark"] .ba-nav button[data-d="1"] {
+      background: var(--ink2);
+      border-color: rgb(255 255 255/.05);
+      color: var(--cream)
+    }
+
+    .ba[data-tone="dark"] .ba-nav button:hover {
+      background: var(--accent);
+      border-color: rgb(255 255 255/.05);
+      color: var(--white)
     }
 
     /* ===== type scale: small text 18px max, subtitles 12-18px ===== */
@@ -3785,7 +4002,7 @@
        On hover the ring closes to a full frame - the "reached the bottom" state - and the arrow
        picks up the accent. The box never fills: it keeps the same pale ground in every state, so
        it never becomes a second CTA.
-       The ring is a rounded square with the same 12px radius as the button, so the progress
+       The ring is a rounded square with the same 4px base radius as the button, so the progress
        outline follows the button's corners instead of drawing a sharp square inside a rounded box.
        A square cap still extends the dash half a stroke-width at the join, so the ends meet cleanly.
        html.tot-dark (set by the script once the page edge has passed the button) swaps the ground
@@ -4012,10 +4229,8 @@
 
     /* ===== DEBUG (temporary) - hero type / video source / slider audit =====
        Remove this block together with the .dbg markup and the DEBUG PANEL script. */
-    /* The panel is markup in every build but only renders on a development origin (see the DEBUG GATE script
-       in <head>). Hiding it here as well as removing the node keeps it out of the first paint on a slow
-       connection, where the end-of-body script can run after the browser has already drawn. */
-    html.no-dev .dbg {
+    /* Hide before first paint unless the runtime host and URL keyword both allow it. */
+    html.no-debug .dbg {
       display: none !important
     }
 
@@ -4843,7 +5058,7 @@
     }
 
     .cta-sec {
-      border-radius: var(--radius-section) !important
+      border-radius: calc(var(--radius) * 12)
     }
 
     html.bx .bx-p i {
