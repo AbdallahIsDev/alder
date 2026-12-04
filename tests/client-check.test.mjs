@@ -64,9 +64,13 @@ try {
     [/\bCedar Rapids\b/gi, 'Springfield'], [/\bAmes\b/gi, 'Springfield'],
   ];
   for (const k of Object.keys(clean.copy)) {
-    let v = clean.copy[k];
-    for (const [re, to] of swap) v = v.replace(re, to);
-    clean.copy[k] = v;
+    /* tokens such as {{roofs}} name config keys: swap only the words between them */
+    clean.copy[k] = clean.copy[k].split(/(\{\{[^}]*\}\})/).map((part, i) => {
+      if (i % 2) return part;
+      let v = part;
+      for (const [re, to] of swap) v = v.replace(re, to);
+      return v;
+    }).join('');
   }
   /* Contact rows are their own config list; a real client cannot inherit the demo's. */
   clean.lists.footerContact = clean.lists.footerContact.map((it) => ({
@@ -131,6 +135,12 @@ try {
     '--out', path.join(ROOT, '_debug', 'client-check', 'index.html')], { cwd: ROOT, encoding: 'utf8' });
   line(built.status === 1 && /555|demo value|owner_email/.test(built.stderr), 'LC5',
     'build refuses a dirty non-demo client', 'exit=' + built.status);
+
+  /* LC6: the clean non-demo client also builds (no placeholder token survives). */
+  const cleanBuilt = spawnSync(process.execPath, ['build-static.js', 'index.html', '--client', cleanSlug,
+    '--out', path.join(ROOT, '_debug', 'client-check', 'clean', 'index.html')], { cwd: ROOT, encoding: 'utf8', timeout: 180000 });
+  const cleanNote = String(cleanBuilt.stderr || '').split('\n').find((l) => /placeholder|Unknown|error/i.test(l)) || '';
+  line(cleanBuilt.status === 0, 'LC6', 'a clean non-demo client builds', 'exit=' + cleanBuilt.status + ' ' + cleanNote);
 } catch (err) {
   line(false, 'LCX', 'the gate ran to completion', String(err && err.message || err).slice(0, 140));
 } finally {
