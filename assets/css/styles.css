@@ -26,6 +26,7 @@
       --muted: #a9adb3;
       --pad: clamp(20px, 4vw, 48px);
       --gap: clamp(72px, 10vw, 140px);
+      --sec-pad: var(--gap);
       --fs: clamp(14px, .5vw + 8.5px, 18px);
       --f: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       --f2: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
@@ -248,6 +249,16 @@
     .wrap {
       width: calc(100% - 2*var(--pad));
       margin-inline: auto
+    }
+
+    /* The roof section and the before/after gallery are one visual block with no gap.
+       The wrapper carries no ground of its own: only the gallery paints the dark tone. */
+    .roof-ba {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap);
+      background: var(--ink);
+      --roof-fill: var(--ink)
     }
 
     .page {
@@ -909,7 +920,7 @@
 
 
     /* split-text */
-    html.split-pending :is(.hero h1, .sub, .about-text .reveal, .about-sub, .sign p, .services h2, .services .intro, .card h3, .card p, .more p, .hws h2, .sec-head h2, .cta-sec h2, .cta-sub, .sec-head .sum, .sh-r p, .sub2, .hws .intro, .step h3, .step p) {
+    html.split-pending :is(.hero h1, .sub, .about-text .reveal, .about-sub, .sign p, .services h2, .services .intro, .card h3, .card p, .more p, .hws h2, .hws-sub, .sec-head h2, .cta-sec h2, .cta-sub, .sec-head .sum, .sh-r p, .sub2, .hws .intro, .step h3, .step p) {
       visibility: hidden
     }
 
@@ -948,6 +959,7 @@
     .hws {
       position: relative;
       overflow: clip;
+      background: var(--white);
       --roof-fill: var(--ink);
       --roof-pill: var(--ink2)
     }
@@ -986,6 +998,12 @@
       max-width: 14em
     }
 
+    .hws-sub {
+      max-width: 40ch;
+      color: var(--muted);
+      font-size: var(--fs)
+    }
+
     /* Decorative roof: the polygon is the dark surface, the polyline is the
        accent edge that draws with --p. */
     .roof-slope {
@@ -993,7 +1011,8 @@
       inset: 0;
       z-index: 0;
       width: 100%;
-      height: 100%;
+      /* One pixel into the wrapper's dark gap: no hairline at the boundary at any zoom. */
+      height: calc(100% + 1px);
       overflow: visible;
       pointer-events: none
     }
@@ -1006,9 +1025,9 @@
       fill: none;
       stroke-width: 3;
       vector-effect: non-scaling-stroke;
-      stroke: var(--accent);
-      stroke-dasharray: 100;
-      stroke-dashoffset: calc(100px - var(--p, 1) * 100px)
+      stroke: var(--accent)
+      /* The stroke is revealed by [data-roof-slope]'s clip rect, driven by the same
+         scroll progress as the badges. A dash pattern wrapped onto the downslope. */
     }
 
     .steps {
@@ -2474,6 +2493,36 @@
       .ba .pair figcaption {
         text-align: center
       }
+    }
+
+    /* Reusable dark tone for the gallery. Full-bleed ground, same token as the roof fill,
+       so the two sections read as one surface without a wrapper background or a shadow. */
+    .ba[data-tone="dark"] {
+      width: 100%;
+      margin-inline: 0;
+      padding-inline: var(--pad);
+      padding-bottom: var(--sec-pad);
+      background: var(--roof-fill);
+      color: var(--cream)
+    }
+
+    .ba[data-tone="dark"] .sec-head h2,
+    .ba[data-tone="dark"] .label,
+    .ba[data-tone="dark"] .pair figcaption {
+      color: var(--cream)
+    }
+
+    .ba[data-tone="dark"] .ba-nav button,
+    .ba[data-tone="dark"] .ba-nav button[data-d="1"] {
+      background: var(--ink2);
+      border-color: rgb(255 255 255/.05);
+      color: var(--cream)
+    }
+
+    .ba[data-tone="dark"] .ba-nav button:hover {
+      background: var(--accent);
+      border-color: rgb(255 255 255/.05);
+      color: var(--white)
     }
 
     /* ===== type scale: small text 18px max, subtitles 12-18px ===== */
@@ -3952,7 +4001,7 @@
        On hover the ring closes to a full frame - the "reached the bottom" state - and the arrow
        picks up the accent. The box never fills: it keeps the same pale ground in every state, so
        it never becomes a second CTA.
-       The ring is a rounded square with the same 12px radius as the button, so the progress
+       The ring is a rounded square with the same 4px base radius as the button, so the progress
        outline follows the button's corners instead of drawing a sharp square inside a rounded box.
        A square cap still extends the dash half a stroke-width at the join, so the ends meet cleanly.
        html.tot-dark (set by the script once the page edge has passed the button) swaps the ground
