@@ -50,8 +50,12 @@ try {
   line(!!socialGroup && !/<a\b/.test(socialGroup), 'CL1', 'the demo footer shows no social icon',
     'anchors=' + anchors(socialGroup, /<a\b/g));
   const legalGroup = (/<div class="ft-legal"[\s\S]*?<\/footer>/.exec(demoHtml) || [''])[0];
-  line(!!legalGroup && !/>Privacy<\/a>|>Terms<\/a>/.test(legalGroup), 'CL1', 'the demo footer shows no legal link',
-    'labels=' + anchors(legalGroup, />Privacy<\/a>|>Terms<\/a>/g));
+  /* MEANING CHANGE 2026-12-04 (multipage item 2): the footer's legal links
+     default to the real Privacy and Terms pages when those pages are on, so
+     the demo now links to /privacy/ and /terms/ instead of showing no link. */
+  line(!!legalGroup && /<a href="\/privacy\/"[^>]*>Privacy<\/a>/.test(legalGroup) && /<a href="\/terms\/"[^>]*>Terms<\/a>/.test(legalGroup),
+    'CL1', 'the demo footer links to the real legal pages',
+    'legal=' + anchors(legalGroup, /<a href="\/(privacy|terms)\/"[^>]*>/g));
 
   const slug = fixture('audit-linked', (c) => {
     c.slug = 'audit-linked';

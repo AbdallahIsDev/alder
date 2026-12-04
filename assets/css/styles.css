@@ -872,6 +872,7 @@
       max-width: 52ch
     }
 
+    .card h2,
     .card h3 {
       font-size: clamp(18px, 1.6vw, 24px);
       font-weight: 600;
@@ -4930,5 +4931,290 @@
       .contact-grid {
         grid-template-columns: 1fr 1fr;
         align-items: start
+      }
+    }
+
+    /* --- Sub-pages: lists, gallery filter, reviews, legal text. Tokens only. --- */
+    .svc-part {
+      display: flex;
+      flex-direction: column;
+      gap: 24px
+    }
+
+    .svc-part h2,
+    .legal-sec h2 {
+      font-size: clamp(24px, 2.8vw, 32px);
+      font-weight: 450;
+      letter-spacing: -.03em;
+      line-height: 1.1;
+      color: var(--ink)
+    }
+
+    .plain-list,
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 0
+    }
+
+    .plain-list li,
+    .check-list li {
+      position: relative;
+      padding-left: 22px
+    }
+
+    .plain-list li::before,
+    .check-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: .72em;
+      width: 10px;
+      height: 2px;
+      background: var(--accent)
+    }
+
+    .area-list li {
+      border-top: var(--border-hairline) solid var(--cream);
+      padding: 12px 0 12px 0
+    }
+
+    .area-list li::before {
+      display: none
+    }
+
+    .page-actions {
+      margin-top: 8px
+    }
+
+    .not-found-links {
+      flex-direction: row;
+      flex-wrap: wrap
+    }
+
+    .not-found-links li::before {
+      display: none
+    }
+
+    .not-found-links li {
+      padding-left: 0
+    }
+
+    .card-meta {
+      color: var(--color-muted);
+      font-size: .875em
+    }
+
+    .filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px
+    }
+
+    .filter button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--white)
+    }
+
+    .project[hidden] {
+      display: none
+    }
+
+    .projects-grid {
+      margin-top: 0
+    }
+
+    .review-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      padding: 0
+    }
+
+    .review blockquote p {
+      font-size: 1.125em;
+      color: var(--ink);
+      line-height: 1.4
+    }
+
+    .legal {
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 40px
+    }
+
+    .legal-sec {
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .legal-sec p {
+      color: var(--ink2)
+    }
+
+    /* --- The roof line (How the work goes). One pitch for the whole site: 6:12, set in lib/pages.js. --- */
+    .roof-motif {
+      background: var(--ink);
+      color: var(--white);
+      padding: var(--gap) 0
+    }
+
+    .roof-motif .sec-head h2 {
+      color: var(--white);
+      font-size: clamp(24px, 2.8vw, 32px);
+      font-weight: 450;
+      letter-spacing: -.03em;
+      line-height: 1.1
+    }
+
+    .roof-track {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 1;
+      margin-top: 40px
+    }
+
+    .roof-track svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible
+    }
+
+    .roof-line {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 3;
+      vector-effect: non-scaling-stroke;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0
+    }
+
+    .roof-motif.roof-js .roof-line {
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 1.6s ease
+    }
+
+    .roof-motif.roof-js.is-drawn .roof-line {
+      stroke-dashoffset: 0
+    }
+
+    .roof-dot {
+      position: absolute;
+      z-index: 1;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+      background: var(--ink);
+      color: var(--white);
+      border: var(--border-control) solid var(--accent);
+      font-size: 15px;
+      font-weight: 500
+    }
+
+    .roof-dot::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      z-index: -1;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 1
+    }
+
+    .roof-motif.roof-js .roof-dot::before {
+      opacity: 0;
+      transition: opacity .6s ease
+    }
+
+    .roof-motif .roof-dot.is-lit::before {
+      opacity: 1
+    }
+
+    .roof-steps {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(var(--n), 1fr);
+      gap: 0 24px;
+      margin-top: 32px
+    }
+
+    .roof-step {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .roof-step h3 {
+      font-size: 1.125em;
+      font-weight: 450;
+      color: var(--white)
+    }
+
+    .roof-step p {
+      color: var(--muted)
+    }
+
+    .roof-badge {
+      display: none
+    }
+
+    @media (max-width: 899px) {
+      .roof-track {
+        display: none
+      }
+
+      .roof-steps {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+        margin-top: 24px;
+        border-left: var(--border-control) solid var(--accent);
+        padding-left: 40px
+      }
+
+      .roof-step {
+        gap: 6px
+      }
+
+      .roof-badge {
+        display: grid;
+        position: absolute;
+        left: -40px;
+        top: 0;
+        width: 40px;
+        height: 40px;
+        place-items: center;
+        background: var(--accent);
+        color: var(--white);
+        font-size: 15px;
+        font-weight: 500;
+        transform: translateX(-50%)
+      }
+    }
+
+    @media (min-width: 900px) {
+      .review-list {
+        grid-template-columns: 1fr 1fr
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .roof-motif.roof-js .roof-line,
+      .roof-motif.roof-js .roof-dot::before {
+        transition: none
       }
     }

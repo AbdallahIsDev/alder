@@ -178,7 +178,7 @@ if (extraBizKeys.length) {
 }
 const allowedExtra = new Set(['copy', 'mail', 'assets', 'lists', 'logo', 'domain', 'lastmod', 'sender', 'vercelProdHost',
   'social', 'legal', 'indexable', 'demo', 'demoNote', 'demoValues', 'ownerEmail', 'contentSet', 'pages', 'services',
-  'projects', 'reviews', 'reviewRequestUrl', 'faqGroups', 'serviceAreas', 'openingHours', 'credentials', 'contact']);
+  'projects', 'reviews', 'reviewRequestUrl', 'faqGroups', 'serviceAreas', 'openingHours', 'credentials', 'contact', 'about']);
 const unknownKeys = Object.keys(clientFile).filter(k => k !== 'slug' && k !== 'biz' && !allowedExtra.has(k));
 if (unknownKeys.length) fail('clients/' + opt.client + '.json has unknown key(s): ' + unknownKeys.join(', ') + '.');
 if (!String(clientFile.vercelProdHost || '').trim()) {
@@ -584,19 +584,23 @@ for (const p of plan) {
   const isHome = p.id === 'home';
   const meta = isHome
     ? { title: biz.seoTitle, desc: biz.desc, ld: [], noSeo: false, dropLd: false }
-    : Object.assign(pageMeta(p, { biz, site, plan }), {
+    : Object.assign(pageMeta(p, { biz, site, plan, copy }), {
       /* a sub-page of a non-indexable client, and the 404 page, carry no search or share tags */
       noSeo: !indexable || p.id === 'notFound', dropLd: true,
     });
   const url = isHome ? biz.url : biz.url.replace(/\/+$/, '') + p.path;
-  const pb = Object.assign({}, biz, { seoTitle: meta.title, desc: meta.desc, url,
+  /* legal tokens: the Privacy and Terms text fills from legal.* on every page (only the legal pages use them) */
+  const legalTokens = { legalBusinessName: site.legal.businessName, legalOperatorName: site.legal.operatorName,
+    legalAddress: site.legal.address, legalEmail: site.legal.email, legalEffectiveDate: site.legal.effectiveDate,
+    legalGoverningLaw: site.legal.governingLaw };
+  const pb = Object.assign({}, biz, legalTokens, { seoTitle: meta.title, desc: meta.desc, url,
     robotsContent: meta.noSeo ? 'noindex,nofollow' : biz.robotsContent });
   const source = isHome
     ? html
     /* the home's .masthead (header, menu and hero) is never closed in the template; a sub-page closes it
        after the header and menu so the dark band covers only the header, not the page content */
-    : toSiteRoot(SHELL.head + SHELL.chrome + '</div>' + renderPage(p, { biz, site, plan }) + SHELL.mainTail + SHELL.after);
-  const out = finishPage(applyChrome(source, { biz, site, plan }, p), pb, meta);
+    : toSiteRoot(SHELL.head + SHELL.chrome + '</div>' + renderPage(p, { biz, site, plan, copy }) + SHELL.mainTail + SHELL.after);
+  const out = finishPage(applyChrome(source, { biz, site, plan, copy }, p), pb, meta);
   const file = isHome ? path.resolve(opt.out) : path.join(outDir, p.dir, p.file);
   pageOutputs.push({ page: p, file, html: out, title: meta.title, desc: meta.desc });
 }

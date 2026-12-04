@@ -49,6 +49,158 @@
     "contactAddressLabel": "Address",
     "contactAreaLabel": "Service area",
     "contactHoursLabel": "Hours",
-    "contactEmergencyTitle": "Emergencies"
-  }
+    "contactEmergencyTitle": "Emergencies",
+    "aboutHeading": "About",
+    "servicesPageTitle": "Services",
+    "servicesPageIntro": "[[Describe your services in one or two sentences.]]",
+    "serviceIncludedTitle": "What is included",
+    "serviceProcessTitle": "How the work goes",
+    "servicePriceTitle": "What affects the price",
+    "serviceRelatedTitle": "Related services",
+    "serviceFaqTitle": "Questions about this service",
+    "serviceViewLabel": "View service",
+    "projectsEyebrow": "Projects",
+    "projectsTitle": "Projects",
+    "projectsIntro": "[[Introduce the projects in one sentence.]]",
+    "projectsAllLabel": "All",
+    "projectsFilterLabel": "Filter projects by type",
+    "reviewsPageTitle": "Reviews",
+    "reviewsLinkLabel": "Read more reviews",
+    "faqPageTitle": "Frequently asked questions",
+    "faqPageIntro": "[[Say what these answers cover.]]",
+    "areasEyebrow": "Service areas",
+    "areasTitle": "Service areas",
+    "areasIntro": "[[Say which places you serve.]]",
+    "privacyTitle": "Privacy notice",
+    "termsTitle": "Terms of use",
+    "legalEffectiveLabel": "Effective date",
+    "notFoundEyebrow": "404",
+    "notFoundTitle": "Page not found",
+    "notFoundText": "This page is not on the site. Use a link below.",
+    "homeLabel": "Home",
+    "navHowWeWork": "How we work"
+  },
+  "privacySections": [
+    {
+      "heading": "Who is responsible",
+      "paragraphs": [
+        "{{legalBusinessName}} decides why and how personal information sent through this website is used. It is the controller. Address: {{legalAddress}}. Email: {{legalEmail}}.",
+        "{{legalOperatorName}} runs the estimate form and stores requests on behalf of {{legalBusinessName}}. It is the processor."
+      ]
+    },
+    {
+      "heading": "What we store when you send the estimate form",
+      "paragraphs": [
+        "We store:"
+      ],
+      "items": [
+        "Your name, your phone number and, if you give it, your email address.",
+        "The answers you give in the form: the service you choose, the property type, the ZIP code, the roof’s age, when you want to start, whether an insurance claim may be involved, and any note.",
+        "The time of the request.",
+        "A salted hash of your internet address, used only to stop abuse. It cannot be turned back into your address."
+      ],
+      "after": "This website does not set cookies and does not use advertising or analytics trackers."
+    },
+    {
+      "heading": "What we use it for",
+      "items": [
+        "To let the business contact you about your request.",
+        "To send you one confirmation email, if you gave an email address.",
+        "After the job, the business may send you one email asking for a review."
+      ]
+    },
+    {
+      "heading": "Who sees it",
+      "paragraphs": [
+        "{{legalBusinessName}} sees your request. The companies that carry and store the data for {{legalOperatorName}} are: Supabase (database, United States, us-east-1), Vercel (hosting), Resend (email) and Telegram (alerts to the business)."
+      ]
+    },
+    {
+      "heading": "What is stored in your browser",
+      "paragraphs": [
+        "This website stores only the items below, in your browser. Nothing is stored in cookies."
+      ],
+      "items": [
+        "sessionStorage key {{storageKeyPrefix}}-est-draft-v1: the answers you typed into the estimate form, so a reload does not lose them. Restored only within 24 hours, and removed when the tab closes.",
+        "localStorage key {{storageKeyPrefix}}-est-closed-until-v1: a record that you closed the estimate form, so it does not open again for 30 days.",
+        "localStorage key {{storageKeyPrefix}}-est-sent-v1: a record that a request was sent from this browser, so the form is not offered again after sending.",
+        "sessionStorage key {{storageKeyPrefix}}-est-invited-v1: a record, for this tab only, that the estimate form was already offered to you automatically."
+      ],
+      "after": "On local addresses, and on preview addresses opened with ?dev=1, the debug panel also stores dbgDev, dbgHeroMode and dbgPanelOpen in sessionStorage. The panel is not shown on the live site."
+    },
+    {
+      "heading": "How long we keep it",
+      "paragraphs": [
+        "We keep requests while {{legalBusinessName}} uses the service, or until you ask for deletion. If the business stops using the service, requests are kept for up to 60 days and then deleted by hand."
+      ]
+    },
+    {
+      "heading": "Your rights",
+      "paragraphs": [
+        "You can ask {{legalBusinessName}} what it holds about you, and ask it to correct or delete that information, by writing to {{legalEmail}}."
+      ]
+    },
+    {
+      "heading": "Governing law",
+      "paragraphs": [
+        "This notice is governed by the law of {{legalGoverningLaw}}."
+      ]
+    },
+    {
+      "heading": "Changes",
+      "paragraphs": [
+        "This notice is dated {{legalEffectiveDate}}. When it changes, the date changes."
+      ]
+    }
+  ],
+  "termsSections": [
+    {
+      "heading": "Who we are",
+      "paragraphs": [
+        "This website is operated by {{legalBusinessName}}, {{legalAddress}}, {{legalEmail}}. The estimate form and hosting are run by {{legalOperatorName}} on behalf of {{legalBusinessName}}."
+      ]
+    },
+    {
+      "heading": "Using this website",
+      "paragraphs": [
+        "The information here is general. It is not a quote, an offer or a contract."
+      ]
+    },
+    {
+      "heading": "Estimate requests",
+      "paragraphs": [
+        "Sending a request does not create a contract. Any price or work is agreed in writing with {{legalBusinessName}}."
+      ]
+    },
+    {
+      "heading": "Accuracy",
+      "paragraphs": [
+        "We try to keep the information current, but it can change without notice."
+      ]
+    },
+    {
+      "heading": "Your use",
+      "paragraphs": [
+        "Do not use this website to send unlawful or abusive content, or to try to disrupt the site."
+      ]
+    },
+    {
+      "heading": "Liability",
+      "paragraphs": [
+        "To the extent the law allows, {{legalBusinessName}} is not liable for loss caused only by using this website. Nothing here limits a liability that the law does not allow to be limited."
+      ]
+    },
+    {
+      "heading": "Governing law",
+      "paragraphs": [
+        "These terms are governed by the law of {{legalGoverningLaw}}."
+      ]
+    },
+    {
+      "heading": "Changes",
+      "paragraphs": [
+        "These terms are dated {{legalEffectiveDate}}."
+      ]
+    }
+  ]
 }

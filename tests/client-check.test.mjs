@@ -84,7 +84,13 @@ try {
   clean.ownerEmail = 'owner@cleanroofing.com';
   clean.domain = 'https://cleanroofing.com';
   clean.vercelProdHost = 'clean.vercel.app';
-  clean.legal = { privacy: 'https://cleanroofing.com/privacy', terms: 'https://cleanroofing.com/terms' };
+  clean.legal = { businessName: 'Clean Roofing Company LLC', operatorName: 'Clean Roofing Company LLC',
+    address: '14 Elm Court, Springfield', email: 'legal@cleanroofing.com', effectiveDate: '2026-12-04',
+    governingLaw: 'Illinois, United States', privacy: 'https://cleanroofing.com/privacy', terms: 'https://cleanroofing.com/terms' };
+  /* A real client's items are not demo items: drop the flag the demo file sets. */
+  for (const k of ['services', 'projects', 'reviews', 'faqGroups', 'serviceAreas']) {
+    if (Array.isArray(clean[k])) clean[k] = clean[k].map(({ demo, ...rest }) => rest);
+  }
   temp.push(write(cleanSlug, clean));
 
   const good = checkClient(cleanSlug, ROOT);

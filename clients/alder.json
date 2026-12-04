@@ -2,7 +2,33 @@
   "slug": "alder-demo",
   "contentSet": "roofing",
   "pages": {
-    "contact": { "on": true }
+    "about": {
+      "on": true
+    },
+    "services": {
+      "on": true
+    },
+    "projects": {
+      "on": true
+    },
+    "reviews": {
+      "on": true
+    },
+    "faq": {
+      "on": true
+    },
+    "areas": {
+      "on": true
+    },
+    "contact": {
+      "on": true
+    },
+    "privacy": {
+      "on": true
+    },
+    "terms": {
+      "on": true
+    }
   },
   "biz": {
     "slug": "alder-demo",
@@ -344,7 +370,36 @@
     "btnRestartIcon": "none",
     "btnRestartIconPosition": "none",
     "btnSendIcon": "none",
-    "btnSendIconPosition": "none"
+    "btnSendIconPosition": "none",
+    "aboutHeading": "About Alder",
+    "servicesPageTitle": "Services",
+    "servicesPageIntro": "Demo services. Replace these with your own.",
+    "serviceIncludedTitle": "What is included",
+    "serviceProcessTitle": "How the work goes",
+    "servicePriceTitle": "What affects the price",
+    "serviceRelatedTitle": "Related services",
+    "serviceFaqTitle": "Questions about this service",
+    "serviceViewLabel": "View service",
+    "projectsEyebrow": "Projects",
+    "projectsTitle": "Recent projects",
+    "projectsIntro": "Demo projects. Each card is a sample.",
+    "projectsAllLabel": "All",
+    "projectsFilterLabel": "Filter projects by type",
+    "reviewsPageTitle": "Customer reviews",
+    "reviewsLinkLabel": "Read more reviews",
+    "faqPageTitle": "Frequently asked questions",
+    "faqPageIntro": "Demo answers. Replace them with your own.",
+    "areasEyebrow": "Service areas",
+    "areasTitle": "Where we work",
+    "areasIntro": "Demo list of towns.",
+    "privacyTitle": "Privacy notice",
+    "termsTitle": "Terms of use",
+    "legalEffectiveLabel": "Effective date",
+    "notFoundEyebrow": "404",
+    "notFoundTitle": "Page not found",
+    "notFoundText": "This page is not on the site. Use a link below.",
+    "homeLabel": "Home",
+    "navHowWeWork": "How We Work"
   },
   "domain": "https://alder-roofing.vercel.app",
   "vercelProdHost": "alder-roofing.vercel.app",
@@ -363,6 +418,12 @@
     "copy.aboutSignature"
   ],
   "legal": {
+    "businessName": "Alder Roofing (demo business)",
+    "operatorName": "Demo operator",
+    "address": "123 Main Street, Des Moines, IA (demo address)",
+    "email": "hello@alder-roofing.vercel.app",
+    "effectiveDate": "2026-12-04",
+    "governingLaw": "Iowa, United States (demo)",
     "privacy": "",
     "terms": ""
   },
@@ -420,5 +481,294 @@
     "type": "svg",
     "viewBox": "0 0 512 512",
     "svg": "<path fill=\"var(--accent)\" d=\"M64 240L256 80L448 240V296L256 136L64 296Z\"/><rect x=\"336\" y=\"96\" width=\"56\" height=\"104\" fill=\"var(--accent)\"/><path fill=\"currentColor\" d=\"M256 172L400 292V432H288V344H224V432H112V292Z\"/>"
+  },
+  "about": {
+    "image": "assets/images/about-crew.webp"
+  },
+  "services": [
+    {
+      "slug": "roof-replacement",
+      "title": "Full roof replacement",
+      "summary": "Demo: a full tear-off and new roof, with the deck checked before it is covered.",
+      "included": [
+        "Removal of the existing roofing down to the deck",
+        "Deck inspection before covering",
+        "Underlayment and flashing as the job requires",
+        "A walkthrough at the end"
+      ],
+      "process": [
+        {
+          "title": "Inspect and quote",
+          "text": "Demo: we look at the roof in person and send a written price."
+        },
+        {
+          "title": "Plan the job",
+          "text": "Demo: you choose the materials and a start date."
+        },
+        {
+          "title": "Build and walk it",
+          "text": "Demo: the crew does the work and walks the finished roof with you."
+        }
+      ],
+      "priceFactors": [
+        "Roof size and pitch",
+        "Materials you choose",
+        "Condition of the deck",
+        "Removal and disposal of the old roofing"
+      ],
+      "faq": [
+        {
+          "question": "Do you check the deck before covering it?",
+          "answer": "Demo: yes. Damage found during the tear-off is shown to you before it is repaired."
+        }
+      ],
+      "demo": true
+    },
+    {
+      "slug": "storm-damage",
+      "title": "Storm and hail damage",
+      "summary": "Demo: inspection and repair after wind or hail, with photos for an insurance claim.",
+      "included": [
+        "An inspection after the storm",
+        "Photos of the damage",
+        "Repair or replacement of the affected area",
+        "Help with the insurance conversation"
+      ],
+      "process": [
+        {
+          "title": "Inspect",
+          "text": "Demo: we inspect the roof and photograph the damage."
+        },
+        {
+          "title": "Document",
+          "text": "Demo: we write up what we found, for you and your insurer."
+        },
+        {
+          "title": "Repair",
+          "text": "Demo: we repair or replace the damaged area once you agree."
+        }
+      ],
+      "priceFactors": [
+        "Extent of the damage",
+        "Access to the roof",
+        "Materials that match the existing roof",
+        "Work needed to meet the current code"
+      ],
+      "faq": [
+        {
+          "question": "Do you help with insurance claims?",
+          "answer": "Demo: yes. We document the damage with photos and explain the process."
+        }
+      ],
+      "demo": true
+    },
+    {
+      "slug": "repairs-leaks",
+      "title": "Repairs and leak detection",
+      "summary": "Demo: finding the real source of a leak, then fixing that specific problem.",
+      "included": [
+        "Leak detection from the inside and the roof",
+        "Repair of flashing, vents or shingles",
+        "A written note of what was found"
+      ],
+      "process": [
+        {
+          "title": "Find the source",
+          "text": "Demo: we trace the leak to where water actually enters."
+        },
+        {
+          "title": "Fix that problem",
+          "text": "Demo: we repair the specific cause and check the area."
+        }
+      ],
+      "priceFactors": [
+        "How far the water has travelled",
+        "Access to the leak",
+        "Materials needed for the repair"
+      ],
+      "faq": [
+        {
+          "question": "Will you clean up afterward?",
+          "answer": "Demo: yes. We protect the landscaping and sweep the yard for nails."
+        }
+      ],
+      "demo": true
+    },
+    {
+      "slug": "roof-inspection",
+      "title": "Free roof inspection",
+      "summary": "Demo: an honest look at the roof’s condition, with photos and no pressure to buy.",
+      "included": [
+        "A visual inspection of the roof and gutters",
+        "Photos of anything that needs attention",
+        "A written summary you keep"
+      ],
+      "process": [
+        {
+          "title": "Visit",
+          "text": "Demo: we inspect the roof and gutters with you if you like."
+        },
+        {
+          "title": "Report",
+          "text": "Demo: you get photos and a plain summary."
+        }
+      ],
+      "priceFactors": [
+        "How old the roof is",
+        "Visible wear or damage",
+        "Whether a repair or replacement is needed"
+      ],
+      "faq": [
+        {
+          "question": "Is the inspection free?",
+          "answer": "Demo: yes. It has no charge and no obligation."
+        }
+      ],
+      "demo": true
+    }
+  ],
+  "projects": [
+    {
+      "title": "Asphalt shingle replacement",
+      "type": "Replacement",
+      "location": "Ames",
+      "summary": "",
+      "image": "",
+      "imageAlt": "",
+      "demo": true
+    },
+    {
+      "title": "Storm damage repair",
+      "type": "Storm damage",
+      "location": "Cedar Rapids",
+      "summary": "",
+      "image": "",
+      "imageAlt": "",
+      "demo": true
+    },
+    {
+      "title": "Flashing and leak repair",
+      "type": "Repair",
+      "location": "Des Moines",
+      "summary": "",
+      "image": "",
+      "imageAlt": "",
+      "demo": true
+    },
+    {
+      "title": "Cedar shake restoration",
+      "type": "Repair",
+      "location": "Iowa City",
+      "summary": "",
+      "image": "",
+      "imageAlt": "",
+      "demo": true
+    }
+  ],
+  "reviews": [
+    {
+      "quote": "They showed me photos of the decking before covering it.",
+      "name": "Dana R.",
+      "meta": "Full replacement · Ames",
+      "source": "Demo sample",
+      "demo": true
+    },
+    {
+      "quote": "Hail got our roof on a Tuesday. By Friday they had documented everything.",
+      "name": "Priya S.",
+      "meta": "Storm damage · Des Moines",
+      "source": "Demo sample",
+      "demo": true
+    },
+    {
+      "quote": "The price they wrote down is the price I paid.",
+      "name": "Mark T.",
+      "meta": "Full replacement · Cedar Rapids",
+      "source": "Demo sample",
+      "demo": true
+    }
+  ],
+  "reviewRequestUrl": "",
+  "faqGroups": [
+    {
+      "title": "Pricing and timing",
+      "demo": true,
+      "items": [
+        {
+          "question": "How much does a new roof cost?",
+          "answer": "It depends on your roof’s size, pitch, and materials. We give you a written price after an in-person inspection, and it doesn’t change halfway through."
+        },
+        {
+          "question": "How long does a replacement take?",
+          "answer": "Most homes take one to three days, depending on size and weather. We give you a start date and a realistic finish date before we begin."
+        }
+      ]
+    },
+    {
+      "title": "Insurance and warranty",
+      "demo": true,
+      "items": [
+        {
+          "question": "Do you help with insurance claims?",
+          "answer": "Yes. We document the damage with photos and walk you through the process with your insurer."
+        },
+        {
+          "question": "What does your warranty cover?",
+          "answer": "Our workmanship warranty covers installation errors, in writing. Manufacturer warranties cover the materials themselves."
+        }
+      ]
+    },
+    {
+      "title": "On the job",
+      "demo": true,
+      "items": [
+        {
+          "question": "What if it rains during the job?",
+          "answer": "We watch the forecast, and we never leave an open roof overnight. If the weather turns, we tarp it and reschedule."
+        },
+        {
+          "question": "Will you clean up afterward?",
+          "answer": "Yes. We protect your landscaping, sweep the yard with a magnet for nails every evening, and do a final walkthrough with you."
+        }
+      ]
+    }
+  ],
+  "serviceAreas": [
+    {
+      "name": "Des Moines",
+      "text": "",
+      "demo": true
+    },
+    {
+      "name": "Ames",
+      "text": "",
+      "demo": true
+    },
+    {
+      "name": "Cedar Rapids",
+      "text": "",
+      "demo": true
+    },
+    {
+      "name": "Iowa City",
+      "text": "",
+      "demo": true
+    },
+    {
+      "name": "Davenport",
+      "text": "",
+      "demo": true
+    }
+  ],
+  "openingHours": [
+    {
+      "days": "Monday to Friday",
+      "time": "7am to 5pm"
+    }
+  ],
+  "contact": {
+    "emergencyNote": "Demo: for an active leak, call the number above.",
+    "mapImage": "",
+    "mapAlt": ""
   }
 }

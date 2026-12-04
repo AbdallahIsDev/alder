@@ -55,3 +55,19 @@ safest choice; nothing here needed a question to the owner.
 - **Missing image = solid cream block, no text.** Reason: never third-party photos, no placeholder copy.
 - **Motif on at most two sections per page**, and only where the content has a natural shape
   (process steps, a timeline, before/after, stats or a CTA band).
+
+## Test baselines and harnesses (2026-12-04)
+
+- **Home pin moved (C1).** The home now differs from the origin/main build only by the nav and footer links that
+  come from config, and by the `.ba` guard for sub-pages. Reason: the spec requires those links to be config-driven.
+  Checked by diffing the home against a build of a8430de: 24 lines, all of them in the expected places.
+- **CL1 changed meaning.** The demo footer now links to `/privacy/` and `/terms/` (the built pages), where it used to
+  show no legal link. Reason: legal links default to the real pages.
+- **Clean client:check fixture (LC1).** The fixture now carries complete `legal.*` fields and drops the demo flag
+  from its structured items. Reason: a real client has those values, and the check must pass on a clean client.
+- **Dev root links `content/`.** `tests/dev-root.mjs` links the content set into the dev root. Reason: the build
+  reads `content/<name>.json`; without the link B2 failed.
+- **Radius R1 scans the new page code.** `lib/pages.js` and `lib/site.js` join the raw-radius scan. Reason: the
+  sub-pages' markup is generated there. R2 needs an external browser tool and is not runnable here (logged in the handoff).
+- **Environment-only failures on base too.** Suites that need a database, `vercel dev`, a mail or Telegram stub, or the
+  `agent-browser` CLI fail identically on a8430de. They are not caused by this branch and are listed in SESSION_HANDOFF.md.
