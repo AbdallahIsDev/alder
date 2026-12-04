@@ -83,7 +83,10 @@ const OUT = path.join(ROOT, '_debug', 'client-build');
    `npm run build` (--client alder) on this branch. */
 // 2026-11-30 second move: the runtime window.BIZ copy moved from before </body>
 // into <head>, because inline body scripts read BIZ while parsing. Hash only.
-const BASELINE = '5431386c8ee4a6b029e805b2feaa2929956b49b478d03c3c30a3122db36e0848';
+// 2026-12-04 (multipage-site item 1): the runtime window.BIZ object gains one key, siteRoot (the
+// shared origin for og:image and JSON-LD on every page). Every other line of the built home page is
+// identical to the previous build; the visible page does not change.
+const BASELINE = 'fa50b96af8ebb85ecfbb936da03fbc2c8e049800db5ee1f4b036b44f49812d3a';
 const BASELINE_MANIFEST = '5c71e53e4c518db5f535ca7c2db7213b3f3f039139349ee538daa8850d041bee';
 const BASELINE_ROBOTS = 'a8f31103361fca68bef71fc69cff844b7c23bd3d64d2b872d74690cbda656bfc';
 const BASELINE_SITEMAP = 'missing';

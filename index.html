@@ -26,8 +26,8 @@
   <meta property="og:description" content="{{desc}}">
   <meta property="og:url" content="{{url}}">
   <meta property="og:locale" content="{{locale}}">
-  <meta property="og:image" content="{{url}}{{ogImage}}">
-  <meta property="og:image:secure_url" content="{{url}}{{ogImage}}">
+  <meta property="og:image" content="{{siteRoot}}{{ogImage}}">
+  <meta property="og:image:secure_url" content="{{siteRoot}}{{ogImage}}">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -35,7 +35,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{seoTitle}}">
   <meta name="twitter:description" content="{{desc}}">
-  <meta name="twitter:image" content="{{url}}{{ogImage}}">
+  <meta name="twitter:image" content="{{siteRoot}}{{ogImage}}">
   <meta name="twitter:image:alt" content="{{ogAlt}}">
   <meta name="twitter:site" content="{{twitter}}">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
@@ -77,8 +77,8 @@
         "name": "{{name}}",
         "alternateName": "{{brand}}",
         "description": "{{desc}}",
-        "url": "{{url}}",
-        "image": "{{url}}{{ogImage}}",
+        "url": "{{siteRoot}}",
+        "image": "{{siteRoot}}{{ogImage}}",
         "telephone": "{{tel}}",
         "email": "{{email}}",
         "address": { "@type": "PostalAddress", "streetAddress": "{{address}}" },
@@ -97,7 +97,7 @@
           ]
         }
       },
-      { "@type": "WebSite", "name": "{{name}}", "url": "{{url}}" }
+      { "@type": "WebSite", "name": "{{name}}", "url": "{{siteRoot}}" }
     ]
   }
   </script>
