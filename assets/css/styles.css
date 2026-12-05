@@ -876,6 +876,11 @@
       color: #5a5e66
     }
 
+    /* Home About: no rule above the signature row (owner 2026-12-05). */
+    .about .sign {
+      border-top: none
+    }
+
     .services {
       display: flex;
       flex-direction: column;
