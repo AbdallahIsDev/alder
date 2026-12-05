@@ -895,7 +895,12 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   BA hydration re-activation fixed after review. Task 5 done: estimate modal wizard island (shadcn
   Dialog/form controls restyled to the current modal, identical lead payload/draft/invitation behaviour)
   with the no-JS form fallback in BaseLayout. Tasks 6+6b done: sub-page routes (parallel lane merged,
-  CTA sub-slot + muted-token fixes at integration) and the contact page with its form island.
+  CTA sub-slot + muted-token fixes at integration) and the contact page with its form island. Tasks 1–7
+  complete: parity harness clean after fix round (14 routes, buttons compared), final review fix wave
+  (back-to-top ported) and browser pass done (9 pass / 2 fail; Radix select registration and projects
+  filter visibility fixed after review, both re-verified). Cutover (T8: move `site/` to root, switch
+  `vercel.json`, retire old builder, per-client robots/sitemap) is owner-gated and not done; submit
+  against a live `/api/lead` is still unverified in a browser (static preview has no endpoint).
 
 **Checked on the demo** (2026-12-04): `npm run build` exit 0; `client:check alder` exit 0 with warnings only;
 client-config 26/26 (home pin re-pinned for the new BIZ keys; the visible home matches the previous build);
