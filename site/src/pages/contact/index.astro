@@ -1,0 +1,120 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CtaSection from "../../components/CtaSection.astro";
+import ContactForm from "../../components/ContactForm";
+import "../../styles/home.css";
+import "../../styles/subpages.css";
+import { getSite } from "../../data/site";
+
+/*
+ * Contact (lib/pages.js renderContact): the dark opening with the page h1
+ * (contactTitleA + highlighted B), intro, and the big phone / email actions
+ * — each rendered only when its value is configured; then the form column
+ * (h2 contactFormTitle over the ContactForm island, which SSRs the old
+ * builder's native form) beside the details list (address/area/hours rows,
+ * each hidden when empty) and the emergency note (only when configured);
+ * the map image only when configured; then the CTA band (estimateSlot
+ * "sub", as the old sub-page ctaBand used).
+ */
+const { biz, copy, pages, openingHours, contact } = getSite();
+const pg = pages.contact;
+const title = pg.title || `${pg.label} | ${biz.name}`;
+/* the copy keys the island reads (labels, error messages, answer blocks) */
+const contactCopy: Record<string, string> = {};
+for (const k of [
+  "formNameLabel",
+  "formPhoneLabel",
+  "formZipLabel",
+  "formZipPlaceholder",
+  "formServiceLabel",
+  "formHomeLabel",
+  "formTimingLabel",
+  "formAgeLabel",
+  "formEmailLabel",
+  "formNotesLabel",
+  "formClaimLabel",
+  "formConsentLine",
+  "formChooseOne",
+  "service1Title",
+  "service2Title",
+  "service3Title",
+  "service4Title",
+  "formHome1",
+  "formHome2",
+  "formHome3",
+  "formHome4",
+  "formTiming1",
+  "formTiming2",
+  "formTiming3",
+  "formTiming4",
+  "formAge1",
+  "formAge2",
+  "formAge3",
+  "formAge4",
+  "formErrName",
+  "formErrPhone",
+  "formErrZip",
+  "formErrService",
+  "formErrHome",
+  "formErrAge",
+  "formErrTiming",
+  "formErrEmail",
+  "formErrNotes",
+  "formErrorTitle",
+  "formErrorBefore",
+  "formErrorAfter",
+  "formThanksTitle",
+  "formThanksLead",
+  "formHeldTitle",
+  "formHeldLead",
+  "formHeldText",
+  "formUnavailableTitle",
+  "formUnavailableLead",
+  "formUnavailableText2",
+  "formSendingLabel",
+  "btnSend",
+]) {
+  contactCopy[k] = copy[k] ?? "";
+}
+const hasHours = openingHours.length > 0 || !!biz.hours;
+const hasDetails = !!biz.address || !!biz.area || hasHours;
+const mapSrc = contact.mapImage
+  ? contact.mapImage.startsWith("/")
+    ? contact.mapImage
+    : `/${contact.mapImage}`
+  : "";
+const arrow =
+  '<span class="svc-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>';
+---
+<BaseLayout title={title} description={pg.description} currentPath="/contact/">
+  <section class="contact-open"><div class="wrap"><h1 class="page-title">{copy.contactTitleA}<span class="hl">{copy.contactTitleB}</span></h1><p class="sub2">{copy.contactIntro}</p>
+  {biz.phone && (
+    <p class="contact-action"><span class="contact-k">{copy.contactPhoneLabel}</span><a class="contact-phone-link" href={`tel:${biz.tel}`}>{biz.phone}<Fragment set:html={arrow} /></a></p>
+  )}
+  {biz.email && (
+    <p class="contact-action"><span class="contact-k">{copy.contactEmailLabel}</span><a class="contact-mail-link" href={`mailto:${biz.email}`}>{biz.email}</a></p>
+  )}
+  </div></section>
+  <section class="wrap contact-grid contact-main"><div class="contact-form-col"><h2 class="contact-form-title">{copy.contactFormTitle}</h2><ContactForm client:load copy={contactCopy} slug={biz.slug ?? ""} phone={biz.phone ?? ""} tel={biz.tel ?? ""} /></div>
+  {(hasDetails || contact.emergencyNote) && (
+    <div class="contact-side">
+    {hasDetails && (
+      <dl class="contact-list">
+      {biz.address && <div><dt>{copy.contactAddressLabel}</dt><dd>{biz.address}</dd></div>}
+      {biz.area && <div><dt>{copy.contactAreaLabel}</dt><dd>{biz.area}</dd></div>}
+      {hasHours && (
+        <div><dt>{copy.contactHoursLabel}</dt><dd>{openingHours.length > 0 ? openingHours.map((h, i) => (<Fragment>{i > 0 && <br />}{`${h.days} ${h.time}`}</Fragment>)) : biz.hours}</dd></div>
+      )}
+      </dl>
+    )}
+    {contact.emergencyNote && (
+      <aside class="contact-note" aria-labelledby="contact-emergency"><h2 id="contact-emergency" class="contact-note-title">{copy.contactEmergencyTitle}</h2><p>{contact.emergencyNote}</p></aside>
+    )}
+    </div>
+  )}
+  </section>
+  {mapSrc && (
+    <section class="wrap"><figure class="photo contact-map"><div class="ph l"><img src={mapSrc} alt={contact.mapAlt} loading="lazy" decoding="async" /></div></figure></section>
+  )}
+  <CtaSection estimateSlot="sub" />
+</BaseLayout>

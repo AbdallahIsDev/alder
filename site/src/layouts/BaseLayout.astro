@@ -171,7 +171,7 @@ const ldHtml = (jsonLd ?? [])
       if (location.protocol === 'http:' || location.protocol === 'https:') {
         var mf = document.createElement('link');
         mf.rel = 'manifest';
-        mf.href = 'site.webmanifest';
+        mf.href = '/site.webmanifest';
         document.head.appendChild(mf);
       }
     </script>

@@ -16,8 +16,9 @@
  *   legal text                                  5672-5687
  *   roof-line motif (+ mobile, reduced motion)  5690-5851
  *
- * The contact-open/contact-form block (old 5339-5563) is NOT here: the
- * contact page belongs to the parallel lane, which lands its CSS with it.
+ * The contact-open/contact-form block (old 5339-5563) is appended at the
+ * end of this file (Task 6b), clearly headed, with the light-ground
+ * overrides the shadcn primitives need outside the dark modal dialog.
  *
  * Two token notes: --color-muted stays the old rules' var (the Astro token
  * layer resolves it; see task-6a-report). --border-control is the
@@ -509,4 +510,288 @@
   .roof-motif.roof-js .roof-dot::before {
     transition: none
   }
+}
+
+/* --- Contact page (Task 6b): contact-open/contact-form block, old 5339-5563 --- */
+.contact-open {
+  background: var(--ink);
+  color: var(--white);
+  padding: calc(var(--gap) * .5 + 72px) 0 calc(var(--gap) * .5)
+}
+
+.contact-open .sub2 {
+  color: var(--muted);
+  max-width: 36em
+}
+
+.contact-action {
+  margin-top: 28px
+}
+
+.contact-k {
+  display: block;
+  color: var(--muted);
+  font-size: .875em;
+  margin-bottom: 6px
+}
+
+.contact-phone-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--white);
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 450;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+  text-decoration: none
+}
+
+.contact-phone-link .svc-arrow {
+  background: var(--accent)
+}
+
+.contact-mail-link {
+  color: var(--white);
+  font-size: 1.25em;
+  text-decoration: underline;
+  text-underline-offset: 4px
+}
+
+/* Contact form: plain fields on light (the modal's field vars are scoped to its
+   dark dialog, so these restate the same look with page tokens). */
+@media (min-width: 900px) {
+  .contact-grid.contact-main {
+    grid-template-columns: 1.35fr .85fr
+  }
+}
+
+.contact-form-title,
+.contact-sent h2 {
+  font-size: clamp(24px, 2.8vw, 32px);
+  font-weight: 450;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+  color: var(--ink)
+}
+
+.contact-form-col {
+  border: 1px solid var(--cream);
+  border-radius: var(--box-radius);
+  padding: clamp(20px, 3vw, 36px)
+}
+
+.contact-form-title {
+  margin-bottom: 24px
+}
+
+.cf-grid {
+  display: grid;
+  gap: 20px
+}
+
+@media (min-width: 700px) {
+  .cf-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
+  }
+
+  .cf-full {
+    grid-column: 1 / -1
+  }
+}
+
+.contact-form input[type="text"],
+.contact-form input[type="tel"],
+.contact-form input[type="email"],
+.contact-form select,
+.contact-form textarea {
+  height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--cream);
+  background: var(--white);
+  color: var(--ink);
+  font: 400 var(--fs) var(--f2);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border-radius: var(--box-radius)
+}
+
+.contact-form textarea {
+  height: auto;
+  min-height: 120px;
+  padding: 12px 14px;
+  resize: vertical
+}
+
+.contact-form :is(input, select, textarea):focus {
+  border-color: var(--accent)
+}
+
+.contact-form .err {
+  color: var(--accent)
+}
+
+.contact-form .fine {
+  color: var(--color-muted);
+  margin-top: 16px
+}
+
+.contact-form .chk {
+  margin-top: 20px;
+  background: var(--white);
+  border: 1px solid var(--cream);
+  border-radius: var(--box-radius)
+}
+
+.contact-form .chk:has(input:checked),
+.contact-form .chk:has(.est-chk-box[data-state="checked"]) {
+  border-color: var(--accent)
+}
+
+.contact-form .btn {
+  margin-top: 24px
+}
+
+.contact-alert {
+  border-left: 2px solid var(--accent);
+  background: var(--cream);
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  color: var(--ink)
+}
+
+.contact-alert b {
+  display: block;
+  margin-bottom: 4px
+}
+
+.contact-alert a {
+  color: var(--ink)
+}
+
+.contact-sent h2:focus {
+  outline: none
+}
+
+.contact-sent p {
+  margin-top: 12px;
+  color: var(--color-muted)
+}
+
+.contact-side {
+  display: flex;
+  flex-direction: column;
+  gap: 40px
+}
+
+.contact-grid {
+  display: grid;
+  gap: 40px;
+  padding-top: calc(var(--gap) * .5)
+}
+
+.contact-list {
+  display: grid;
+  gap: 20px
+}
+
+.contact-list>div {
+  display: grid;
+  gap: 4px;
+  border-top: var(--border-hairline) solid var(--cream);
+  padding-top: 16px
+}
+
+.contact-list dt {
+  font-size: .875em;
+  color: var(--color-muted)
+}
+
+.contact-list dd {
+  color: var(--ink);
+  font-size: 1.125em
+}
+
+.contact-list a {
+  color: var(--ink)
+}
+
+.contact-note {
+  border-left: 2px solid var(--accent);
+  padding-left: 16px
+}
+
+.contact-note-title {
+  font-size: 1.125em;
+  color: var(--ink);
+  font-weight: 450
+}
+
+.contact-map {
+  position: relative;
+  aspect-ratio: 4 / 3
+}
+
+@media (min-width: 900px) {
+  .contact-grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start
+  }
+}
+
+/* Light-ground overrides for the shadcn primitives inside the contact
+   form (Task 6b): the modal's field tokens (--fg/--field/--ctl-line/…)
+   are scoped to .est-dialog/.sel-list, so on this light page the
+   ported rules above carry the native controls and these carry the
+   Radix replacements (trigger button, claim box, portalled list) —
+   same tokens, same 52px/border-radius look, nothing new. */
+.contact-form .f>label {
+  color: var(--ink)
+}
+
+.contact-form .f ::placeholder {
+  color: var(--color-muted)
+}
+
+.contact-form .f [aria-invalid="true"] {
+  border-color: var(--accent)
+}
+
+.contact-form .sel-btn {
+  height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--cream);
+  background: var(--white);
+  color: var(--ink);
+  font: 400 var(--fs) var(--f2);
+  border-radius: var(--box-radius)
+}
+
+.contact-form .sel-btn:focus {
+  border-color: var(--accent)
+}
+
+.contact-form .sel-btn.empty .sel-val {
+  color: var(--color-muted)
+}
+
+.contact-form .chk .est-chk-box:not([data-state="checked"]) {
+  border-color: var(--color-muted);
+  background: transparent
+}
+
+.contact-sel-list {
+  background: var(--white);
+  color: var(--ink);
+  border-color: var(--cream);
+  box-shadow: none
+}
+
+.contact-sel-list .sel-item {
+  color: var(--ink)
+}
+
+.contact-sel-list .sel-item[data-highlighted] {
+  background: var(--cream)
 }
