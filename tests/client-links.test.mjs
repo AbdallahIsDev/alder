@@ -47,8 +47,9 @@ try {
   line(!demoHtml.includes('href="#"'), 'CL1', 'the demo has no dead href="#"',
     'count=' + anchors(demoHtml, /href="#"/g));
   const socialGroup = (/<div class="ft-social"[\s\S]*?<\/div>/.exec(demoHtml) || [''])[0];
-  /* the demo shows its five platform home pages (demoValues): each opens in a new tab with noopener noreferrer */
-  line(anchors(socialGroup, /<a\b/g) === 5 && anchors(socialGroup, /target="_blank" rel="noopener noreferrer"/g) === 5, 'CL1', 'the demo footer shows five social icons, each in a new tab',
+  /* MEANING CHANGE 2026-12-05 (owner): the demo footer shows only Facebook and Instagram
+     (the other social URLs are empty in alder's config); each opens in a new tab. Before: five icons. */
+  line(anchors(socialGroup, /<a\b/g) === 2 && anchors(socialGroup, /target="_blank" rel="noopener noreferrer"/g) === 2, 'CL1', 'the demo footer shows two social icons (Facebook, Instagram), each in a new tab',
     'anchors=' + anchors(socialGroup, /<a\b/g));
   const legalGroup = (/<div class="ft-legal"[\s\S]*?<\/footer>/.exec(demoHtml) || [''])[0];
   /* MEANING CHANGE 2026-12-04 (multipage item 2): the footer's legal links
