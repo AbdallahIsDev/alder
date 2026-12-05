@@ -38,9 +38,11 @@ page to open in its own way, inside the existing design system.
 The ink-band title+intro treatment remains for the pages that keep it (Projects, Reviews, FAQ,
 Service areas, Privacy, Terms, 404, single Service). Service detail keeps its estimate button action.
 Legal pages keep title + effective-date line (now the intro, no label).
-Dead copy keys (`projectsEyebrow`, `areasEyebrow`, `legalEffectiveLabel`, `notFoundEyebrow`,
-`contactEyebrow`, sub-page uses of `aboutEyebrow`/`servicesEyebrow`) stay in the files:
-home sections still use `aboutEyebrow`/`servicesEyebrow`, and removing keys would be a schema change.
+The eyebrow copy keys only the sub-pages used (`contactEyebrow`, `servicesPageTitle`,
+`servicesPageIntro`, `projectsEyebrow`, `areasEyebrow`, `legalEffectiveLabel`, `notFoundEyebrow`)
+are removed from `lib/client-schema.js`, both client files and the content set: the build refuses
+unused client copy keys and gate CC15 refuses unused schema keys, so keeping them breaks the build.
+Home-only keys (`aboutEyebrow`, `servicesEyebrow`, `reviewsEyebrow`) stay, home sections use them.
 
 ## About (`/about/`)
 

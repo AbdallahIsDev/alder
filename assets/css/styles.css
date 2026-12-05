@@ -448,7 +448,7 @@
          whatever is left over and centres itself in that space. Below 1440 the two 1fr columns
          of the centred layout get too narrow for the phone and the CTA, and the CTA label breaks
          onto two lines. */
-      grid-template-columns: auto 1fr auto;
+      grid-template-columns: auto minmax(0, 1fr) auto;
       align-items: center;
       gap: 24px;
       padding: 12px 12px 12px 20px;
@@ -4800,7 +4800,7 @@
       --tab-bg: rgb(217 57 23/.12)
     }
 
-    :is(header, .hero, .masthead, .ft, .menu, .tot) {
+    :is(header, .hero, .masthead, .ft, .menu, .tot, .page-head, .contact-open) {
       --tab: #fff;
       --tab-bg: rgb(255 255 255/.16)
     }
@@ -5183,7 +5183,7 @@
 
     @media (min-width: 900px) {
       .about-open-grid {
-        grid-template-columns: 1.1fr .9fr;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
         gap: clamp(32px, 5vw, 72px)
       }
 
@@ -5201,7 +5201,7 @@
 
     .val-row {
       display: grid;
-      grid-template-columns: auto 1fr;
+      grid-template-columns: auto minmax(0, 1fr);
       gap: 20px;
       padding: 20px 0;
       border-top: var(--border-hairline) solid var(--cream)
@@ -5219,7 +5219,7 @@
       height: 36px;
       background: var(--accent);
       color: var(--white);
-      border-radius: var(--radius-arrow);
+      border-radius: var(--box-radius);
       font-weight: 550;
       flex: none
     }
@@ -5245,7 +5245,7 @@
 
     .svc-row {
       display: grid;
-      grid-template-columns: auto 1fr auto;
+      grid-template-columns: auto minmax(0, 1fr) auto;
       align-items: center;
       gap: 20px;
       padding: 24px 8px;
@@ -5255,7 +5255,7 @@
     }
 
     .svc-row:has(.svc-thumb) {
-      grid-template-columns: auto 1fr auto auto
+      grid-template-columns: auto minmax(0, 1fr) auto auto
     }
 
     .svc-index li:last-child .svc-row {
