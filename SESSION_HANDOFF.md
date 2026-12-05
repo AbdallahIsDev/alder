@@ -894,7 +894,8 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   Before/After island, Reviews (#i-star), FAQ (shadcn accordion), CtaSection component, footer sticky reveal;
   BA hydration re-activation fixed after review. Task 5 done: estimate modal wizard island (shadcn
   Dialog/form controls restyled to the current modal, identical lead payload/draft/invitation behaviour)
-  with the no-JS form fallback in BaseLayout.
+  with the no-JS form fallback in BaseLayout. Tasks 6+6b done: sub-page routes (parallel lane merged,
+  CTA sub-slot + muted-token fixes at integration) and the contact page with its form island.
 
 **Checked on the demo** (2026-12-04): `npm run build` exit 0; `client:check alder` exit 0 with warnings only;
 client-config 26/26 (home pin re-pinned for the new BIZ keys; the visible home matches the previous build);
