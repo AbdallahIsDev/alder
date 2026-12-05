@@ -19,14 +19,20 @@ import { cn } from "@/lib/utils";
  *                             0 16px padding, weight 450, white/10 hover.
  *  - phone    .btn.phone      transparent, white label, white/15 hairline,
  *                             0 16px padding, gap 8px, weight 450, nowrap,
- *                             22px icon, white/10 hover.
+ *                             white/10 hover. Icon size is the caller's
+ *                             (today .btn.phone svg is 22px, so callers pass
+ *                             size-[22px]); the base rule sizes any svg
+ *                             without a size-* class to 18px.
  *  - plain    (no arrow square) transparent, ink label, no border.
  *
- * Sizes: default 48px (--btn-h); header 44px (the header-context height).
- * Radius is the permanent 4px token. Focus is the one 2px accent ring.
+ * Sizes: default 48px (--btn-h); header 44px (the header-context height,
+ * padding per the old --btn-pad formula at 44px: right 4px, left 12px).
+ * Font size is the fluid --fs token (header size floors at 16px).
+ * Radius is the permanent 4px token. Focus is the 2px accent ring with a
+ * 3px offset, as today.
  */
 const buttonVariants = cva(
-  "inline-flex cursor-pointer items-center justify-center gap-3 rounded-[var(--radius)] border border-transparent font-body text-base font-[550] whitespace-nowrap no-underline transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[18px]",
+  "inline-flex cursor-pointer items-center justify-center gap-3 rounded-[var(--radius)] border border-transparent font-body text-[length:var(--fs)] font-[550] whitespace-nowrap no-underline transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[18px]",
   {
     variants: {
       variant: {
@@ -35,12 +41,12 @@ const buttonVariants = cva(
         ghost:
           "border-white/15 bg-transparent px-4 font-[450] text-white hover:bg-white/10",
         phone:
-          "gap-2 border-white/15 bg-transparent px-4 font-[450] text-white hover:bg-white/10 [&_svg:not([class*='size-'])]:size-[22px]",
+          "gap-2 border-white/15 bg-transparent px-4 font-[450] text-white hover:bg-white/10",
         plain: "justify-center bg-transparent px-4 text-ink",
       },
       size: {
         default: "h-12",
-        header: "h-11 text-base",
+        header: "h-11 text-base pr-1 pl-3",
       },
     },
     defaultVariants: {

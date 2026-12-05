@@ -35,6 +35,16 @@
   --color-accent: #d93917;
   --color-muted: #a9adb3;
 
+  /* shadcn-style semantic aliases, registered in @theme so Tailwind
+     utilities (bg-primary, text-foreground, border-border, ...) generate.
+     Values are project tokens only: primary is the accent. */
+  --color-primary: #d93917;
+  --color-primary-foreground: #ffffff;
+  --color-background: #ffffff;
+  --color-foreground: #1c1f24;
+  --color-border: rgb(28 31 36 / 0.15);
+  --color-ring: #d93917;
+
   /* Fonts (self-hosted variable files above, same files as the old page) */
   --font-display: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -56,12 +66,16 @@
   --border-hairline: 1px;
   --border-focus-ring: 2px;
 
-  /* shadcn-style semantic aliases mapped onto project tokens only, so any
-     shadcn pattern referencing them lands on the project look. */
+  /* Fluid base font size (styles.css :root --fs); header buttons floor at
+     16px via the Button `text-base` header size. */
+  --fs: clamp(14px, 0.5vw + 8.5px, 18px);
+
+  /* shadcn-style semantic aliases mapped onto project tokens only (primary
+     is the accent, never cream). */
   --background: #ffffff;
   --foreground: #1c1f24;
-  --primary: #f1f1f1;
-  --primary-foreground: #1c1f24;
+  --primary: #d93917;
+  --primary-foreground: #ffffff;
   --accent: #d93917;
   --accent-foreground: #ffffff;
   --muted: #a9adb3;
