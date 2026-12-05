@@ -557,7 +557,10 @@
           "answer": "Demo: yes. Damage found during the tear-off is shown to you before it is repaired."
         }
       ],
-      "demo": true
+      "demo": true,
+      "image": "assets/images/services/service-replacement.avif",
+      "imageAlt": "Roofers installing new charcoal shingles on a roof",
+      "homeDesc": "Tear-off to final shingle by our own crew, with engineered underlayment and a written price before we start."
     },
     {
       "slug": "storm-damage",
@@ -595,7 +598,10 @@
           "answer": "Demo: yes. We document the damage with photos and explain the process."
         }
       ],
-      "demo": true
+      "demo": true,
+      "image": "assets/images/services/service-storm.avif",
+      "imageAlt": "Hail damage marked on asphalt shingles",
+      "homeDesc": "We inspect, photograph the damage, and help you through the insurance conversation."
     },
     {
       "slug": "repairs-leaks",
@@ -627,7 +633,10 @@
           "answer": "Demo: yes. We protect the landscaping and sweep the yard for nails."
         }
       ],
-      "demo": true
+      "demo": true,
+      "image": "assets/images/services/service-repair.avif",
+      "imageAlt": "Roofer repairing flashing around a roof vent",
+      "homeDesc": "We find the real source of the leak, not just the stain on your ceiling."
     },
     {
       "slug": "roof-inspection",
@@ -659,7 +668,10 @@
           "answer": "Demo: yes. It has no charge and no obligation."
         }
       ],
-      "demo": true
+      "demo": true,
+      "image": "assets/images/services/service-inspection.avif",
+      "imageAlt": "Roofer inspecting a roof with a tablet",
+      "homeDesc": "An honest look at your roof’s condition, with photos and no pressure to buy."
     }
   ],
   "projects": [
@@ -670,7 +682,12 @@
       "summary": "",
       "image": "",
       "imageAlt": "",
-      "demo": true
+      "demo": true,
+      "baBefore": "assets/images/before-after/ba-1-before.avif",
+      "baAfter": "assets/images/before-after/ba-1-after.avif",
+      "baBeforeAlt": "Roof before the work: Asphalt shingle replacement · Ames",
+      "baAfterAlt": "Roof after the work: Asphalt shingle replacement · Ames",
+      "baCaption": "Full replacement · Ames"
     },
     {
       "title": "Storm damage repair",
@@ -679,7 +696,12 @@
       "summary": "",
       "image": "",
       "imageAlt": "",
-      "demo": true
+      "demo": true,
+      "baBefore": "assets/images/before-after/ba-2-before.avif",
+      "baAfter": "assets/images/before-after/ba-2-after.avif",
+      "baBeforeAlt": "Roof before the work: Standing-seam metal roof · Cedar Rapids",
+      "baAfterAlt": "Roof after the work: Standing-seam metal roof · Cedar Rapids",
+      "baCaption": "Storm damage repair · Cedar Rapids"
     },
     {
       "title": "Flashing and leak repair",
@@ -688,7 +710,12 @@
       "summary": "",
       "image": "",
       "imageAlt": "",
-      "demo": true
+      "demo": true,
+      "baBefore": "assets/images/before-after/ba-3-before.avif",
+      "baAfter": "assets/images/before-after/ba-3-after.avif",
+      "baBeforeAlt": "Roof before the work: Concrete tile roof · Des Moines",
+      "baAfterAlt": "Roof after the work: Concrete tile roof · Des Moines",
+      "baCaption": "Flashing and leak repair · Des Moines"
     },
     {
       "title": "Cedar shake restoration",
@@ -697,7 +724,12 @@
       "summary": "",
       "image": "",
       "imageAlt": "",
-      "demo": true
+      "demo": true,
+      "baBefore": "assets/images/before-after/ba-4-before.avif",
+      "baAfter": "assets/images/before-after/ba-4-after.avif",
+      "baBeforeAlt": "Roof before the work: Cedar shake restoration · Iowa City",
+      "baAfterAlt": "Roof after the work: Cedar shake restoration · Iowa City",
+      "baCaption": "Flashing and leak repair · Des Moines"
     }
   ],
   "reviews": [
@@ -706,21 +738,54 @@
       "name": "Dana R.",
       "meta": "Full replacement · Ames",
       "source": "Demo sample",
-      "demo": true
+      "demo": true,
+      "image": "assets/images/reviews/review-1.avif",
+      "imageAlt": "Finished roof: Full replacement · Ames",
+      "color": "#b8541f",
+      "initial": "D",
+      "homeQuote": "They showed me photos of the decking before covering it. I’ve never had a contractor do that."
     },
     {
       "quote": "Hail got our roof on a Tuesday. By Friday they had documented everything.",
       "name": "Priya S.",
       "meta": "Storm damage · Des Moines",
       "source": "Demo sample",
-      "demo": true
+      "demo": true,
+      "image": "assets/images/reviews/review-2.avif",
+      "imageAlt": "Finished roof: Storm damage · Des Moines",
+      "color": "#2f5d8a",
+      "initial": "P",
+      "homeQuote": "Hail got our roof on a Tuesday. By Friday they had documented everything and talked me through the claim."
     },
     {
       "quote": "The price they wrote down is the price I paid.",
       "name": "Mark T.",
       "meta": "Full replacement · Cedar Rapids",
       "source": "Demo sample",
-      "demo": true
+      "demo": true,
+      "image": "assets/images/reviews/review-3.avif",
+      "imageAlt": "Finished roof: Full replacement · Cedar Rapids",
+      "color": "#4b6b52",
+      "initial": "M",
+      "homeQuote": "The price they wrote down is the price I paid. No surprises, and the crew left the yard cleaner than they found it."
+    },
+    {
+      "quote": "Same crew from the first day to the last walkthrough. It felt like they actually cared about the house.",
+      "name": "Tom and Lisa B.",
+      "meta": "Full replacement · Iowa City",
+      "source": "Demo sample",
+      "initial": "T",
+      "color": "#7a5c8e"
+    },
+    {
+      "quote": "Found a leak two other roofers missed. Fixed in one visit.",
+      "name": "Carlos M.",
+      "meta": "Leak repair · Davenport",
+      "source": "Demo sample",
+      "initial": "C",
+      "color": "#8a6d2f",
+      "image": "assets/images/reviews/review-4.avif",
+      "imageAlt": "Repaired roof: Leak repair · Davenport"
     }
   ],
   "reviewRequestUrl": "",

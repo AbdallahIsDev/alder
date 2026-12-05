@@ -76,6 +76,8 @@ export interface Service {
   related: string[];
   image: string;
   imageAlt: string;
+  /** Home card text; absent when the client gives none (consumers fall back to summary). */
+  homeDesc?: string;
   demo: boolean;
 }
 
@@ -132,8 +134,20 @@ export interface SiteData {
   footerAbout: NavEntry[];
   footerServices: { path: string; label: string }[];
   services: Service[];
-  projects: { title: string; type: string; location: string; summary: string; image: string; imageAlt: string; demo: boolean }[];
-  reviews: { quote: string; name: string; meta: string; source: string; demo: boolean }[];
+  projects: {
+    title: string; type: string; location: string; summary: string; image: string; imageAlt: string; demo: boolean;
+    /** Before/after pair for the home slider; each absent when empty (pairs need both). */
+    baBefore?: string; baAfter?: string; baBeforeAlt?: string; baAfterAlt?: string;
+    /** Home caption; absent when empty (consumers fall back to title + location). */
+    baCaption?: string;
+  }[];
+  reviews: {
+    quote: string; name: string; meta: string; source: string; demo: boolean;
+    /** Home photo/avatar fields; each absent when empty (no image = text-only card). */
+    image?: string; imageAlt?: string; color?: string; initial?: string;
+    /** Home quote override; absent when empty (consumers fall back to quote). */
+    homeQuote?: string;
+  }[];
   reviewRequestUrl: string;
   faqGroups: { demo: boolean; title: string; items: { question: string; answer: string }[] }[];
   serviceAreas: { name: string; text: string; demo: boolean }[];
@@ -295,6 +309,7 @@ function resolveSite(client: Record<string, unknown>, content: Record<string, un
         if (!isObj(q) || !str(o.question) || !str(o.answer)) errors.push(where + ".faq[" + j + "] needs question and answer");
         return { question: str(o.question), answer: str(o.answer) };
       });
+      const homeDesc = str(s.homeDesc);
       services.push({
         slug, title, summary,
         included: list("included").map((x) => str(x)).filter(Boolean),
@@ -303,6 +318,7 @@ function resolveSite(client: Record<string, unknown>, content: Record<string, un
         faq,
         related: list("related").map((x) => str(x)).filter(Boolean),
         image: str(s.image), imageAlt: str(s.imageAlt),
+        ...(homeDesc ? { homeDesc } : {}),
         demo: s.demo === true,
       });
     });
@@ -316,9 +332,16 @@ function resolveSite(client: Record<string, unknown>, content: Record<string, un
     const x = isObj(p) ? (p as Record<string, unknown>) : {};
     if (!str(x.title)) errors.push("projects[" + i + "] needs a title");
     if (!str(x.type)) errors.push("projects[" + i + "] needs a type (used for the filter)");
+    const baBefore = str(x.baBefore), baAfter = str(x.baAfter);
+    const baBeforeAlt = str(x.baBeforeAlt), baAfterAlt = str(x.baAfterAlt), baCaption = str(x.baCaption);
     projects.push({
       title: str(x.title), type: str(x.type), location: str(x.location), summary: str(x.summary),
       image: str(x.image), imageAlt: str(x.imageAlt), demo: x.demo === true,
+      ...(baBefore ? { baBefore } : {}),
+      ...(baAfter ? { baAfter } : {}),
+      ...(baBeforeAlt ? { baBeforeAlt } : {}),
+      ...(baAfterAlt ? { baAfterAlt } : {}),
+      ...(baCaption ? { baCaption } : {}),
     });
   });
 
@@ -330,7 +353,16 @@ function resolveSite(client: Record<string, unknown>, content: Record<string, un
     if (!str(x.quote)) errors.push("reviews[" + i + "] needs a quote");
     if (!str(x.name)) errors.push("reviews[" + i + "] needs a name or initials");
     if (!str(x.source)) errors.push("reviews[" + i + "] needs a source label (where the review was written)");
-    reviews.push({ quote: str(x.quote), name: str(x.name), meta: str(x.meta), source: str(x.source), demo: x.demo === true });
+    const image = str(x.image), imageAlt = str(x.imageAlt);
+    const color = str(x.color), initial = str(x.initial), homeQuote = str(x.homeQuote);
+    reviews.push({
+      quote: str(x.quote), name: str(x.name), meta: str(x.meta), source: str(x.source), demo: x.demo === true,
+      ...(image ? { image } : {}),
+      ...(imageAlt ? { imageAlt } : {}),
+      ...(color ? { color } : {}),
+      ...(initial ? { initial } : {}),
+      ...(homeQuote ? { homeQuote } : {}),
+    });
   });
   const reviewRequestUrl = str(pick("reviewRequestUrl", ""));
   if (reviewRequestUrl && !HTTPS_RE.test(reviewRequestUrl)) errors.push("reviewRequestUrl must be an https:// address or empty");
@@ -710,12 +742,12 @@ export function getSite(): SiteData {
   }
   const scanList = (xs: string[]) => xs.forEach(scanText);
   for (const s of site.services) {
-    scanList([s.title, s.summary, s.imageAlt, ...s.included, ...s.priceFactors]);
+    scanList([s.title, s.summary, s.imageAlt, ...(s.homeDesc ? [s.homeDesc] : []), ...s.included, ...s.priceFactors]);
     s.process.forEach((p) => scanList([p.title, p.text, p.fact]));
     s.faq.forEach((f) => scanList([f.question, f.answer]));
   }
-  site.projects.forEach((p) => scanList([p.title, p.summary, p.imageAlt]));
-  site.reviews.forEach((r) => scanList([r.quote, r.name, r.meta]));
+  site.projects.forEach((p) => scanList([p.title, p.summary, p.imageAlt, p.baBeforeAlt ?? "", p.baAfterAlt ?? "", p.baCaption ?? ""]));
+  site.reviews.forEach((r) => scanList([r.quote, r.name, r.meta, r.imageAlt ?? "", r.homeQuote ?? ""]));
   site.faqGroups.forEach((g) => { scanText(g.title); g.items.forEach((f) => scanList([f.question, f.answer])); });
   site.serviceAreas.forEach((a) => scanList([a.name, a.text]));
   scanList(site.credentials);
