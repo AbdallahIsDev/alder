@@ -268,7 +268,7 @@
       gap: var(--gap);
       padding-bottom: var(--gap);
       /* The CTA is pulled down over the footer by a negative margin equal to
-         this padding. Its 48px bottom corners must reveal the footer's colour,
+         this padding. Its 24px bottom corners must reveal the footer's colour,
          not white, so the bottom strip of the page ground is dark. */
       background: linear-gradient(to bottom, #fff calc(100% - var(--gap)), var(--ink) calc(100% - var(--gap)))
     }
@@ -1937,7 +1937,7 @@
       display: flex;
       align-items: center;
       gap: clamp(32px, 5vw, 80px);
-      padding-block: clamp(64px, 8vw, 128px)
+      padding-block: clamp(24px, 4vw, 64px)
     }
 
     .cta-img {
@@ -1945,7 +1945,7 @@
       flex: 1 1 0;
       min-width: 0;
       position: relative;
-      aspect-ratio: 5/3;
+      aspect-ratio: 4/3;
       background: rgb(255 255 255/.18)
     }
 
@@ -5100,7 +5100,7 @@
     }
 
     .cta-sec {
-      border-radius: calc(var(--radius) * 12)
+      border-radius: calc(var(--radius) * 6)
     }
 
     html.bx .bx-p i {

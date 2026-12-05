@@ -20,8 +20,8 @@ shadows or radius values.
 Radius (base `--radius: 4px`, read through `--box-radius` and the named radius tokens):
 
 - Every box, button, field, card and image frame: **4px** (`--box-radius`, `--radius-image`).
-- Two exceptions only: **FAQ items** (`--radius-faq-card`, 3 × 4 = 12px) and **the CTA image**
-  (`--radius-cta-image`, 3 × 4 = 12px).
+- Three exceptions only: **FAQ items** (`--radius-faq-card`, 3 × 4 = 12px), **the CTA image**
+  (`--radius-cta-image`, 3 × 4 = 12px), and **the CTA section** (`calc(var(--radius) * 6)`, 6 × 4 = 24px).
 - Circles (step numbers, the back-to-top ring, avatars) and pills (badges, tags) keep their
   own geometry; they are not a radius value.
 
