@@ -121,7 +121,7 @@
     "project1Caption": "Full replacement · Ames",
     "project2Caption": "Storm damage repair · Cedar Rapids",
     "project3Caption": "Flashing and leak repair · Des Moines",
-    "project4Caption": "Flashing and leak repair · Des Moines",
+    "project4Caption": "Cedar shake restoration · Iowa City",
     "reviewsEyebrow": "Reviews",
     "reviewsIntro": "{{rating}} stars on Google from {{reviews}} reviews. Here’s what a few of our customers told us.",
     "faqEyebrow": "FAQ",
@@ -729,7 +729,7 @@
       "baAfter": "assets/images/before-after/ba-4-after.avif",
       "baBeforeAlt": "Roof before the work: Cedar shake restoration · Iowa City",
       "baAfterAlt": "Roof after the work: Cedar shake restoration · Iowa City",
-      "baCaption": "Flashing and leak repair · Des Moines"
+      "baCaption": "Cedar shake restoration · Iowa City"
     }
   ],
   "reviews": [
@@ -774,6 +774,7 @@
       "name": "Tom and Lisa B.",
       "meta": "Full replacement · Iowa City",
       "source": "Demo sample",
+      "demo": true,
       "initial": "T",
       "color": "#7a5c8e"
     },
@@ -782,6 +783,7 @@
       "name": "Carlos M.",
       "meta": "Leak repair · Davenport",
       "source": "Demo sample",
+      "demo": true,
       "initial": "C",
       "color": "#8a6d2f",
       "image": "assets/images/reviews/review-4.avif",
