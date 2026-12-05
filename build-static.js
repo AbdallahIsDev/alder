@@ -438,6 +438,8 @@ html = parts.map((seg, i) => {
   if (/^<script[^>]*type=["']application\/ld\+json["']/i.test(seg)) return fill(seg, jsonEsc); /* structured data */
   return seg;                                                               /* scripts, styles, comments untouched */
 }).join('');
+/* the About story's second paragraph is hidden when its copy is empty: no empty element ships */
+html = html.replace(/<p class="about-sub"[^>]*>\s*<\/p>\s*/g, '');
 if (unknown.size) fail('Unknown token(s) in the HTML: ' + [...unknown].map(k => '{{' + k + '}}').join(', ') + '. Add them to BIZ or fix the typo.');
 
 /* ---- 5. optional tags whose value came out empty are removed ----

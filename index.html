@@ -542,7 +542,6 @@
         <div data-page-node-id="339AcaTHs8OkZh1HgybbcK">
           <p class="label" data-page-node-id="gIvMP5v1bl7J6pEXH1lDmi">{{aboutEyebrow}}</p>
           <p class="reveal" data-page-node-id="qbs6obXKYgBXEx6gqPkzEm">{{aboutP1}}</p>
-          <p class="about-sub" data-page-node-id="Hmjjq8ZMag7ufbLEjzLAjF">{{aboutP2}}</p>
         </div>
         <div class="sign" data-page-node-id="LXALmya6kvDs3l6spKHoZO">
           <div data-page-node-id="zX3b6dHrD2IQ1bHyykNCyP">
@@ -1755,7 +1754,7 @@ var BIZ = {
     measure();
     if (!lines.length) return;
     layer = document.createElement('div');
-    layer.className = 'reveal al';
+    layer.classList.add('reveal'); layer.classList.add('al');
     layer.setAttribute('aria-hidden', 'true');
     var base = document.createElement('div'), top = document.createElement('div');
     base.className = 'al-base'; top.className = 'al-top';
