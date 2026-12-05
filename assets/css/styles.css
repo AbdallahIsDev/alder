@@ -777,6 +777,42 @@
       height: 100%
     }
 
+    /* ABOUT HEADLINE layers (see the script before the button hover). The base is the same lines at low opacity and sets the
+       height; the top layer is the same lines, revealed by --p (0 to 1) per line. The real text is visually hidden. */
+    .al {
+      position: relative
+    }
+
+    .al-base {
+      opacity: .2
+    }
+
+    .al-top {
+      position: absolute;
+      inset: 0
+    }
+
+    .al-ln {
+      display: block;
+      white-space: nowrap
+    }
+
+    .al-top .al-ln {
+      clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0)
+    }
+
+    .reveal.al-src {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap
+    }
+
     .about-text>div {
       display: flex;
       flex-direction: column;
@@ -921,7 +957,7 @@
 
 
     /* split-text */
-    html.split-pending :is(.hero h1, .sub, .about-text .reveal, .about-sub, .sign p, .services h2, .services .intro, .card h3, .card p, .more p, .hws h2, .hws-sub, .sec-head h2, .cta-sec h2, .cta-sub, .sec-head .sum, .sh-r p, .sub2, .hws .intro, .step h3, .step p) {
+    html.split-pending :is(.hero h1, .sub, .about-sub, .sign p, .services h2, .services .intro, .card h3, .card p, .more p, .hws h2, .hws-sub, .sec-head h2, .cta-sec h2, .cta-sub, .sec-head .sum, .sh-r p, .sub2, .hws .intro, .step h3, .step p) {
       visibility: hidden
     }
 
