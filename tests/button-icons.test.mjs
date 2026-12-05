@@ -32,7 +32,8 @@ for (const slug of ['alder', 'example']) {
     const name = String(cfg.copy['btn' + cap(slot) + 'Icon']);
     const pos = String(cfg.copy['btn' + cap(slot) + 'IconPosition']);
     const slotsFound = doc.querySelectorAll('[data-icon-slot="' + slot + '"]');
-    if (!slotsFound.length) bad.push(slot + ': no button slot');
+    /* 'sub' is the sub-page CTA band only: the home page has no such button, so it is not required here */
+    if (!slotsFound.length && slot !== 'sub') bad.push(slot + ': no button slot');
     for (const el of slotsFound) {
       const icon = el.querySelector('svg, i svg');
       const label = el.querySelector('span.bl, span');

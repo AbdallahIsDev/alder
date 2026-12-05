@@ -59,9 +59,9 @@ try {
 
   /* CC3: every button label and icon position is config-driven. */
   {
-    const labels = ['btnEstimate', 'btnInspection', 'btnProjects', 'btnClose', 'btnBack', 'btnStartOver', 'btnContinue', 'btnSend'];
+    const labels = ['btnEstimate', 'btnHero', 'btnAbout', 'howCtaLabel', 'btnCta', 'btnSub', 'btnInspection', 'btnProjects', 'btnClose', 'btnBack', 'btnStartOver', 'btnContinue', 'btnSend'];
     const missing = labels.filter((k) => !html.includes('{{' + k + '}}'));
-    const hard = ['>Get a Free Estimate', '>Get a Free Inspection', '>See Our Recent Roofs', '>Send my request', '>Back</button>', '>Start over</button>']
+    const hard = ['>Get a Free Estimate', '>Get a Free Inspection', '>See Our Recent Roofs', '>Send My Request', '>Back</button>', '>Start over</button>', '>Get a free estimate<']
       .filter((s) => html.includes(s));
     const positions = ['btnEstimateIconPosition', 'btnInspectionIconPosition', 'btnProjectsIconPosition']
       .filter((k) => !JSON.parse(read('clients/alder.json')).copy[k]);

@@ -339,7 +339,7 @@ try {
     const restartBtn = a.d.querySelector('.est-restart');
     const restored = visibleStep(a.d) === 2 && a.d.getElementById('e-zip').value === '50265'
       && (a.d.querySelector('input[name="service"]:checked') || {}).value === 'unsure'
-      && !!restartBtn && restartBtn.hidden === false && restartBtn.textContent.trim() === 'Start over';
+      && !!restartBtn && restartBtn.hidden === false && restartBtn.textContent.trim() === 'Start Over';
     /* D. Start over throws the draft away and returns to step 1 */
     click(a.w, restartBtn);
     await wait(220);

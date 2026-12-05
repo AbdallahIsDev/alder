@@ -105,3 +105,24 @@ safest choice; nothing here needed a question to the owner.
   sections carry the owner's UI polish. Making them read the config (and hide when empty) is a separate change
   with its own visual check. The sub-pages (`/projects/`, `/reviews/`, `/faq/`) are config-driven and are not
   built when their lists are empty.
+
+## Button copy and variants (2026-12-04)
+
+Every button label has its own copy key and default text in `content/roofing.json`. A client file (`clients/*.json`) may override any of them. Labels use Title Case, the same as the header button, across the whole site. Form-control labels (Back, Close, Continue, Send My Request, Start Over) follow the same rule.
+
+| Placement | Copy key | Default text | Icon slot | Variant |
+|---|---|---|---|---|
+| Header bar and mobile menu | `btnEstimate` | Get a Free Estimate | `estimate` | arrow square (right) |
+| Home hero | `btnHero` | Request a Free Estimate | `hero` | arrow square (right) |
+| About | `btnAbout` | Ask About Your Roof | `about` | plain (no square) |
+| How we work | `howCtaLabel` | Get a Free Estimate | `how` | plain (no square) |
+| Final CTA band | `btnCta` | Get My Free Estimate | `cta` | arrow square (right) |
+| Sub-page CTA bands | `btnSub` | Get a Free Estimate | `sub` | arrow square (right) |
+| Services section | `btnInspection` | Get a Free Inspection | `inspection` | arrow square (right) |
+| Projects (ghost) | `btnProjects` | See Our Recent Roofs | `projects` | no icon |
+
+Each placement's icon name and position are config keys (`btn<Slot>Icon`, `btn<Slot>IconPosition`). The plain variant is `none`. A plain button has no `<i>` square, so the hover script does not tag it as a primary button.
+
+Root cause of the How we work arrow square being invisible: the hover script paints the arrow square as a gradient in `--bx-fill`. On that button `--bx-fill` is the accent red, the same as the button, so the square was red on red. The plain variant removes the square on that button. The arrow squares on red or dark placements are white (`--white`), so they stay visible.
+
+The first step copy changed to start with the first call, so it fits the closing line "From first call to final shingle, we handle it all.": step 1 title "Start with your first call". The step 1 description now opens by talking through the roof.
