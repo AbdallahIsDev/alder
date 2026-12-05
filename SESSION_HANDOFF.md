@@ -859,8 +859,11 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   beside it, then one numbered row per service (thumbnail only when the service has an image), three neutral
   estimate steps (content set), and a three-question FAQ excerpt from `faqGroups` with a link to `/faq/`
   (hidden when there is no FAQ).
-- **Contact:** the phone number first in a dark opening (email second), then address, service area and hours
-  as quiet rows; the emergency note and map image show only when configured.
+- **Contact:** the phone number first in a dark opening (email second), then a message form beside the
+  address, service area and hours rows. The form posts to the same `/api/lead` as the modal with the
+  modal's fields (service, property, timing, age, ZIP, name, phone, optional email/notes/claim), inline
+  field errors from the API, and the sent/held/unavailable panels on-page. The emergency note and map
+  image show only when configured.
 - **Privacy:** includes a section for a paused or ended service. The facts were checked against `api/lead.js`,
   `lib/held-leads.js` and `lib/lifecycle-config.js`. The draft's wording for the ended state was not what the site
   shows, so the site uses the code's wording.

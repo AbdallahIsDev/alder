@@ -3957,7 +3957,7 @@
       content: "";
       width: 7px;
       height: 7px;
-      background: var(--cream)
+      background: currentColor
     }
 
     .fw,
@@ -5367,6 +5367,132 @@
       font-size: 1.25em;
       text-decoration: underline;
       text-underline-offset: 4px
+    }
+
+    /* Contact form: plain fields on light (the modal's field vars are scoped to its
+       dark dialog, so these restate the same look with page tokens). */
+    @media (min-width: 900px) {
+      .contact-grid.contact-main {
+        grid-template-columns: 1.35fr .85fr
+      }
+    }
+
+    .contact-form-title,
+    .contact-sent h2 {
+      font-size: clamp(24px, 2.8vw, 32px);
+      font-weight: 450;
+      letter-spacing: -.03em;
+      line-height: 1.1;
+      color: var(--ink)
+    }
+
+    .contact-form-col {
+      border: 1px solid var(--cream);
+      border-radius: var(--box-radius);
+      padding: clamp(20px, 3vw, 36px)
+    }
+
+    .contact-form-title {
+      margin-bottom: 24px
+    }
+
+    .cf-grid {
+      display: grid;
+      gap: 20px
+    }
+
+    @media (min-width: 700px) {
+      .cf-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
+      }
+
+      .cf-full {
+        grid-column: 1 / -1
+      }
+    }
+
+    .contact-form input[type="text"],
+    .contact-form input[type="tel"],
+    .contact-form input[type="email"],
+    .contact-form select,
+    .contact-form textarea {
+      height: 52px;
+      padding: 0 14px;
+      border: 1px solid var(--cream);
+      background: var(--white);
+      color: var(--ink);
+      font: 400 var(--fs) var(--f2);
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      border-radius: var(--box-radius)
+    }
+
+    .contact-form textarea {
+      height: auto;
+      min-height: 120px;
+      padding: 12px 14px;
+      resize: vertical
+    }
+
+    .contact-form :is(input, select, textarea):focus {
+      border-color: var(--accent)
+    }
+
+    .contact-form .err {
+      color: var(--accent)
+    }
+
+    .contact-form .fine {
+      color: var(--color-muted);
+      margin-top: 16px
+    }
+
+    .contact-form .chk {
+      margin-top: 20px;
+      background: var(--white);
+      border: 1px solid var(--cream);
+      border-radius: var(--box-radius)
+    }
+
+    .contact-form .chk:has(input:checked) {
+      border-color: var(--accent)
+    }
+
+    .contact-form .btn {
+      margin-top: 24px
+    }
+
+    .contact-alert {
+      border-left: 2px solid var(--accent);
+      background: var(--cream);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      color: var(--ink)
+    }
+
+    .contact-alert b {
+      display: block;
+      margin-bottom: 4px
+    }
+
+    .contact-alert a {
+      color: var(--ink)
+    }
+
+    .contact-sent h2:focus {
+      outline: none
+    }
+
+    .contact-sent p {
+      margin-top: 12px;
+      color: var(--color-muted)
+    }
+
+    .contact-side {
+      display: flex;
+      flex-direction: column;
+      gap: 40px
     }
 
     .contact-grid {
