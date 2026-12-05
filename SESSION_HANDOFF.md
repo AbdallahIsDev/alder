@@ -886,7 +886,9 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   untouched and live until a parity-verified, owner-gated cutover. Plan and spec:
   `docs/superpowers/plans/2026-12-05-astro-migration.md`, `docs/superpowers/specs/2026-12-05-astro-migration-design.md`.
   Task 1 done: scaffold + token-matched shadcn Button (variants default/dark/ghost/phone/plain); assets sync
-  from `../assets` at build (gitignored copy). Nothing is deployed from `site/` yet.
+  from `../assets` at build (gitignored copy). Task 2 done: `getSite()` data layer (client/content merge,
+  page plan, nav with FAQ -> `/#faq`) and header/mobile-menu/footer matching the baseline build; menu/hero
+  scripts, JSON-LD and manifest land in later tasks. Nothing is deployed from `site/` yet.
 
 **Checked on the demo** (2026-12-04): `npm run build` exit 0; `client:check alder` exit 0 with warnings only;
 client-config 26/26 (home pin re-pinned for the new BIZ keys; the visible home matches the previous build);
