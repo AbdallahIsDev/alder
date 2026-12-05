@@ -66,7 +66,7 @@ if (demo.status !== 0 || example.status !== 0) {
 
 const A = path.join(OUT, 'alder');
 const E = path.join(OUT, 'example');
-const EXPECT_DEMO = ['/', '/404.html', '/about/', '/contact/', '/faq/', '/privacy/', '/projects/', '/reviews/',
+const EXPECT_DEMO = ['/', '/404.html', '/about/', '/contact/', '/privacy/', '/projects/', '/reviews/',
   '/service-areas/', '/services/', '/services/repairs-leaks/', '/services/roof-inspection/', '/services/roof-replacement/',
   '/services/storm-damage/', '/terms/'];
 

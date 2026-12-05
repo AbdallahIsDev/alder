@@ -16,6 +16,18 @@
       "includeFiles": "lib/*.generated.json"
     }
   },
+  "redirects": [
+    {
+      "source": "/faq",
+      "destination": "/#faq",
+      "permanent": true
+    },
+    {
+      "source": "/faq/",
+      "destination": "/#faq",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/r/:token/go",

@@ -851,14 +851,16 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
 - **Pages** (built with directory URLs): `/`, `/about/`, `/services/`, `/services/<slug>/` (one per configured
   service), `/projects/`, `/reviews/`, `/faq/`, `/service-areas/`, `/contact/`, `/privacy/`, `/terms/`, `/404.html`.
   Each page is on or off in `pages`. A page with no content is not built. No sub-page opens with an eyebrow
-  label (removed 2026-12-05; the label repeated the title on page after page).
+  label (removed 2026-12-05; the label repeated the title on page after page). The FAQ page is off for
+  Alder: its nav and footer item stays and links to `/#faq` (the home FAQ section), and `/faq/` redirects
+  there in production (`vercel.json` — delete those redirects if a client turns the FAQ page on).
 - **About:** a statement heading and the story beside the crew photo, signature and estimate button under the
   text, then the client's values as three cards in a row (`about.values`, hidden when empty), the home's
   own "How we work" section (`.hws`, same markup and steps as home), and credentials (only when set).
 - **Services overview:** the split home heading ("Four ways we take care of your roof") with `servicesIntro`
   beside it, then one numbered row per service (thumbnail only when the service has an image), three neutral
-  estimate steps (content set), and a three-question FAQ excerpt from `faqGroups` with a link to `/faq/`
-  (hidden when there is no FAQ).
+  estimate steps (content set), and a three-question FAQ excerpt from `faqGroups` with a link to the home
+  FAQ section (`/#faq`; hidden when there is no FAQ).
 - **Contact:** the phone number first in a dark opening (email second), then a message form beside the
   address, service area and hours rows. The form posts to the same `/api/lead` as the modal with the
   modal's fields (service, property, timing, age, ZIP, name, phone, optional email/notes/claim), inline
