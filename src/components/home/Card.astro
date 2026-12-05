@@ -9,19 +9,27 @@ import SplitWords from "../SplitWords.astro";
  * Title/description are pre-split like every other split target; the photo
  * keeps the load-order held-back data-src pattern (released by the hero
  * load-order script, then the image-reveal/parallax scripts take over).
+ *
+ * The photo comes from `image` (the configured service image path, an .avif
+ * asset whose .webp twin is derived by replacing the extension); the legacy
+ * `imgStem` prop still works for callers that pass a stem. With neither, the
+ * card renders without the photo block at all — no empty .ph placeholder.
  */
 interface Props {
   title: string;
   desc: string;
-  imgStem: string;
-  alt: string;
+  image?: string;
+  imgStem?: string;
+  alt?: string;
 }
 
-const { title, desc, imgStem, alt } = Astro.props;
-const avif = `assets/images/services/${imgStem}.avif`;
-const webp = `assets/images/services/${imgStem}.webp`;
+const { title, desc, image, imgStem, alt = "" } = Astro.props;
+const avif = image || (imgStem ? `assets/images/services/${imgStem}.avif` : "");
+const webp = avif.replace(/\.avif$/, ".webp");
 ---
 <article class="card">
-  <div class="photo"><div class="ph l" data-src={avif}><picture><source data-srcset={avif} type="image/avif" /><source data-srcset={webp} type="image/webp" /><img data-src={webp} alt={alt} loading="lazy" /></picture></div></div>
+  {avif && (
+    <div class="photo"><div class="ph l" data-src={avif}><picture><source data-srcset={avif} type="image/avif" /><source data-srcset={webp} type="image/webp" /><img data-src={webp} alt={alt} loading="lazy" /></picture></div></div>
+  )}
   <div class="card-text"><h3><SplitWords text={title} /><span class="sr">{title.trim()}</span></h3><p><SplitWords text={desc} /><span class="sr">{desc.trim()}</span></p></div>
 </article>

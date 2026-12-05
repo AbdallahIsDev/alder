@@ -15,8 +15,7 @@ import { getSite } from "../data/site";
 /*
  * Home page: masthead band (header + menu from BaseLayout, hero + stats
  * through its `masthead` slot), then About, Services, the .roof-ba block
- * (How We Work + Before/After, Task 4), Reviews, FAQ and the CTA section.
- *   TASK 5: back-to-top, estimate modal
+ * (How We Work + Before/After), Reviews, FAQ and the CTA section.
  *
  * JSON-LD (home blocks only, identical content to the baseline
  * dist/index.html): the template's RoofingContractor + WebSite graph,
@@ -24,7 +23,20 @@ import { getSite } from "../data/site";
  * the service1..4 copy titles, sameAs is the template's google/facebook/
  * instagram/youtube/x slots in that order (BaseLayout prunes empties).
  */
-const { biz, copy } = getSite();
+const { biz, copy, projects } = getSite();
+/* Before/after pairs from the project list, in config order: only projects
+ * with both pair images. Caption falls back to "title · location"; alts fall
+ * back to the project imageAlt, then the title. No pairs, no BA section
+ * (the .roof-ba wrapper then holds How We Work only). */
+const baPairs = projects
+  .filter((p) => p.baBefore && p.baAfter)
+  .map((p) => ({
+    before: p.baBefore ?? "",
+    after: p.baAfter ?? "",
+    beforeAlt: p.baBeforeAlt ?? p.imageAlt ?? p.title,
+    afterAlt: p.baAfterAlt ?? p.imageAlt ?? p.title,
+    caption: p.baCaption ?? [p.title, p.location].filter(Boolean).join(" · "),
+  }));
 const jsonLd = [
   {
     "@context": "https://schema.org",
@@ -67,24 +79,21 @@ const jsonLd = [
   <ServicesHome />
   <div class="roof-ba">
     <HowWorkSection />
-    <BeforeAfter
-      client:load
-      ariaLabel={copy.ariaBeforeAfter ?? ""}
-      eyebrow={copy.baEyebrow ?? ""}
-      titleA={copy.baTitleA ?? ""}
-      titleB={copy.baTitleB ?? ""}
-      titleC={copy.baTitleC ?? ""}
-      prevLabel={copy.baPrevLabel ?? ""}
-      nextLabel={copy.baNextLabel ?? ""}
-      beforeTag={copy.baBeforeTag ?? ""}
-      afterTag={copy.baAfterTag ?? ""}
-      pairs={[1, 2, 3, 4].map((n) => ({
-        stem: `ba-${n}`,
-        beforeAlt: copy[`baPair${n}BeforeAlt`] ?? "",
-        afterAlt: copy[`baPair${n}AfterAlt`] ?? "",
-        caption: copy[`project${n}Caption`] ?? "",
-      }))}
-    />
+    {baPairs.length > 0 && (
+      <BeforeAfter
+        client:load
+        ariaLabel={copy.ariaBeforeAfter ?? ""}
+        eyebrow={copy.baEyebrow ?? ""}
+        titleA={copy.baTitleA ?? ""}
+        titleB={copy.baTitleB ?? ""}
+        titleC={copy.baTitleC ?? ""}
+        prevLabel={copy.baPrevLabel ?? ""}
+        nextLabel={copy.baNextLabel ?? ""}
+        beforeTag={copy.baBeforeTag ?? ""}
+        afterTag={copy.baAfterTag ?? ""}
+        pairs={baPairs}
+      />
+    )}
   </div>
   <Reviews />
   <FaqHome />

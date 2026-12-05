@@ -6,31 +6,35 @@ import Card from "./Card.astro";
 
 /*
  * Home services (template <section class="wrap services" id="services">):
- * split section head, four cards, prompt + inspection CTA.
+ * split section head, one card per configured service, prompt + inspection
+ * CTA. The whole section (including the .more prompt) is hidden when the
+ * service list is empty.
  *
- * Card content comes from the service1..4 copy slots and the template's fixed
- * image stems — the baseline home cards — not from getSite().services[] (its
- * demo summaries/images are the service pages' data and differ from the home
- * cards; the old home build never read them). Headings/intro/card text are
- * pre-split (.sw/.w/.wi + .sr); the h2 keeps its .hl middle segment.
+ * Cards are mapped from getSite().services[] in config order: title, the
+ * home-specific homeDesc (falling back to the service summary), and the
+ * service image with its imageAlt (Card derives the held-back avif/webp
+ * pair from the image path and omits the photo block when there is none).
+ * Headings/intro/card text are pre-split (.sw/.w/.wi + .sr); the h2 keeps
+ * its .hl middle segment.
  */
-const { copy } = getSite();
-const STEMS = ["service-replacement", "service-storm", "service-repair", "service-inspection"];
-const cards = STEMS.map((stem, i) => ({
-  stem,
-  title: copy[`service${i + 1}Title`] ?? "",
-  desc: copy[`service${i + 1}Desc`] ?? "",
-  alt: copy[`service${i + 1}Alt`] ?? "",
+const { copy, services } = getSite();
+const cards = services.map((s) => ({
+  title: s.title,
+  desc: s.homeDesc ?? s.summary,
+  image: s.image || undefined,
+  alt: s.imageAlt,
 }));
 const h2Text = `${copy.servicesTitleA}${copy.servicesTitleB}${copy.servicesTitleC}`.trim();
 ---
+{services.length > 0 && (
 <section class="wrap services" id="services" aria-label={copy.ariaServices}>
   <div class="sec-head split"><div class="sh-l"><p class="label">{copy.servicesEyebrow}</p><h2><SplitWords text={copy.servicesTitleA} /><span class="hl"><SplitWords text={copy.servicesTitleB} /></span><SplitWords text={copy.servicesTitleC} /><span class="sr">{h2Text}</span></h2></div><div class="sh-r"><p class="intro"><SplitWords text={copy.servicesIntro} /><span class="sr">{copy.servicesIntro.trim()}</span></p></div></div>
   <div class="grid">
-    {cards.map((c) => <Card title={c.title} desc={c.desc} imgStem={c.stem} alt={c.alt} />)}
+    {cards.map((c) => <Card title={c.title} desc={c.desc} image={c.image} alt={c.alt} />)}
   </div>
   <div class="more">
     <p><SplitWords text={copy.servicesPrompt} /><span class="sr">{copy.servicesPrompt.trim()}</span></p>
     <EstimateButton label={copy.btnInspection} variant="dark" iconName={copy.btnInspectionIcon} iconPos={copy.btnInspectionIconPosition} slotName="inspection" />
   </div>
 </section>
+)}

@@ -3,11 +3,14 @@ import { useEffect, useRef, useState } from "react";
 /*
  * Home Before/After (template <section class="wrap ba" id="projects"
  * data-tone="dark">) as a React island. The server-rendered markup is the
- * template's exactly (copy values arrive as props from index.astro): sec-head
- * with the .hl title segment, the prev/next .ba-nav buttons, and one .pair
- * per project — before/after pictures with HELD-BACK data-src/data-srcset
- * (the Hero loader's __imgOrder releases them, first pair first; this island
- * never loads images itself), .tag labels, the drag .handle and the caption.
+ * template's exactly (copy values arrive as props from index.astro, and the
+ * pairs are its mapping of getSite().projects — one pair per project with
+ * both baBefore and baAfter set, in config order; no pairs, no section):
+ * sec-head with the .hl title segment, the prev/next .ba-nav buttons, and
+ * one .pair per project pair — before/after pictures with HELD-BACK
+ * data-src/data-srcset (the Hero loader's __imgOrder releases them, first
+ * pair first; this island never loads images itself), .tag labels, the
+ * drag .handle and the caption.
  *
  * Behaviour is the template's BA script ported into the mount effect:
  * critically-damped spring drag on each .frame (pointer capture/move, arrow
@@ -20,11 +23,15 @@ import { useEffect, useRef, useState } from "react";
  */
 
 export interface BaPair {
-  stem: string;
+  before: string;
+  after: string;
   beforeAlt: string;
   afterAlt: string;
   caption: string;
 }
+
+/* The .webp twin of an .avif asset path (the held-back picture pattern). */
+const webpOf = (src: string) => src.replace(/\.avif$/, ".webp");
 
 interface Props {
   ariaLabel: string;
@@ -218,6 +225,9 @@ export default function BeforeAfter(props: Props) {
     else show();
   };
 
+  /* No pairs, no section (index.astro also skips mounting the island). */
+  if (!props.pairs.length) return null;
+
   const h2Text = `${props.titleA}${props.titleB}${props.titleC}`.trim();
 
   return (
@@ -277,24 +287,24 @@ export default function BeforeAfter(props: Props) {
       </div>
       <div className="pairs">
         {props.pairs.map((p, i) => (
-          <figure className={i === cur ? "pair active" : "pair"} key={p.stem}>
+          <figure className={i === cur ? "pair active" : "pair"} key={p.before}>
             <div className="frame">
               <div className="pic before">
                 <div
                   className="ph"
-                  data-src={`assets/images/before-after/${p.stem}-before.avif`}
+                  data-src={p.before}
                 >
                   <picture>
                     <source
-                      data-srcset={`assets/images/before-after/${p.stem}-before.avif`}
+                      data-srcset={p.before}
                       type="image/avif"
                     />
                     <source
-                      data-srcset={`assets/images/before-after/${p.stem}-before.webp`}
+                      data-srcset={webpOf(p.before)}
                       type="image/webp"
                     />
                     <img
-                      data-src={`assets/images/before-after/${p.stem}-before.webp`}
+                      data-src={webpOf(p.before)}
                       alt={p.beforeAlt}
                       width="1000"
                       height="667"
@@ -306,19 +316,19 @@ export default function BeforeAfter(props: Props) {
               <div className="pic after">
                 <div
                   className="ph l"
-                  data-src={`assets/images/before-after/${p.stem}-after.avif`}
+                  data-src={p.after}
                 >
                   <picture>
                     <source
-                      data-srcset={`assets/images/before-after/${p.stem}-after.avif`}
+                      data-srcset={p.after}
                       type="image/avif"
                     />
                     <source
-                      data-srcset={`assets/images/before-after/${p.stem}-after.webp`}
+                      data-srcset={webpOf(p.after)}
                       type="image/webp"
                     />
                     <img
-                      data-src={`assets/images/before-after/${p.stem}-after.webp`}
+                      data-src={webpOf(p.after)}
                       alt={p.afterAlt}
                       width="1000"
                       height="667"
