@@ -881,6 +881,12 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   marked `demo: true`), `clients/example.json` (fixture, pages off).
 - **Decisions and reasons:** `docs/MULTIPAGE_DECISIONS.md`, including the Projects detail decision (not built) and the
   home-sections finding below.
+- **Astro migration (in progress, branch `astro-migration`):** the site is being rebuilt in Astro + React
+  islands + Tailwind + shadcn/ui (restyled to project tokens) inside `site/`; the old builder above stays
+  untouched and live until a parity-verified, owner-gated cutover. Plan and spec:
+  `docs/superpowers/plans/2026-12-05-astro-migration.md`, `docs/superpowers/specs/2026-12-05-astro-migration-design.md`.
+  Task 1 done: scaffold + token-matched shadcn Button (variants default/dark/ghost/phone/plain); assets sync
+  from `../assets` at build (gitignored copy). Nothing is deployed from `site/` yet.
 
 **Checked on the demo** (2026-12-04): `npm run build` exit 0; `client:check alder` exit 0 with warnings only;
 client-config 26/26 (home pin re-pinned for the new BIZ keys; the visible home matches the previous build);
