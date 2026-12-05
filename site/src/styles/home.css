@@ -1,0 +1,892 @@
+/*
+ * Ported home-section CSS, distilled from assets/css/styles.css by hand — no
+ * new colours, shadows or radii; every value below is the old stylesheet's own
+ * (tokens on :root in tokens.css/site.css, the 4px --box-radius package,
+ * existing rgb()/hex tints). Imported by the home page only, after site.css.
+ * Blocks follow the old file's line order so the cascade matches it.
+ *
+ * Sections ported for Task 3 (line refs are assets/css/styles.css):
+ *
+ *   image slots (.ph/.photo)          279-300, 764-775
+ *   hero (slider + video, badge, h1)  524-709
+ *   stats band                        711-755
+ *   about (incl. .al reveal layers)   757-882 (the `.about .sign` no-rule
+ *                                     override at 880-882 is kept: no eyebrow,
+ *                                     no border above the signature row)
+ *   services + cards + .more          884-966
+ *   split-text (.sw/.w/.wi/.sr/.hl)   969-1003
+ *   section head                      1512-1529 (.sec-head, h2; .sum rides
+ *                                     with the reviews task), 2395-2432 (.split)
+ *   type scale (font-size overrides)  2599-2611 (home selectors only; the
+ *                                     scrollbar block at 2613+ is chrome, not
+ *                                     ported — T2 omitted it too)
+ *   reveal system states              3988-4057 (data-rv, rv-pre, gsap-ok;
+ *                                     the sticky-footer rules at 4035-4052 are
+ *                                     NOT ported: T2's footer stays in flow)
+ *   hero/stats/about responsive       4327-4445, 4449-4508 (home selectors)
+ *   parallax image class              4512-4515
+ *   reduced-motion slide/card subset  4747-4760 (the html scroll-behavior
+ *                                     line is chrome, not ported)
+ *   Inter body copy (home selectors)  4787-4799
+ *   hero mobile band                  4949-5014
+ *   one base radius (home subset)     5024-5090, 5107-5114
+ *
+ * The bx button system itself lives in site.css (it is chrome-wide); this
+ * file only carries the section rules that sit around it.
+ */
+
+/* --- image slots (old lines 279-300) ------------------------------------------ */
+.ph {
+  position: absolute;
+  inset: 0;
+  background: var(--cream);
+  overflow: hidden;
+}
+
+.ph.l {
+  background: var(--cream);
+}
+
+.ph picture {
+  display: contents;
+}
+
+.ph img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* --- hero (old lines 524-709) -------------------------------------------------- */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  /* clip-path (not just overflow) is what clips the position:fixed slides to the hero box:
+     the photos stay put while the hero scrolls away and the next section slides up over them */
+  clip-path: inset(0);
+}
+
+.slide {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  /* --hero-h is set by script so a hero taller than the window is still fully covered */
+  --slide-h: 100vh;
+  height: var(--slide-h);
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+
+.slide.on {
+  opacity: 1;
+}
+
+img[data-src]:not([src]) {
+  visibility: hidden;
+}
+
+/* held back by the load-order script: no alt-text flash while waiting */
+html:not(.js) .slide:first-child {
+  opacity: 1;
+}
+
+/* HERO VIDEO (HERO_MODE = 'video'). Same box and same stacking order as .slide: position:fixed inside the
+   clipped .hero, so the footage stays put while the next section slides up over it. The still is the video's
+   own poster, which is what stays on screen when autoplay is blocked or playback is suppressed. */
+.hero-video {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  --slide-h: 100vh;
+  height: var(--slide-h);
+  z-index: 0;
+  pointer-events: none;
+}
+
+@supports (height: 100lvh) {
+  .slide,
+  .hero-video {
+    --slide-h: max(100lvh, var(--hero-h, 0px));
+  }
+}
+
+.hero-video video,
+.hero-video picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* the still is behind the footage and is never hidden; the footage is invisible until it has a frame to show,
+   so the gap between poster and first frame is the poster, not a black box */
+.hero-video picture {
+  z-index: 0;
+}
+
+.hero-video picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.hero-video video {
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.hero-video.is-playing video {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-video video {
+    transition: none;
+  }
+}
+
+.slide .ph {
+  transform: scale(1);
+  transition: transform 0s 1.6s;
+}
+
+.slide.on .ph {
+  transform: scale(1.05);
+  transition: transform 12s linear;
+}
+
+.slide.out .ph {
+  transform: scale(1.05);
+}
+
+.slide.out.on .ph {
+  transform: scale(1);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--ink) 10%, var(--ink) 15%, rgb(28 31 36 / 0.75) 25%, transparent 35%);
+}
+
+.hero-in {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: clamp(24px, 5vw, 64px);
+  align-items: end;
+  padding: 140px 0 clamp(32px, 5vh, 56px);
+}
+
+.hero-in > div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #d9dce0;
+}
+
+.badge::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+}
+
+h1 {
+  font-weight: 400;
+  font-size: clamp(36px, 3.5vw, 56px);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+.sub {
+  font-size: var(--fs);
+  line-height: 1.5;
+  color: #e4e6e9;
+  max-width: 66ch;
+  text-wrap: balance;
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.micro {
+  font-size: 14px;
+  color: #b9bdc3;
+}
+
+/* --- stats (old lines 711-755) ------------------------------------------------- */
+.stats {
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.stats ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* minmax(0,...): a long label can never make one column wider than the others */
+}
+
+.stats li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 30px clamp(8px, 2vw, 24px);
+}
+
+.stats li + li {
+  border-left: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.num {
+  font-size: clamp(38px, 6vw, 96px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.num i {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.stats p {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* --- about (old lines 757-882) ------------------------------------------------- */
+.about {
+  display: grid;
+  grid-template-columns: 4fr 8fr;
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+
+.photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/5;
+  background: var(--cream);
+  margin: 0;
+}
+
+/* the home About image is square; the other photos keep their own ratios */
+.about > .photo {
+  aspect-ratio: 1 / 1;
+}
+
+.about-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  height: 100%;
+}
+
+/* ABOUT HEADLINE layers (see the about script). The base is the same lines at low
+   opacity and sets the height; the top layer is the same lines, revealed by --p
+   (0 to 1) per line. The real text is visually hidden. */
+.al {
+  position: relative;
+}
+
+.al-base {
+  opacity: 0.2;
+}
+
+.al-top {
+  position: absolute;
+  inset: 0;
+}
+
+.al-ln {
+  display: block;
+  white-space: nowrap;
+}
+
+.al-top .al-ln {
+  clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0);
+}
+
+.reveal.al-src {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.about-text > div {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.label::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+}
+
+.reveal {
+  font-size: clamp(22px, 2.2vw, 28px);
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-weight: 500;
+  max-width: 30em;
+  text-wrap: balance;
+}
+
+.about-sub {
+  font-size: 18px;
+  line-height: 1.65;
+  color: #5a5e66;
+  max-width: 36em;
+}
+
+.sign {
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px !important;
+  padding-top: 24px;
+  border-top: 1px solid #e3e0da;
+}
+
+.sign p {
+  font-size: var(--fs);
+  color: var(--ink);
+}
+
+.sign .role {
+  color: #5a5e66;
+}
+
+/* Home About: no rule above the signature row (owner 2026-12-05). */
+.about .sign {
+  border-top: none;
+}
+
+/* --- services (old lines 884-966) ---------------------------------------------- */
+.services {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.services h2 {
+  font-size: clamp(32px, 3.6vw, 44px);
+  font-weight: 450;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--ink);
+  max-width: 16em;
+}
+
+.services .intro {
+  max-width: 46ch;
+  color: #4a4e56;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(32px, 4vw, 56px) clamp(20px, 2.5vw, 40px);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.card .photo {
+  aspect-ratio: 3/2;
+  overflow: hidden;
+}
+
+.card .ph img {
+  transition: transform 0.8s ease;
+}
+
+.card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 52ch;
+}
+
+.card h2,
+.card h3 {
+  font-size: clamp(18px, 1.6vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.card p {
+  font-size: var(--fs);
+  color: #4a4e56;
+}
+
+@media (hover: hover) {
+  .card:hover .ph img {
+    transform: scale(1.04);
+  }
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px 28px;
+  padding-top: clamp(16px, 3vw, 40px);
+}
+
+.more p {
+  font-size: clamp(18px, 1.6vw, 22px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+/* --- split-text (old lines 969-1003) ------------------------------------------- */
+/* Headings ship pre-split (see SplitWords.astro): the .sr span carries the full
+   text for screen readers, the .sw wraps are aria-hidden, and the split script
+   only animates the existing .wi words. split-pending still hides the targets
+   from first paint until that script runs (3s failsafe in the head script). */
+html.split-pending :is(.hero h1, .sub, .about-sub, .sign p, .services h2, .services .intro, .card h3, .card p, .more p, .hws h2, .hws-sub, .sec-head h2, .cta-sec h2, .cta-sub, .sec-head .sum, .sh-r p, .sub2, .hws .intro, .step h3, .step p) {
+  visibility: hidden;
+}
+
+.hl {
+  color: var(--accent);
+}
+
+/* the one or two words a heading wants you to land on */
+.sw {
+  display: inline;
+}
+
+.w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-block: 0.1em;
+  margin-block: -0.1em;
+}
+
+.wi {
+  display: inline-block;
+  will-change: transform;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* --- shared section head (old lines 1512-1529, split layout 2395-2432) -------- */
+.sec-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sec-head h2 {
+  font-size: clamp(32px, 3.6vw, 44px);
+  font-weight: 450;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--ink);
+  max-width: 16em;
+}
+
+.sec-head.split {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: clamp(24px, 5vw, 80px);
+  align-items: end;
+}
+
+.sh-l,
+.sh-r {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.sh-r {
+  gap: 24px;
+}
+
+.sh-r p {
+  color: #4a4e56;
+  max-width: 46ch;
+}
+
+@media (max-width: 900px) {
+  .sec-head.split {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 16px;
+  }
+}
+
+/* --- type scale (old lines 2599-2611, home selectors only) --------------------- */
+.sub,
+.intro,
+.sh-r p {
+  font-size: var(--fs);
+}
+
+.label {
+  font-size: var(--fs);
+}
+
+/* --- reveal system states (old lines 3988-4057) -------------------------------- */
+/* Hidden states exist only once the reveal script marks an element with
+   data-rv; the mark is removed when the reveal ends. No JS or reduced motion:
+   nothing is ever marked, everything is visible. */
+html.rv-ready [data-rv].rv-run {
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms), filter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms), clip-path 1.05s cubic-bezier(0.7, 0, 0.2, 1) var(--d, 0ms), color 0.6s ease calc(var(--d, 0ms) + 260ms);
+}
+
+/* flags and labels: blur in (locked) */
+html.rv-ready [data-rv="flag"]:not(.rv-run) {
+  opacity: 0;
+  filter: blur(8px);
+}
+
+/* CTA buttons: fade up (locked) */
+html.rv-ready [data-rv="btn"]:not(.rv-run) {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+/* testimonial and FAQ cards: blur and rise (locked) */
+html.rv-ready [data-rv="card"]:not(.rv-run) {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(20px);
+}
+
+/* FIRST PAINT: the head script sets html.rv-pre, hiding the same elements the
+   reveal script is going to mark; it drops rv-pre in the same task. */
+html.rv-pre :is(.rv, .fi, main .btn, .ba-nav button, .label, .badge, .trust > span, .micro, .cta-micro, .stats p, .tag, .pair figcaption, .who2 span, .stars):not(:is(.est, .menu, .dbg, header) *) {
+  opacity: 0;
+}
+
+html.rv-pre .ba .pairs {
+  clip-path: inset(0 0 100% 0);
+}
+
+/* before and after: clip down (the section lands in a later task) */
+html.rv-ready [data-rv="ba"]:not(.rv-run) {
+  clip-path: inset(0 0 100% 0);
+}
+
+html.rv-ready [data-rv="ba"].rv-run {
+  clip-path: inset(0 0 0 0);
+}
+
+/* clip-path image reveal (GSAP). Hidden only when GSAP loaded, so no-JS / CDN failure shows the images. */
+html.gsap-ok .reveal-img {
+  clip-path: inset(0 0 100% 0);
+}
+
+/* --- hero on tablet (old lines 4327-4333) -------------------------------------- */
+@media (max-width: 1024px) {
+  .hero-in {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding-top: 120px;
+  }
+}
+
+/* --- stacked layouts (old lines 4335-4386, home selectors) --------------------- */
+@media (max-width: 900px) {
+  .hero-in {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding-top: 120px;
+  }
+
+  .stats ul {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stats li:nth-child(3) {
+    border-left: 0;
+  }
+
+  /* row divider: drawn by a pseudo-element so it can run past the .wrap padding to both window edges, like the top border */
+  .stats li:nth-child(n + 3) {
+    position: relative;
+  }
+
+  .stats li:nth-child(n + 3)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  .stats li:nth-child(3)::before {
+    left: calc(-1 * var(--pad));
+  }
+
+  .stats li:nth-child(4)::before {
+    right: calc(-1 * var(--pad));
+  }
+
+  .about,
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-sub {
+    font-size: 16px;
+  }
+}
+
+/* --- hero on phones (old lines 4399-4445) -------------------------------------- */
+@media (max-width: 640px) {
+  .hero-in {
+    gap: 0;
+    padding-top: 110px;
+    padding-bottom: 20px;
+  }
+
+  .hero-in > div {
+    gap: 12px;
+  }
+
+  .hero-in > div + div {
+    margin-top: 16px;
+  }
+
+  .hero .badge,
+  .hero .sub,
+  .hero .cta .btn.ghost,
+  .hero h1 br {
+    display: none;
+  }
+
+  .hero h1 {
+    font-size: clamp(32px, 8.8vw, 40px);
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  .cta {
+    flex-direction: column;
+  }
+
+  .cta .btn {
+    width: 100%;
+    justify-content: space-between;
+    padding-left: 18px;
+  }
+
+  .micro {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .hero::after {
+    background: linear-gradient(to top, var(--ink) 0, rgb(28 31 36 / 0.92) 30%, rgb(28 31 36 / 0.6) 52%, transparent 78%);
+  }
+}
+
+/* --- very narrow screens (old lines 4449-4508, home selectors) ----------------- */
+@media (max-width: 900px) {
+  .stats ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 400px) {
+  .stats li {
+    padding: 24px 8px;
+  }
+
+  .stats .num {
+    font-size: clamp(30px, 11vw, 38px);
+  }
+
+  .stats p {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    overflow-wrap: break-word;
+  }
+}
+
+@media (max-width: 300px) {
+  .stats li {
+    padding-inline: 4px;
+  }
+
+  .stats p {
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* --- parallax (old lines 4512-4515) -------------------------------------------- */
+.px-img {
+  will-change: translate;
+  scale: var(--px-s, 1.11);
+}
+
+/* --- reduced motion: slide/card transitions (old lines 4747-4760, subset) ------ */
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .slide .ph,
+  .card .ph img,
+  .btn.ghost,
+  .btn.phone {
+    transition: none !important;
+  }
+}
+
+/* --- Inter: body copy (old lines 4787-4799, home selectors) -------------------- */
+:is(.badge, .sub, .micro, .stats p, .label, .about-sub, .sign .role, .services .intro, .card p, .more p, .sh-r p) {
+  font-family: var(--f2);
+}
+
+:is(.sub, .micro, .about-sub, .services .intro, .card p, .more p, .sh-r p) {
+  font-weight: 450;
+}
+
+/* --- hero mobile band (old lines 4949-5014) ------------------------------------ */
+/* The band is measured by the hero script ("one screen minus the text block")
+   and written as an inline --hm on .hero; these terms are the pre-JS fallback. */
+@media (max-width: 900px) {
+  :root {
+    --hm: max(240px, min(128vw, 66svh, calc(100svh - 290px)));
+  }
+
+  .hero {
+    min-height: 100svh;
+    align-items: flex-end;
+    background: var(--ink);
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0 0 auto 0;
+    width: 100%;
+    height: var(--hm);
+    overflow: hidden;
+  }
+
+  .hero-video {
+    position: absolute;
+    inset: 0 0 auto 0;
+    width: 100%;
+    height: var(--hm);
+    overflow: hidden;
+  }
+
+  .hero-video video {
+    object-fit: cover;
+  }
+
+  .hero::after {
+    inset: 0 0 auto 0;
+    height: var(--hm);
+    background: linear-gradient(to top, var(--ink) 0, rgb(28 31 36 / 0) 30%);
+  }
+
+  .hero-in {
+    padding-top: 0;
+    padding-bottom: 20px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 900px) and (max-height: 820px) {
+  :root {
+    --hm: max(240px, min(128vw, 66svh, calc(100svh - 440px)));
+  }
+}
+
+/* --- one base radius (old lines 5024-5090 + 5107-5114, home subset) ------------ */
+.card,
+.card-text,
+.photo,
+.ph,
+.ph::after,
+.hero-video,
+[data-hero-video],
+.badge::before,
+.label::before {
+  border-radius: var(--box-radius) !important;
+}
+
+.photo,
+.ph,
+.ph::after {
+  border-radius: var(--radius-image) !important;
+}

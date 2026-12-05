@@ -7,6 +7,11 @@ import { getSite } from "../data/site";
  * (btnCallIcon / btnCallIconPosition); the phone glyph is the #i-phone
  * sprite symbol defined once in BaseLayout, exactly as the template draws
  * it. Unknown icons draw nothing (lib/icons.js iconSvg).
+ *
+ * bx markup is emitted statically (Task 3, when a glyph renders): bx-ph on
+ * the anchor, the svg wrapped in .bx-ic with a twin svg.bx-2, and the number
+ * span carrying .bx-l[data-label] — the DOM the old bx script built at
+ * runtime, so the icon/label roll on hover works with no button script.
  */
 const { biz, copy } = getSite();
 
@@ -31,10 +36,11 @@ function iconSvg(name: string): string {
 const iconName = String(copy.btnCallIcon || "none");
 const iconPos = String(copy.btnCallIconPosition || "none");
 const glyph = iconPos !== "none" ? iconSvg(iconName) : "";
+const twin = glyph ? glyph.replace("<svg ", '<svg class="bx-2" ') : "";
 const iconFirst = iconPos === "left";
 ---
-<a class="btn phone" data-icon-slot="call" href={`tel:${biz.tel}`} aria-label={`${copy.btnCallPrefix}${biz.phone}`}>
-  {iconFirst && glyph && <Fragment set:html={glyph} />}
-  <span>{biz.phone}</span>
-  {!iconFirst && glyph && <Fragment set:html={glyph} />}
+<a class:list={["btn", "phone", glyph && "bx-ph"]} data-icon-slot="call" href={`tel:${biz.tel}`} aria-label={`${copy.btnCallPrefix}${biz.phone}`}>
+  {iconFirst && glyph && <span class="bx-ic"><Fragment set:html={glyph} /><Fragment set:html={twin} /></span>}
+  {glyph ? <span class="bx-l" data-label={biz.phone}>{biz.phone}</span> : <span>{biz.phone}</span>}
+  {!iconFirst && glyph && <span class="bx-ic"><Fragment set:html={glyph} /><Fragment set:html={twin} /></span>}
 </a>

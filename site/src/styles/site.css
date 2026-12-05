@@ -16,23 +16,19 @@
  *   header intro animation              2372-2392
  *   Inter footer text + selection/tab   4784-4916 (chrome selectors only)
  *   one-base-radius rule (subset)       5016-5106 (chrome selectors only)
- *   bx resting context (see below)      4531-4588, 5092-5101
+ *   bx button system, full (see below)  4531-4745, 5092-5101, 5134-5136
+ *   masthead / .page / lenis styles     264-274, 417-423, 4762-4782 (Task 3)
  *
- * bx DECISION (Task 2): the old page's <html class="bx"> button system wraps
- * the label in .bx-l at runtime and rolls it on hover. Task 2 ports only the
- * RESTING bar/menu context, with the estimate anchors carrying bx-p statically
- * (the class the bx script adds), so bar/menu primaries rest on ACCENT ground
- * with a white arrow square and white label — the baseline's resting look —
- * instead of shipping the cream .btn base. The label is the plain .bl span
- * (no .bx-l roll markup) and carries its white from an explicit `color: #fff`
- * merged into the ported 4559 block; the hover flood/roll stays for the
- * motion task. Old selectors ported verbatim: `html.bx`, `html.bx .bx-p`,
- * `html.bx :is(.bar, .menu, .hero) .bx-p`,
- * `html.bx :is(.bar, .menu, .hero) .bx-p i`, `html.bx .bx-p` (background-image:
- * none, line 5095), `html.bx .bx-p i` (background: var(--bx-fill), line 5099;
- * this later rule wins over the line-4703 transparent square, exactly as in
- * the old file). `.cta-sec` bx rules and the .bx-l/.bx-ic hover rules are
- * NOT ported yet.
+ * bx DECISION (Task 2, completed Task 3): the old page's <html class="bx">
+ * button system wraps the label in .bx-l at runtime and rolls it on hover.
+ * Task 2 ported only the RESTING bar/menu context (static .bx-p, plain .bl
+ * label, an added `color: #fff`). Task 3 ports the FULL system (old lines
+ * 4531-4745 + the 5095-5101 override + the bx-on gate) and the button
+ * components emit the roll markup statically — .bx-l[data-label] inside .bl,
+ * a twin svg.bx-2 in the arrow square / phone icon wrap — which is the DOM
+ * the old bx script produced, minus its after-paint flash. The .cta-sec
+ * inversion rules ride along inert until the CTA section task. See the bx
+ * section comment below for the flood-gradient cascade note.
  *
  * Fonts come from tokens.css (@font-face Geist/Inter, body stacks there);
  * --f/--f2 below are the old stylesheet's variable names for the same stacks.
@@ -49,6 +45,10 @@
   --muted: #a9adb3;
   --pad: clamp(20px, 4vw, 48px);
   --gap: clamp(72px, 10vw, 140px);
+  --sec-pad: var(--gap); /* old line 29; used by the dark before/after tone (later task) */
+  --radius-image: calc(var(--radius) * 1); /* tokens.generated.css; home.css radius rules */
+  --radius-arrow: calc(var(--radius) * 1); /* tokens.generated.css; html.bx .bx-p i */
+
   --fs: clamp(14px, 0.5vw + 8.5px, 18px);
   --f: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --f2: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -101,6 +101,17 @@ a {
 .wrap {
   width: calc(100% - 2 * var(--pad));
   margin-inline: auto;
+}
+
+/* the page column (old lines 264-274): sections stack with --gap, and the
+   bottom strip is ink so the CTA's pulled-down corners reveal footer colour */
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding-bottom: var(--gap);
+  background: linear-gradient(to bottom, #fff calc(100% - var(--gap)), var(--ink) calc(100% - var(--gap)));
 }
 
 /* --- buttons (old lines 310-415) --------------------------------------------- */
@@ -210,7 +221,21 @@ a {
   background: rgb(255 255 255 / 0.1);
 }
 
-/* --- bx resting context (old lines 4535-4572, 5095-5101) --------------------- */
+/* --- bx button hover system, full port (old lines 4531-4745, 5092-5101) -----
+ * Task 2 shipped only the resting context (static .bx-p, plain .bl label, an
+ * added `color: #fff` standing in for the .bx-l copy colour). Task 3 ports the
+ * whole system verbatim and the button components now emit the roll markup the
+ * old bx script built at runtime (.bx-l[data-label] inside .bl, twin svg.bx-2
+ * in the arrow square / phone icon wrap), so the added colour is gone.
+ * Cascade note, exactly as in the old file: the line-5095 override
+ * (`background-image: none` + a real <i> box) comes after the line-4707 flood
+ * gradient and wins over it — the flood never paints; resting accent ground
+ * plus the label/arrow roll on hover is the live behaviour. The .cta-sec
+ * inversion rules ride along inert until the CTA section task. */
+svg.bx-2 {
+  display: none;
+}
+
 html.bx {
   --bx-ease: cubic-bezier(0.65, 0, 0.35, 1);
   --bx-d: 0.4s;
@@ -221,12 +246,17 @@ html.bx .bx-p {
   --bx-fill: var(--accent);
 }
 
-/* CTA inversion ported for .bar/.menu/.hero only; the added `color: #fff` is
-   the resting label colour --bx-c carries via .bx-l::before in the full
-   system (Task 2 ships the plain .bl label, no roll markup). */
+html.bx .bx-p.dark {
+  --bx-c: #fff;
+}
+
+html.bx .cta-sec .bx-p {
+  --bx-fill: var(--ink);
+}
+
+/* CTA inversion: scoped to .bar / .menu / .hero (and .cta-sec below) */
 html.bx :is(.bar, .menu, .hero) .bx-p {
   background-color: var(--accent);
-  color: #fff;
   --bx-c: #fff;
   --bx-fill: #fff;
   --bx-hc: var(--ink);
@@ -236,7 +266,175 @@ html.bx :is(.bar, .menu, .hero) .bx-p i {
   color: var(--accent);
 }
 
-/* the white square is a real rounded box (old lines 5095-5101) */
+html.bx :is(.bar, .menu, .hero) .bx-p i > svg.bx-2 {
+  color: var(--ink);
+}
+
+html.bx .cta-sec .bx-p {
+  background-color: var(--ink);
+  --bx-c: #fff;
+  --bx-fill: #fff;
+  --bx-hc: var(--ink);
+}
+
+html.bx .cta-sec .bx-p i {
+  color: var(--ink);
+}
+
+html.bx :is(.bx-s, .bx-ph) {
+  --bx-c: #fff;
+}
+
+/* the label clip box: 36px band; 3px of side room so overflow clipping never trims a glyph */
+html.bx .bx-l {
+  position: relative;
+  display: block;
+  flex: none;
+  height: 36px;
+  line-height: 36px;
+  white-space: nowrap;
+  padding-inline: 3px;
+  margin-inline: -3px;
+  color: transparent;
+  overflow: var(--clip);
+}
+
+html.bx .bx-l::before,
+html.bx .bx-l::after {
+  --bx-label: attr(data-label);
+  content: var(--bx-label);
+  position: absolute;
+  left: 3px;
+  top: 0;
+  height: 36px;
+  line-height: 36px;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: transform var(--bx-d) var(--bx-ease);
+}
+
+@supports (content: attr(data-label) / "") {
+  html.bx .bx-l::before,
+  html.bx .bx-l::after {
+    --bx-label: attr(data-label) / "";
+  }
+}
+
+html.bx .bx-l::before {
+  color: var(--bx-c);
+}
+
+html.bx .bx-l::after {
+  color: var(--bx-hc, #fff);
+  transform: translateY(36px);
+}
+
+html.bx :is(.bx-p, .bx-s, .bx-ph):is(:hover, :focus-visible) .bx-l::before {
+  transform: translateY(-36px);
+}
+
+html.bx :is(.bx-p, .bx-s, .bx-ph):is(:hover, :focus-visible) .bx-l::after {
+  transform: none;
+}
+
+/* phone icon: same 36px band */
+html.bx .bx-ic {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 36px;
+  overflow: var(--clip);
+}
+
+html.bx .bx-ic > svg {
+  display: block;
+  width: 22px;
+  height: 36px;
+  transition: transform var(--bx-d) var(--bx-ease);
+}
+
+html.bx .bx-ic > svg.bx-2 {
+  position: absolute;
+  inset: 0;
+  transform: translateY(36px);
+}
+
+html.bx .bx-ph:is(:hover, :focus-visible) .bx-ic > svg:not(.bx-2) {
+  transform: translateY(-36px);
+}
+
+html.bx .bx-ph:is(:hover, :focus-visible) .bx-ic > svg.bx-2 {
+  transform: none;
+}
+
+/* arrow: the square (<i>) clips, both arrows are placed inside it */
+html.bx .bx-p i {
+  position: relative;
+  overflow: hidden;
+}
+
+html.bx .bx-p i > svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  transition: transform var(--bx-d) var(--bx-ease);
+}
+
+html.bx .bx-p i > svg.bx-2 {
+  display: block;
+  transform: translateY(36px);
+}
+
+html.bx .bx-p:is(:hover, :focus-visible) i > svg:not(.bx-2) {
+  transform: translateY(-36px);
+}
+
+html.bx .bx-p:is(:hover, :focus-visible) i > svg.bx-2 {
+  transform: none;
+}
+
+html.bx .bx-p i {
+  background: transparent;
+}
+
+/* the square's colour as a button background gradient, growing on hover
+   (the flood — overridden by the line-5095 rules below, as in the old file) */
+html.bx .bx-p {
+  background-image: linear-gradient(var(--bx-fill), var(--bx-fill));
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-clip: border-box;
+  background-size: 36px 36px;
+  background-position: calc(100% - 1px - var(--btn-pad)) 50%;
+  transition: background-size var(--bx-d) var(--bx-ease), background-position var(--bx-d) var(--bx-ease);
+}
+
+html.bx .bx-p:is(:hover, :focus-visible) {
+  background-size: calc(100% + 2px) calc(100% + 2px);
+  background-position: calc(100% + 1px) 50%;
+}
+
+/* no transitions until the BaseLayout bx-on script has added the class and a
+   frame has painted the buttons in their final state */
+html.bx:not(.bx-on) :is(.bx-p, .bx-s, .bx-ph),
+html.bx:not(.bx-on) :is(.bx-p, .bx-s, .bx-ph) *,
+html.bx:not(.bx-on) .bx-l::before,
+html.bx:not(.bx-on) .bx-l::after {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.bx :is(.bx-p, .bx-s, .bx-ph),
+  html.bx :is(.bx-p, .bx-s, .bx-ph) *,
+  html.bx .bx-l::before,
+  html.bx .bx-l::after {
+    transition: none !important;
+  }
+}
+
+/* the white square is a real box permanently: same fill, no gradient
+   (old lines 5095-5101; this later rule wins over the flood gradient above) */
 html.bx .bx-p {
   background-image: none;
 }
@@ -245,7 +443,40 @@ html.bx .bx-p i {
   background: var(--bx-fill);
 }
 
-/* --- header bar (old lines 425-522) ------------------------------------------ */
+/* --- lenis smooth scroll (old lines 4762-4782, library styles, required) ----- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* --- masthead + header bar (old lines 417-522) ---------------------------------- */
+/* the ink band: header + menu + hero (+ stats on home); on subpages the
+   BaseLayout masthead slot is empty, so the band covers only the chrome,
+   exactly as build-static.js closes it after the header and menu there */
+.masthead {
+  background: var(--ink);
+  color: var(--cream);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
 header {
   position: fixed;
   z-index: 50;
@@ -865,7 +1096,7 @@ header {
 }
 
 /* --- selection + tab focus (old lines 4808-4916, chrome selectors only) ------ */
-:is(header, .ft, .menu) {
+:is(header, .hero, .masthead, .ft, .menu, .tot, .page-head, .contact-open) {
   --tab: #fff;
   --tab-bg: rgb(255 255 255 / 0.16);
 }
@@ -952,4 +1183,9 @@ canvas {
 .menu-foot,
 .menu nav a::before {
   border-radius: var(--box-radius) !important;
+}
+
+/* the bx arrow square takes the arrow token (old line 5134; same 4px value) */
+html.bx .bx-p i {
+  border-radius: var(--radius-arrow) !important;
 }

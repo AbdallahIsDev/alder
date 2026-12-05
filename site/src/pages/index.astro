@@ -1,9 +1,66 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/home/Hero.astro";
+import Stats from "../components/home/Stats.astro";
+import AboutHome from "../components/home/AboutHome.astro";
+import ServicesHome from "../components/home/ServicesHome.astro";
+import "../styles/home.css";
+import { getSite } from "../data/site";
 
-// Home page shell (Task 2): BaseLayout supplies the head, header, mobile
-// menu and footer. The home sections (hero, stats, about, services, …)
-// land in the following migration tasks and fill this slot.
+/*
+ * Home page (Task 3): masthead band (header + menu from BaseLayout, hero +
+ * stats through its `masthead` slot), then About and Services. Later home
+ * sections fill the commented slots below in the template's order:
+ *   TASK 4: How We Work (.hws) + Before/After (.ba inside .roof-ba)
+ *   TASK 5: Reviews, FAQ, CTA section, back-to-top, estimate modal
+ *
+ * JSON-LD (home blocks only, identical content to the baseline
+ * dist/index.html): the template's RoofingContractor + WebSite graph,
+ * filled from the same merged values the old build used — offer names are
+ * the service1..4 copy titles, sameAs is the template's google/facebook/
+ * instagram/youtube/x slots in that order (BaseLayout prunes empties).
+ */
+const { biz, copy } = getSite();
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": biz.schemaType ?? copy.schemaType ?? "",
+        name: biz.name ?? "",
+        alternateName: biz.brand ?? "",
+        description: biz.desc ?? "",
+        url: biz.siteRoot ?? "",
+        image: `${biz.siteRoot ?? ""}${biz.ogImage ?? ""}`,
+        telephone: biz.tel ?? "",
+        email: biz.email ?? "",
+        address: { "@type": "PostalAddress", streetAddress: biz.address ?? "" },
+        areaServed: biz.area ?? "",
+        openingHours: biz.hoursSchema ?? "",
+        priceRange: biz.priceRange ?? "",
+        sameAs: [biz.google ?? "", biz.facebook ?? "", biz.instagram ?? "", biz.youtube ?? "", biz.x ?? ""],
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: biz.serviceCatalogName ?? copy.serviceCatalogName ?? "",
+          itemListElement: [1, 2, 3, 4].map((n) => ({
+            "@type": "Offer",
+            itemOffered: { "@type": "Service", name: copy[`service${n}Title`] ?? "" },
+          })),
+        },
+      },
+      { "@type": "WebSite", name: biz.name ?? "", url: biz.siteRoot ?? "" },
+    ],
+  },
+];
 ---
 
-<BaseLayout currentPath="/" />
+<BaseLayout currentPath="/" jsonLd={jsonLd}>
+  <Fragment slot="masthead">
+    <Hero />
+    <Stats />
+  </Fragment>
+  <AboutHome />
+  <ServicesHome />
+  <!-- TASK 4: How We Work + Before/After -->
+  <!-- TASK 5: Reviews, FAQ, CTA, back-to-top, estimate modal -->
+</BaseLayout>

@@ -1,0 +1,313 @@
+---
+import { getSite } from "../../data/site";
+import EstimateButton from "../EstimateButton.astro";
+import SplitWords from "../SplitWords.astro";
+
+/*
+ * Home hero (template <section class="hero" id="top"> inside .masthead):
+ * badge, pre-split h1, subtitle, estimate + projects CTAs.
+ *
+ * Hero media modes are ported as inline classic scripts (is:inline), in the
+ * template's own order and positions, because they must run during parsing:
+ * the mode switch and DEBUG/DEV globals first, then the video template is
+ * cloned into the hero (video mode) by the script right after it, the video
+ * behaviour picks its tier before a byte is requested, and the load-order
+ * script clones the slider template (slider mode) and sequences the held-back
+ * images. Slider mode is only reachable on a local host with ?dev=1 (the old
+ * debug panel is not ported); production is always 'video'. The slider
+ * rotation timer keeps the template's heroOn=false default (off).
+ */
+const { biz, copy } = getSite();
+const h1Text = `${copy.heroTitleA}${copy.heroTitleB}`.trim();
+---
+<script is:inline>
+/* HERO MODE — the one switch for the hero media (template head script, placed
+   here ahead of every hero script). 'video': tier picked once at load — 4K AV1
+   desktop, 1080p tablet, 4:5 portrait phone — with the matching still as the
+   fallback. 'slider': the three-photo slider cloned out of its <template>.
+   Debug controls require both a local hostname and their own URL keyword. */
+var DEBUG_LOCAL_HOST = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+var DEBUG_KEYWORD = new URLSearchParams(location.search).get('debug') === '1';
+var DEV_KEYWORD = new URLSearchParams(location.search).get('dev') === '1';
+var DEBUG = DEBUG_LOCAL_HOST && DEBUG_KEYWORD;
+var DEV = DEBUG_LOCAL_HOST && DEV_KEYWORD;
+if (!DEV) document.documentElement.classList.add('no-dev');
+if (!DEBUG) document.documentElement.classList.add('no-debug');
+
+var HERO_MODE = (function () {
+  try {
+    if (!DEV) return 'video';
+    var q = /[?&]hero=(slider|video)(?:&|#|$)/.exec(location.search);
+    if (q) return q[1];
+    return sessionStorage.getItem('dbgHeroMode') === 'slider' ? 'slider' : 'video';
+  } catch (e) { return 'video'; }
+})();
+</script>
+
+<section class="hero" id="top" aria-label={biz.name}>
+  <!-- HERO VIDEO, INERT UNTIL CLONED. A <template> is not parsed into the live DOM, so in slider mode
+       neither the poster nor any video file is requested. In video mode the box below is cloned in
+       immediately (the script right after this template). -->
+  <template id="hero-video-template">
+  <div class="hero-video" data-hero-video>
+    <picture class="hero-poster">
+      <source media="(max-width: 600px)" srcset="assets/images/hero/hero-poster-mobile.avif" type="image/avif" />
+      <source media="(max-width: 600px)" srcset="assets/images/hero/hero-poster-mobile.webp" type="image/webp" />
+      <source srcset="assets/images/hero/hero-poster.avif" type="image/avif" />
+      <source srcset="assets/images/hero/hero-poster.webp" type="image/webp" /><img src="assets/images/hero/hero-poster.webp" alt="" fetchpriority="high" loading="lazy" decoding="async" aria-hidden="true" />
+    </picture>
+    <video autoplay muted loop playsinline preload="metadata" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+  </div>
+  </template>
+  <script is:inline>
+  /* video mode puts the box back where it used to be, before the behaviour script runs */
+  (function () {
+    if (HERO_MODE !== 'video') return;
+    var t = document.getElementById('hero-video-template'), hero = document.querySelector('.hero');
+    if (!t || !hero) return;
+    hero.insertBefore(t.content.cloneNode(true), hero.querySelector('.hero-in'));
+  })();
+  </script>
+  <div class="wrap hero-in">
+    <div>
+      <p class="badge">{copy.heroBadge}</p>
+      <h1><SplitWords text={copy.heroTitleA} /><br /><SplitWords text={copy.heroTitleB} /><span class="sr">{h1Text}</span></h1>
+    </div>
+    <div>
+      <p class="sub" style="margin-bottom: 16px"><SplitWords text={copy.heroSubtitle} /><span class="sr">{copy.heroSubtitle.trim()}</span></p>
+      <div class="cta">
+        <EstimateButton label={copy.btnHero} iconName={copy.btnHeroIcon} iconPos={copy.btnHeroIconPosition} slotName="hero" />
+        <EstimateButton label={copy.btnProjects} href="#projects" variant="ghost" iconName={copy.btnProjectsIcon} iconPos={copy.btnProjectsIconPosition} slotName="projects" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HERO SLIDER, KEPT BUT INERT until cloned in slider mode (see load-order script). -->
+<template id="hero-slider-template">
+  <div class="slide on">
+    <div class="ph" data-src="assets/images/hero/hero-1.avif">
+      <picture>
+        <source media="(max-width: 900px)" srcset="assets/images/hero/hero-1-m.avif" type="image/avif" />
+        <source media="(max-width: 900px)" srcset="assets/images/hero/hero-1-m.webp" type="image/webp" />
+        <source srcset="assets/images/hero/hero-1.avif" type="image/avif" />
+        <source srcset="assets/images/hero/hero-1.webp" type="image/webp" /><img src="assets/images/hero/hero-1.webp" alt={copy.heroSlide1Alt} fetchpriority="high" loading="lazy" />
+      </picture>
+    </div>
+  </div>
+  <div class="slide">
+    <div class="ph" data-src="assets/images/hero/hero-2.avif">
+      <picture>
+        <source media="(max-width: 900px)" data-srcset="assets/images/hero/hero-2-m.avif" type="image/avif" />
+        <source media="(max-width: 900px)" data-srcset="assets/images/hero/hero-2-m.webp" type="image/webp" />
+        <source data-srcset="assets/images/hero/hero-2.avif" type="image/avif" />
+        <source data-srcset="assets/images/hero/hero-2.webp" type="image/webp" /><img data-src="assets/images/hero/hero-2.webp" alt={copy.heroSlide2Alt} />
+      </picture>
+    </div>
+  </div>
+  <div class="slide">
+    <div class="ph" data-src="assets/images/hero/hero-3.avif">
+      <picture>
+        <source media="(max-width: 900px)" data-srcset="assets/images/hero/hero-3-m.avif" type="image/avif" />
+        <source media="(max-width: 900px)" data-srcset="assets/images/hero/hero-3-m.webp" type="image/webp" />
+        <source data-srcset="assets/images/hero/hero-3.avif" type="image/avif" />
+        <source data-srcset="assets/images/hero/hero-3.webp" type="image/webp" /><img data-src="assets/images/hero/hero-3.webp" alt={copy.heroSlide3Alt} />
+      </picture>
+    </div>
+  </div>
+</template>
+
+<script is:inline>
+/* HERO VIDEO BEHAVIOUR. Runs immediately after the video markup, so the tier is chosen before a single
+   byte of video is requested and a suppressed hero never starts downloading at all.
+   THREE TIERS. The <video> ships with no <source> children: the media attribute on a <source> inside a
+   <video> is not dependable across browsers, so the decision is made here instead, once, at load.
+     phone   600px or less ....................... 4:5 864x1080, HEVC then H.264 (no AV1 on phones)
+     desktop above 900px with a mouse or trackpad . 4K AV1, 4K HEVC, then the 1080p pair
+     tablet  everything else, every touch screen . 1080p 16:9, AV1 then H.264
+   Reduced motion or Save-Data: no sources are added at all, so the poster is all that is ever shown. */
+(function () {
+  var box = document.querySelector('[data-hero-video]'); if (!box) return;
+  if (HERO_MODE !== 'video') { box.remove(); return; }   /* slider mode: the template was never cloned */
+  var v = box.querySelector('video'); if (!v) return;
+
+  var TIERS = {
+    phone: [
+      ['assets/images/hero/hero-m.hevc.mp4', 'video/mp4; codecs="hvc1.1.6.L93.B0"'],
+      ['assets/images/hero/hero-m.h264.mp4', 'video/mp4; codecs="avc1.640028"']
+    ],
+    desktop: [
+      ['assets/images/hero/hero-4k.av1.mp4', 'video/mp4; codecs="av01.0.12M.08"'],
+      ['assets/images/hero/hero-4k.hevc.mp4', 'video/mp4; codecs="hvc1.1.6.L150.B0"'],
+      ['assets/images/hero/hero-1080.av1.mp4', 'video/mp4; codecs="av01.0.08M.08"'],
+      ['assets/images/hero/hero-1080.h264.mp4', 'video/mp4; codecs="avc1.640028"']
+    ],
+    tablet: [
+      ['assets/images/hero/hero-1080.av1.mp4', 'video/mp4; codecs="av01.0.08M.08"'],
+      ['assets/images/hero/hero-1080.h264.mp4', 'video/mp4; codecs="avc1.640028"']
+    ]
+  };
+  var tier = matchMedia('(max-width: 600px)').matches ? 'phone'
+    : matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)').matches ? 'desktop'
+      : 'tablet';
+  if (DEBUG) window.__heroTier = { tier: tier, list: TIERS[tier].map(function (s) { return s[0].split('/').pop() }) };
+
+  var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || (conn && conn.saveData)) {
+    v.removeAttribute('autoplay');
+    v.pause();
+    v.load();
+    box.classList.add('poster-only');
+    if (DEBUG) window.__heroTier.tier = 'poster-only';
+    return;
+  }
+
+  var list = TIERS[tier].filter(function (s) { return v.canPlayType(s[1]) !== '' });
+  if (!list.length) list = TIERS[tier];
+  if (DEBUG) window.__heroTier.picked = list.map(function (s) { return s[0].split('/').pop() });
+  list.forEach(function (s) {
+    var n = document.createElement('source');
+    n.src = s[0];
+    n.type = s[1];
+    v.appendChild(n);
+  });
+  v.load();
+
+  var play = function () {
+    var p = v.play();
+    if (p && p.catch) p.catch(function () { box.classList.add('play-blocked') });
+  };
+  v.addEventListener('playing', function () {
+    box.classList.remove('play-blocked');
+    box.classList.add('is-playing');
+  });
+  var hero = document.querySelector('.hero');
+  if (window.IntersectionObserver && hero) {
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (!e.isIntersecting) v.pause(); else play() });
+    }, { threshold: 0 }).observe(hero);
+  } else play();
+})();
+</script>
+
+<script is:inline>
+/* IMAGE LOAD ORDER. Hero slide 1 first (a plain eager <img>, fetchpriority high). The moment it has loaded,
+   slide 2 starts, then slide 3. After those three, the Before/After images load (first pair first), because that
+   section must never show a placeholder. Every other image keeps its own loading="lazy".
+   Held-back images carry data-src / data-srcset instead of src / srcset. */
+(function () {
+  /* slider mode: put the original three slides back into the hero before anything below looks for them */
+  (function () {
+    if (HERO_MODE !== 'slider') return;
+    var t = document.getElementById('hero-slider-template'), hero = document.querySelector('.hero');
+    if (!t || !hero) return;
+    hero.insertBefore(t.content.cloneNode(true), hero.querySelector('.hero-in'));
+  })();
+  (function () {
+    function settle(img) {
+      return new Promise(function (res) {
+        if (!img || !img.isConnected) return res();
+        var t = 0, fin = function () { clearTimeout(t); img.removeEventListener('load', fin); img.removeEventListener('error', fin);
+          (img.decode ? img.decode().catch(function () {}) : Promise.resolve()).then(res); };
+        if (img.complete && img.getAttribute('src')) return fin();
+        img.addEventListener('load', fin); img.addEventListener('error', fin);
+        t = setTimeout(fin, 10000);
+      });
+    }
+    function activate(img) {
+      if (img && img.hasAttribute('data-src')) {
+        var pic = img.closest('picture');
+        if (pic) [].forEach.call(pic.querySelectorAll('source[data-srcset]'), function (s) { s.setAttribute('srcset', s.getAttribute('data-srcset')); s.removeAttribute('data-srcset'); });
+        img.setAttribute('src', img.getAttribute('data-src')); img.removeAttribute('data-src');
+      }
+      return settle(img);
+    }
+    var heroImgs = HERO_MODE === 'slider' ? [].slice.call(document.querySelectorAll('.hero .slide img')) : [];
+    var baResolve = function () {};
+    function pairReady(pair) {
+      if (pair._ready) return Promise.resolve();
+      return (pair._p = pair._p || Promise.all([].slice.call(pair.querySelectorAll('img')).map(activate)).then(function () { pair._ready = true; }));
+    }
+    var baFirst = null;
+    function baStage() {
+      if (baFirst) return baFirst;
+      baFirst = new Promise(function (res) { baResolve = res; });
+      var go = function () {
+        var ba = document.querySelector('.ba'), pairs = ba ? [].slice.call(ba.querySelectorAll('.pair')) : [];
+        if (!pairs.length) { baResolve(); return; }
+        var ready = function () { ba.classList.add('ba-ready'); };
+        setTimeout(ready, 12000);
+        pairReady(pairs[0]).then(function () { ready(); baResolve(); return Promise.all(pairs.slice(1).map(pairReady)); });
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+      return baFirst;
+    }
+    var seq = settle(heroImgs[0]);
+    heroImgs.slice(1).forEach(function (im) { seq = seq.then(function () { return activate(im); }); });
+    var released = false;
+    function releaseRest() {
+      if (released) return; released = true;
+      [].forEach.call(document.querySelectorAll('img[data-src]'), function (im) { activate(im); });
+    }
+    seq.then(function () {
+      var first = baStage();
+      return Promise.race([first, new Promise(function (r) { setTimeout(r, 3000); })]);
+    }).then(releaseRest);
+    addEventListener('scroll', function onScroll() { if (scrollY > innerHeight * .5) { removeEventListener('scroll', onScroll); releaseRest(); } }, { passive: true });
+    addEventListener('load', function () { setTimeout(releaseRest, 6000); });
+    function watch() {
+      var ba = document.querySelector('.ba');
+      if (!ba || !window.IntersectionObserver) return;
+      new IntersectionObserver(function (es, o) { if (es.some(function (e) { return e.isIntersecting; })) { o.disconnect(); baStage(); } }, { rootMargin: '900px 0px' }).observe(ba);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+    window.__imgOrder = { pairReady: pairReady, heroAll: function () { heroImgs.forEach(activate); }, releaseRest: releaseRest };
+  })();
+})();
+</script>
+
+<script is:inline>
+/* hero slider rotation (debug default: off — heroOn stays false without the
+   debug panel, so slide 1 simply stands; the code is kept as the template had
+   it, including waiting for the next slide to be loaded before crossfading) */
+(function () {
+  var S = HERO_MODE === 'slider' ? [].slice.call(document.querySelectorAll('.slide')) : [], D = [9000, 7000, 7000]; var i = 0;
+  var heroTimer = 0, heroOn = false;
+  var heroNext = function () {
+    var nx = S[(i + 1) % S.length].querySelector('img');
+    if (nx && (nx.hasAttribute('data-src') || !nx.complete)) { heroTimer = setTimeout(heroNext, 400); return }
+    S[i].classList.remove('on'); i = (i + 1) % S.length; S[i].classList.add('on');
+    if (DEBUG && window.__dbgSyncUI) window.__dbgSyncUI();
+    if (heroOn) heroTimer = setTimeout(heroNext, D[i])
+  };
+  if (heroOn && S.length > 1) heroTimer = setTimeout(heroNext, D[0])
+})();
+
+/* HERO HEIGHT: the slides are position:fixed; --hero-h keeps them tall enough
+   when the hero is taller than the window. */
+(function () {
+  var h = document.querySelector('.hero'); if (!h) return;
+  var s = function () { h.style.setProperty('--hero-h', h.offsetHeight + 'px'); };
+  s(); addEventListener('resize', s); addEventListener('load', s);
+  if (window.ResizeObserver) new ResizeObserver(s).observe(h);
+})();
+
+/* MOBILE BAND (<=900px): the hero is a stacked column there; the band has to end
+   just above the text block whatever the window height is, so it is measured
+   here rather than guessed in CSS (the media-query --hm is the pre-JS fallback). */
+(function () {
+  var h = document.querySelector('.hero'), i = h && h.querySelector('.hero-in'); if (!i) return;
+  var mq = matchMedia('(max-width: 900px)'), last = -1;
+  var fit = function () {
+    if (!mq.matches) { h.style.removeProperty('--hm'); last = -1; return }
+    var svh = parseFloat(getComputedStyle(h).minHeight) || innerHeight;
+    var block = i.getBoundingClientRect().height;
+    var band = Math.floor(svh - block - 16 - 1);
+    if (band < 240) band = 240;
+    if (Math.abs(band - last) <= 2) return;
+    last = band; h.style.setProperty('--hm', band + 'px');
+  };
+  fit(); addEventListener('resize', fit); addEventListener('load', fit);
+  if (window.ResizeObserver) { new ResizeObserver(fit).observe(h); new ResizeObserver(fit).observe(i) }
+})();
+</script>

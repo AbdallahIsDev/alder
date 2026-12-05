@@ -7,20 +7,41 @@ import MobileMenu from "../components/MobileMenu.astro";
 import Footer from "../components/Footer.astro";
 
 /*
- * The shared page shell: <head> meta, the phone sprite, header + mobile
- * menu, the page slot inside <main class="page">, and the footer after it —
- * the old builder's shell order (build-static.js SHELL).
+ * The shared page shell: <head> meta, the phone sprite, the .masthead band
+ * (header + mobile menu + the `masthead` slot), the page slot inside
+ * <main class="page">, and the footer after it — the old builder's shell
+ * order (build-static.js SHELL: subpages close .masthead after the chrome,
+ * the home page keeps it open across hero + stats; the named slot is how the
+ * home page fills it, empty slot = chrome-only band).
  *
  * Head rules follow the old build exactly for this client (alder is
  * indexable:false): robots is noindex,nofollow and canonical / Open Graph /
  * Twitter tags are omitted — on the home page too, per the current build.
  * Indexable clients get the template's canonical + OG + Twitter block, with
- * empty-valued tags dropped. `noSeo` lets a later task force the
- * non-indexable head on one page (the old 404 rule). JSON-LD and the
- * manifest/hero scripts are not ported yet (later tasks).
+ * empty-valued tags dropped: ogAlt comes from copy (its config slot), the
+ * canonical/og:url is the PAGE's url (biz.url at home, biz.url + path on
+ * subpages, as build-static.js derived it; the canonicalUrl prop overrides),
+ * and seoTitle falls back to the derived biz.seoTitle getSite() now always
+ * returns. `noSeo` lets a later task force the non-indexable head on one
+ * page (the old 404 rule).
+ *
+ * JSON-LD: pages pass blocks via the jsonLd prop; they are pruned with the
+ * old build's rule (empty / '#' / unfilled / relative-asset values dropped,
+ * empty objects/arrays removed) and serialised as build-static.js did.
+ * A later task owns subpage dropLd behaviour (home blocks only here).
  *
  * Favicon hrefs are relative on the home page (assets/...) and root-relative
  * on subpages (/assets/...), as the old build's toSiteRoot rewrite did.
+ *
+ * Scripts (Task 3): the template's head scripts (manifest runtime link,
+ * beforeinstallprompt guard, js/split-pending/rv-pre classes) and the
+ * end-of-body behaviour scripts (vendor libraries, lenis, image reveal,
+ * parallax, image fallback, split-text, reveal system incl. the header
+ * at-footer scroll rule, mobile menu, bx-on) are ported as inline classic
+ * scripts — parse-time order and globals are part of their behaviour.
+ * Hero-local scripts live in Hero.astro; stats/about scripts in their
+ * components. The footer sticky/wordmark half of the old reveal system and
+ * the estimated-modal/BA/FAQ scripts are later tasks (see task-3-report).
  */
 interface Props {
   title?: string;
@@ -28,6 +49,7 @@ interface Props {
   currentPath?: string;
   canonicalUrl?: string;
   noSeo?: boolean;
+  jsonLd?: Record<string, unknown>[];
 }
 
 const {
@@ -36,17 +58,45 @@ const {
   currentPath = "/",
   canonicalUrl,
   noSeo = false,
+  jsonLd,
 } = Astro.props;
 
 const site = getSite();
-const { biz, indexable } = site;
+const { biz, copy, indexable } = site;
 const pageTitle = title ?? biz.seoTitle ?? "";
 const pageDesc = description ?? biz.desc ?? "";
 const showSeo = indexable && !noSeo;
 const robotsContent = showSeo ? "index,follow" : "noindex,nofollow";
-const pageUrl = canonicalUrl ?? biz.url ?? "";
+/* per-page url (build-static.js): home is biz.url; a subpage appends its path */
+const pageUrl = canonicalUrl ?? (currentPath === "/" ? (biz.url ?? "") : `${(biz.url ?? "").replace(/\/+$/, "")}${currentPath}`);
 const assetPrefix = currentPath === "/" ? "" : "/";
 const ogImageUrl = biz.ogImage ? `${biz.siteRoot ?? ""}${biz.ogImage}` : "";
+const ogAlt = copy.ogAlt ?? "";
+
+/* JSON-LD prune + serialise, mirroring build-static.js finishPage step 6 */
+const ldBadValue = (v: unknown): boolean =>
+  typeof v === "string" && (v === "" || v === "#" || v.indexOf("{{") > -1 || /^assets\//.test(v));
+const pruneLd = (o: unknown): unknown => {
+  if (Array.isArray(o)) {
+    const arr = o.map(pruneLd).filter((v) => v !== undefined);
+    return arr.length ? arr : undefined;
+  }
+  if (o && typeof o === "object") {
+    const out: Record<string, unknown> = {};
+    let n = 0;
+    for (const [k, v] of Object.entries(o as Record<string, unknown>)) {
+      const p = pruneLd(v);
+      if (p !== undefined) { out[k] = p; if (k !== "@type" && k !== "@context") n++; }
+    }
+    return n ? out : undefined;
+  }
+  return ldBadValue(o) ? undefined : o;
+};
+const ldHtml = (jsonLd ?? [])
+  .map((b) => pruneLd(b))
+  .filter(Boolean)
+  .map((b) => '<script type="application/ld+json">\n  ' + JSON.stringify(b, null, 2).replace(/</g, "\\u003c").replace(/\n/g, "\n  ") + "\n  </script>")
+  .join("\n");
 ---
 <!doctype html>
 <html lang="en" class="bx" data-prod-host={biz.prodHost || undefined} data-prod-vercel-host={biz.prodVercelHost || undefined}>
@@ -74,12 +124,12 @@ const ogImageUrl = biz.ogImage ? `${biz.siteRoot ?? ""}${biz.ogImage}` : "";
         {ogImageUrl && <meta property="og:image:type" content="image/jpeg" />}
         {ogImageUrl && <meta property="og:image:width" content="1200" />}
         {ogImageUrl && <meta property="og:image:height" content="630" />}
-        {ogImageUrl && biz.ogAlt && <meta property="og:image:alt" content={biz.ogAlt} />}
+        {ogImageUrl && ogAlt && <meta property="og:image:alt" content={ogAlt} />}
         <meta name="twitter:card" content="summary_large_image" />
         {pageTitle && <meta name="twitter:title" content={pageTitle} />}
         {pageDesc && <meta name="twitter:description" content={pageDesc} />}
         {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
-        {ogImageUrl && biz.ogAlt && <meta name="twitter:image:alt" content={biz.ogAlt} />}
+        {ogImageUrl && ogAlt && <meta name="twitter:image:alt" content={ogAlt} />}
         {biz.twitter && <meta name="twitter:site" content={biz.twitter} />}
       </>
     )}
@@ -87,15 +137,424 @@ const ogImageUrl = biz.ogImage ? `${biz.siteRoot ?? ""}${biz.ogImage}` : "";
     <link rel="icon" href={`${assetPrefix}assets/icons/favicon-32x32.png`} sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href={`${assetPrefix}assets/icons/apple-touch-icon-v1.png`} sizes="180x180" />
     {biz.brand && <meta name="apple-mobile-web-app-title" content={biz.brand} />}
+    {/* Installable web app: the manifest link is added at runtime and only on a real
+        origin (file:// gives origin "null" and Chrome refuses it). The manifest file
+        itself is generated by the site.webmanifest endpoint. */}
+    <script is:inline>
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        var mf = document.createElement('link');
+        mf.rel = 'manifest';
+        mf.href = 'site.webmanifest';
+        document.head.appendChild(mf);
+      }
+    </script>
+    {/* Suppress Chrome's install mini-infobar; the menu item still installs. */}
+    <script is:inline>window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault() });</script>
+    {ldHtml && <Fragment set:html={ldHtml} />}
+    <script is:inline>document.documentElement.classList.add('js', 'split-pending'); setTimeout(function () { document.documentElement.classList.remove('split-pending') }, 3000); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('rv-pre'); setTimeout(function () { document.documentElement.classList.remove('rv-pre') }, 3000) }</script>
   </head>
   <body>
     <!-- ICON SPRITE: defined once, drawn anywhere with <svg><use href="#i-phone"/></svg> -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M9.1585 5.71217L8.75584 4.80619C8.49256 4.21382 8.36092 3.91762 8.16405 3.69095C7.91732 3.40688 7.59571 3.19788 7.23592 3.08779C6.94883 2.99994 6.6247 2.99994 5.97645 2.99994C5.02815 2.99994 4.554 2.99994 4.15597 3.18223C3.68711 3.39696 3.26368 3.86322 3.09497 4.35054C2.95175 4.76423 2.99278 5.18937 3.07482 6.03964C3.94815 15.0901 8.91006 20.052 17.9605 20.9254C18.8108 21.0074 19.236 21.0484 19.6496 20.9052C20.137 20.7365 20.6032 20.3131 20.818 19.8442C21.0002 19.4462 21.0002 18.972 21.0002 18.0237C21.0002 17.3755 21.0002 17.0514 20.9124 16.7643C20.8023 16.4045 20.5933 16.0829 20.3092 15.8361C20.0826 15.6393 19.7864 15.5076 19.194 15.2443L18.288 14.8417C17.6465 14.5566 17.3257 14.414 16.9998 14.383C16.6878 14.3533 16.3733 14.3971 16.0813 14.5108C15.7762 14.6296 15.5066 14.8543 14.9672 15.3038C14.4304 15.7511 14.162 15.9748 13.834 16.0946C13.5432 16.2009 13.1588 16.2402 12.8526 16.1951C12.5071 16.1442 12.2426 16.0028 11.7135 15.7201C10.0675 14.8404 9.15977 13.9327 8.28011 12.2867C7.99738 11.7576 7.85602 11.4931 7.80511 11.1476C7.75998 10.8414 7.79932 10.457 7.90554 10.1662C8.02536 9.83822 8.24905 9.5698 8.69643 9.03294C9.14586 8.49362 9.37058 8.22396 9.48939 7.91885C9.60309 7.62688 9.64686 7.31234 9.61719 7.00042C9.58618 6.67446 9.44362 6.3537 9.1585 5.71217Z"></path></g></symbol></svg>
     <main class="page">
-      <Header currentPath={currentPath} />
-      <MobileMenu currentPath={currentPath} />
+      <div class="masthead">
+        <Header currentPath={currentPath} />
+        <MobileMenu currentPath={currentPath} />
+        <slot name="masthead" />
+      </div>
       <slot />
     </main>
     <Footer currentPath={currentPath} />
+
+    <!-- Vendor libraries live in assets/js/vendor (synced to dist root-relative
+         on subpages, relative on home, as the old build's toSiteRoot did).
+         Lenis 1.1.20 (MIT) - GSAP 3.12.5 + ScrollTrigger 3.12.5 (GreenSock licence). -->
+    <script is:inline src={`${assetPrefix}assets/js/vendor/lenis.min.js`}></script>
+    <script is:inline src={`${assetPrefix}assets/js/vendor/gsap.min.js`}></script>
+    <script is:inline src={`${assetPrefix}assets/js/vendor/ScrollTrigger.min.js`}></script>
+
+    <script is:inline>
+    /* LENIS SMOOTH SCROLL (template block, wrapped so its consts stay scoped) */
+    (function () {
+      var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!rm && typeof Lenis !== 'undefined') {
+        var lenis = window.__lenis = new Lenis({
+          lerp: .09,
+          wheelMultiplier: 1,
+          touchMultiplier: 1.4,
+          smoothWheel: true,
+          syncTouch: false
+        });
+        var raf = function (t) { lenis.raf(t); requestAnimationFrame(raf) };
+        requestAnimationFrame(raf);
+
+        /* Lenis owns the scroll, so anchors need the header offset applied by hand
+           (it mirrors scroll-padding-top: 90px) */
+        var HDR = 90;
+        document.querySelectorAll('a[href^="#"]').forEach(function (a) { a.addEventListener('click', function (e) {
+          var id = a.getAttribute('href');
+          if (id.length < 2) return;
+          var t = document.querySelector(id);
+          if (!t) return;
+          e.preventDefault();
+          lenis.scrollTo(t, { offset: -HDR, duration: 1.1 });
+          try { history.pushState(null, '', id) } catch (_) { }
+        }) });
+
+        window.lenis = lenis;
+      }
+    })();
+    </script>
+
+    <script is:inline>
+    /* IMAGE REVEAL: every image is revealed with a clip-path wipe. Images are found
+       automatically (any <img>, plus .photo / .cta-img / [data-reveal-img] boxes).
+       The hero slider, header, menu, modal and before/after are skipped. Opt out
+       with data-no-reveal. Direction: top to bottom everywhere. No JS, reduced
+       motion or a failed GSAP load shows the images as normal. (Template script.) */
+    (function () {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!window.gsap || !window.ScrollTrigger) { console.warn('[reveal] GSAP/ScrollTrigger did not load (check internet / CDN).'); return; }
+      gsap.registerPlugin(ScrollTrigger);
+      document.documentElement.classList.add('gsap-ok');
+      var SKIP = '.hero, header, .menu, .est, .ba, .dbg, [data-no-reveal]', seen = new WeakSet();
+      function reveal(el) {
+        var from = 'inset(0% 0% 100% 0%)';
+        el.classList.add('reveal-img');
+        gsap.set(el, { clipPath: from, webkitClipPath: from });
+        ScrollTrigger.create({
+          trigger: el, start: 'top 85%', once: true,
+          onEnter: function () {
+            gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', webkitClipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power3.inOut',
+              onComplete: function () { el.classList.remove('reveal-img'); gsap.set(el, { clearProps: 'clipPath,webkitClipPath' }); } });
+          }
+        });
+      }
+      function bind(el) { if (!el || seen.has(el) || el.closest(SKIP)) return; seen.add(el); reveal(el); }
+      function scan(root) {
+        if (root.matches && root.matches('img')) bind(root.closest('.photo, .cta-img, [data-reveal-img]') || root.closest('.ph') || root);
+        if (root.matches && root.matches('.photo, .cta-img, [data-reveal-img]')) bind(root);
+        if (!root.querySelectorAll) return;
+        [].forEach.call(root.querySelectorAll('.photo, .cta-img, [data-reveal-img]'), bind);
+        [].forEach.call(root.querySelectorAll('img'), function (i) { bind(i.closest('.photo, .cta-img, [data-reveal-img]') || i.closest('.ph') || i); });
+      }
+      scan(document.body);
+      new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) scan(n); }); }); }).observe(document.body, { childList: true, subtree: true });
+      if (window.__lenis) window.__lenis.on('scroll', ScrollTrigger.update);
+      addEventListener('load', function () { ScrollTrigger.refresh(); });
+    })();
+    </script>
+
+    <script is:inline>
+    /* PARALLAX: every image except the hero slides drifts against the scroll inside
+       its own frame, via the independent translate property. Opt out with
+       data-no-parallax. (Template script.) */
+    (function () {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var SCALE = 1.11, EASE = .14, SKIP = '.hero, .ba, .rvs, header, .menu, .est, .dbg, [data-no-parallax]';
+      var live = new Set(), raf = 0, last = 0;
+      function strength() { var w = innerWidth; SCALE = w <= 640 ? 1.24 : w <= 1024 ? 1.18 : 1.11; document.documentElement.style.setProperty('--px-s', SCALE); }
+      strength();
+
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          var it = e.target.__px; if (!it) return;
+          if (e.isIntersecting) { it.ready = false; live.add(it); } else live.delete(it);
+        });
+        kick();
+      }, { rootMargin: '150px 0px' });
+
+      function aim(it) {
+        var r = it.host.getBoundingClientRect(); if (!r.height) return null;
+        var p = ((r.top + r.height / 2) - innerHeight / 2) / ((innerHeight + r.height) / 2);
+        p = Math.max(-1, Math.min(1, p));
+        return -p * (SCALE - 1) / 2 * r.height;
+      }
+      function frame(now) {
+        raf = 0; var busy = false, k = 1 - Math.pow(1 - EASE, Math.min(64, now - last || 16.7) / 16.7); last = now;
+        live.forEach(function (it) {
+          var t = aim(it); if (t === null) return;
+          if (!it.ready) { it.cur = t; it.ready = true; }
+          else { it.cur += (t - it.cur) * k; if (Math.abs(t - it.cur) < .05) it.cur = t; else busy = true; }
+          it.img.style.translate = '0 ' + it.cur.toFixed(2) + 'px';
+        });
+        if (busy) raf = requestAnimationFrame(frame);
+      }
+      function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+
+      function add(img) {
+        if (img.__pxDone || img.closest(SKIP)) return;
+        var host = img.closest('.ph, .rv-media') || img.parentElement; if (!host) return;
+        img.__pxDone = true; img.classList.add('px-img');
+        host.__px = { img: img, host: host, cur: 0, ready: false };
+        io.observe(host);
+      }
+      function scan(root) {
+        if (root.matches && root.matches('img')) add(root);
+        if (root.querySelectorAll) [].forEach.call(root.querySelectorAll('img'), add);
+      }
+      scan(document.body);
+      new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) scan(n); }); }); }).observe(document.body, { childList: true, subtree: true });
+      addEventListener('scroll', kick, { passive: true });
+      addEventListener('resize', function () { strength(); kick(); });
+      addEventListener('load', kick);
+    })();
+    </script>
+
+    <script is:inline>
+    /* IMAGE FALLBACK: <picture> negotiates ON type and never retries when the chosen
+       file is missing. This walks the candidates the picture declares (AVIF, then
+       WebP, then the img src) and on error promotes the next one. (Template script.) */
+    (function () {
+      function chain(img) {
+        var out = [], pic = img.closest('picture');
+        if (pic) [].forEach.call(pic.querySelectorAll('source'), function (s) {
+          var mq = s.getAttribute('media');
+          if (mq) { try { if (!matchMedia(mq).matches) return; } catch (e) { return; } }
+          var u = (s.getAttribute('srcset') || '').trim().split(/\s+/)[0];
+          if (u) out.push(new URL(u, document.baseURI).href);
+        });
+        var own = img.getAttribute('src');
+        if (own) out.push(new URL(own, document.baseURI).href);
+        return out;
+      }
+      function fail(img) {
+        var list = chain(img), cur = img.currentSrc || img.src || '';
+        var i = list.indexOf(cur);
+        var next = list[(i < 0 ? 0 : i) + 1];
+        if (!next || next === cur) { img.remove(); return; }
+        var pic = img.closest('picture');
+        if (pic) [].forEach.call(pic.querySelectorAll('source'), function (s) { s.remove(); });
+        if (img.src !== next) img.src = next;
+      }
+      document.addEventListener('error', function (e) {
+        if (e.target && e.target.tagName === 'IMG') fail(e.target);
+      }, true);
+      function sweep() {
+        [].forEach.call(document.images, function (i) {
+          if (i.getAttribute('src') && i.complete && !i.naturalWidth) fail(i);
+        });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sweep);
+      else sweep();
+      addEventListener('load', sweep);
+    })();
+    </script>
+
+    <script is:inline>
+    /* SPLIT TEXT + HOW WE WORK ANIMATIONS (template script, adapted).
+       Headings now ship pre-split (SplitWords.astro): split() detects the existing
+       .sr span and only collects the .wi words to animate — the DOM the old script
+       built is the built markup. Plain elements (the footer paragraphs later) still
+       split at runtime exactly as before. */
+    (function () {
+      var root = document.documentElement, rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function done() { root.classList.remove('split-pending'); }
+      if (rm || !window.gsap || !window.ScrollTrigger) {
+        if (rm) document.querySelectorAll('.step').forEach(function (s) { s.classList.add('on'); });
+        else console.warn('[split] GSAP/ScrollTrigger did not load.');
+        done(); return;
+      }
+      gsap.registerPlugin(ScrollTrigger);
+      var SEL = '.hero h1,.sub,.about-sub,.sign p,.services h2,.services .intro,.card h3,.card p,.more p,.hws h2,.hws-sub,.sec-head h2,.cta-sec h2,.cta-sub,.sec-head .sum,.sh-r p,.sub2,.hws .intro,.step h3,.step p';
+      var splitEls = [], splitState = new WeakMap();
+      window.__splitState = splitState;
+      function split(el) {
+        var preSr = el.querySelector('.sr');
+        if (preSr) {
+          var preWords = [].slice.call(el.querySelectorAll('.wi'));
+          splitState.set(el, { parts: [], wraps: [], sr: preSr, words: preWords, originals: [], started: false, st: null, pre: true });
+          if (splitEls.indexOf(el) < 0) splitEls.push(el);
+          return preWords;
+        }
+        var sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = el.textContent.trim();
+        var nodes = [], words = [], parts = [], wraps = [], originals = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        while (tw.nextNode()) nodes.push(tw.currentNode);
+        nodes.forEach(function (n) {
+          if (!n.nodeValue.trim()) return;
+          var parent = n.parentNode, index = [].indexOf.call(parent.childNodes, n);
+          var wrap = document.createElement('span'); wrap.className = 'sw'; wrap.setAttribute('aria-hidden', 'true');
+          n.nodeValue.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { wrap.appendChild(document.createTextNode(' ')); return; }
+            var w = document.createElement('span'), i = document.createElement('span');
+            w.className = 'w'; i.className = 'wi'; i.textContent = part; w.appendChild(i); wrap.appendChild(w); words.push(i);
+          });
+          parent.replaceChild(wrap, n);
+          parts.push({ parent: parent, index: index }); wraps.push(wrap); originals.push(n.nodeValue);
+        });
+        el.appendChild(sr);
+        splitState.set(el, { parts: parts, wraps: wraps, sr: sr, words: words, originals: originals, started: false, st: null });
+        if (splitEls.indexOf(el) < 0) splitEls.push(el);
+        return words;
+      }
+      window.__splitText = split;
+      function unsplit(el, useOriginal) {
+        var rec = splitState.get(el); if (!rec) return;
+        if (rec.pre) { splitState.delete(el); return; } /* pre-split markup IS the source; nothing to restore */
+        if (rec.st) { rec.st.kill(); rec.st = null; }
+        var values = rec.wraps.map(function (w, i) { return useOriginal ? rec.originals[i] : w.textContent; });
+        rec.wraps.forEach(function (w) { if (w.parentNode) w.parentNode.removeChild(w); });
+        if (rec.sr.parentNode) rec.sr.parentNode.removeChild(rec.sr);
+        rec.parts.forEach(function (p, i) { p.parent.insertBefore(document.createTextNode(values[i]), p.parent.childNodes[p.index] || null); });
+        splitState.delete(el);
+      }
+      function arm(el, words, started) {
+        var rec = splitState.get(el); if (!rec) return;
+        var vars = { yPercent: 0, duration: .9, ease: 'power3.out', stagger: Math.min(.035, .45 / words.length) };
+        if (el.matches('.services .intro')) vars.delay = .25;
+        rec.started = !!started;
+        if (el.closest('footer')) { gsap.set(words, { yPercent: 0 }); return; }
+        if (el.closest('.hero')) {
+          vars.delay = el.matches('h1') ? .15 : .4;
+          if (started) gsap.set(words, { yPercent: 0 });
+          else { gsap.set(words, { yPercent: 115 }); gsap.to(words, vars); rec.started = true; }
+          return;
+        }
+        if (started) gsap.set(words, { yPercent: 0 });
+        else rec.st = ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: function () { rec.started = true; gsap.to(words, vars); } });
+      }
+      window.__resplitAll = function (useOriginal) {
+        splitEls.forEach(function (el) {
+          var rec = splitState.get(el); if (!rec) return;
+          var started = rec.started;
+          unsplit(el, useOriginal);
+          var words = split(el); if (!words.length) return;
+          arm(el, words, started);
+        });
+        if (window.__refreshFooterWords) window.__refreshFooterWords();
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      };
+      document.querySelectorAll(SEL).forEach(function (el) {
+        if (!el.textContent.trim()) return;
+        var words = split(el); if (!words.length) return;
+        gsap.set(words, { yPercent: 115 });
+        arm(el, words, false);
+      });
+      done();
+
+      /* HOW WE WORK: one progress value drives the line and every badge (the section
+         lands in a later task; this part no-ops until .steps exists). */
+      var START_STEP1_VH = .78, END_STEP3_VH = .24, AT_TOL = .001;
+      var st = document.querySelector('.steps'), steps = [].slice.call(document.querySelectorAll('.step'));
+      if (st && steps.length) {
+        var shell = st.closest('.hws') || st.parentNode;
+        var atValues = [], firstN = steps[0].querySelector('.n'), lastN = steps[steps.length - 1].querySelector('.n');
+        shell.style.setProperty('--p', 0);
+        function measureAt() {
+          if (matchMedia('(max-width: 767px)').matches) {
+            var mids = steps.map(function (el) { var n = el.querySelector('.n'), r = n.getBoundingClientRect(); return r.top + r.height / 2; });
+            var a = mids[0], b = mids[mids.length - 1];
+            atValues = mids.map(function (v) { return b > a ? Math.min((v - a) / (b - a), 1 - AT_TOL * 2) : 0; });
+          } else {
+            atValues = steps.map(function (el) { return parseFloat(el.getAttribute('data-at')) || 0; });
+          }
+        }
+        function scrollAt(el, vh) { var r = el.getBoundingClientRect(); return r.top + scrollY - innerHeight * vh; }
+        ScrollTrigger.create({ start: function () { return scrollAt(firstN, START_STEP1_VH); }, end: function () { return scrollAt(lastN, END_STEP3_VH); },
+          onRefresh: measureAt, onUpdate: function (s) {
+            if (atValues.length !== steps.length) measureAt();
+            shell.style.setProperty('--p', s.progress);
+            window.__roofProgress = s.progress;
+            if (window.__setRoofProgress) window.__setRoofProgress(s.progress);
+            steps.forEach(function (el, k) { el.classList.toggle('on', s.progress >= atValues[k] + AT_TOL); });
+          } });
+      }
+
+      addEventListener('load', function () { ScrollTrigger.refresh(); });
+    })();
+    </script>
+
+    <script is:inline>
+    /* REVEAL SYSTEM (template script): engine + picks + the header-at-footer rule.
+       The footer sticky/wordmark half is a later task (T2's footer stays in flow);
+       the picks below simply find nothing until their sections land. */
+    (function () {
+      var html = document.documentElement;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var G = { flag: [], btn: [], card: [], ba: [] }, HERO = [];
+      html.classList.add('rv-ready');
+
+      function mark(el, g, manual) {
+        el._g = g; el.setAttribute('data-rv', g);
+        if (manual) return;
+        G[g].push(el);
+        if (el.closest('.hero')) HERO.push(el); else io.observe(el);
+      }
+      function run(el, delay) {
+        clearTimeout(el._rt); el.style.setProperty('--d', delay + 'ms'); el.classList.add('rv-run');
+        el._rt = setTimeout(function () { el.removeAttribute('data-rv'); el.classList.remove('rv-run'); el.style.removeProperty('--d'); }, 2000 + delay);
+      }
+      var io = new IntersectionObserver(function (es) {
+        var vis = es.filter(function (e) { return e.isIntersecting; }).map(function (e) { return e.target; });
+        vis.sort(function (a, b) { var A = a.getBoundingClientRect(), B = b.getBoundingClientRect(); return (A.top - B.top) || (A.left - B.left); });
+        vis.forEach(function (el, k) { io.unobserve(el); run(el, (el.closest('.hero') ? 300 : 0) + k * 90); });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      function pick(sel, g, skip) { [].forEach.call(document.querySelectorAll(sel), function (el) { if (skip && el.closest(skip)) return; if (el.closest('[data-rv]')) return; mark(el, g); }); }
+      pick('.rv, .fi', 'card');
+      pick('.ba .pairs', 'ba');
+      pick('main .btn, .ba-nav button', 'btn', 'header, .menu, .est, .dbg');
+      pick('.label, .badge, .trust > span, .micro, .cta-micro, .stats p, .tag, .pair figcaption, .who2 span, .stars', 'flag', '.est, .menu, .dbg');
+      html.classList.remove('rv-pre');
+      if (HERO.length) {
+        void html.offsetWidth;
+        HERO.sort(function (a, b) { var A = a.getBoundingClientRect(), B = b.getBoundingClientRect(); return (A.top - B.top) || (A.left - B.left); });
+        HERO.forEach(function (el, k) { run(el, 300 + k * 90); });
+      }
+
+      /* the header gets out of the way once the footer starts showing:
+         html.at-ft lifts it (site.css); it has to own most of the screen first */
+      var ft = document.querySelector('footer.ft'), main = document.querySelector('main.page');
+      if (ft && main) {
+        var hdrOn = false, hTick = 0;
+        var hdrSync = function () {
+          var covered = innerHeight - main.getBoundingClientRect().bottom;
+          var on = covered > innerHeight * .87;
+          if (on !== hdrOn) { hdrOn = on; html.classList.toggle('at-ft', on); }
+        };
+        addEventListener('scroll', function () { if (!hTick) hTick = requestAnimationFrame(function () { hTick = 0; hdrSync(); }); }, { passive: true });
+        addEventListener('resize', hdrSync);
+        hdrSync();
+      }
+    })();
+    </script>
+
+    <script is:inline>
+    /* MOBILE MENU (template script, verbatim behaviour) */
+    (function () {
+      var btn = document.querySelector('.menu-btn'), menu = document.getElementById('menu');
+      if (!btn || !menu) return;
+      var close = menu.querySelector('.menu-close');
+      var focusables = function () { return menu.querySelectorAll('a[href], button'); };
+      function setOpen(o) {
+        menu.classList.toggle('open', o); menu.setAttribute('aria-hidden', !o); btn.setAttribute('aria-expanded', o);
+        document.documentElement.style.overflow = o ? 'hidden' : '';
+        if (window.__lenis) o ? window.__lenis.stop() : window.__lenis.start();
+        (o ? close : btn).focus({ preventScroll: true });
+      }
+      btn.addEventListener('click', function () { setOpen(true); });
+      close.addEventListener('click', function () { setOpen(false); });
+      /* capture: unlock scrolling before the smooth-scroll anchor handler runs */
+      menu.addEventListener('click', function (e) { if (e.target.closest('a[href^="#"], a[href^="tel:"]')) setOpen(false); }, true);
+      addEventListener('keydown', function (e) {
+        if (!menu.classList.contains('open')) return;
+        if (e.key === 'Escape') setOpen(false);
+        if (e.key === 'Tab') { var f = focusables(), a = f[0], z = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === a) { z.focus(); e.preventDefault(); } else if (!e.shiftKey && document.activeElement === z) { a.focus(); e.preventDefault(); } }
+      });
+      matchMedia('(min-width: 1141px)').addEventListener('change', function (m) { if (m.matches && menu.classList.contains('open')) setOpen(false); });
+    })();
+    </script>
+
+    <script is:inline>
+    /* BUTTON HOVER gate (template bx script tail): the buttons ship in their final
+       bx state; let one frame paint before the roll transitions switch on, with a
+       timed fallback so a backgrounded tab never leaves hover dead. */
+    (function () {
+      var root = document.documentElement;
+      requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('bx-on'); }); });
+      setTimeout(function () { root.classList.add('bx-on'); }, 1000);
+    })();
+    </script>
   </body>
 </html>

@@ -2,26 +2,43 @@
 import { getSite } from "../data/site";
 
 /*
- * The estimate button (copy slot "estimate"): opens the estimate form.
- * Keeps data-open-estimate + href="#estimate-form" (the later modal task
- * intercepts the click; there is no mailto no-JS rewrite in the Astro port).
+ * The estimate/CTA button (copy slots per use): opens the estimate form by
+ * default (href="#estimate-form" + data-open-estimate; the later modal task
+ * intercepts the click — no mailto no-JS rewrite in the Astro port).
  *
- * In the bar/menu context it also carries bx-p statically — the class the
- * old page's bx script adds at runtime — so the ported resting bx rules in
- * styles/site.css ground it in ACCENT with a white arrow square, matching
- * the baseline's resting look. Pass barContext={false} outside .bar/.menu
- * (mid-page primaries keep the cream .btn ground, as today).
+ * bx markup is emitted statically (Task 3): the DOM the old bx script built
+ * at runtime — .bx-l[data-label] inside .bl, a twin svg.bx-2 after the arrow
+ * glyph, bx-p on primaries with an icon, bx-s on icon-less ghosts — so the
+ * resting accent context (html.bx :is(.bar,.menu,.hero) .bx-p in site.css)
+ * and the hover roll work without any button script. Dark primaries keep
+ * their ink ground + accent square (html.bx .bx-p.dark); a dark button with
+ * no icon gets no bx classes, exactly as the old script left it.
  *
- * Icon name/position come from config (btnEstimateIcon /
- * btnEstimateIconPosition, lib/icons.js glyphs). "left" sets data-icon="left"
- * and the ported .btn[data-icon="left"] rule mirrors the box, as today.
+ * Icon name/position come from config per slot (lib/icons.js glyphs); the
+ * caller passes label/iconName/iconPos/slotName for its slot (hero, about,
+ * inspection, …). Defaults are the bar/menu "estimate" slot (Task 2 kept).
+ * "left" sets data-icon="left" and the ported .btn[data-icon="left"] rule
+ * mirrors the box, as today. A ghost WITH an icon is outside the old bx
+ * script's cases (it left such buttons plain); it renders plain here too.
  */
 interface Props {
-  barContext?: boolean;
+  label?: string;
+  iconName?: string;
+  iconPos?: string;
+  href?: string;
+  variant?: "" | "dark" | "ghost";
+  slotName?: string;
 }
 
-const { barContext = true } = Astro.props;
+const {
+  variant = "",
+  href = "#estimate-form",
+  slotName = "estimate",
+} = Astro.props;
 const { copy } = getSite();
+const label = Astro.props.label ?? copy.btnEstimate;
+const iconName = String(Astro.props.iconName ?? copy.btnEstimateIcon ?? "none");
+const iconPos = String(Astro.props.iconPos ?? copy.btnEstimateIconPosition ?? "none");
 
 const GLYPHS: Record<string, string> = {
   "arrow-right": '<path d="M3 8h10M9 4l4 4-4 4"/>',
@@ -41,16 +58,19 @@ function iconSvg(name: string): string {
   return '<svg viewBox="' + box + '" fill="none" stroke="currentColor" stroke-width="' + sw + '" aria-hidden="true" focusable="false">' + GLYPHS[key] + "</svg>";
 }
 
-const iconName = String(copy.btnEstimateIcon || "none");
-const iconPos = String(copy.btnEstimateIconPosition || "none");
 const glyph = iconPos !== "none" ? iconSvg(iconName) : "";
+const twin = glyph ? glyph.replace("<svg ", '<svg class="bx-2" ') : "";
+const isGhost = variant === "ghost";
+const bxPrimary = !!glyph && !isGhost;
+const bxGhost = isGhost && !glyph;
+const rolled = bxPrimary || bxGhost;
 ---
 <a
-  class:list={["btn", barContext && "bx-p"]}
-  href="#estimate-form"
-  data-open-estimate
-  data-icon-slot="estimate"
+  class:list={["btn", variant, bxPrimary && "bx-p", bxGhost && "bx-s"]}
+  href={href}
+  data-open-estimate={href === "#estimate-form" ? "" : undefined}
+  data-icon-slot={slotName}
   data-icon={iconPos === "left" && glyph ? "left" : undefined}
 >
-  <span class="bl">{copy.btnEstimate}</span>{glyph && <i><Fragment set:html={glyph} /></i>}
+  {rolled ? <span class="bl"><span class="bx-l" data-label={label}>{label}</span></span> : <span class="bl">{label}</span>}{glyph && <i><Fragment set:html={glyph} />{bxPrimary && <Fragment set:html={twin} />}</i>}
 </a>

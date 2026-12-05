@@ -20,6 +20,14 @@
  *   - pages.*.title/description and the legal section bodies are returned
  *     token-filled (fillBiz / legal tokens), where lib/site.js keeps them raw
  *     and lib/pages.js pageMeta fills them per page.
+ *
+ * Gates mirrored from build-static.js (Task 3 hardening): a client-copy key
+ * colliding with a biz key fails (§copy/biz clash), vercelProdHost is required,
+ * the required biz values (name, brand, phone, countryCode, email) must be
+ * non-empty (§248), and any {{token}} that survives token resolution in the
+ * returned values fails the build instead of shipping. The template-key and
+ * client-schema gates stay unported (the divergences above); the domain /
+ * lastmod gates belong to the robots/sitemap generation, not this layer.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -568,6 +576,15 @@ export function getSite(): SiteData {
   const clientCopy = isObj(client.copy) ? (client.copy as Record<string, unknown>) : {};
   const mergedCopy: Record<string, unknown> = Object.assign({}, contentCopy, clientCopy);
 
+  /* build-static.js gates: a copy key that is also a biz key would merge
+     silently (copy wins) and hide which value the page meant; the Vercel
+     production alias is required config, never a default. */
+  const clash = Object.keys(clientCopy).filter((k) => k in (client.biz as Record<string, unknown>));
+  if (clash.length) throw new Error("clients/" + slug + ".json copy key(s) collide with BIZ: " + clash.join(", ") + ".");
+  if (!String(client.vercelProdHost || "").trim()) {
+    throw new Error("clients/" + slug + ".json vercelProdHost is required (the Vercel production alias).");
+  }
+
   const site = resolveSite(client, contentSet);
   if (site.errors.length) {
     throw new Error("clients/" + slug + ".json has problems in its pages or structured content:\n  " + site.errors.join("\n  "));
@@ -608,6 +625,12 @@ export function getSite(): SiteData {
   if (Array.isArray(biz.keywords)) biz.keywords = (biz.keywords as unknown[]).join(", ");
   biz.ogImage = String(biz.ogImage || "").replace(/^\/+/, "");
 
+  /* build-static.js §248: the values the page cannot render without. Checked
+     on the merged map, before token resolution, exactly as the old build did. */
+  for (const k of ["name", "brand", "phone", "countryCode", "email"]) {
+    if (!String(biz[k] ?? "").trim()) throw new Error("clients/" + slug + ".json BIZ." + k + " is empty. It is required.");
+  }
+
   const resolved: Record<string, string> = {};
   for (const k of Object.keys(biz)) resolved[k] = String(biz[k]);
   /* a value may reference another one (desc mentions the area): resolve before use, 3 passes as the old build */
@@ -621,11 +644,24 @@ export function getSite(): SiteData {
     if (!moved) break;
   }
 
+  /* build-static.js THE CHECK, at this layer: an unknown {{token}} (or a
+     reference cycle the passes could not settle) fails the build here rather
+     than shipping as visible placeholder text. Names only, never values. */
+  const unknownTokens = new Set<string>();
+  const scanText = (text: string) => {
+    for (const m of text.matchAll(/\{\{(\w+)\}\}/g)) unknownTokens.add(m[1]);
+  };
+  for (const k of Object.keys(resolved)) scanText(resolved[k]);
+
   const bizOut: Record<string, string> = {};
   for (const k of Object.keys(client.biz as Record<string, unknown>)) bizOut[k] = resolved[k] ?? "";
   for (const k of ["tel", "prodHost", "prodVercelHost", "privacyUrl", "termsUrl", "robotsContent", "siteRoot"]) {
     bizOut[k] = resolved[k] ?? "";
   }
+  /* derived values stay in the output even when the client file did not state
+     them (seoTitle's name | category in base fallback; url is siteRoot's twin) */
+  bizOut.seoTitle = resolved.seoTitle ?? "";
+  bizOut.url = resolved.url ?? "";
   if (!("year" in bizOut)) bizOut.year = resolved.year ?? "";
   const copyOut: Record<string, string> = {};
   for (const k of Object.keys(mergedCopy)) copyOut[k] = resolved[k] ?? "";
@@ -639,10 +675,12 @@ export function getSite(): SiteData {
     legalEffectiveDate: site.legal.effectiveDate,
     legalGoverningLaw: site.legal.governingLaw,
   });
+  /* heading type guard: a section without a string heading (null, a number,
+     missing) coerces to text instead of crashing the token fill */
   const fillSection = (sec: LegalSection): LegalSection => ({
-    heading: fillTokens(sec.heading, legalLookup),
-    paragraphs: (sec.paragraphs || []).map((p) => fillTokens(p, legalLookup)),
-    items: (sec.items || []).map((p) => fillTokens(p, legalLookup)),
+    heading: fillTokens(sec.heading === undefined || sec.heading === null ? "" : String(sec.heading), legalLookup),
+    paragraphs: (sec.paragraphs || []).map((p) => fillTokens(p === undefined || p === null ? "" : String(p), legalLookup)),
+    items: (sec.items || []).map((p) => fillTokens(p === undefined || p === null ? "" : String(p), legalLookup)),
     after: sec.after ? fillTokens(sec.after, legalLookup) : sec.after,
   });
   const privacySections = site.privacySections.map(fillSection);
@@ -657,6 +695,36 @@ export function getSite(): SiteData {
       title: p.title ? fillTokens(p.title, resolved) : p.title,
       description: p.description ? fillTokens(p.description, resolved) : p.description,
     };
+  }
+
+  /* the same survivor check over everything this layer hands to components:
+     filled page meta, filled legal bodies, and the structured content lists
+     (returned raw, as lib/site.js keeps them — a stray {{token}} must fail) */
+  for (const id of PAGE_IDS) { scanText(pages[id].title); scanText(pages[id].description); }
+  for (const sec of [...privacySections, ...termsSections]) {
+    scanText(sec.heading);
+    (sec.paragraphs || []).forEach(scanText);
+    (sec.items || []).forEach(scanText);
+    if (sec.after) scanText(sec.after);
+  }
+  const scanList = (xs: string[]) => xs.forEach(scanText);
+  for (const s of site.services) {
+    scanList([s.title, s.summary, s.imageAlt, ...s.included, ...s.priceFactors]);
+    s.process.forEach((p) => scanList([p.title, p.text, p.fact]));
+    s.faq.forEach((f) => scanList([f.question, f.answer]));
+  }
+  site.projects.forEach((p) => scanList([p.title, p.summary, p.imageAlt]));
+  site.reviews.forEach((r) => scanList([r.quote, r.name, r.meta]));
+  site.faqGroups.forEach((g) => { scanText(g.title); g.items.forEach((f) => scanList([f.question, f.answer])); });
+  site.serviceAreas.forEach((a) => scanList([a.name, a.text]));
+  scanList(site.credentials);
+  site.about.values.forEach((v) => scanList([v.title, v.text]));
+  if (unknownTokens.size) {
+    throw new Error(
+      "clients/" + slug + ".json has unknown token(s): " +
+      [...unknownTokens].map((k) => "{{" + k + "}}").join(", ") +
+      ". Add them to BIZ or copy, or fix the typo."
+    );
   }
 
   const footerServices = plan

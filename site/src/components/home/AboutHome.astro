@@ -1,0 +1,112 @@
+---
+import { getSite } from "../../data/site";
+import EstimateButton from "../EstimateButton.astro";
+import SplitWords from "../SplitWords.astro";
+
+/*
+ * Home About (template <section class="wrap about" id="about">): crew photo,
+ * the reveal paragraph, signature row. No eyebrow label and no top border on
+ * .sign (the `.about .sign` rule in home.css) — the home section as built
+ * today. The second about paragraph (.about-sub) is not in the template home
+ * markup (the old build dropped it when empty; alder's stays unrendered here
+ * exactly as in the baseline). Signature lines are split targets (.sign p).
+ */
+const { copy } = getSite();
+---
+<section class="wrap about" id="about" aria-label={copy.ariaAbout}>
+  <figure class="photo">
+    <div class="ph l" data-src="assets/images/about-crew.avif">
+      <picture>
+        <source data-srcset="assets/images/about-crew.avif" type="image/avif" />
+        <source data-srcset="assets/images/about-crew.webp" type="image/webp" /><img data-src="assets/images/about-crew.webp" alt={copy.aboutPhotoAlt} loading="lazy" />
+      </picture>
+    </div>
+  </figure>
+  <div class="about-text">
+    <div>
+      <p class="reveal">{copy.aboutP1}</p>
+    </div>
+    <div class="sign">
+      <div>
+        <p><SplitWords text={copy.aboutSignature} /><span class="sr">{copy.aboutSignature.trim()}</span></p>
+        <p class="role"><SplitWords text={copy.aboutRole} /><span class="sr">{copy.aboutRole.trim()}</span></p>
+      </div>
+      <EstimateButton label={copy.btnAbout} variant="dark" iconName={copy.btnAboutIcon} iconPos={copy.btnAboutIconPosition} slotName="about" />
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+/* ABOUT HEADLINE: two aria-hidden layers of the same lines. The faint base sets
+   the height; the top layer is revealed one line at a time as the section
+   scrolls. Line breaks come from the rendered text (measured again on resize
+   and when the web fonts load). The real text is the visually hidden
+   paragraph, so screen readers read it once. Reduced motion shows every line
+   at full strength. (Template script, verbatim.) */
+(function () {
+  var src = document.querySelector('.about-text .reveal');
+  if (!src || !src.parentNode) return;
+  var text = src.textContent.replace(/\s+/g, ' ').trim();
+  var rm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var layer = null, lines = [], raf = 0, scrollRaf = 0;
+  function clear() {
+    if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
+    layer = null; lines = [];
+    src.classList.remove('al-src');
+    src.textContent = text;
+  }
+  function measure() {
+    clear();
+    if (!text) return;
+    src.textContent = '';
+    var words = text.split(' ').map(function (w) {
+      var s = document.createElement('span'); s.textContent = w; src.appendChild(s); src.appendChild(document.createTextNode(' '));
+      return s;
+    });
+    var groups = [], last = null;
+    words.forEach(function (s) {
+      var t = s.offsetTop;
+      if (last === null || Math.abs(t - last) > 2) { groups.push([]); last = t; }
+      groups[groups.length - 1].push(s.textContent);
+    });
+    src.textContent = text;
+    lines = groups.map(function (g) { return g.join(' '); });
+  }
+  function paint() {
+    if (!layer) return;
+    var spans = layer.querySelectorAll('.al-top .al-ln'), n = spans.length, vh = window.innerHeight || document.documentElement.clientHeight;
+    var top = layer.getBoundingClientRect().top;
+    var s = rm ? 1 : Math.min(1, Math.max(0, (vh * 0.85 - top) / (vh * 0.5)));
+    for (var i = 0; i < n; i++) spans[i].style.setProperty('--p', Math.min(1, Math.max(0, s * n - i)).toFixed(3));
+  }
+  function build() {
+    measure();
+    if (!lines.length) return;
+    layer = document.createElement('div');
+    layer.classList.add('reveal'); layer.classList.add('al');
+    layer.setAttribute('aria-hidden', 'true');
+    var base = document.createElement('div'), top = document.createElement('div');
+    base.className = 'al-base'; top.className = 'al-top';
+    lines.forEach(function (t) {
+      var b = document.createElement('span'), u = document.createElement('span');
+      b.className = 'al-ln'; u.className = 'al-ln'; b.textContent = t; u.textContent = t;
+      base.appendChild(b); top.appendChild(u);
+    });
+    layer.appendChild(base); layer.appendChild(top);
+    src.parentNode.insertBefore(layer, src);
+    src.classList.add('al-src');
+    paint();
+  }
+  function rebuild() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(function () { raf = 0; build(); });
+  }
+  if (!rm) window.addEventListener('scroll', function () {
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(function () { scrollRaf = 0; paint(); });
+  }, { passive: true });
+  window.addEventListener('resize', rebuild);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(rebuild);
+  rebuild();
+})();
+</script>
