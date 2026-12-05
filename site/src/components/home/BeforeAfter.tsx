@@ -66,6 +66,24 @@ interface FrameEl extends HTMLElement {
   _reset?: () => void;
 }
 
+/* Call the Hero loader's pairReady, but first clear its stuck-ready state
+ * when this pair's images still carry data-src. Hydration can patch the
+ * loader's stamped src attributes back to data-src in place while the
+ * loader's expandos (_ready/_p on the reused node) persist — pairReady then
+ * short-circuits on _ready and never re-activates, leaving src-less images
+ * hidden by `.ba img:not([src])`. Clearing _ready/_p when an img is held
+ * back makes pairReady stamp src/settle again. */
+function pairReadyReactivating(pair: Element): Promise<void> | null {
+  const order = (window as AnyWindow).__imgOrder;
+  if (!order) return null;
+  if (pair.querySelector("img[data-src]")) {
+    const p = pair as { _ready?: boolean; _p?: Promise<void> };
+    delete p._ready;
+    delete p._p;
+  }
+  return order.pairReady(pair);
+}
+
 export default function BeforeAfter(props: Props) {
   const rootRef = useRef<HTMLElement>(null);
   const ticketRef = useRef(0);
@@ -161,12 +179,14 @@ export default function BeforeAfter(props: Props) {
 
     /* Loader coordination: the Hero load-order script exposes pairReady and
      * adds .ba-ready when the first pair is decoded. Re-assert that step here
-     * (idempotent on the same DOM nodes) so the frame is never left hidden. */
+     * so the frame is never left hidden — via pairReadyReactivating, which
+     * clears the loader's stuck _ready/_p if hydration patched the first
+     * pair's images back to data-src. */
     const pairs = pairEls();
-    const order = (window as AnyWindow).__imgOrder;
     if (pairs.length) {
-      if (order) {
-        order.pairReady(pairs[0]).then(() => ba.classList.add("ba-ready"));
+      const ready = pairReadyReactivating(pairs[0]);
+      if (ready) {
+        ready.then(() => ba.classList.add("ba-ready"));
       } else {
         ba.classList.add("ba-ready");
       }
@@ -191,8 +211,10 @@ export default function BeforeAfter(props: Props) {
         pairs[to].querySelector<FrameEl>(".frame")?._reset?.(),
       );
     };
-    const order = (window as AnyWindow).__imgOrder;
-    if (order) order.pairReady(pairs[to]).then(show);
+    /* Same re-activation guard as the mount effect: a nav target patched
+     * back to data-src by hydration must not short-circuit on _ready. */
+    const ready = pairReadyReactivating(pairs[to]);
+    if (ready) ready.then(show);
     else show();
   };
 
