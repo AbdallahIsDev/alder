@@ -1,0 +1,283 @@
+{
+  "name": "roofing",
+  "label": "Roofing contractor (neutral defaults)",
+  "pages": {
+    "about": {
+      "label": "About",
+      "description": "About {{name}}."
+    },
+    "services": {
+      "label": "Services",
+      "description": "Services from {{name}}."
+    },
+    "projects": {
+      "label": "Projects",
+      "description": "Projects from {{name}}."
+    },
+    "reviews": {
+      "label": "Reviews",
+      "description": "Reviews of {{name}}."
+    },
+    "faq": {
+      "label": "FAQ",
+      "description": "Frequently asked questions about {{name}}."
+    },
+    "areas": {
+      "label": "Service areas",
+      "description": "Service areas of {{name}}."
+    },
+    "contact": {
+      "label": "Contact",
+      "description": "Contact {{name}} by phone, email or the estimate form."
+    },
+    "privacy": {
+      "label": "Privacy",
+      "description": "How {{name}} handles personal information on this website."
+    },
+    "terms": {
+      "label": "Terms",
+      "description": "Terms of use for this website, operated by {{name}}."
+    }
+  },
+  "copy": {
+    "socialFacebookLabel": "{{brand}} on Facebook",
+    "socialInstagramLabel": "{{brand}} on Instagram",
+    "socialYoutubeLabel": "{{brand}} on YouTube",
+    "socialXLabel": "{{brand}} on X",
+    "socialGoogleLabel": "{{brand}} on Google Business",
+    "btnEstimate": "Get a Free Estimate",
+    "btnEstimateIcon": "arrow-right",
+    "btnEstimateIconPosition": "right",
+    "btnHero": "Request a Free Estimate",
+    "btnHeroIcon": "arrow-right",
+    "btnHeroIconPosition": "right",
+    "btnAbout": "Ask About Your Roof",
+    "btnAboutIcon": "none",
+    "btnAboutIconPosition": "none",
+    "howCtaLabel": "Get a Free Estimate",
+    "btnHowIcon": "none",
+    "btnHowIconPosition": "none",
+    "btnCta": "Get My Free Estimate",
+    "btnCtaIcon": "arrow-right",
+    "btnCtaIconPosition": "right",
+    "btnSub": "Get a Free Estimate",
+    "btnSubIcon": "arrow-right",
+    "btnSubIconPosition": "right",
+    "btnInspection": "Get a Free Inspection",
+    "btnInspectionIcon": "arrow-right",
+    "btnInspectionIconPosition": "right",
+    "btnProjects": "See Our Recent Roofs",
+    "btnProjectsIcon": "none",
+    "btnProjectsIconPosition": "none",
+    "btnCallIcon": "phone",
+    "btnCallIconPosition": "left",
+    "btnSendIcon": "none",
+    "btnSendIconPosition": "none",
+    "btnCloseIcon": "none",
+    "btnCloseIconPosition": "none",
+    "btnBackIcon": "none",
+    "btnBackIconPosition": "none",
+    "btnNextIcon": "arrow-right",
+    "btnNextIconPosition": "right",
+    "btnRestartIcon": "none",
+    "btnRestartIconPosition": "none",
+    "contactEyebrow": "Contact",
+    "contactTitleA": "Get in ",
+    "contactTitleB": "touch",
+    "contactIntro": "Call, email, or send your details through the estimate form.",
+    "contactPhoneLabel": "Phone",
+    "contactEmailLabel": "Email",
+    "contactAddressLabel": "Address",
+    "contactAreaLabel": "Service area",
+    "contactHoursLabel": "Hours",
+    "contactEmergencyTitle": "Emergencies",
+    "aboutHeading": "About",
+    "servicesPageTitle": "Services",
+    "servicesPageIntro": "Choose a service to see what it includes, how the work goes and what affects the price.",
+    "serviceIncludedTitle": "What is included",
+    "serviceProcessTitle": "How the work goes",
+    "servicePriceTitle": "What affects the price",
+    "serviceRelatedTitle": "Related services",
+    "serviceFaqTitle": "Questions about this service",
+    "serviceViewLabel": "View service",
+    "projectsEyebrow": "Projects",
+    "projectsTitle": "Projects",
+    "projectsIntro": "A selection of work, shown by type. Each card is a short summary.",
+    "projectsAllLabel": "All",
+    "projectsFilterLabel": "Filter projects by type",
+    "reviewsPageTitle": "Reviews",
+    "reviewsLinkLabel": "Read more reviews",
+    "faqPageTitle": "Frequently asked questions",
+    "faqPageIntro": "Answers to the questions people ask most. If yours is not here, use the contact details on this site.",
+    "areasEyebrow": "Service areas",
+    "areasTitle": "Service areas",
+    "areasIntro": "The places this business works, listed by town or area.",
+    "privacyTitle": "Privacy notice",
+    "termsTitle": "Terms of use",
+    "legalEffectiveLabel": "Effective date",
+    "notFoundEyebrow": "404",
+    "notFoundTitle": "Page not found",
+    "notFoundText": "This page is not on the site. Use a link below.",
+    "homeLabel": "Home",
+    "navHowWeWork": "How we work",
+    "aboutValuesTitle": "What we value",
+    "aboutCredentialsTitle": "Credentials",
+    "servicesStepsTitle": "How an estimate works",
+    "estimateStep1Title": "Tell us about the job",
+    "estimateStep1Desc": "Use the estimate form or call. Describe the roof and what you need.",
+    "estimateStep2Title": "We confirm the details",
+    "estimateStep2Desc": "We check what you sent and ask about anything we still need.",
+    "estimateStep3Title": "You receive the estimate",
+    "estimateStep3Desc": "Nothing is agreed until you accept the estimate in writing.",
+    "servicesFaqTitle": "Common questions",
+    "faqExcerptLinkLabel": "All questions"
+  },
+  "privacySections": [
+    {
+      "heading": "Who is responsible",
+      "paragraphs": [
+        "{{legalBusinessName}} decides why and how personal information sent through this website is used. It is the controller. Address: {{legalAddress}}. Email: {{legalEmail}}.",
+        "{{legalOperatorName}} runs the estimate form and stores requests on behalf of {{legalBusinessName}}. It is the processor."
+      ]
+    },
+    {
+      "heading": "What we store when you send the estimate form",
+      "paragraphs": [
+        "We store:"
+      ],
+      "items": [
+        "Your name, your phone number and, if you give it, your email address.",
+        "The answers you give in the form: the service you choose, the property type, the ZIP code, the roof’s age, when you want to start, whether an insurance claim may be involved, and any note.",
+        "The time of the request.",
+        "A salted hash of your internet address, used only to stop abuse. It cannot be turned back into your address."
+      ],
+      "after": "This website does not set cookies and does not use advertising or analytics trackers."
+    },
+    {
+      "heading": "What we use it for",
+      "items": [
+        "To let the business contact you about your request.",
+        "To send you one confirmation email, if you gave an email address.",
+        "After the job, the business may send you one email asking for a review."
+      ]
+    },
+    {
+      "heading": "Who sees it",
+      "paragraphs": [
+        "{{legalBusinessName}} sees your request. The companies that carry and store the data for {{legalOperatorName}} are: Supabase (database, United States, us-east-1), Vercel (hosting), Resend (email) and Telegram (alerts to the business)."
+      ]
+    },
+    {
+      "heading": "If the service is paused or has ended",
+      "paragraphs": [
+        "If {{legalBusinessName}} has paused its service, your request is still saved. The business gets a short message that a new request arrived, with no details about you, and it can read the request once the service is active again. Its owner email gets only a count of such requests, at most once a day. You get no confirmation email in this case, and the form asks you to call the business.",
+        "If the service has ended, the estimate form does not accept requests. It shows a message that the business is not accepting requests through the form and asks you to call. Nothing is stored and nothing is sent."
+      ],
+      "items": [],
+      "after": "Requests saved before the service ended are not deleted automatically. How long they are kept is set out under How long we keep it."
+    },
+    {
+      "heading": "What is stored in your browser",
+      "paragraphs": [
+        "This website stores only the items below, in your browser. Nothing is stored in cookies."
+      ],
+      "items": [
+        "sessionStorage key {{storageKeyPrefix}}-est-draft-v1: the answers you typed into the estimate form, so a reload does not lose them. Restored only within 24 hours, and removed when the tab closes.",
+        "localStorage key {{storageKeyPrefix}}-est-closed-until-v1: a record that you closed the estimate form, so it does not open again for 30 days.",
+        "localStorage key {{storageKeyPrefix}}-est-sent-v1: a record that a request was sent from this browser, so the form is not offered again after sending.",
+        "sessionStorage key {{storageKeyPrefix}}-est-invited-v1: a record, for this tab only, that the estimate form was already offered to you automatically."
+      ],
+      "after": "On local addresses, and on preview addresses opened with ?dev=1, the debug panel also stores dbgDev, dbgHeroMode and dbgPanelOpen in sessionStorage. The panel is not shown on the live site."
+    },
+    {
+      "heading": "How long we keep it",
+      "paragraphs": [
+        "We keep requests while {{legalBusinessName}} uses the service, or until you ask for deletion. If the business stops using the service, requests are kept for up to 60 days and then deleted by hand."
+      ]
+    },
+    {
+      "heading": "Your rights",
+      "paragraphs": [
+        "You can ask {{legalBusinessName}} what it holds about you, and ask it to correct or delete that information, by writing to {{legalEmail}}."
+      ]
+    },
+    {
+      "heading": "Governing law",
+      "paragraphs": [
+        "This notice is governed by the law of {{legalGoverningLaw}}."
+      ]
+    },
+    {
+      "heading": "Changes",
+      "paragraphs": [
+        "This notice is dated {{legalEffectiveDate}}. When it changes, the date changes."
+      ]
+    }
+  ],
+  "termsSections": [
+    {
+      "heading": "Who we are",
+      "paragraphs": [
+        "This website is operated by {{legalBusinessName}}, {{legalAddress}}, {{legalEmail}}. The estimate form and hosting are run by {{legalOperatorName}} on behalf of {{legalBusinessName}}."
+      ]
+    },
+    {
+      "heading": "Using this website",
+      "paragraphs": [
+        "The information here is general. It is not a quote, an offer or a contract."
+      ]
+    },
+    {
+      "heading": "Estimate requests",
+      "paragraphs": [
+        "Sending a request does not create a contract. Any price or work is agreed in writing with {{legalBusinessName}}."
+      ]
+    },
+    {
+      "heading": "Accuracy",
+      "paragraphs": [
+        "We try to keep the information current, but it can change without notice."
+      ]
+    },
+    {
+      "heading": "Your use",
+      "paragraphs": [
+        "Do not use this website to send unlawful or abusive content, or to try to disrupt the site."
+      ]
+    },
+    {
+      "heading": "Links to other websites",
+      "paragraphs": [
+        "Some links on this website may lead to other websites, for example a review page or a social media profile. {{legalBusinessName}} does not control those websites and is not responsible for their content or their privacy practices. A link is not an endorsement of the website it leads to."
+      ],
+      "items": [],
+      "after": ""
+    },
+    {
+      "heading": "Intellectual property",
+      "paragraphs": [
+        "The text, layout and other content of this website belong to {{legalBusinessName}} or are used with permission. Do not copy or reuse them for commercial purposes without written permission."
+      ],
+      "items": [],
+      "after": ""
+    },
+    {
+      "heading": "Liability",
+      "paragraphs": [
+        "To the extent the law allows, {{legalBusinessName}} is not liable for loss caused only by using this website. Nothing here limits a liability that the law does not allow to be limited."
+      ]
+    },
+    {
+      "heading": "Governing law",
+      "paragraphs": [
+        "These terms are governed by the law of {{legalGoverningLaw}}."
+      ]
+    },
+    {
+      "heading": "Changes",
+      "paragraphs": [
+        "These terms are dated {{legalEffectiveDate}}."
+      ]
+    }
+  ]
+}

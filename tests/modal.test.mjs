@@ -339,7 +339,7 @@ try {
     const restartBtn = a.d.querySelector('.est-restart');
     const restored = visibleStep(a.d) === 2 && a.d.getElementById('e-zip').value === '50265'
       && (a.d.querySelector('input[name="service"]:checked') || {}).value === 'unsure'
-      && !!restartBtn && restartBtn.hidden === false && restartBtn.textContent.trim() === 'Start over';
+      && !!restartBtn && restartBtn.hidden === false && restartBtn.textContent.trim() === 'Start Over';
     /* D. Start over throws the draft away and returns to step 1 */
     click(a.w, restartBtn);
     await wait(220);
@@ -859,7 +859,7 @@ try {
     const img12 = /\.rv-media img\s*\{\s*border-radius:\s*var\(--box-radius\)/.test(css);
     const images = /\.photo[\s\S]{0,140}border-radius:\s*var\(--radius-image\)/.test(css);
     const ctaBlock = css.slice(css.lastIndexOf('.cta-sec {'), css.lastIndexOf('.cta-sec {') + 140);
-    const cta = ctaBlock.includes('border-radius: calc(var(--radius) * 12)');
+    const cta = ctaBlock.includes('border-radius: calc(var(--radius) * 6)');
     const ctaFill = /\.page\s*\{[^}]*background:\s*linear-gradient\([^}]*var\(--ink\)/.test(css);
     /* The back-to-top progress ring is a rounded square at the base radius,
        matching the button. Only the CTA image and FAQ items use 3x base. */
@@ -908,7 +908,7 @@ try {
       'warning badge + amber notice above recap, long headings wrap',
       `badge=${badge} warning=${warning} amber=${amber} wrap=${wrapName}`);
     line(base && dbl && faq && ctaImage && arrow && img12 && images && cta && ctaFill && totRing && singleRing, 'MD16',
-      '4px base; 12px FAQ/CTA image, 48px CTA section, one ring',
+      '4px base; 12px FAQ/CTA image, 24px CTA section, one ring',
       `base=${base} img=${dbl} faq=${faq} ctaImg=${ctaImage} arrow=${arrow} reviewImg=${img12} images=${images} cta=${cta} fill=${ctaFill} tot=${totRing} ring=${singleRing}`);
   }
 } catch (e) {

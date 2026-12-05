@@ -84,7 +84,17 @@ const OUT = path.join(ROOT, '_debug', 'client-build');
 // 2026-12-03 (sample-safety, item 2): moved deliberately because built pages
 // now omit the debug panel markup and panel script. Hash only; client data,
 // robots, and manifest expectations are unchanged.
-const BASELINE = 'c646d8d466314fae864702761c0951617fb6751b566e6562fe9b7d7b1b60ce7f';
+// 2026-12-04 (multipage-site item 1): the runtime window.BIZ object gains one key, siteRoot (the
+// 2026-12-04 (multipage-site item 2): the header navigation and the footer link lists are generated from
+// 2026-12-04 (multipage-site item 3): the home before/after script tolerates a page with no .ba section
+// 2026-12-04: moved for multipage item 2 (nav and footer links come from config; the .ba guard for sub-pages).
+// 2026-12-04 (multipage): the demo home is non-indexable, so it drops canonical and OG tags like every other page.
+// 2026-12-04 (multipage item 5): the runtime window.BIZ object gains the copy keys of the new About and
+// Services sections (11 keys). The visible home is byte-identical apart from its BIZ line; the hash moves for that reason only.
+// 2026-12-04 (PR #57 follow-up, items 1-9): re-pinned. The home was diffed against 217006f: the only differences are the
+// items in the brief (arrow viewBox on built buttons, the button copy and keys, the small About paragraph moved to /about/,
+// the How we work step 1 wording, the footer social row with its URLs, and the BIZ line's new keys). Hash below.
+const BASELINE = '839ddd87d9f74856c0cbc20a6406d6d17661584bfc3d5f0e22a78799b6ff7ad5';
 const BASELINE_MANIFEST = '5c71e53e4c518db5f535ca7c2db7213b3f3f039139349ee538daa8850d041bee';
 const BASELINE_ROBOTS = 'a8f31103361fca68bef71fc69cff844b7c23bd3d64d2b872d74690cbda656bfc';
 const BASELINE_SITEMAP = 'missing';
@@ -151,6 +161,10 @@ try {
     const robots = fs.readFileSync(path.join(OUT, 'alder', 'robots.txt'), 'utf8');
     const noMap = !fs.existsSync(path.join(OUT, 'alder', 'sitemap.xml'));
     const files = [out, robots];
+    /* MEANING CHANGE 2026-12-04 (multipage): a non-indexable page carries no canonical, so the
+       demo page no longer names the host in a canonical link. The host still appears in the
+       production-host attributes, and the page must not carry a canonical at all. */
+    const noCanonical = !out.includes('rel="canonical"');
     const expected = [
       'data-prod-host="' + host + '"',
       'data-prod-vercel-host="' + host + '"',
@@ -158,10 +172,10 @@ try {
     const noShare = !/<link\b(?=[^>]*\brel="canonical")[^>]*>|<(?:meta|link)\b(?=[^>]*(?:property|name)="(?:og:|twitter:))[^>]*>/i.test(out);
     const stale = ['alderroof.com', 'www.alderroof.com'].filter((v) => files.some((f) => f.includes(v)));
     const ok = cfg.domain === 'https://' + host && cfg.vercelProdHost === host
-      && expected.every((v) => out.includes(v)) && noShare && /Disallow:\s*\//i.test(robots) && noMap
+      && expected.every((v) => out.includes(v)) && noCanonical && noShare && /Disallow:\s*\//i.test(robots) && noMap
       && stale.length === 0;
     line(ok, 'C17', 'demo client generates only the real Vercel host',
-      `cfg=${cfg.domain} expected=${expected.filter((v) => out.includes(v)).length}/${expected.length} noShare=${noShare} noMap=${noMap} stale=${stale.join('|') || 'none'}`);
+      `cfg=${cfg.domain} expected=${expected.filter((v) => out.includes(v)).length}/${expected.length} canonical=${!noCanonical} noShare=${noShare} noMap=${noMap} stale=${stale.join('|') || 'none'}`);
   }
 
   /* C2 — and C12/C13 ride along with the same build. */
@@ -335,27 +349,22 @@ try {
       'C13', 'an unknown social platform is refused', `exit=${rb.status}`);
   }
 
-  /* C14: footer link lists and OfferCatalog entries are real lists. */
+  /* C14: OfferCatalog entries are real lists; footer links are no longer client data. */
   {
     const cfg = JSON.parse(JSON.stringify(alder));
-    cfg.lists.footerAbout = [
-      { label: 'Our story', href: '#about' },
-      { label: 'The process', href: '#how-we-work' },
-    ];
     cfg.lists.offers = ['First service', 'Second service'];
     const k = tempClient('t-lists', cfg);
     const r = build(['--client', k, '--out', outPath('lists')]);
     const page = r.status === 0 ? fs.readFileSync(outPath('lists'), 'utf8') : '';
-    const ul = (/<ul[^>]*data-list="footerAbout"[^>]*>([\s\S]*?)<\/ul>/.exec(page) || ['', ''])[1];
     const offers = (/"itemListElement":\s*(\[[\s\S]*?\])/.exec(page) || ['', ''])[1];
-    line(r.status === 0 && (ul.match(/<li>/g) || []).length === 2 && offers.includes('First service')
+    line(r.status === 0 && offers.includes('First service')
       && offers.includes('Second service') && !offers.includes('Full roof replacement'),
-    'C14', 'footer and offer lists can shrink', `exit=${r.status}`);
+    'C14', 'OfferCatalog entries can shrink', `exit=${r.status}`);
     cfg.lists.footerAbout = [{ label: 'External', href: 'https://example.test/' }];
     const bad = tempClient('t-lists-bad', cfg);
     const rb = build(['--client', bad, '--out', outPath('lists-bad')]);
-    line(rb.status === 1 && /unknown anchor/.test(String(rb.stderr || '')),
-      'C14', 'a list anchor outside the six sections is refused', `exit=${rb.status}`);
+    line(rb.status === 1 && /no longer read/.test(String(rb.stderr || '')),
+      'C14', 'a client footer link list is refused (links come from pages)', `exit=${rb.status}`);
   }
 
 } catch (e) {

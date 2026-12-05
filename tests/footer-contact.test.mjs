@@ -45,7 +45,7 @@ try {
   const r2 = build(slug, emptyOut);
   const h2 = fs.existsSync(path.join(emptyOut, 'index.html')) ? fs.readFileSync(path.join(emptyOut, 'index.html'), 'utf8') : '';
   const footer = (/<footer[\s\S]*?<\/footer>/.exec(h2) || [''])[0];
-  line(r2.status === 0 && !h2.includes('data-contact-col') && !footer.includes(c.copy.footerContactTitle),
+  line(r2.status === 0 && !h2.includes('data-contact-col') && !footer.includes('<h3>' + c.copy.footerContactTitle + '</h3>'),
     'FC3', 'no rows means no column and no empty title', `exit=${r2.status} column=${h2.includes('data-contact-col')}`);
   const real = JSON.parse(fs.readFileSync(file, 'utf8'));
   real.demo = false;

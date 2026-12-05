@@ -9,6 +9,9 @@
 //   LC3 the demo client only gets warnings and still passes
 //   LC4 `npm run client:check -- <slug>` is the readable operator command
 //   LC5 a build of a dirty non-demo client fails with the same list
+//   LC8 a clean client whose Privacy and Terms pages are on needs no legal URL, and builds
+//   LC9 a client whose Privacy or Terms page is off must give that legal URL (https)
+//   LC10 a supplied legal URL that is not https is refused, page on or off
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -68,9 +71,13 @@ try {
     [/\bCedar Rapids\b/gi, 'Springfield'], [/\bAmes\b/gi, 'Springfield'],
   ];
   for (const k of Object.keys(clean.copy)) {
-    let v = clean.copy[k];
-    for (const [re, to] of swap) v = v.replace(re, to);
-    clean.copy[k] = v;
+    /* tokens such as {{roofs}} name config keys: swap only the words between them */
+    clean.copy[k] = clean.copy[k].split(/(\{\{[^}]*\}\})/).map((part, i) => {
+      if (i % 2) return part;
+      let v = part;
+      for (const [re, to] of swap) v = v.replace(re, to);
+      return v;
+    }).join('');
   }
   /* Contact rows are their own config list; a real client cannot inherit the demo's. */
   clean.lists.footerContact = clean.lists.footerContact.map((it) => ({
@@ -82,18 +89,75 @@ try {
     href: String(it.href || '').replace('+15550184400', '+15152223344')
       .replace('hello@alder-roofing.vercel.app', 'hello@cleanroofing.com'),
   }));
+  /* The About values are client text: the demo's sample values would fail this check, so the clean client has its own. */
+  clean.about = Object.assign({}, clean.about, { values: [
+    { title: 'Clear written estimates', text: 'We put the price and the scope in writing before any work starts.' },
+    { title: 'Local crews', text: 'The people who quote the job are the people who do it.' },
+  ] });
   clean.demo = false;
   clean.demoValues = [];
+  /* a real client has its own social pages (or none); the demo's platform home pages are not kept */
+  for (const k of ['facebook', 'instagram', 'youtube', 'x', 'google']) clean.biz[k] = '';
   clean.indexable = true;
   clean.ownerEmail = 'owner@cleanroofing.com';
   clean.domain = 'https://cleanroofing.com';
   clean.vercelProdHost = 'clean.vercel.app';
-  clean.legal = { privacy: 'https://cleanroofing.com/privacy', terms: 'https://cleanroofing.com/terms' };
+  clean.legal = { businessName: 'Clean Roofing Company LLC', operatorName: 'Clean Roofing Company LLC',
+    address: '14 Elm Court, Springfield', email: 'legal@cleanroofing.com', effectiveDate: '2026-12-04',
+    governingLaw: 'Illinois, United States', privacy: 'https://cleanroofing.com/privacy', terms: 'https://cleanroofing.com/terms' };
+  /* A real client's items are not demo items: drop the flag the demo file sets. */
+  for (const k of ['services', 'projects', 'reviews', 'faqGroups', 'serviceAreas']) {
+    if (Array.isArray(clean[k])) clean[k] = clean[k].map(({ demo, ...rest }) => rest);
+  }
   temp.push(write(cleanSlug, clean));
 
   const good = checkClient(cleanSlug, ROOT);
   line(good.ok && good.errors.length === 0, 'LC1', 'a clean non-demo client passes',
     'errors=' + good.errors.length + ' warnings=' + good.warnings.length);
+
+  /* LC8: pages on -> the built page is the legal link, so no URL is needed; the client still builds. */
+  const noUrlSlug = 'audit-check-nourl';
+  const noUrl = JSON.parse(JSON.stringify(clean));
+  noUrl.slug = noUrlSlug;
+  noUrl.biz.slug = noUrlSlug;
+  noUrl.legal.privacy = '';
+  noUrl.legal.terms = '';
+  noUrl.pages = Object.assign({}, noUrl.pages, { privacy: { on: true }, terms: { on: true } });
+  temp.push(write(noUrlSlug, noUrl));
+  const noUrlRes = checkClient(noUrlSlug, ROOT);
+  line(noUrlRes.ok && noUrlRes.errors.length === 0, 'LC8', 'pages on: a client needs no legal URL',
+    'errors=' + noUrlRes.errors.length + ' ' + noUrlRes.errors.join(' | '));
+  const noUrlOut = path.join(ROOT, '_debug', 'client-check', 'nourl', 'index.html');
+  const noUrlBuilt = spawnSync(process.execPath, ['build-static.js', 'index.html', '--client', noUrlSlug,
+    '--out', noUrlOut], { cwd: ROOT, encoding: 'utf8', timeout: 180000 });
+  const noUrlHtml = fs.existsSync(noUrlOut) ? fs.readFileSync(noUrlOut, 'utf8') : '';
+  line(noUrlBuilt.status === 0 && /href="\/privacy\/"/.test(noUrlHtml) && /href="\/terms\/"/.test(noUrlHtml), 'LC8',
+    'the no-URL client builds and links to the built legal pages', 'exit=' + noUrlBuilt.status);
+
+  /* LC9: a page that is off needs its URL, and an empty one is refused. */
+  const offSlug = 'audit-check-offurl';
+  const offUrl = JSON.parse(JSON.stringify(noUrl));
+  offUrl.slug = offSlug;
+  offUrl.biz.slug = offSlug;
+  offUrl.pages = Object.assign({}, offUrl.pages, { privacy: { on: false }, terms: { on: false } });
+  temp.push(write(offSlug, offUrl));
+  const offRes = checkClient(offSlug, ROOT);
+  const offText = offRes.errors.join(' | ');
+  line(!offRes.ok && offText.includes('missing legal URL: legal.privacy') && offText.includes('missing legal URL: legal.terms'),
+    'LC9', 'pages off: each legal URL is required', 'errors=' + offRes.errors.length);
+
+  /* LC10: a URL that is supplied must be https, with the page on or off. */
+  const badSlug = 'audit-check-badurl';
+  const bad2 = JSON.parse(JSON.stringify(noUrl));
+  bad2.slug = badSlug;
+  bad2.biz.slug = badSlug;
+  bad2.legal.privacy = 'http://cleanroofing.com/privacy';
+  bad2.legal.terms = 'cleanroofing.com/terms';
+  temp.push(write(badSlug, bad2));
+  const badRes = checkClient(badSlug, ROOT);
+  const badText = badRes.errors.join(' | ');
+  line(!badRes.ok && badText.includes('legal.privacy must be a full https://') && badText.includes('legal.terms must be a full https://'),
+    'LC10', 'a supplied legal URL that is not https is refused', 'errors=' + badRes.errors.length);
 
   const dirty = JSON.parse(JSON.stringify(base));
   dirty.slug = dirtySlug;
@@ -102,6 +166,7 @@ try {
   dirty.demoValues = [];
   dirty.domain = 'https://dirtyroofing.com'; /* the canonical below still points at the demo */
   delete dirty.legal;
+  dirty.pages = Object.assign({}, dirty.pages, { privacy: { on: false }, terms: { on: false } });
   delete dirty.ownerEmail;
   delete dirty.indexable;
   temp.push(write(dirtySlug, dirty));
@@ -130,6 +195,11 @@ try {
   line(built.status === 1 && /555|demo value|owner_email/.test(built.stderr), 'LC5',
     'build refuses a dirty non-demo client', 'exit=' + built.status);
 
+  /* LC7: the clean non-demo client also builds (no placeholder token survives). */
+  const cleanBuilt = spawnSync(process.execPath, ['build-static.js', 'index.html', '--client', cleanSlug,
+    '--out', path.join(ROOT, '_debug', 'client-check', 'clean', 'index.html')], { cwd: ROOT, encoding: 'utf8', timeout: 180000 });
+  const cleanNote = String(cleanBuilt.stderr || '').split('\n').find((l) => /placeholder|Unknown|error/i.test(l)) || '';
+  line(cleanBuilt.status === 0, 'LC7', 'a clean non-demo client builds', 'exit=' + cleanBuilt.status + ' ' + cleanNote);
   createdSampleDir = !fs.existsSync(sampleDir);
   fs.mkdirSync(sampleDir, { recursive: true });
   const sample = JSON.parse(JSON.stringify(base));

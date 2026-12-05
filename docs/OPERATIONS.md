@@ -76,7 +76,8 @@ npm run client:check -- <slug>
 
 For a non-demo client it exits 1 with one readable line per problem: a demo
 value still present, a 555 phone, a placeholder email, a missing
-`owner_email`/`ownerEmail`, a missing `legal.privacy` or `legal.terms` URL, an
+`owner_email`/`ownerEmail`, a missing `legal.privacy` or `legal.terms` URL for a page that is off (or a
+supplied URL that is not https), an
 `indexable` that is not explicitly true or false, or a domain that is missing
 or still a `.vercel.app`/`.example` address. For the demo and the sample client
 (`"demo": true`) the same findings print as warnings and the command passes.

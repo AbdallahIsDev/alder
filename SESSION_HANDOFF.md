@@ -11,7 +11,7 @@ is gone on purpose, except for a short log at the end.
 > change it in the same task, not later. `AGENTS.md` carries the same rule for any
 > agent working in this repo. Never write a secret value in this file; names only.
 
-**Last updated:** 2026-12-03.
+**Last updated:** 2026-12-04.
 
 ---
 
@@ -717,6 +717,7 @@ pre-publish checks there must be ticked before taking money.
 | 2026-12-04 | UI polish round (local only, no push): first pass; superseded by the follow-up row below (thresholds, gap and content logic all changed again). |
 | 2026-12-04 | UI polish follow-up (local only, no push): roof sweep retuned to `START_STEP1_VH=.78`, `END_STEP3_VH=.24`, `AT_TOL=.001` (198 px at 1440x950; no section-height change). `.roof-ba` now uses `gap: var(--gap)` and the dark roof-fill ground; `.hws` has an explicit `--white` ground; gallery gets `padding-bottom: var(--sec-pad)`. New `howSub` copy key: "A clear process keeps the work moving and the outcome easy to understand." Real-content mode now fills live or from cache, resolves tokens split across child elements (footer wordmark), rebuilds rolling button labels, select `data-value`s and stat counters, and re-splits words idempotently with real spaces at part boundaries. Dev-only `__domScan()` reports zero findings in both paths. `client-config` build pin refreshed to `c646d8d4...`. Cumulative review diff: `_debug/patches/ui-polish-cumulative.diff`. |
 | 2026-12-01 | `ui-regressions-fix` (PR #53, 11 commits): repaired the visual regressions introduced by `content-config-pass`. Root causes: extra `</div>` in `.cta-in`; stale radius multipliers with `!important` overrides; `{{...}}` tokens in SVG path data; no config logo/contact list; `firstText()` in the hover script could not find labels wrapped in `.bl`, so `.bx-p` was never added. New config: top-level `logo`, `lists.footerContact`, nine `btn<Slot>Icon` + `btn<Slot>IconPosition` pairs. Base radius is now 4 px on every rounded rectangle; only the CTA image and FAQ items keep 12 px. Dev placeholders are confined to visible text nodes. Gates: 15 DB-free suites / 118 assertions green (no full suite, per owner); mutation checks recorded for radius, CTA, contact, logo and icon slots. Review artefact `_debug/patches/ui-regressions-fix-review.diff`: 112,465 bytes / 1,653 lines, `git apply --check` OK, secret counts 50 secret-word / 6 demo emails / 6 demo phones. PR #53 merged to `origin/main` at `108233c`; Vercel production Ready. Smoke: no console errors or `.dbg`, `?dev=1`/`?debug=1` show no DEV panel, no dead footer links, clean title, 4 px base / 12 px CTA image and FAQ, two-column CTA, filled contact column, visible header/footer logo, hover expands the square. One `ZZ PROD CHECK` lead with `(555) 123-4567` returned HTTP 200, stored `+15551234567` with all four events, then was deleted with its events; lead count 11 → 12 → 11. |
+| 2026-12-04 | Multi-page site on `arena/9f0ea813-alder` (PR #57, draft): base merged with `main` (PR #56) and `local-wip-1204`; About, Services, Privacy and Terms sections; client-check legal rule; placeholders removed. Details in §12. |
 
 ---
 
@@ -837,3 +838,83 @@ Open after the 2026-11-17 modal round:
 20. Fresh check of `sample-safety` at `6353d749b01c1aa52df48ea2719a8cd396f13294` on 2026-12-03: `node tests/modal.test.mjs` failed 1 of 28 checks. MD9's localStorage condition reported `local=false`; its other recorded conditions passed. Stopped before `tests/visual-regression.test.mjs`, the full TEST suite, merge, and production smoke. No code or production data changed.
  21. MD9 follow-up (2026-12-03): the reported `local=false` was not reproducible here under any URL variant (non-local, localhost+debug, localhost+dev, localhost+both); localStorage held only a numeric stamp and `'1'`, and no product code writes contact data there. Test-only change: MD9's jsdom boot now uses `http://localhost/?debug=1&dev=1` with a comment, so the storage assertions run with the panel and placeholder mode enabled under the new rule. `node tests/modal.test.mjs` 28/28; the other 38 DB-free suites 310/310 once; full TEST suite and production not touched.
  22. UI polish follow-up (2026-12-04): headless Chrome at 1440/1024/768/390/360 px, both scroll directions; `__domScan()` returned `[]` for live toggle ON and for a fresh load already ON, and the OFF state matched the untouched page exactly. Build passed with no leftover tokens or debug code. UI gates pass when the harness's broken trash helper is bypassed for the child process: `CODEBUDDY_SAFE_DELETE_ENABLED=0 node tests/<suite>.test.mjs` → css 8/8, content-config 20/20, client-config 26/26, indexability 10/10, button-hover 6/6, radius 3/3. Without that env the harness fails before running its checks. No full suite, TEST project, push or production write. Real phones, Safari/Firefox and non-100% zoom were not exercised.
+
+## 12. Multi-page site (branch `arena/9f0ea813-alder`, PR #57)
+
+Draft PR to `main`. **Do not merge** until the owner says so. Base: `origin/main` at 3b92a8a (PR #56), merged
+with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log 3b92a8a..HEAD`).
+
+**What exists**
+
+- **Pages** (built with directory URLs): `/`, `/about/`, `/services/`, `/services/<slug>/` (one per configured
+  service), `/projects/`, `/reviews/`, `/faq/`, `/service-areas/`, `/contact/`, `/privacy/`, `/terms/`, `/404.html`.
+  Each page is on or off in `pages`. A page with no content is not built.
+- **About:** the story and signature, then the client's values (`about.values`, hidden when empty), the home's
+  three "How we work" steps, and credentials (only when `credentials` is set).
+- **Services overview:** the service cards, three neutral estimate steps (content set), and a three-question FAQ
+  excerpt from `faqGroups` with a link to `/faq/` (hidden when there is no FAQ).
+- **Privacy:** includes a section for a paused or ended service. The facts were checked against `api/lead.js`,
+  `lib/held-leads.js` and `lib/lifecycle-config.js`. The draft's wording for the ended state was not what the site
+  shows, so the site uses the code's wording.
+- **Terms:** links to other websites, and intellectual property.
+- **Legal links:** the footer links to the built `/privacy/` and `/terms/`. A URL in `legal.privacy` /
+  `legal.terms` overrides them and must be https. A URL is required only when that page is off (`client:check`).
+- **Lead path:** every estimate entry is a link to the one `#est` modal, including the contact page. The modal posts to
+  `/api/lead`. A paused business holds the request; an ended one accepts nothing.
+- **Config:** `lib/site.js` (page model), `lib/pages.js` (renderers), `lib/client-schema.js` (copy keys),
+  `content/roofing.json` (neutral copy, page labels, legal section text), `clients/alder.json` (demo; every demo item
+  marked `demo: true`), `clients/example.json` (fixture, pages off).
+- **Decisions and reasons:** `docs/MULTIPAGE_DECISIONS.md`, including the Projects detail decision (not built) and the
+  home-sections finding below.
+
+**Checked on the demo** (2026-12-04): `npm run build` exit 0; `client:check alder` exit 0 with warnings only;
+client-config 26/26 (home pin re-pinned for the new BIZ keys; the visible home matches the previous build);
+client-links 13/13; client-check 18/18; content-config 20/20; pages 11/11; indexability 10/10; contact-lead 5/5 standalone;
+radius R1 passes (its browser part is not runnable here).
+
+**Open items and risks**
+
+- **Home Projects, Reviews and FAQ are not config-driven** and are not hidden when empty. They are template markup filled
+  from copy keys, and they show even with empty lists. Changing them would change the home, which must stay as it is
+  apart from nav and footer. Recorded in `docs/MULTIPAGE_DECISIONS.md`.
+- **Projects expandable detail is not built** (decision recorded; no case-detail field exists).
+- **The legal text is a draft.** No lawyer has reviewed it, and the site does not say it has been. The 60-day retention
+  is documented, not enforced (no purge job). See `docs/legal-drafts/LAWYER_REVIEW.md`.
+- **`tests/run.mjs` cannot run here.** It needs `TEST_ENV=1` and a `.env.test` for a separate test Supabase project, so
+  the suite runner is unverified in this sandbox. Standalone runs of the DB-free suites were used instead.
+- **Environment-only failures** (DB, `vercel dev`, mail/Telegram stubs, `agent-browser`) fail the same way on the base.
+- **Real-client checks** are not done: phones, Safari/Firefox, Lighthouse, and a live deploy.
+- **Runtime `window.BIZ`** now carries every copy key, so the 11 new keys appear there too. They are not visible.
+
+**Round 2026-12-04: items 0–10 of the brief (status by commit)**
+
+| Item | What | Commit |
+|---|---|---|
+| 0 | PL1 test expects the code's ended-state wording; alder About values flagged `demo:true`. `client:check` now confirmed to reject them for a non-demo client (fixture run; the check reports "demo items still in … about.values") | `d3ca9c5`, `217006f` |
+| 1 | Primary-button arrow small in production. Root cause: `build-static.js` section 3d used a `0 0 24 24` / stroke 1.8 viewBox for a 16-unit arrow, so only built pages shrank. Fixed in `lib/icons.js` (GRID16) | `569d341` |
+| 2 | Hero `.num` `clamp(38px, 6vw, 96px)`; one row at 1280 and 1920, 2×2 at 375 | `7a0c9df` |
+| 3 | Button copy per placement, one title-case rule; How we work uses the plain variant (its arrow square was red on red). Copy list in `docs/MULTIPAGE_DECISIONS.md` | `4ee7e99` |
+| 4 | About headline: two-layer, line-based scroll reveal. The old effect was a word-level GSAP mask that clipped descenders. Works at 375 and 1280; reduced motion and JS off show all text | `5b3fd83` |
+| 5 | Small About paragraph removed from home; kept on `/about/` (hidden when empty) | `87ec0c9` |
+| 6 | Home About image 1:1, 4px radius, cover | `72eaf7bf` |
+| 7 | How we work subtitle `#5a5e66`: 6.51:1 on white (the old `--muted` measured 2.25:1). No token change | `da3a5f6` |
+| 8 | CTA section radius 24px; CTA image 4/3 at 12px radius, cover, including sub-page bands; CTA wrapper padding `clamp(24px, 4vw, 64px)` | `9408e17` |
+| 9 | Footer social row (Facebook, Instagram, YouTube, X, Google Business): 44px squares, new tab with `noopener noreferrer`, config `aria-label`, glyphs in `lib/icons.js`. Platform-root demo URLs (`demo:true`); `client:check` fails a non-demo client that keeps one. Follow-up fix: a duplicate radius line that broke the sitewide radius count (MD14) | `2f872d4`, `df536e5` |
+| 10 | `vercel.json` read. No catch-all rewrite exists, so nothing to remove. Rewrites and CSP verified (see below). This entry is the record | this commit |
+
+**Item 10 facts (2026-12-04).** `buildCommand` `node build-static.js index.html --out dist/index.html`; `outputDirectory` `dist`.
+No `cleanUrls` or `trailingSlash` keys: the built links use trailing slashes and rely on Vercel's defaults (not
+checked live). Rewrites: `/r/:token/go` → `/api/review?token=:token&go=1`, `/r/:token` → `/api/review?token=:token`.
+No `dist/r/` exists, so nothing shadows them. The CSP is on `/(.*)`. External origins in the built HTML are anchors
+only (social links, canonical, OG, and the schema.org namespace). No script, style, image or fetch goes off-origin.
+`tests/vercel-config.test.mjs` (5/5) covers only git deployment and function settings. It does not cover rewrites or
+CSP. The rewrite proof is a throwaway script, not an existing check.
+
+**Checked this round (demo, `dist/` at `df536e5`):** `npm run build` exit 0. client-config 26/26 (C1 re-pinned to
+`839ddd87…`, diffed against `217006f`). client-check 18/18. client-links 13/13. content-config 20/20. pages 11/11.
+footer-contact 4/4. indexability 10/10. contact-lead 5/5 (standalone). suite-list 3/3. css 8/8. build-linked-assets 3/3.
+button-icons 2/2. modal 28/28. vercel-config 5/5.
+
+**Not run here:** `radius` and `cta-layout` need the `agent-browser` CLI (`AGENT_BROWSER_BIN` not set; the CLI is not
+installed). Their checks were measured with throwaway browser scripts instead. Item 6's decision in
+`docs/MULTIPAGE_DECISIONS.md` still awaits the owner.

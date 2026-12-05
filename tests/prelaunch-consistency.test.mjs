@@ -34,7 +34,9 @@ const line = (ok, id, what, d) => {
     /* the terminated page: the runbook, the privacy notice and the terms all
        describe the one sentence the page actually shows */
     ops.includes('/api/site-state') && ops.includes('This website is currently unavailable.'),
-    privacy.includes('This website is currently') && privacy.includes('unavailable.'),
+    /* The ended-state panel now says the form is not available and tells the
+       visitor to call; these are the two strings the visitor sees. */
+    privacy.includes('This form is not available.') && privacy.includes('Please call them directly.'),
     !/your website form accepts no requests\. A visitor is told to call you/i.test(read('docs/legal-drafts/terms-of-service.md')),
     /* the form's resting look and the draft rules are described where the
        visitor's phone is described */

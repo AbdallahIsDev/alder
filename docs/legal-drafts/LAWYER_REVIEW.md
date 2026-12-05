@@ -54,8 +54,8 @@ is the estimate form. While suspended, the form holds the request (section 1).
 When terminated, the page asks `/api/site-state` once and that endpoint answers
 one word about the host (`served`, `suspended` or `terminated`, with nothing
 about the business). On `terminated` the form is replaced by one sentence —
-"This website is currently unavailable." — with no form, no progress, no close
-button and no navigation; the form endpoint also answers 410 and stores
+"This business isn't accepting requests through this form right now. Please call them directly." — under the heading
+"This form is not available." — with no form, no progress, no close button and no navigation; the form endpoint also answers 410 and stores
 nothing. A failed, unknown or unreadable answer changes nothing: the site stays
 as it was. `docs/OPERATIONS.md` section 3b lists three options: (1) one neutral
 sentence in the form, which is what is built today; (2) a neutral holding page
@@ -248,3 +248,40 @@ documents; do not delete it because the first sale went well.
 | Content and claims | site starts from template plus public information; no invented reviews or numbers | written confirmation before launch |
 | Governing law | no law named in any draft | owner's choice of law and forum; local consumer law |
 | Legal review | none; owner decided to wait until about 5 clients | standing risk until a lawyer reviews |
+
+## Client-website Privacy and Terms (updated 2026-12-04)
+
+**No lawyer has reviewed the client-website Privacy Policy or Terms of Use.** The site pages say nothing about review,
+and nobody may describe them as legally reviewed.
+
+What the code does (facts, from the code): the business is the controller of visitor data; the operator (the
+party that runs the software) is the processor. The browser stores these items and no others: a session-only estimate
+draft (`<prefix>-est-draft-v1`, restored for up to 24 hours), a 30-day suppression of the estimate invitation after the
+visitor closes it (`<prefix>-est-closed-until-v1`), a "never again" flag after a send (`<prefix>-est-sent-v1`), and a
+once-per-tab-session invitation flag (`<prefix>-est-invited-v1`). No cookies are set. The estimate form sends name, phone,
+email, ZIP, service, home type, timing, age band, notes and a claim checkbox to `/api/lead`.
+
+What the pages now say (drafted from the code, not reviewed):
+- **Privacy, paused or ended service.** A paused business holds the request: it is saved, the business gets a short
+  message with no personal data, its owner email carries only a count (at most once a day), and the visitor gets no
+  confirmation email. An ended business accepts nothing and stores nothing; the form shows "This form is not available."
+  Checked against `api/lead.js`, `lib/held-leads.js` and `lib/lifecycle-config.js` on 2026-12-04. The draft's own
+  wording for the ended state was not what the site shows, so the site uses the code's wording.
+- **Privacy, retention.** "Requests are kept for up to 60 days and then deleted by hand." Matches the code (no purge job).
+- **Terms, links to other websites.** A review page or social profile may lead elsewhere; the business does not control
+  it and is not responsible for its content or privacy practices.
+- **Terms, intellectual property.** The site's text and layout belong to the business or are used with permission.
+- **Legal links.** The footer links to the built Privacy and Terms pages unless `legal.privacy` / `legal.terms` gives an
+  https address. A URL is required only when that page is off (`client:check`).
+
+Open questions for the lawyer:
+- **Governing law and forum.** `legal.governingLaw` is blank in the draft; the owner chooses it, and local consumer law applies.
+- **Retention wording.** Whether the page should say "may" or "will" delete, and the period. The code keeps leads for 60 days with no purge job.
+- **Paused service.** Whether saving a request with no reply is acceptable, for how long, and what happens if the service
+  is never restored. Whether the owner email with a count, and the short message to the business, are enough notice.
+- **First-name disclosure while suspended.** Whether the held-lead notice may name the visitor's first name (section 1).
+- **Links and intellectual property.** Whether the links and IP wording are enough for the business's own content and
+  any third-party links it adds.
+- **Children.** Whether the site may be used by under-18s, and what the page should say.
+- **Cookies and storage.** Whether the list of browser-stored items above is complete and whether any consent wording is needed.
+- **Accessibility statement.** Whether a statement is required or expected, and what it promises.

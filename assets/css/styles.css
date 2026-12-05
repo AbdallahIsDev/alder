@@ -268,7 +268,7 @@
       gap: var(--gap);
       padding-bottom: var(--gap);
       /* The CTA is pulled down over the footer by a negative margin equal to
-         this padding. Its 48px bottom corners must reveal the footer's colour,
+         this padding. Its 24px bottom corners must reveal the footer's colour,
          not white, so the bottom strip of the page ground is dark. */
       background: linear-gradient(to bottom, #fff calc(100% - var(--gap)), var(--ink) calc(100% - var(--gap)))
     }
@@ -734,7 +734,7 @@
     }
 
     .num {
-      font-size: clamp(38px, 4.6vw, 60px);
+      font-size: clamp(38px, 6vw, 96px);
       font-weight: 500;
       letter-spacing: -.04em;
       line-height: 1;
@@ -769,12 +769,53 @@
       margin: 0
     }
 
+    /* the home About image is square; the other photos keep their own ratios */
+    .about>.photo {
+      aspect-ratio: 1 / 1
+    }
+
     .about-text {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 32px;
       height: 100%
+    }
+
+    /* ABOUT HEADLINE layers (see the script before the button hover). The base is the same lines at low opacity and sets the
+       height; the top layer is the same lines, revealed by --p (0 to 1) per line. The real text is visually hidden. */
+    .al {
+      position: relative
+    }
+
+    .al-base {
+      opacity: .2
+    }
+
+    .al-top {
+      position: absolute;
+      inset: 0
+    }
+
+    .al-ln {
+      display: block;
+      white-space: nowrap
+    }
+
+    .al-top .al-ln {
+      clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0)
+    }
+
+    .reveal.al-src {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap
     }
 
     .about-text>div {
@@ -883,6 +924,7 @@
       max-width: 52ch
     }
 
+    .card h2,
     .card h3 {
       font-size: clamp(18px, 1.6vw, 24px);
       font-weight: 600;
@@ -920,7 +962,7 @@
 
 
     /* split-text */
-    html.split-pending :is(.hero h1, .sub, .about-text .reveal, .about-sub, .sign p, .services h2, .services .intro, .card h3, .card p, .more p, .hws h2, .hws-sub, .sec-head h2, .cta-sec h2, .cta-sub, .sec-head .sum, .sh-r p, .sub2, .hws .intro, .step h3, .step p) {
+    html.split-pending :is(.hero h1, .sub, .about-sub, .sign p, .services h2, .services .intro, .card h3, .card p, .more p, .hws h2, .hws-sub, .sec-head h2, .cta-sec h2, .cta-sub, .sec-head .sum, .sh-r p, .sub2, .hws .intro, .step h3, .step p) {
       visibility: hidden
     }
 
@@ -1000,7 +1042,8 @@
 
     .hws-sub {
       max-width: 40ch;
-      color: var(--muted);
+      /* the same mid-grey body colour as the About paragraph (6.5:1 on white). --muted is 2.3:1 on white and fails. */
+      color: #5a5e66;
       font-size: var(--fs)
     }
 
@@ -1894,7 +1937,7 @@
       display: flex;
       align-items: center;
       gap: clamp(32px, 5vw, 80px);
-      padding-block: clamp(64px, 8vw, 128px)
+      padding-block: clamp(24px, 4vw, 64px)
     }
 
     .cta-img {
@@ -1902,7 +1945,7 @@
       flex: 1 1 0;
       min-width: 0;
       position: relative;
-      aspect-ratio: 5/3;
+      aspect-ratio: 4/3;
       background: rgb(255 255 255/.18)
     }
 
@@ -1989,17 +2032,24 @@
 
     .ft-social {
       display: flex;
+      flex-wrap: wrap;
       gap: 10px
     }
 
+    /* 44px is the touch target. The square's radius comes from the sitewide --box-radius rule. The focus ring is white, which shows on the dark footer. */
     .ft-social a {
       display: grid;
       place-items: center;
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border: 1px solid rgb(255 255 255/.15);
       color: #fff;
       transition: background .2s, border-color .2s
+    }
+
+    .ft-social a:focus-visible {
+      outline: 2px solid var(--white);
+      outline-offset: 3px
     }
 
     .ft-social a:hover {
@@ -5057,9 +5107,378 @@
     }
 
     .cta-sec {
-      border-radius: calc(var(--radius) * 12)
+      border-radius: calc(var(--radius) * 6)
     }
 
     html.bx .bx-p i {
       border-radius: var(--radius-arrow) !important
+    }
+
+    /* --- Sub-pages (multi-page build). Tokens only: no new colour, font, shadow or radius. --- */
+    /* The page head is an ink band like the home hero, so the fixed header keeps its contrast. */
+    .page-head {
+      background: var(--ink);
+      color: var(--white);
+      padding: calc(var(--gap) * .5 + 72px) 0 calc(var(--gap) * .5)
+    }
+
+    .page-head .sec-head {
+      gap: 12px
+    }
+
+    .page-head .label {
+      color: var(--muted)
+    }
+
+    .page-head .sub2 {
+      color: var(--muted);
+      max-width: 36em
+    }
+
+    .page-title {
+      font-size: clamp(32px, 3.6vw, 44px);
+      font-weight: 450;
+      letter-spacing: -.035em;
+      line-height: 1.05;
+      color: var(--white);
+      max-width: 16em
+    }
+
+    .contact-grid {
+      display: grid;
+      gap: 40px
+    }
+
+    .contact-list {
+      display: grid;
+      gap: 20px
+    }
+
+    .contact-list>div {
+      display: grid;
+      gap: 4px;
+      border-top: var(--border-hairline) solid var(--cream);
+      padding-top: 16px
+    }
+
+    .contact-list dt {
+      font-size: .875em;
+      color: var(--color-muted)
+    }
+
+    .contact-list dd {
+      color: var(--ink);
+      font-size: 1.125em
+    }
+
+    .contact-list a {
+      color: var(--ink)
+    }
+
+    .contact-note {
+      border-left: 2px solid var(--accent);
+      padding-left: 16px
+    }
+
+    .contact-note-title {
+      font-size: 1.125em;
+      color: var(--ink);
+      font-weight: 450
+    }
+
+    .contact-map {
+      position: relative;
+      aspect-ratio: 4 / 3
+    }
+
+    @media (min-width: 900px) {
+      .contact-grid {
+        grid-template-columns: 1fr 1fr;
+        align-items: start
+      }
+    }
+
+    /* --- Sub-pages: lists, gallery filter, reviews, legal text. Tokens only. --- */
+    .svc-part {
+      display: flex;
+      flex-direction: column;
+      gap: 24px
+    }
+
+    .svc-part h2,
+    .legal-sec h2 {
+      font-size: clamp(24px, 2.8vw, 32px);
+      font-weight: 450;
+      letter-spacing: -.03em;
+      line-height: 1.1;
+      color: var(--ink)
+    }
+
+    .plain-list,
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 0
+    }
+
+    .plain-list li,
+    .check-list li {
+      position: relative;
+      padding-left: 22px
+    }
+
+    .plain-list li::before,
+    .check-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: .72em;
+      width: 10px;
+      height: 2px;
+      background: var(--accent)
+    }
+
+    .area-list li {
+      border-top: var(--border-hairline) solid var(--cream);
+      padding: 12px 0 12px 0
+    }
+
+    .area-list li::before {
+      display: none
+    }
+
+    .page-actions {
+      margin-top: 8px
+    }
+
+    .not-found-links {
+      flex-direction: row;
+      flex-wrap: wrap
+    }
+
+    .not-found-links li::before {
+      display: none
+    }
+
+    .not-found-links li {
+      padding-left: 0
+    }
+
+    .card-meta {
+      color: var(--color-muted);
+      font-size: .875em
+    }
+
+    .filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px
+    }
+
+    .filter button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--white)
+    }
+
+    .project[hidden] {
+      display: none
+    }
+
+    .projects-grid {
+      margin-top: 0
+    }
+
+    .review-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      padding: 0
+    }
+
+    .review blockquote p {
+      font-size: 1.125em;
+      color: var(--ink);
+      line-height: 1.4
+    }
+
+    .legal {
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 40px
+    }
+
+    .legal-sec {
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .legal-sec p {
+      color: var(--ink2)
+    }
+
+    /* --- The roof line (How the work goes). One pitch for the whole site: 6:12, set in lib/pages.js. --- */
+    .roof-motif {
+      background: var(--ink);
+      color: var(--white);
+      padding: var(--gap) 0
+    }
+
+    .roof-motif .sec-head h2 {
+      color: var(--white);
+      font-size: clamp(24px, 2.8vw, 32px);
+      font-weight: 450;
+      letter-spacing: -.03em;
+      line-height: 1.1
+    }
+
+    .roof-track {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 1;
+      margin-top: 40px
+    }
+
+    .roof-track svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible
+    }
+
+    .roof-line {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 3;
+      vector-effect: non-scaling-stroke;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0
+    }
+
+    .roof-motif.roof-js .roof-line {
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 1.6s ease
+    }
+
+    .roof-motif.roof-js.is-drawn .roof-line {
+      stroke-dashoffset: 0
+    }
+
+    .roof-dot {
+      position: absolute;
+      z-index: 1;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+      background: var(--ink);
+      color: var(--white);
+      border: var(--border-control) solid var(--accent);
+      font-size: 15px;
+      font-weight: 500
+    }
+
+    .roof-dot::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      z-index: -1;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 1
+    }
+
+    .roof-motif.roof-js .roof-dot::before {
+      opacity: 0;
+      transition: opacity .6s ease
+    }
+
+    .roof-motif .roof-dot.is-lit::before {
+      opacity: 1
+    }
+
+    .roof-steps {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(var(--n), 1fr);
+      gap: 0 24px;
+      margin-top: 32px
+    }
+
+    .roof-step {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .roof-step h3 {
+      font-size: 1.125em;
+      font-weight: 450;
+      color: var(--white)
+    }
+
+    .roof-step p {
+      color: var(--muted)
+    }
+
+    .roof-badge {
+      display: none
+    }
+
+    @media (max-width: 899px) {
+      .roof-track {
+        display: none
+      }
+
+      .roof-steps {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+        margin-top: 24px;
+        border-left: var(--border-control) solid var(--accent);
+        padding-left: 40px
+      }
+
+      .roof-step {
+        gap: 6px
+      }
+
+      .roof-badge {
+        display: grid;
+        position: absolute;
+        left: -40px;
+        top: 0;
+        width: 40px;
+        height: 40px;
+        place-items: center;
+        background: var(--accent);
+        color: var(--white);
+        font-size: 15px;
+        font-weight: 500;
+        transform: translateX(-50%)
+      }
+    }
+
+    @media (min-width: 900px) {
+      .review-list {
+        grid-template-columns: 1fr 1fr
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .roof-motif.roof-js .roof-line,
+      .roof-motif.roof-js .roof-dot::before {
+        transition: none
+      }
     }

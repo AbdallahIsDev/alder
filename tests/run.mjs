@@ -79,6 +79,8 @@ const DEFAULT_SUITES = [
   { file: 'tests/client-links.test.mjs', needsHttp: false },
   { file: 'tests/indexability.test.mjs', needsHttp: false },
   { file: 'tests/client-check.test.mjs', needsHttp: false },
+  { file: 'tests/pages.test.mjs', needsHttp: false },
+  { file: 'tests/contact-lead.test.mjs', needsHttp: false },
   { file: 'tests/dev-root-removal.test.mjs', needsHttp: false },
   { file: 'tests/build-cleanup.test.mjs', needsHttp: false },
   { file: 'tests/build-test-probe.test.mjs', needsHttp: false },

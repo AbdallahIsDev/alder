@@ -35,7 +35,9 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { checkClient } from './lib/client-check.js';
 import { copyKeys as schemaCopyKeys, nonEmptyCopy, iconPositions, buttonIconSlots, buttonIconNames, buttonIconNameKeys, buttonIconPositionKeys, allButtonIconKeys } from './lib/client-schema.js';
-import { iconSvg, ICON_NAMES } from './lib/icons.js';
+import { iconSvg, socialSvg, ICON_NAMES } from './lib/icons.js';
+import { resolveSite, loadContentSet, planPages, navPages } from './lib/site.js';
+import { IMPLEMENTED, pageMeta, renderPage, applyChrome } from './lib/pages.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -148,10 +150,25 @@ if (clientFile.demo !== true || isSample) {
   }
 }
 
+/* ---- the niche content set: default copy and generic structure. The client file overrides any
+   key. A client with no "contentSet" gets no defaults. Copy from both is merged, client wins. ---- */
+let contentSet = null;
+if (clientFile.contentSet !== undefined) {
+  if (typeof clientFile.contentSet !== 'string') fail('clients/' + opt.client + '.json contentSet must be a name such as "roofing".');
+  try { contentSet = loadContentSet(__dirname, clientFile.contentSet); }
+  catch (e) { fail('clients/' + opt.client + '.json: ' + e.message); }
+}
+const clientCopy = clientFile.copy && typeof clientFile.copy === 'object' ? clientFile.copy : {};
+const copy = Object.assign({}, contentSet && contentSet.copy && typeof contentSet.copy === 'object' ? contentSet.copy : {}, clientCopy);
+const site = resolveSite(clientFile, contentSet);
+if (site.errors.length) {
+  fail('clients/' + opt.client + '.json has problems in its pages or structured content:\n  ' + site.errors.join('\n  '));
+}
+
 /* Every template key must be present, so no value can silently fall back to the
    template's client. Unknown keys are a typo, not a feature. */
 const templateKeys = Object.keys(template);
-const missingKeys = templateKeys.filter(k => !(k in clientFile.biz) && !(k in (clientFile.copy || {})));
+const missingKeys = templateKeys.filter(k => !(k in clientFile.biz) && !(k in copy));
 if (missingKeys.length) {
   fail('clients/' + opt.client + '.json is missing: ' + missingKeys.join(', ')
     + '. Every key the template defines must be present, or a value would come from another client.');
@@ -162,14 +179,14 @@ if (extraBizKeys.length) {
     + '. Remove them or add them to the template BIZ.');
 }
 const allowedExtra = new Set(['copy', 'mail', 'assets', 'lists', 'logo', 'domain', 'lastmod', 'sender', 'vercelProdHost',
-  'social', 'legal', 'indexable', 'demo', 'demoNote', 'demoValues', 'ownerEmail']);
+  'social', 'legal', 'indexable', 'demo', 'demoNote', 'demoValues', 'ownerEmail', 'contentSet', 'pages', 'services',
+  'projects', 'reviews', 'reviewRequestUrl', 'faqGroups', 'serviceAreas', 'openingHours', 'credentials', 'contact', 'about']);
 const unknownKeys = Object.keys(clientFile).filter(k => k !== 'slug' && k !== 'biz' && !allowedExtra.has(k));
 if (unknownKeys.length) fail('clients/' + opt.client + '.json has unknown key(s): ' + unknownKeys.join(', ') + '.');
 if (!String(clientFile.vercelProdHost || '').trim()) {
   fail('clients/' + opt.client + '.json vercelProdHost is required (the Vercel production alias).');
 }
-const copy = clientFile.copy && typeof clientFile.copy === 'object' ? clientFile.copy : {};
-const copyKeys = Object.keys(copy);
+const copyKeys = Object.keys(clientCopy);
 const clash = copyKeys.filter(k => k in clientFile.biz);
 if (clash.length) fail('clients/' + opt.client + '.json copy key(s) collide with BIZ: ' + clash.join(', ') + '.');
 
@@ -177,8 +194,12 @@ if (clash.length) fail('clients/' + opt.client + '.json copy key(s) collide with
    looking like it does something. The reverse (a token with no key) already fails.
    This runs before the schema so a stray key is named as unused, not as unknown. */
 {
-  const used = new Set([...html.matchAll(/\{\{(\w+)\}\}/g)].map(m => m[1]).concat(allButtonIconKeys));
-  const unused = copyKeys.filter(k => !used.has(k));
+  const pageSrc = fs.readFileSync(path.join(__dirname, 'lib', 'pages.js'), 'utf8');
+  const named = new Set([...pageSrc.matchAll(/['"](\w+)['"]/g)].map(m => m[1]));
+  const rendererTokens = [...pageSrc.matchAll(/\{\{(\w+)\}\}/g)].map(m => m[1]);
+  const contentTokens = contentSet ? [...JSON.stringify(contentSet).matchAll(/\{\{(\w+)\}\}/g)].map(m => m[1]) : [];
+  const used = new Set([...html.matchAll(/\{\{(\w+)\}\}/g)].map(m => m[1]).concat(allButtonIconKeys, [...named], rendererTokens, contentTokens));
+  const unused = Object.keys(copy).filter(k => !used.has(k));
   if (unused.length) {
     fail('clients/' + opt.client + '.json copy key(s) not used by the page: ' + unused.join(', ') + '.');
   }
@@ -187,8 +208,9 @@ if (clash.length) fail('clients/' + opt.client + '.json copy key(s) collide with
 /* The schema is the contract between the page and a client file. A missing key
    leaves a visible slot blank; an unknown key is a typo; an empty required key
    is a dead slot hiding on the page. All three fail before any output is written. */
-const missingCopy = schemaCopyKeys.filter(k => !copyKeys.includes(k));
-const unknownCopy = copyKeys.filter(k => !schemaCopyKeys.includes(k));
+const mergedKeys = Object.keys(copy);
+const missingCopy = schemaCopyKeys.filter(k => !mergedKeys.includes(k));
+const unknownCopy = mergedKeys.filter(k => !schemaCopyKeys.includes(k));
 const emptyCopy = nonEmptyCopy.filter(k => !String(copy[k] ?? '').trim());
 const badIcons = buttonIconPositionKeys.filter(k => !iconPositions.includes(copy[k]))
   .concat(buttonIconNameKeys.filter(k => !buttonIconNames.includes(copy[k])));
@@ -208,9 +230,12 @@ if (clientFile.domain) {
 if (clientFile.vercelProdHost) biz.prodVercelHost = String(clientFile.vercelProdHost);
 /* Legal links are optional client config, not page code. An absent URL becomes an
    empty token and step 3 removes the whole anchor, so no href="#" can ship. */
-const legalCfg = clientFile.legal && typeof clientFile.legal === 'object' ? clientFile.legal : {};
-biz.privacyUrl = String(legalCfg.privacy || '').trim();
-biz.termsUrl = String(legalCfg.terms || '').trim();
+/* Legal links default to the built Privacy and Terms pages; a client URL overrides them. A page that is
+   off (or not built) removes its footer link, so no link leads to a missing page. */
+const builtIds = new Set(planPages(site, '').filter(p => IMPLEMENTED.has(p.id)).map(p => p.id));
+biz.privacyUrl = site.legal.privacy || (builtIds.has('privacy') ? '/privacy/' : '');
+biz.termsUrl = site.legal.terms || (builtIds.has('terms') ? '/terms/' : '');
+
 /* One switch, default off: the demo is never indexed by accident. */
 const indexable = clientFile.indexable === true;
 biz.robotsContent = indexable ? 'index,follow' : 'noindex,nofollow';
@@ -230,7 +255,8 @@ if (!biz.year) biz.year = new Date().getFullYear();
 
 /* ---- values the head needs, normalised once ---- */
 biz.url = String(biz.url || '').trim().replace(/\/+$/, '');
-if (biz.url) biz.url += '/';                                  /* canonical, og:url and the og:image base are the same absolute URL */
+if (biz.url) biz.url += '/';
+biz.siteRoot = biz.url;                                       /* the shared origin, for og:image and the structured data on every page */
 biz.seoTitle = String(biz.seoTitle || '').trim() ||
   (String(biz.name) + ' | ' + (String(biz.category || '').trim() ? String(biz.category).trim() + ' in ' : '')
    + String(biz.base || biz.area));
@@ -307,7 +333,7 @@ if (clientFile.social !== undefined) {
     if (!url) continue;                                          /* an empty URL removes the icon, as before */
     if (!/^https:\/\//.test(url)) fail('clients/' + opt.client + '.json social URLs must be https.');
     if (!label) fail('clients/' + opt.client + '.json social label is required for ' + platform + '.');
-    const oldAria = /aria-label="\{\{brand\}\} on [^"]+"/.exec(glyphs[platform]);
+    const oldAria = /aria-label="\{\{social\w+Label\}\}"/.exec(glyphs[platform]);
     if (!oldAria) fail('The template social glyph for ' + platform + ' has no aria-label.');
     live.push({ url, label, anchor: glyphs[platform].replace('{{' + platform + '}}', esc(url)).replace(oldAria[0], 'aria-label="' + esc(label) + '"') });
   }
@@ -324,20 +350,9 @@ if (clientFile.lists !== undefined) {
     fail('clients/' + opt.client + '.json lists must be an object.');
   }
   const L = clientFile.lists;
-  const anchors = new Set(['#about', '#how-we-work', '#projects', '#reviews', '#faq', '#services']);
+  /* Footer link lists are not client data: they come from the page plan (lib/pages.js applyChrome). */
   for (const name of ['footerAbout', 'footerServices']) {
-    if (!(name in L)) continue;
-    if (!Array.isArray(L[name])) fail('clients/' + opt.client + '.json lists.' + name + ' must be an array.');
-    const rows = L[name].map((item) => {
-      if (!item || typeof item !== 'object') fail('clients/' + opt.client + '.json lists.' + name + ' items must be objects.');
-      const label = String(item.label || '').trim(), href = String(item.href || '').trim();
-      if (!label) fail('clients/' + opt.client + '.json lists.' + name + ' has an empty label.');
-      if (!anchors.has(href)) fail('clients/' + opt.client + '.json lists.' + name + ' has an unknown anchor: ' + href);
-      return '<li><a href="' + esc(href) + '">' + esc(label) + '</a></li>';
-    });
-    const re = new RegExp('(<ul[^>]*data-list="' + name + '"[^>]*>)[\\s\\S]*?(<\\/ul>)');
-    if (!re.test(html)) fail('The template has no data-list="' + name + '" list.');
-    html = html.replace(re, (_all, open, close) => open + rows.join('') + close);
+    if (name in L) fail('clients/' + opt.client + '.json lists.' + name + ' is no longer read: footer links come from the pages and services in the config.');
   }
   /* The fourth footer column exists only when the client supplies contact rows.
      Label is an aria-label, never a new visible line: the demo's look is unchanged. */
@@ -396,8 +411,26 @@ if (clientFile.lists !== undefined) {
   }
 }
 
+/* ---- per-page finish: the same steps for every page, run on that page's own markup. Nothing here
+   reads the template's home sections, so a sub-page cannot inherit them. ---- */
 const jsonEsc = s => JSON.stringify(s).slice(1, -1);
 const unknown = new Set(), used = new Set();
+let ldCount = 0;
+function finishPage(source, pb, meta) {
+let html = source;
+const biz = pb;
+/* per-page head: a sub-page drops the home's business data (it adds only the data it has), a
+   non-indexable page drops the search and share tags, and a page's own structured data is added. */
+if (meta.dropLd) html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/gi, '');
+if (meta.noSeo) {
+  html = html.replace(/<head\b[\s\S]*?<\/head>/i, head => head
+    .replace(/[ \t]*<meta (?:property="og:[^"]*"|name="twitter:[^"]*")[^>]*>[ \t]*\r?\n?/g, '')
+    .replace(/[ \t]*<link rel="canonical"[^>]*>[ \t]*\r?\n?/g, ''));
+}
+if (meta.ld && meta.ld.length) {
+  const blocks = meta.ld.map(obj => '<script type="application/ld+json">' + JSON.stringify(obj, null, 2).replace(/</g, '\\u003c') + '</script>').join('\n  ');
+  html = html.replace(/<\/head>/i, () => '  ' + blocks + '\n</head>');
+}
 const fill = (text, enc) => text.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in biz)) { unknown.add(k); return m; } used.add(k); return enc(biz[k]); });
 const parts = html.split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->)/i);
 html = parts.map((seg, i) => {
@@ -405,6 +438,11 @@ html = parts.map((seg, i) => {
   if (/^<script[^>]*type=["']application\/ld\+json["']/i.test(seg)) return fill(seg, jsonEsc); /* structured data */
   return seg;                                                               /* scripts, styles, comments untouched */
 }).join('');
+/* footer social icons: an empty URL removes the icon; each icon's glyph is the one in lib/icons.js */
+html = html.replace(/<a href=""[^>]*data-social="\w+"[^>]*>[\s\S]*?<\/a>/g, '');
+html = html.replace(/(<a\b[^>]*data-social="(\w+)"[^>]*>)[\s\S]*?(<\/a>)/g, (m, open, name, close) => open + socialSvg(name) + close);
+/* the About story's second paragraph is hidden when its copy is empty: no empty element ships */
+html = html.replace(/<p class="about-sub"[^>]*>\s*<\/p>\s*/g, '');
 if (unknown.size) fail('Unknown token(s) in the HTML: ' + [...unknown].map(k => '{{' + k + '}}').join(', ') + '. Add them to BIZ or fix the typo.');
 
 /* ---- 5. optional tags whose value came out empty are removed ----
@@ -433,7 +471,6 @@ const prune = o => {
   }
   return badValue(o) ? undefined : o;
 };
-let ldCount = 0;
 html = html.replace(/(<script\b[^>]*type=["']application\/ld\+json["'][^>]*>)([\s\S]*?)(<\/script>)/gi, (m, open, body, close) => {
   let data;
   try { data = JSON.parse(body); } catch (e) { fail('JSON-LD does not parse after the tokens were filled: ' + e.message); }
@@ -468,6 +505,9 @@ const scan = (src, where) => {
 scan(stripComments(headHtml), 'head');
 html.split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->)/i).forEach((seg, i) => { if (i % 2 === 0) scan(seg, 'body'); });
 if (survivors.length) fail('placeholder tokens survived the build:\n' + survivors.join('\n') + '\nAdd the missing key to BIZ, or remove the token.');
+
+return html;
+}
 
 /* ---- 9. header comment, brand sync, and the output directory ----
    sync-brand.mjs writes lib/brand.generated.json and assets/email/*.png from the
@@ -543,6 +583,66 @@ html = html.replace(/<head\b[^>]*>/i, tag => tag + '\n  <!-- Static build: busin
 const outDir = path.dirname(path.resolve(opt.out));
 fs.mkdirSync(outDir, { recursive: true });
 
+/* ---- 4b. the pages: one finished HTML per planned page. The home page is the template itself;
+   every other page is the shared shell with its own <main> content. ---- */
+const markAt = (needle) => {
+  const i = html.indexOf(needle);
+  if (i < 0) fail('The template is missing ' + needle + '.');
+  if (html.indexOf(needle, i + 1) >= 0) fail('The template has more than one ' + needle + '.');
+  return i;
+};
+const cut = { main: markAt('<main class="page"'), hero: markAt('<section class="hero"'), top: markAt('<!-- BACK TO TOP'), end: markAt('</main>') };
+const SHELL = {
+  head: html.slice(0, cut.main),
+  chrome: html.slice(cut.main, cut.hero),
+  mainTail: html.slice(cut.top, cut.end),
+  after: html.slice(cut.end),
+};
+const plan = planPages(site, biz.url).filter(p => IMPLEMENTED.has(p.id));
+const pageOutputs = [];
+/* A sub-page sits one folder down: root-relative links start at the site root (assets/ -> /assets/,
+   #top -> /, #anchor -> /#anchor). The estimate anchor is left for the no-JS step below. */
+const toSiteRoot = (text) => text
+  .replace(/(["'=(\s,])assets\//g, '$1/assets/')
+  .replace(/(<a\b[^>]*?)href="#top"/g, '$1href="/"')
+  .replace(/(<a\b[^>]*?)href="#(?!estimate-form")/g, '$1href="/#');
+for (const p of plan) {
+  const isHome = p.id === 'home';
+  const meta = isHome
+    /* the home keeps its business data; a non-indexable client drops the search and share tags here too */
+    ? { title: biz.seoTitle, desc: biz.desc, ld: [], noSeo: !indexable, dropLd: false }
+    : Object.assign(pageMeta(p, { biz, site, plan, copy }), {
+      /* a sub-page of a non-indexable client, and the 404 page, carry no search or share tags */
+      noSeo: !indexable || p.id === 'notFound', dropLd: true,
+    });
+  const url = isHome ? biz.url : biz.url.replace(/\/+$/, '') + p.path;
+  /* legal tokens: the Privacy and Terms text fills from legal.* on every page (only the legal pages use them) */
+  const legalTokens = { legalBusinessName: site.legal.businessName, legalOperatorName: site.legal.operatorName,
+    legalAddress: site.legal.address, legalEmail: site.legal.email, legalEffectiveDate: site.legal.effectiveDate,
+    legalGoverningLaw: site.legal.governingLaw };
+  const pb = Object.assign({}, biz, legalTokens, { seoTitle: meta.title, desc: meta.desc, url,
+    robotsContent: meta.noSeo ? 'noindex,nofollow' : biz.robotsContent });
+  const source = isHome
+    ? html
+    /* the home's .masthead (header, menu and hero) is never closed in the template; a sub-page closes it
+       after the header and menu so the dark band covers only the header, not the page content */
+    : toSiteRoot(SHELL.head + SHELL.chrome + '</div>' + renderPage(p, { biz, site, plan, copy }) + SHELL.mainTail + SHELL.after);
+  const out = finishPage(applyChrome(source, { biz, site, plan, copy }, p), pb, meta);
+  const file = isHome ? path.resolve(opt.out) : path.join(outDir, p.dir, p.file);
+  pageOutputs.push({ page: p, file, html: out, title: meta.title, desc: meta.desc });
+}
+if (unknown.size) fail('Unknown token(s) in the HTML: ' + [...unknown].map(k => '{{' + k + '}}').join(', ') + '. Add them to BIZ or fix the typo.');
+for (const field of ['title', 'desc']) {
+  const seen = new Map();
+  for (const o of pageOutputs) {
+    const v = String(o[field] || '').trim();
+    if (!v) fail('Page ' + o.page.path + ' has an empty ' + field + '.');
+    if (seen.has(v)) fail('Pages ' + seen.get(v) + ' and ' + o.page.path + ' share the same ' + field + '.');
+    seen.set(v, o.page.path);
+  }
+}
+html = pageOutputs[0].html;
+
 const assets = path.join(path.dirname(path.resolve(opt.input)), 'assets');
 let copied = '';
 if (fs.existsSync(assets) && path.resolve(outDir) !== path.dirname(path.resolve(opt.input))) {
@@ -577,14 +677,11 @@ if (fs.existsSync(assets) && path.resolve(outDir) !== path.dirname(path.resolve(
   const robots = indexable
     ? 'User-agent: *\r\nAllow: /\r\n\r\nSitemap: ' + domain + '/sitemap.xml\r\n'
     : 'User-agent: *\r\nDisallow: /\r\n';
+  const listed = pageOutputs.map(o => o.page).filter(p => p.id !== 'notFound');
   const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\r\n'
     + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\r\n'
-    + '  <url>\r\n'
-    + '    <loc>' + domain + '/</loc>\r\n'
-    + '    <lastmod>' + lastmod + '</lastmod>\r\n'
-    + '    <changefreq>weekly</changefreq>\r\n'
-    + '    <priority>1.0</priority>\r\n'
-    + '  </url>\r\n'
+    + listed.map(p => '  <url>\r\n    <loc>' + domain + p.path + '</loc>\r\n    <lastmod>' + lastmod
+      + '</lastmod>\r\n  </url>\r\n').join('')
     + '</urlset>\r\n';
   fs.writeFileSync(path.join(outDir, 'robots.txt'), robots);
   const mapPath = path.join(outDir, 'sitemap.xml');
@@ -633,14 +730,14 @@ if (fs.existsSync(mfSrc)) {
 } else warnings.push('No site.webmanifest next to the input file: the page is not installable.');
 
 /* the page is written last: a build that fails on the manifest leaves no new HTML pointing at an old one */
-fs.writeFileSync(opt.out, html, 'utf8');
+for (const o of pageOutputs) { fs.mkdirSync(path.dirname(o.file), { recursive: true }); fs.writeFileSync(o.file, o.html, 'utf8'); }
 
 /* ---- 11. heads-up about placeholder values that should not ship ---- */
 const looksPlaceholder = {
   phone: v => /555/.test(v), email: v => /example|\.test\b/i.test(v),
   url: v => /example|\.test\b|localhost|127\.0\.0\.1/i.test(v),
   founder: v => /^\[.*\]$/.test(v), address: v => /123 Main/i.test(v),
-  facebook: v => v === '#', instagram: v => v === '#', youtube: v => v === '#', google: v => v === '#'
+  facebook: v => v === '#', instagram: v => v === '#', youtube: v => v === '#', x: v => v === '#', google: v => v === '#'
 };
 Object.keys(looksPlaceholder).forEach(k => { if (k in biz && looksPlaceholder[k](biz[k])) warnings.push('BIZ.' + k + ' looks like a placeholder: "' + biz[k] + '"'); });
 const left = ['rating', 'reviews', 'roofs', 'warranty'].filter(k => k in template && !opt.config);
@@ -657,6 +754,6 @@ console.log('Built ' + opt.out + ' (' + kb + ' KB)' + copied + manifestKB);
 console.log('  tokens filled: ' + [...used].sort().join(', '));
 console.log('  phone shown as "' + biz.phone + '", dials ' + biz.tel);
 console.log('  title ' + biz.seoTitle.length + ' chars, description ' + biz.desc.length + ' chars, ' + ldCount + ' JSON-LD block(s)');
-const emptySocial = ['facebook', 'instagram', 'youtube', 'google'].filter(k => !biz[k].trim());
+const emptySocial = ['facebook', 'instagram', 'youtube', 'x', 'google'].filter(k => !String(biz[k] || '').trim());
 if (emptySocial.length) console.log('  social icons removed: ' + emptySocial.join(', '));
 warnings.forEach(w => console.log('  ! ' + w));

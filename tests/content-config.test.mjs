@@ -59,9 +59,9 @@ try {
 
   /* CC3: every button label and icon position is config-driven. */
   {
-    const labels = ['btnEstimate', 'btnInspection', 'btnProjects', 'btnClose', 'btnBack', 'btnStartOver', 'btnContinue', 'btnSend'];
+    const labels = ['btnEstimate', 'btnHero', 'btnAbout', 'howCtaLabel', 'btnCta', 'btnSub', 'btnInspection', 'btnProjects', 'btnClose', 'btnBack', 'btnStartOver', 'btnContinue', 'btnSend'];
     const missing = labels.filter((k) => !html.includes('{{' + k + '}}'));
-    const hard = ['>Get a Free Estimate', '>Get a Free Inspection', '>See Our Recent Roofs', '>Send my request', '>Back</button>', '>Start over</button>']
+    const hard = ['>Get a Free Estimate', '>Get a Free Inspection', '>See Our Recent Roofs', '>Send My Request', '>Back</button>', '>Start over</button>', '>Get a free estimate<']
       .filter((s) => html.includes(s));
     const positions = ['btnEstimateIconPosition', 'btnInspectionIconPosition', 'btnProjectsIconPosition']
       .filter((k) => !JSON.parse(read('clients/alder.json')).copy[k]);
@@ -139,12 +139,11 @@ try {
       `missing=${missing.join(',') || 'none'} hard=${hard.length} baked=${baked}`);
   }
 
-  /* CC8: every footer column label, link and bottom badge is config-driven. */
+  /* CC8: every footer column title, link label and bottom badge is config-driven (links: pages and services). */
   {
     const cfg = JSON.parse(read('clients/alder.json'));
-    const keys = ['footerAboutTitle', 'footerAbout1', 'footerAbout2', 'footerProjectsLabel', 'footerReviewsLabel',
-      'footerFaqLabel', 'footerServicesTitle', 'footerServices1', 'footerServices2', 'footerServices3', 'footerServices4',
-      'footerContactTitle', 'footerCopyright', 'footerPrivacyLabel', 'footerTermsLabel'];
+    /* The footer link labels are page labels and service names now (generated from config, not copy). */
+    const keys = ['footerAboutTitle', 'footerServicesTitle', 'footerContactTitle', 'footerCopyright', 'footerPrivacyLabel', 'footerTermsLabel'];
     const missing = keys.filter((k) => typeof cfg.copy[k] !== 'string' || !html.includes('{{' + k + '}}'));
     const hard = ['>About</a>', '>How we work</a>', '>Services</h3>', '>Roof replacement</a>',
       '>Storm and hail damage</a>', '>Repairs and leak detection</a>', '>Free roof inspection</a>']
@@ -324,10 +323,13 @@ try {
       const tokens = new Set([...markup.matchAll(/\{\{(\w+)\}\}/g)].map(m => m[1]));
       const templateKeys = new Set(Object.keys(template));
       const jsKeys = new Set([...html.matchAll(/\bBIZ\.(\w+)/g)].map(m => m[1]));
-      /* These six are derived by build-static.js, not declared in the template. */
-      const derived = new Set(['prodHost', 'prodVercelHost', 'robotsContent', 'tel', 'privacyUrl', 'termsUrl', ...allButtonIconKeys]);
+      /* Derived by build-static.js, not declared in the template. siteRoot is the shared origin (structural, not a client value). */
+      const derived = new Set(['prodHost', 'prodVercelHost', 'robotsContent', 'tel', 'privacyUrl', 'termsUrl', 'siteRoot', ...allButtonIconKeys]);
       const unknown = [...tokens].filter(k => !copyKeys.includes(k) && !templateKeys.has(k) && !derived.has(k));
-      const unused = copyKeys.filter(k => !tokens.has(k) && !jsKeys.has(k) && !derived.has(k));
+      /* sub-page copy keys are named in the renderer (lib/pages.js) rather than in the template */
+      const renderer = fs.readFileSync(path.join(ROOT, 'lib', 'pages.js'), 'utf8');
+      const named = k => renderer.includes("'" + k + "'") || renderer.includes('{{' + k + '}}');
+      const unused = copyKeys.filter(k => !tokens.has(k) && !jsKeys.has(k) && !derived.has(k) && !named(k));
       line(unknown.length === 0 && unused.length === 0, 'CC15',
         'every page key is in the schema and every schema key is used',
         `tokens=${tokens.size} unknown=${unknown.join(',') || 'none'} unused=${unused.join(',') || 'none'}`);

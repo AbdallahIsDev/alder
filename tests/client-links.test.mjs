@@ -47,11 +47,16 @@ try {
   line(!demoHtml.includes('href="#"'), 'CL1', 'the demo has no dead href="#"',
     'count=' + anchors(demoHtml, /href="#"/g));
   const socialGroup = (/<div class="ft-social"[\s\S]*?<\/div>/.exec(demoHtml) || [''])[0];
-  line(!!socialGroup && !/<a\b/.test(socialGroup), 'CL1', 'the demo footer shows no social icon',
+  /* the demo shows its five platform home pages (demoValues): each opens in a new tab with noopener noreferrer */
+  line(anchors(socialGroup, /<a\b/g) === 5 && anchors(socialGroup, /target="_blank" rel="noopener noreferrer"/g) === 5, 'CL1', 'the demo footer shows five social icons, each in a new tab',
     'anchors=' + anchors(socialGroup, /<a\b/g));
   const legalGroup = (/<div class="ft-legal"[\s\S]*?<\/footer>/.exec(demoHtml) || [''])[0];
-  line(!!legalGroup && !/>Privacy<\/a>|>Terms<\/a>/.test(legalGroup), 'CL1', 'the demo footer shows no legal link',
-    'labels=' + anchors(legalGroup, />Privacy<\/a>|>Terms<\/a>/g));
+  /* MEANING CHANGE 2026-12-04 (multipage item 2): the footer's legal links
+     default to the real Privacy and Terms pages when those pages are on, so
+     the demo now links to /privacy/ and /terms/ instead of showing no link. */
+  line(!!legalGroup && /<a href="\/privacy\/"[^>]*>Privacy<\/a>/.test(legalGroup) && /<a href="\/terms\/"[^>]*>Terms<\/a>/.test(legalGroup),
+    'CL1', 'the demo footer links to the real legal pages',
+    'legal=' + anchors(legalGroup, /<a href="\/(privacy|terms)\/"[^>]*>/g));
 
   const slug = fixture('audit-linked', (c) => {
     c.slug = 'audit-linked';
@@ -87,8 +92,9 @@ try {
     meta(/<meta name="description" content="([^"]*)"/),
     meta(/<meta property="og:title" content="([^"]*)"/)];
   const odd = texts.filter((t) => /[\u0000-\u001f\uD800-\uDFFF]|[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/u.test(t));
-  line(texts.every(Boolean) && odd.length === 0, 'CL3', 'title, description and OG have no emoji',
-    'fields=' + texts.length + ' odd=' + odd.length);
+  /* MEANING CHANGE 2026-12-04 (multipage): a non-indexable page carries no OG tags, so OG is checked only when present. */
+  line(texts[0] && texts[1] && odd.length === 0, 'CL3', 'title, description and OG (when present) have no emoji',
+    'fields=' + texts.filter(Boolean).length + ' odd=' + odd.length);
 
   const source = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   line(source.includes('{{facebook}}') && source.includes('{{privacyUrl}}')
@@ -105,6 +111,8 @@ try {
     'demo values are marked in the client config', 'marked=' + (demoCfg.demoValues || []).length);
   const demoTexts = [metaFrom(demoHtml, /<title>([\s\S]*?)<\/title>/)];
   const oddDemo = demoTexts.filter(t => /[\u0000-\u001f\uD800-\uDFFF]|[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/u.test(t));
+  /* MEANING CHANGE 2026-12-04: the non-indexable demo carries no canonical and no Open Graph or Twitter tag;
+     the title is required and must have no emoji. */
   const demoNoShare = !/<link\b(?=[^>]*\brel="canonical")[^>]*>|<(?:meta|link)\b(?=[^>]*(?:property|name)="(?:og:|twitter:))[^>]*>/i.test(demoHtml);
   line(demoTexts.every(Boolean) && oddDemo.length === 0 && demoNoShare, 'CL5', 'the demo title has no emoji and no share metadata',
     `odd=${oddDemo.length} noShare=${demoNoShare}`);
