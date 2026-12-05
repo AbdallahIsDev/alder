@@ -885,3 +885,36 @@ radius R1 passes (its browser part is not runnable here).
 - **Environment-only failures** (DB, `vercel dev`, mail/Telegram stubs, `agent-browser`) fail the same way on the base.
 - **Real-client checks** are not done: phones, Safari/Firefox, Lighthouse, and a live deploy.
 - **Runtime `window.BIZ`** now carries every copy key, so the 11 new keys appear there too. They are not visible.
+
+**Round 2026-12-04: items 0–10 of the brief (status by commit)**
+
+| Item | What | Commit |
+|---|---|---|
+| 0 | PL1 test expects the code's ended-state wording; alder About values flagged `demo:true`. `client:check` now confirmed to reject them for a non-demo client (fixture run; the check reports "demo items still in … about.values") | `d3ca9c5`, `217006f` |
+| 1 | Primary-button arrow small in production. Root cause: `build-static.js` section 3d used a `0 0 24 24` / stroke 1.8 viewBox for a 16-unit arrow, so only built pages shrank. Fixed in `lib/icons.js` (GRID16) | `569d341` |
+| 2 | Hero `.num` `clamp(38px, 6vw, 96px)`; one row at 1280 and 1920, 2×2 at 375 | `7a0c9df` |
+| 3 | Button copy per placement, one title-case rule; How we work uses the plain variant (its arrow square was red on red). Copy list in `docs/MULTIPAGE_DECISIONS.md` | `4ee7e99` |
+| 4 | About headline: two-layer, line-based scroll reveal. The old effect was a word-level GSAP mask that clipped descenders. Works at 375 and 1280; reduced motion and JS off show all text | `5b3fd83` |
+| 5 | Small About paragraph removed from home; kept on `/about/` (hidden when empty) | `87ec0c9` |
+| 6 | Home About image 1:1, 4px radius, cover | `72eaf7bf` |
+| 7 | How we work subtitle `#5a5e66`: 6.51:1 on white (the old `--muted` measured 2.25:1). No token change | `da3a5f6` |
+| 8 | CTA section radius 24px; CTA image 4/3 at 12px radius, cover, including sub-page bands; CTA wrapper padding `clamp(24px, 4vw, 64px)` | `9408e17` |
+| 9 | Footer social row (Facebook, Instagram, YouTube, X, Google Business): 44px squares, new tab with `noopener noreferrer`, config `aria-label`, glyphs in `lib/icons.js`. Platform-root demo URLs (`demo:true`); `client:check` fails a non-demo client that keeps one. Follow-up fix: a duplicate radius line that broke the sitewide radius count (MD14) | `2f872d4`, `df536e5` |
+| 10 | `vercel.json` read. No catch-all rewrite exists, so nothing to remove. Rewrites and CSP verified (see below). This entry is the record | this commit |
+
+**Item 10 facts (2026-12-04).** `buildCommand` `node build-static.js index.html --out dist/index.html`; `outputDirectory` `dist`.
+No `cleanUrls` or `trailingSlash` keys: the built links use trailing slashes and rely on Vercel's defaults (not
+checked live). Rewrites: `/r/:token/go` → `/api/review?token=:token&go=1`, `/r/:token` → `/api/review?token=:token`.
+No `dist/r/` exists, so nothing shadows them. The CSP is on `/(.*)`. External origins in the built HTML are anchors
+only (social links, canonical, OG, and the schema.org namespace). No script, style, image or fetch goes off-origin.
+`tests/vercel-config.test.mjs` (5/5) covers only git deployment and function settings. It does not cover rewrites or
+CSP. The rewrite proof is a throwaway script, not an existing check.
+
+**Checked this round (demo, `dist/` at `df536e5`):** `npm run build` exit 0. client-config 26/26 (C1 re-pinned to
+`839ddd87…`, diffed against `217006f`). client-check 18/18. client-links 13/13. content-config 20/20. pages 11/11.
+footer-contact 4/4. indexability 10/10. contact-lead 5/5 (standalone). suite-list 3/3. css 8/8. build-linked-assets 3/3.
+button-icons 2/2. modal 28/28. vercel-config 5/5.
+
+**Not run here:** `radius` and `cta-layout` need the `agent-browser` CLI (`AGENT_BROWSER_BIN` not set; the CLI is not
+installed). Their checks were measured with throwaway browser scripts instead. Item 6's decision in
+`docs/MULTIPAGE_DECISIONS.md` still awaits the owner.
