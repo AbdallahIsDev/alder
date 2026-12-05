@@ -49,6 +49,12 @@ import EstimateModal from "../components/EstimateModal";
  * footer on every page, with the template's no-JS form inside <noscript>
  * beside it; its copy/biz values are passed as props (JSON), never
  * window.BIZ.
+ *
+ * Back-to-top (final-review fix wave): the .tot button is the last element
+ * inside <main class="page"> on every page and its scroll script is the last
+ * inline script in <body>, both as in the baseline build (index.html button
+ * ~659 and script ~3122; .tot/.ring CSS in site.css). Its script also drives
+ * --legal-shift and the html.tot-cta / html.tot-dark states.
  */
 interface Props {
   title?: string;
@@ -190,6 +196,14 @@ const ldHtml = (jsonLd ?? [])
         <slot name="masthead" />
       </div>
       <slot />
+      {/* BACK TO TOP (index.html ~659): appears after half a screen; the accent
+          ring is the scroll readout in site.css (.tot), the arrow is the only
+          content and the label lives on the button. In the baseline build this
+          button is the last element inside <main>, before the footer. */}
+      <button class="tot" type="button" aria-label={copy.ariaBackTop}>
+        <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 1H43A4 4 0 0 1 47 5V43A4 4 0 0 1 43 47H5A4 4 0 0 1 1 43V5A4 4 0 0 1 5 1Z" pathLength="100" /></svg>
+        <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16.5V4M4.6 9.4 10 4l5.4 5.4" /></svg>
+      </button>
     </main>
     <Footer currentPath={currentPath} />
 
@@ -732,6 +746,100 @@ const ldHtml = (jsonLd ?? [])
       var root = document.documentElement;
       requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('bx-on'); }); });
       setTimeout(function () { root.classList.add('bx-on'); }, 1000);
+    })();
+    </script>
+
+    <script is:inline>
+    /* BACK TO TOP (index.html ~3122, verbatim): shows after half a screen, the ring follows the page progress (0..1), hover closes
+       it in CSS. Clicks go through Lenis when it is running so the glide matches the rest of the page.
+
+       Two more things ride the same scroll. (1) The footer's legal cluster - trust labels, Privacy,
+       Terms - steps in from the right edge so the fixed square never sits on top of the Terms link.
+       The square itself never moves: driving its offset from the scroll position looked like a twitch,
+       and a step driven by a class can play as one clean CSS transition instead. It only steps in when
+       one of those items would actually be covered, and only as far as it takes, so on a narrow screen
+       where the row wraps into the empty corner nothing moves at all. (2) The square swaps to the
+       footer's ink once the reveal line has passed its own centre, so it reads as part of the dark
+       section instead of a white card on top of it. The footer is the only dark surface the button
+       crosses; a dark section added later needs its own edge test. */
+    (function () {
+      var b = document.querySelector('.tot');
+      if (!b) return;
+      var html = document.documentElement;
+      var page = document.querySelector('.page'), ft = document.querySelector('.ft'), legal = document.querySelector('.ft-legal');
+      var guard = legal ? [].slice.call(legal.querySelectorAll('a, .ft-trust > span')) : [];
+      var cta = document.querySelector('.cta-sec');
+      var raf = 0, base = 24, size = 48, dark = false, ctaOn = false, shiftNow = -1, pNow = '';
+
+      var sync = function () {
+        var d = document.documentElement;
+        var span = d.scrollHeight - innerHeight;
+        var y = window.scrollY || d.scrollTop || 0;
+        var p = span > 0 ? Math.min(1, Math.max(0, y / span)) : 0;
+        var ps = p.toFixed(4);
+        if (ps !== pNow) { pNow = ps; b.style.setProperty('--p', ps); }
+        b.classList.toggle('on', y > innerHeight * .55);
+
+        /* CTA section: on while the button's centre sits inside it. The CTA ends where the page ends, so once the
+           footer is uncovered the button has left the CTA and only the footer state applies. */
+        if (cta) {
+          var cr = cta.getBoundingClientRect(), cy = innerHeight - base - size / 2, inCta = cr.top <= cy && cr.bottom > cy;
+          if (inCta !== ctaOn) { ctaOn = inCta; html.classList.toggle('tot-cta', inCta); }
+        }
+
+        if (!page || !ft || !legal) return;
+        var tall = html.classList.contains('ft-tall');
+        /* the line the footer appears from: the page's bottom edge while the footer is pinned behind
+           it, the footer's own top edge once a footer taller than the window drops into normal flow */
+        var edge = tall ? ft.getBoundingClientRect().top : page.getBoundingClientRect().bottom;
+
+        /* how far the cluster has to step in, and only for items whose uncovered part is inside the
+           square's row band - a row that wraps away from the corner needs no move at all.
+           Pinned footer only: there the legal row sits at a fixed height, so the square would cover
+           Terms for good. When the footer is taller than the window it scrolls in normal flow instead,
+           the row sweeps up past the square and settles above it, so stepping in would only make the
+           cluster slide left and straight back out again for nothing.
+           The rects are already shifted, so the shift in flight is added back to recover the layout
+           position; reading it from the computed translate rather than caching it means a split-text
+           reflow or a font swap cannot leave a stale width behind. */
+        var natB = innerHeight - base, natT = natB - size, need = 0;
+        /* the square's left edge comes off its own rect rather than innerWidth - base - size: a fixed
+           element is placed against the layout viewport, which is narrower than innerWidth by the
+           scrollbar, and guessing it wrong here under-shifted the cluster by exactly that much. The
+           reveal only translates vertically, so left is stable at every scroll position. */
+        var btnL = b.getBoundingClientRect().left;
+        if (!tall) {
+          var sp = legal.lastElementChild;
+          var applied = sp ? -parseFloat(getComputedStyle(sp).translate) || 0 : 0;
+          for (var i = 0; i < guard.length; i++) {
+            var r = guard[i].getBoundingClientRect();
+            var vt = Math.max(r.top, edge);                /* only the part the page is not covering */
+            if (vt >= r.bottom || r.bottom <= natT || vt >= natB) continue;
+            if (r.right + applied - btnL + 16 > need) need = r.right + applied - btnL + 16;
+          }
+        }
+        var shift = Math.max(0, need);
+        if (shift !== shiftNow) { shiftNow = shift; html.style.setProperty('--legal-shift', shift.toFixed(1) + 'px'); }
+
+        var isDark = edge < innerHeight - base - size / 2;
+        if (isDark !== dark) { dark = isDark; html.classList.toggle('tot-dark', isDark); }
+      };
+
+      var measure = function () {
+        base = parseFloat(getComputedStyle(b).bottom) || 24;
+        size = b.offsetHeight || 48;
+        shiftNow = -1;
+        sync();
+      };
+
+      addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; sync(); }); }, { passive: true });
+      addEventListener('resize', measure);
+      b.addEventListener('click', function () {
+        var l = window.__lenis;
+        if (l) l.scrollTo(0, { duration: 1.1 });
+        else window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      measure();
     })();
     </script>
   </body>

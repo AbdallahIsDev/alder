@@ -19,6 +19,7 @@
  *   bx button system, full (see below)  4531-4745, 5092-5101, 5134-5136
  *   masthead / .page / lenis styles     264-274, 417-423, 4762-4782 (Task 3)
  *   footer sticky reveal + .fw/.fl     3975-3978, 4035-4052 (Task 4)
+ *   back-to-top (.tot/.ring)           4065-4197 (final-review fix wave)
  *
  * bx DECISION (Task 2, completed Task 3): the old page's <html class="bx">
  * button system wraps the label in .bx-l at runtime and rolls it on hover.
@@ -59,7 +60,7 @@
   --radius: 4px;
   --box-radius: calc(var(--radius) * 1);
   /* keyboard focus tint tokens (old lines 4808-4818); --legal-shift is set by
-     the back-to-top script in a later task and defaults to no shift */
+     the back-to-top script in BaseLayout and defaults to no shift */
   --sel-bg: var(--accent);
   --sel-fg: #fff;
   --tab: var(--accent);
@@ -674,7 +675,7 @@ html.at-ft header {
 }
 
 /* the legal cluster steps in while the back-to-top square is over it
-   (--legal-shift is set by that script, a later task) */
+   (--legal-shift is set by the back-to-top script in BaseLayout) */
 .ft-legal > span {
   translate: calc(var(--legal-shift, 0px) * -1) 0;
   transition: translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -1125,6 +1126,131 @@ header {
   }
 }
 
+/* --- back-to-top (old lines 4065-4197, verbatim values) ----------------------
+   The 1px frame is an inset shadow, not a border, so the accent ring running
+   on the very edge of the box erases it as it passes. The ring is an SVG path
+   with pathLength="100" (the rounded-square corners match the button's 4px
+   radius), filled along the perimeter by --p from the scroll script. On hover
+   the ring closes to a full frame. html.tot-cta / html.tot-dark (set by that
+   script) swap ground, ring and arrow colours over the accent CTA band and
+   the dark footer; the footer rules come last so the footer wins. */
+.tot {
+  position: fixed;
+  z-index: 62;
+  right: 16px;
+  bottom: 16px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: rgb(255 255 255 / 0.25);
+  box-shadow: inset 0 0 0 1px rgb(28 31 36 / 0.18);
+  border: 0;
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(12px);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.25s ease,
+    background-color 0.35s ease, box-shadow 0.35s ease, visibility 0s linear 0.45s;
+}
+
+/* visibility is held for the length of the exit so the fade actually plays; the .on rule
+   cancels that delay, which is what makes the button appear the instant the class lands */
+.tot.on {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.tot .ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.tot .ring path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: square;
+  stroke-dasharray: 100px;
+  stroke-dashoffset: calc(100px - var(--p, 0) * 100px);
+  transition: stroke-dashoffset 0.12s linear, stroke 0.25s ease;
+}
+
+.tot .arrow {
+  position: relative;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+}
+
+.tot:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+
+.tot:is(:hover, :focus-visible) .ring path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* CTA section (accent background): arrow and progress ring turn white. The ground gets a light ink tint so white reads on the orange.
+   Footer (html.tot-dark): ring back to accent, arrow stays white. These come after the rule above so the footer wins if both ever apply. */
+html.tot-cta .tot {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+  color: #fff;
+}
+
+html.tot-cta .tot .ring path {
+  stroke: #fff;
+}
+
+html.tot-cta .tot:is(:hover, :focus-visible) {
+  color: #fff;
+}
+
+html.tot-dark .tot {
+  background: var(--ink);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  color: #fff;
+}
+
+html.tot-dark .tot .ring path {
+  stroke: var(--accent);
+}
+
+/* (0,3,1) beats html.tot-dark .tot at (0,2,1); without it the dark ground keeps the arrow pale
+   on hover, because the plain hover rule is only (0,2,0) and loses to the dark skin */
+html.tot-dark .tot:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tot,
+  .tot .ring path {
+    transition: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .tot {
+    right: 16px;
+    bottom: 16px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
 /* --- selection + tab focus (old lines 4808-4916, chrome selectors only) ------ */
 :is(header, .hero, .masthead, .ft, .menu, .tot, .page-head, .contact-open) {
   --tab: #fff;
@@ -1208,6 +1334,7 @@ canvas {
 .ft-trust > span,
 .ft-trust > span::before,
 .ft-social a,
+.tot,
 .menu-top,
 .menu-acts,
 .menu-foot,

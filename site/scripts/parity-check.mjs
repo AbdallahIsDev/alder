@@ -13,6 +13,12 @@
 //     The preloader is dead in baseline (.pre{display:none}, nothing
 //     drives it) and unported per controller ruling (progress.md).)
 //   - heading sequence (level + visible text)
+//   - buttons (<button>: aria-label + visible text + sorted class tokens +
+//     type + aria-expanded), same scopes as links/media: main scope excludes
+//     the named overlays below, and menu buttons are compared inside the
+//     menu subtree. This exists because an aria-labelled, text-less button
+//     (the back-to-top .tot) was invisible to text/link extraction and
+//     shipped missing on every route before the final whole-branch review.
 //   - links (href + visible text)
 //   - media (img/source/video: effective src/srcset/poster + alt)
 //   - title, meta description, meta robots
@@ -21,7 +27,11 @@
 //
 // Diffs are classified against the sanctioned whitelist (see report):
 //   bx static markup, pre-split heading spans, Radix FAQ structure,
-//   Astro serialization, absent data-page-node-id, estimate anchors
+//   Astro serialization, absent data-page-node-id, estimate anchors.
+//   Buttons are NOT whitelisted: the main- and menu-scope button sets must
+//   match exactly (aria-label/text/class/type/aria-expanded, in order), so
+//   the .tot back-to-top button matches rather than being excused away.
+//   Buttons inside the estimate modal fall under the modal exclusion above.
 //   (#estimate-form vs baseline mailto rewrite), HOME CTA direct media,
 //   React SSR attribute casing (normalised here by lower-casing attr
 //   names during parsing), .sr spans (excluded above; counted two-way
@@ -238,11 +248,28 @@ function mediaEntry(node) {
   return null;
 }
 
+// class essentials: sorted class tokens (order-insensitive, duplicates
+// collapsed). In this codebase button classes are hand-authored identity
+// classes (tot, q, menu-btn, btn ghost/dark, ...), so a sorted-token compare
+// catches a missing/renamed class without depending on attribute order.
+function buttonEntry(node, textOf) {
+  const cls = [...new Set((node.attrs.class || "").split(/\s+/).filter(Boolean))].sort().join(" ");
+  return {
+    ariaLabel: "aria-label" in node.attrs ? normText(node.attrs["aria-label"]) : null,
+    text: textOf(node),
+    cls,
+    type: node.attrs.type ?? null,
+    expanded: node.attrs["aria-expanded"] ?? null,
+  };
+}
+const buttonKey = (b) =>
+  `${b.ariaLabel ?? ""}\u00a6${b.text}\u00a6${b.cls}\u00a6${b.type ?? ""}\u00a6${b.expanded ?? ""}`;
+
 function extractMenu(doc) {
   let root = null;
   walkAll(doc, (node) => { if (!root && isMenuRoot(node)) root = node; });
   if (!root) return null;
-  const menu = { text: menuTextOf(root), headings: [], links: [], media: [], srs: [] };
+  const menu = { text: menuTextOf(root), headings: [], links: [], buttons: [], media: [], srs: [] };
   const rec = (node) => {
     for (const child of node.children || []) {
       if (child.text !== undefined) continue;
@@ -257,6 +284,7 @@ function extractMenu(doc) {
           openEstimate: "data-open-estimate" in child.attrs,
           bx: hasClass(child, "bx-p") || hasClass(child, "bx-ph") });
       }
+      if (child.tag === "button") menu.buttons.push(buttonEntry(child, menuTextOf));
       const m = mediaEntry(child);
       if (m) menu.media.push(m);
       rec(child);
@@ -289,6 +317,7 @@ function extract(html) {
   const bodyText = normText(visibleSegments(doc).join(" "));
   const headings = [];
   const links = [];
+  const buttons = [];
   const media = [];
   const srs = [];
   let title = null, metaDesc = null, metaRobots = null;
@@ -344,12 +373,13 @@ function extract(html) {
         bx: hasClass(node, "bx-p") || hasClass(node, "bx-ph"),
       });
     }
+    if (node.tag === "button") buttons.push(buttonEntry(node, visibleTextOf));
     const m = mediaEntry(node);
     if (m) media.push(m);
   });
 
   return {
-    doc, bodyText, headings, links, media, srs, splitIssues, hasPreloader, hasEstModal,
+    doc, bodyText, headings, links, buttons, media, srs, splitIssues, hasPreloader, hasEstModal,
     menu: extractMenu(doc),
     title, metaDesc, metaRobots, jsonLd,
     astroIslands: html.split("astro-island").length - 1,
@@ -442,6 +472,26 @@ function compareLinks(baseLinks, newLinks, label) {
   return { defects, estRewrites };
 }
 
+// No whitelist inside this compare: a button present on one side only (the
+// pre-fix .tot on all 14 routes) is a defect, as are order changes.
+function compareButtons(baseButtons, newButtons, label) {
+  const defects = [];
+  const bm = countOf(baseButtons, buttonKey), nm = countOf(newButtons, buttonKey);
+  let diffs = 0;
+  for (const [k, c] of bm) {
+    const d = c - (nm.get(k) || 0);
+    if (d > 0) { defects.push(`${label} missing x${d}: ${k.slice(0, 180)}`); diffs++; }
+  }
+  for (const [k, c] of nm) {
+    const d = c - (bm.get(k) || 0);
+    if (d > 0) { defects.push(`${label} extra x${d}: ${k.slice(0, 180)}`); diffs++; }
+  }
+  if (!diffs && JSON.stringify(baseButtons.map(buttonKey)) !== JSON.stringify(newButtons.map(buttonKey))) {
+    defects.push(`${label}: same set, different order`);
+  }
+  return defects;
+}
+
 const mediaKey = (m) => `${m.kind}\u00a6${m.src ?? ""}\u00a6${m.srcset ?? ""}\u00a6${m.alt ?? ""}\u00a6${m.type ?? ""}\u00a6${m.poster ?? ""}`;
 
 function compareMediaList(baseMedia, newMedia, { allowCtaHome = false, label = "media" } = {}) {
@@ -509,7 +559,7 @@ function compareRoute(route, base, neu) {
     whitelist.push("preloader unported (controller ruling): baseline .pre is display:none / dead markup (nothing drives it); absent in new build");
   }
   if (base.hasEstModal && !neu.hasEstModal) {
-    unverified.push("estimate modal content: baseline serialises closed .est markup, new closed Radix dialog renders nothing SSR — modal text/headings/links are NOT compared by this harness (T5 harness + owed browser pass cover behaviour)");
+    unverified.push("estimate modal content: baseline serialises closed .est markup, new closed Radix dialog renders nothing SSR — modal text/headings/links/buttons are NOT compared by this harness (T5 harness + owed browser pass cover behaviour)");
   }
 
   // headings — Radix FAQ h3.contents wrappers stripped only under strict
@@ -557,6 +607,11 @@ function compareRoute(route, base, neu) {
     defects.push(...r.defects);
     if (r.estRewrites) whitelist.push(`estimate anchors href="#estimate-form" vs baseline mailto rewrite: ${r.estRewrites} link(s) canonicalised (new side asserted == #estimate-form)`);
   }
+  // buttons (main scope): exact set + order, no whitelist (see header).
+  {
+    defects.push(...compareButtons(base.buttons, neu.buttons, "buttons"));
+    whitelist.push(`buttons compared (aria-label/text/class/type/aria-expanded, in order): baseline ${base.buttons.length}, new ${neu.buttons.length} in main scope`);
+  }
   if (neu.bxAnchors) whitelist.push(`bx static markup (bx-p/bx-ph, .bx-l, twin svg.bx-2): ${neu.bxAnchors} anchor(s) in new build (runtime-injected in baseline; visible text unchanged)`);
   if (neu.astroIslands) whitelist.push(`Astro serialization: ${neu.astroIslands} astro-island marker(s) in new build`);
   if (base.pageNodeIds && !neu.pageNodeIds) whitelist.push(`data-page-node-id attributes absent: ${base.pageNodeIds} in baseline, 0 in new`);
@@ -573,7 +628,7 @@ function compareRoute(route, base, neu) {
     if (!base.menu !== !neu.menu) {
       defects.push(`mobile menu presence differs: baseline ${base.menu ? "present" : "absent"}, new ${neu.menu ? "present" : "absent"}`);
     } else if (base.menu && neu.menu) {
-      whitelist.push(`mobile menu (#menu) compared separately: present both sides (text/headings/links/media/.sr)`);
+      whitelist.push(`mobile menu (#menu) compared separately: present both sides (text/headings/links/buttons/media/.sr)`);
       if (base.menu.text !== neu.menu.text) {
         const d = wordDiff(base.menu.text, neu.menu.text);
         defects.push(`menu text differs: missing [${d.missing.slice(0, 12).join(", ")}] extra [${d.extra.slice(0, 12).join(", ")}]`);
@@ -586,6 +641,7 @@ function compareRoute(route, base, neu) {
         defects.push(`menu headings differ: baseline [${bh.join(" | ")}] new [${nh.join(" | ")}]`);
       }
       defects.push(...compareLinks(base.menu.links, neu.menu.links, "menu").defects);
+      defects.push(...compareButtons(base.menu.buttons, neu.menu.buttons, "menu buttons"));
       defects.push(...compareMediaList(base.menu.media, neu.menu.media, { label: "menu media" }).defects);
       const bSr = countOf(base.menu.srs, (t) => t), nSr = countOf(neu.menu.srs, (t) => t);
       for (const [t, c] of bSr) if (c !== (nSr.get(t) || 0)) defects.push(`menu .sr count differs for "${t.slice(0, 80)}": baseline ${c}, new ${nSr.get(t) || 0}`);
