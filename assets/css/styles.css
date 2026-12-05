@@ -5124,7 +5124,9 @@
     }
 
     /* --- Sub-pages (multi-page build). Tokens only: no new colour, font, shadow or radius. --- */
-    /* The page head is an ink band like the home hero, so the fixed header keeps its contrast. */
+    /* The page head is an ink band like the home hero for the pages that keep it.
+       No eyebrow label: it repeated the title on page after page. About, Services
+       and Contact open with their own block instead (below). */
     .page-head {
       background: var(--ink);
       color: var(--white);
@@ -5133,10 +5135,6 @@
 
     .page-head .sec-head {
       gap: 12px
-    }
-
-    .page-head .label {
-      color: var(--muted)
     }
 
     .page-head .sub2 {
@@ -5153,9 +5151,221 @@
       max-width: 16em
     }
 
+    /* --- Per-page openings: About and Services open on light, Contact opens
+       dark with the call first. Tokens only, like the rest of this block. --- */
+    .about-open,
+    .svc-open {
+      padding: calc(var(--gap) * .5 + 72px) 0 calc(var(--gap) * .5)
+    }
+
+    .about-open .page-title,
+    .svc-open .page-title {
+      color: var(--ink)
+    }
+
+    .about-open-grid {
+      display: grid;
+      gap: 32px
+    }
+
+    .about-open .about-text {
+      height: auto;
+      gap: 24px
+    }
+
+    .about-open .reveal {
+      margin-top: 20px
+    }
+
+    .about-open .about-sub {
+      margin-top: 16px
+    }
+
+    @media (min-width: 900px) {
+      .about-open-grid {
+        grid-template-columns: 1.1fr .9fr;
+        gap: clamp(32px, 5vw, 72px)
+      }
+
+      .about-open .photo {
+        margin-top: 72px
+      }
+    }
+
+    .val-rows {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      padding: 0
+    }
+
+    .val-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 20px;
+      padding: 20px 0;
+      border-top: var(--border-hairline) solid var(--cream)
+    }
+
+    .val-rows li:last-child {
+      border-bottom: var(--border-hairline) solid var(--cream)
+    }
+
+    .val-no,
+    .svc-no {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      background: var(--accent);
+      color: var(--white);
+      border-radius: var(--radius-arrow);
+      font-weight: 550;
+      flex: none
+    }
+
+    .val-row h3 {
+      font-size: 1.125em;
+      font-weight: 450;
+      color: var(--ink);
+      margin-bottom: 6px
+    }
+
+    .val-row p {
+      color: var(--color-muted);
+      max-width: 62ch
+    }
+
+    .svc-index {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      padding: 0
+    }
+
+    .svc-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 20px;
+      padding: 24px 8px;
+      border-top: var(--border-hairline) solid var(--cream);
+      color: var(--ink);
+      text-decoration: none
+    }
+
+    .svc-row:has(.svc-thumb) {
+      grid-template-columns: auto 1fr auto auto
+    }
+
+    .svc-index li:last-child .svc-row {
+      border-bottom: var(--border-hairline) solid var(--cream)
+    }
+
+    .svc-row-main h2 {
+      font-size: clamp(20px, 2.2vw, 28px);
+      font-weight: 450;
+      letter-spacing: -.02em;
+      line-height: 1.15;
+      color: var(--ink)
+    }
+
+    .svc-row-main p {
+      color: var(--color-muted);
+      margin-top: 6px;
+      max-width: 62ch
+    }
+
+    .svc-thumb {
+      width: 176px;
+      aspect-ratio: 4 / 3;
+      margin: 0;
+      flex: none
+    }
+
+    .svc-arrow {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      background: var(--ink);
+      color: var(--white);
+      border-radius: var(--radius-arrow);
+      flex: none
+    }
+
+    .svc-arrow svg {
+      width: 18px;
+      height: 18px
+    }
+
+    .svc-row:hover {
+      background: var(--cream)
+    }
+
+    .svc-row:hover .svc-arrow {
+      background: var(--accent)
+    }
+
+    @media (max-width: 899px) {
+      .svc-thumb {
+        display: none
+      }
+
+      .svc-row:has(.svc-thumb) {
+        grid-template-columns: auto 1fr auto
+      }
+    }
+
+    .contact-open {
+      background: var(--ink);
+      color: var(--white);
+      padding: calc(var(--gap) * .5 + 72px) 0 calc(var(--gap) * .5)
+    }
+
+    .contact-open .sub2 {
+      color: var(--muted);
+      max-width: 36em
+    }
+
+    .contact-action {
+      margin-top: 28px
+    }
+
+    .contact-k {
+      display: block;
+      color: var(--muted);
+      font-size: .875em;
+      margin-bottom: 6px
+    }
+
+    .contact-phone-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      color: var(--white);
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 450;
+      letter-spacing: -.03em;
+      line-height: 1.1;
+      text-decoration: none
+    }
+
+    .contact-phone-link .svc-arrow {
+      background: var(--accent)
+    }
+
+    .contact-mail-link {
+      color: var(--white);
+      font-size: 1.25em;
+      text-decoration: underline;
+      text-underline-offset: 4px
+    }
+
     .contact-grid {
       display: grid;
-      gap: 40px
+      gap: 40px;
+      padding-top: calc(var(--gap) * .5)
     }
 
     .contact-list {
