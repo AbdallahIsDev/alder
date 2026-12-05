@@ -96,6 +96,8 @@ try {
   ] });
   clean.demo = false;
   clean.demoValues = [];
+  /* a real client has its own social pages (or none); the demo's platform home pages are not kept */
+  for (const k of ['facebook', 'instagram', 'youtube', 'x', 'google']) clean.biz[k] = '';
   clean.indexable = true;
   clean.ownerEmail = 'owner@cleanroofing.com';
   clean.domain = 'https://cleanroofing.com';

@@ -35,7 +35,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { checkClient } from './lib/client-check.js';
 import { copyKeys as schemaCopyKeys, nonEmptyCopy, iconPositions, buttonIconSlots, buttonIconNames, buttonIconNameKeys, buttonIconPositionKeys, allButtonIconKeys } from './lib/client-schema.js';
-import { iconSvg, ICON_NAMES } from './lib/icons.js';
+import { iconSvg, socialSvg, ICON_NAMES } from './lib/icons.js';
 import { resolveSite, loadContentSet, planPages, navPages } from './lib/site.js';
 import { IMPLEMENTED, pageMeta, renderPage, applyChrome } from './lib/pages.js';
 
@@ -333,7 +333,7 @@ if (clientFile.social !== undefined) {
     if (!url) continue;                                          /* an empty URL removes the icon, as before */
     if (!/^https:\/\//.test(url)) fail('clients/' + opt.client + '.json social URLs must be https.');
     if (!label) fail('clients/' + opt.client + '.json social label is required for ' + platform + '.');
-    const oldAria = /aria-label="\{\{brand\}\} on [^"]+"/.exec(glyphs[platform]);
+    const oldAria = /aria-label="\{\{social\w+Label\}\}"/.exec(glyphs[platform]);
     if (!oldAria) fail('The template social glyph for ' + platform + ' has no aria-label.');
     live.push({ url, label, anchor: glyphs[platform].replace('{{' + platform + '}}', esc(url)).replace(oldAria[0], 'aria-label="' + esc(label) + '"') });
   }
@@ -438,6 +438,9 @@ html = parts.map((seg, i) => {
   if (/^<script[^>]*type=["']application\/ld\+json["']/i.test(seg)) return fill(seg, jsonEsc); /* structured data */
   return seg;                                                               /* scripts, styles, comments untouched */
 }).join('');
+/* footer social icons: an empty URL removes the icon; each icon's glyph is the one in lib/icons.js */
+html = html.replace(/<a href=""[^>]*data-social="\w+"[^>]*>[\s\S]*?<\/a>/g, '');
+html = html.replace(/(<a\b[^>]*data-social="(\w+)"[^>]*>)[\s\S]*?(<\/a>)/g, (m, open, name, close) => open + socialSvg(name) + close);
 /* the About story's second paragraph is hidden when its copy is empty: no empty element ships */
 html = html.replace(/<p class="about-sub"[^>]*>\s*<\/p>\s*/g, '');
 if (unknown.size) fail('Unknown token(s) in the HTML: ' + [...unknown].map(k => '{{' + k + '}}').join(', ') + '. Add them to BIZ or fix the typo.');
@@ -734,7 +737,7 @@ const looksPlaceholder = {
   phone: v => /555/.test(v), email: v => /example|\.test\b/i.test(v),
   url: v => /example|\.test\b|localhost|127\.0\.0\.1/i.test(v),
   founder: v => /^\[.*\]$/.test(v), address: v => /123 Main/i.test(v),
-  facebook: v => v === '#', instagram: v => v === '#', youtube: v => v === '#', google: v => v === '#'
+  facebook: v => v === '#', instagram: v => v === '#', youtube: v => v === '#', x: v => v === '#', google: v => v === '#'
 };
 Object.keys(looksPlaceholder).forEach(k => { if (k in biz && looksPlaceholder[k](biz[k])) warnings.push('BIZ.' + k + ' looks like a placeholder: "' + biz[k] + '"'); });
 const left = ['rating', 'reviews', 'roofs', 'warranty'].filter(k => k in template && !opt.config);
@@ -751,6 +754,6 @@ console.log('Built ' + opt.out + ' (' + kb + ' KB)' + copied + manifestKB);
 console.log('  tokens filled: ' + [...used].sort().join(', '));
 console.log('  phone shown as "' + biz.phone + '", dials ' + biz.tel);
 console.log('  title ' + biz.seoTitle.length + ' chars, description ' + biz.desc.length + ' chars, ' + ldCount + ' JSON-LD block(s)');
-const emptySocial = ['facebook', 'instagram', 'youtube', 'google'].filter(k => !biz[k].trim());
+const emptySocial = ['facebook', 'instagram', 'youtube', 'x', 'google'].filter(k => !String(biz[k] || '').trim());
 if (emptySocial.length) console.log('  social icons removed: ' + emptySocial.join(', '));
 warnings.forEach(w => console.log('  ! ' + w));

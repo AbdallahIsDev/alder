@@ -40,6 +40,11 @@
     }
   },
   "copy": {
+    "socialFacebookLabel": "{{brand}} on Facebook",
+    "socialInstagramLabel": "{{brand}} on Instagram",
+    "socialYoutubeLabel": "{{brand}} on YouTube",
+    "socialXLabel": "{{brand}} on X",
+    "socialGoogleLabel": "{{brand}} on Google Business",
     "btnEstimate": "Get a Free Estimate",
     "btnEstimateIcon": "arrow-right",
     "btnEstimateIconPosition": "right",
