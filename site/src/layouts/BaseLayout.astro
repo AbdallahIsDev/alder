@@ -1,10 +1,12 @@
 ---
 import "../styles/tokens.css";
 import "../styles/site.css";
+import "../styles/estimate.css";
 import { getSite } from "../data/site";
 import Header from "../components/Header.astro";
 import MobileMenu from "../components/MobileMenu.astro";
 import Footer from "../components/Footer.astro";
+import EstimateModal from "../components/EstimateModal";
 
 /*
  * The shared page shell: <head> meta, the phone sprite, the .masthead band
@@ -43,7 +45,10 @@ import Footer from "../components/Footer.astro";
  * Hero-local scripts live in Hero.astro; stats/about scripts in their
  * components; the How-We-Work roof-slope/--last scripts in HowWorkSection.
  * The BA island and the Radix FAQ accordion carry their own behaviour
- * (Task 4); the estimate modal is a later task.
+ * (Task 4). The estimate modal island (Task 5) is mounted once after the
+ * footer on every page, with the template's no-JS form inside <noscript>
+ * beside it; its copy/biz values are passed as props (JSON), never
+ * window.BIZ.
  */
 interface Props {
   title?: string;
@@ -94,6 +99,26 @@ const pruneLd = (o: unknown): unknown => {
   }
   return ldBadValue(o) ? undefined : o;
 };
+/* Estimate modal props: only the copy keys the island reads (form* copy,
+ * the service option titles/hints and the modal's button labels), plus the
+ * biz values it needs (slug, phone display + tel link, storage prefix and
+ * the default phone country code). */
+const estimateCopy: Record<string, string> = {};
+for (const [k, v] of Object.entries(copy)) {
+  if (
+    k.startsWith("form") ||
+    /^service[1-4](Title|Hint)$/.test(k) ||
+    ["btnBack", "btnClose", "btnContinue", "btnSend", "btnStartOver", "btnCallPrefix"].includes(k)
+  ) {
+    estimateCopy[k] = v;
+  }
+}
+const estSlug = biz.slug ?? "";
+const estPhone = biz.phone ?? "";
+const estTel = biz.tel ?? "";
+const estStoragePrefix = biz.storageKeyPrefix ?? "alder";
+const estCountryCode = biz.countryCode ?? "";
+
 const ldHtml = (jsonLd ?? [])
   .map((b) => pruneLd(b))
   .filter(Boolean)
@@ -167,6 +192,75 @@ const ldHtml = (jsonLd ?? [])
       <slot />
     </main>
     <Footer currentPath={currentPath} />
+
+    {/* Estimate modal (Task 5): one island per page. It intercepts every
+        [data-open-estimate] click by capture-phase delegation (before the
+        lenis anchor handler below) and owns the auto-open invitation. */}
+    <EstimateModal
+      client:load
+      copy={estimateCopy}
+      slug={estSlug}
+      phone={estPhone}
+      tel={estTel}
+      storageKeyPrefix={estStoragePrefix}
+      countryCode={estCountryCode}
+    />
+
+    {/* No-JS fallback (template block, index.html ~728): the modal above is
+        opened by JavaScript, so without it none of the estimate buttons work.
+        This renders only when scripts are disabled and posts straight to
+        /api/lead as urlencoded data with the same field names/values. */}
+    <noscript>
+      <section style="max-width:560px;margin:48px auto;padding:24px;font:16px/1.5 Arial,Helvetica,sans-serif;color:#1c1f24">
+        <h2 style="font-size:22px;margin:0 0 8px">{copy.formNojsTitle}</h2>
+        <p style="margin:0 0 18px">{copy.formNojsIntro}</p>
+        <form method="post" action="/api/lead">
+          <input type="hidden" name="slug" value={estSlug} />
+          <div style="position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden" aria-hidden="true">
+            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          </div>
+          <p style="margin:0 0 10px"><label for="ns-name">{copy.formNameLabel}</label><br /><input id="ns-name" name="name" type="text" maxlength="80" required style="width:100%;padding:8px" /></p>
+          <p style="margin:0 0 10px"><label for="ns-phone">{copy.formPhoneLabel}</label><br /><input id="ns-phone" name="phone" type="tel" maxlength="32" required style="width:100%;padding:8px" /></p>
+          <p style="margin:0 0 10px"><label for="ns-email">{copy.formEmailLabel}</label><br /><input id="ns-email" name="email" type="email" maxlength="254" style="width:100%;padding:8px" /></p>
+          <p style="margin:0 0 10px"><label for="ns-zip">{copy.formZipLabel}</label><br /><input id="ns-zip" name="zip" type="text" inputmode="numeric" maxlength="5" required style="width:100%;padding:8px" /></p>
+          <p style="margin:0 0 10px"><label for="ns-service">{copy.formServiceLabel}</label><br />
+            <select id="ns-service" name="service" required style="width:100%;padding:8px">
+              <option value="">{copy.formChooseOne}</option>
+              <option value="replacement">{copy.service1Title}</option>
+              <option value="storm">{copy.service2Title}</option>
+              <option value="repair">{copy.service3Title}</option>
+              <option value="unsure">{copy.service4Title}</option>
+            </select></p>
+          <p style="margin:0 0 10px"><label for="ns-home">{copy.formHomeLabel}</label><br />
+            <select id="ns-home" name="home" required style="width:100%;padding:8px">
+              <option value="">{copy.formChooseOne}</option>
+              <option value="house">{copy.formHome1}</option>
+              <option value="multi">{copy.formHome2}</option>
+              <option value="commercial">{copy.formHome3}</option>
+              <option value="other">{copy.formHome4}</option>
+            </select></p>
+          <p style="margin:0 0 10px"><label for="ns-age">{copy.formAgeLabel}</label><br />
+            <select id="ns-age" name="age" required style="width:100%;padding:8px">
+              <option value="">{copy.formChooseOne}</option>
+              <option>{copy.formAge1}</option>
+              <option>{copy.formAge2}</option>
+              <option>{copy.formAge3}</option>
+              <option>{copy.formAge4}</option>
+            </select></p>
+          <p style="margin:0 0 10px"><label for="ns-timing">{copy.formTimingLabel}</label><br />
+            <select id="ns-timing" name="timing" required style="width:100%;padding:8px">
+              <option value="">{copy.formChooseOne}</option>
+              <option value="asap">{copy.formTiming1}</option>
+              <option value="month">{copy.formTiming2}</option>
+              <option value="quarter">{copy.formTiming3}</option>
+              <option value="planning">{copy.formTiming4}</option>
+            </select></p>
+          <p style="margin:0 0 16px"><label for="ns-notes">{copy.formNotesLabel}</label><br />
+            <textarea id="ns-notes" name="notes" maxlength="2000" rows="4" style="width:100%;padding:8px"></textarea></p>
+          <button type="submit" data-icon-slot="send" style="padding:10px 20px;background:#1c1f24;color:#fff;border:0;border-radius:var(--radius-nojs, 4px);cursor:pointer">{copy.btnSend}</button>
+        </form>
+      </section>
+    </noscript>
 
     <!-- Vendor libraries live in assets/js/vendor (synced to dist root-relative
          on subpages, relative on home, as the old build's toSiteRoot did).
