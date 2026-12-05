@@ -5704,7 +5704,10 @@
       overflow: visible
     }
 
-    .roof-line {
+    /* Scoped to the motif (its path carries pathLength="1" for the draw effect).
+       Unscoped, this dasharray also hit the .hws slope edge, which has no
+       pathLength and broke into tiny dashes. */
+    .roof-motif .roof-line {
       fill: none;
       stroke: var(--accent);
       stroke-width: 3;
