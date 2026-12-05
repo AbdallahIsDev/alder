@@ -1,5 +1,5 @@
 /*
- * site/src/data/site.ts — the build-time page model for the Astro site.
+ * src/data/site.ts — the build-time page model for the Astro site.
  *
  * Port of the merge semantics in ../lib/site.js (resolveSite + planPages +
  * navPages), ../lib/pages.js applyChrome (nav/footer lists, FAQ insertion),
@@ -9,8 +9,8 @@
  * Reads (build time only):
  *   <repo>/clients/<CLIENT || 'alder'>.json   (CLIENT env var selects the slug)
  *   <repo>/content/<contentSet>.json          (the set the client names)
- * The repo root is found by walking up from cwd (site/, root = ../) and from
- * this module — Astro's bundled prerender entry shifts import.meta.url.
+ * The repo root is found by walking up from cwd (the repo root itself) and
+ * from this module — Astro's bundled prerender entry shifts import.meta.url.
  *
  * Deliberate divergences from build-static.js (recorded in task-2-report.md):
  *   - the template BIZ defaults object in index.html is not read; alder's
@@ -157,9 +157,10 @@ export const SOCIAL_PLATFORMS = ["facebook", "instagram", "youtube", "x", "googl
 function repoRoot(): string {
   /*
    * The repo root is the ancestor holding clients/ + content/. Search upward
-   * from cwd (site/, so the root is ../) and from this module's location:
-   * Astro bundles the prerender entry under site/dist/.prerender/, so a fixed
-   * ../../../ from import.meta.url lands inside site/ in the built output.
+   * from cwd (the repo root when the build runs from there) and from this
+   * module's location: Astro bundles the prerender entry under
+   * dist/.prerender/, so a fixed ../../../ from import.meta.url lands
+   * inside the repo root in the built output.
    */
   const starts = [process.cwd(), path.dirname(fileURLToPath(import.meta.url))];
   for (const start of starts) {
@@ -171,7 +172,7 @@ function repoRoot(): string {
       dir = parent;
     }
   }
-  throw new Error("Could not find the repo root (no ancestor with clients/ and content/). Run the build from site/.");
+  throw new Error("Could not find the repo root (no ancestor with clients/ and content/). Run the build from the repo root.");
 }
 
 function clientSlug(): string {

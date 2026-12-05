@@ -1,5 +1,5 @@
 /*
- * site/src/lib/phone.ts — port of lib/phone.js, the single phone rule the old
+ * src/lib/phone.ts — port of lib/phone.js, the single phone rule the old
  * build copied into index.html (tests/phone.test.mjs PH6 pinned the copy).
  *
  * Browser-table path only, exactly as the baked index.html used it:

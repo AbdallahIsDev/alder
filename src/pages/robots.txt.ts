@@ -1,6 +1,6 @@
 /*
- * site/src/pages/robots.txt.ts — per-client /robots.txt endpoint, replacing
- * the static site/public/robots.txt (the alder disallow-all copy that every
+ * src/pages/robots.txt.ts — per-client /robots.txt endpoint, replacing
+ * the static public/robots.txt (the alder disallow-all copy that every
  * client shipped verbatim).
  *
  * Byte-for-byte port of the old builder (build-static.js §robots): CRLF
@@ -11,7 +11,7 @@
  * same data layer as every page.
  *
  * The domain/lastmod gates belong to this generation layer, not getSite()
- * (site/src/data/site.ts header), so this endpoint reads clients/<CLIENT>.json
+ * (src/data/site.ts header), so this endpoint reads clients/<CLIENT>.json
  * itself, mirroring repoRoot()/clientSlug() there. Duplicated in
  * sitemap.xml.ts; lift into the data layer if a third consumer appears.
  */
@@ -33,7 +33,7 @@ function repoRoot(): string {
       dir = parent;
     }
   }
-  throw new Error("Could not find the repo root (no ancestor with clients/ and content/). Run the build from site/.");
+  throw new Error("Could not find the repo root (no ancestor with clients/ and content/). Run the build from the repo root.");
 }
 
 function clientSlug(): string {

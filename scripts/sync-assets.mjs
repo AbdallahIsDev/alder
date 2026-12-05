@@ -1,4 +1,4 @@
-// Copy ../assets -> site/public/assets so the built site serves
+// Copy ./assets -> ./public/assets so the built site serves
 // /assets/fonts/... and /assets/images/... exactly as the old page does.
 //
 // - Runs as `prebuild`, so `npm run build` always syncs first.
@@ -6,7 +6,7 @@
 //   tracked assets are immutable — a changed image ships under a new -v2
 //   filename, per AGENTS.md, so equal size means unchanged in practice).
 // - Prunes destination files that no longer exist in the source.
-// - public/assets/ is gitignored (see site/.gitignore): ~124 MB that is
+// - public/assets/ is gitignored (see the root .gitignore): ~124 MB that is
 //   already tracked at the repo root must not be duplicated in git.
 
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
@@ -14,7 +14,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const siteRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const src = join(siteRoot, "..", "assets");
+const src = join(siteRoot, "assets");
 const dest = join(siteRoot, "public", "assets");
 
 if (!existsSync(src)) {

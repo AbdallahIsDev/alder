@@ -1,5 +1,5 @@
 /*
- * site/src/pages/sitemap.xml.ts — per-client /sitemap.xml endpoint.
+ * src/pages/sitemap.xml.ts — per-client /sitemap.xml endpoint.
  *
  * Byte-for-byte port of the old builder (build-static.js §robots): only
  * indexable clients emit a sitemap at all — the old build wrote no file for
@@ -33,7 +33,7 @@ function repoRoot(): string {
       dir = parent;
     }
   }
-  throw new Error("Could not find the repo root (no ancestor with clients/ and content/). Run the build from site/.");
+  throw new Error("Could not find the repo root (no ancestor with clients/ and content/). Run the build from the repo root.");
 }
 
 function clientSlug(): string {

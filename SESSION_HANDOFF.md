@@ -364,8 +364,9 @@ interface; the exact clicks are in the task report. The license is detected by
 GitHub from the `LICENSE` file once it is on `main`.
 
 Commands: `npm run serve` (dependency-free static server for the repo root on
-127.0.0.1:8791, `npm run serve -- 3000` for another port), `npm run build` (bake
-a client config into `dist/`), `images`, `icons`, `og`, `db:apply`,
+127.0.0.1:8791, `npm run serve -- 3000` for another port), `npm run build` (Astro
+build into `dist/`; `npm run build:legacy` bakes a client config with the
+dormant old builder), `images`, `icons`, `og`, `db:apply`,
 `bind -- <slug>`, `tg:commands` / `tg:commands:info`, `purge:expired`,
 `delete:lead`, `offboard`, `test:env-check`, `test:port-guard`,
 `client:check -- <slug>` (demo values and missing live settings; also run by
@@ -720,6 +721,7 @@ pre-publish checks there must be ticked before taking money.
 | 2026-12-04 | UI polish follow-up (local only, no push): roof sweep retuned to `START_STEP1_VH=.78`, `END_STEP3_VH=.24`, `AT_TOL=.001` (198 px at 1440x950; no section-height change). `.roof-ba` now uses `gap: var(--gap)` and the dark roof-fill ground; `.hws` has an explicit `--white` ground; gallery gets `padding-bottom: var(--sec-pad)`. New `howSub` copy key: "A clear process keeps the work moving and the outcome easy to understand." Real-content mode now fills live or from cache, resolves tokens split across child elements (footer wordmark), rebuilds rolling button labels, select `data-value`s and stat counters, and re-splits words idempotently with real spaces at part boundaries. Dev-only `__domScan()` reports zero findings in both paths. `client-config` build pin refreshed to `c646d8d4...`. Cumulative review diff: `_debug/patches/ui-polish-cumulative.diff`. |
 | 2026-12-01 | `ui-regressions-fix` (PR #53, 11 commits): repaired the visual regressions introduced by `content-config-pass`. Root causes: extra `</div>` in `.cta-in`; stale radius multipliers with `!important` overrides; `{{...}}` tokens in SVG path data; no config logo/contact list; `firstText()` in the hover script could not find labels wrapped in `.bl`, so `.bx-p` was never added. New config: top-level `logo`, `lists.footerContact`, nine `btn<Slot>Icon` + `btn<Slot>IconPosition` pairs. Base radius is now 4 px on every rounded rectangle; only the CTA image and FAQ items keep 12 px. Dev placeholders are confined to visible text nodes. Gates: 15 DB-free suites / 118 assertions green (no full suite, per owner); mutation checks recorded for radius, CTA, contact, logo and icon slots. Review artefact `_debug/patches/ui-regressions-fix-review.diff`: 112,465 bytes / 1,653 lines, `git apply --check` OK, secret counts 50 secret-word / 6 demo emails / 6 demo phones. PR #53 merged to `origin/main` at `108233c`; Vercel production Ready. Smoke: no console errors or `.dbg`, `?dev=1`/`?debug=1` show no DEV panel, no dead footer links, clean title, 4 px base / 12 px CTA image and FAQ, two-column CTA, filled contact column, visible header/footer logo, hover expands the square. One `ZZ PROD CHECK` lead with `(555) 123-4567` returned HTTP 200, stored `+15551234567` with all four events, then was deleted with its events; lead count 11 → 12 → 11. |
 | 2026-12-04 | Multi-page site on `arena/9f0ea813-alder` (PR #57, draft): base merged with `main` (PR #56) and `local-wip-1204`; About, Services, Privacy and Terms sections; client-check legal rule; placeholders removed. Details in §12. |
+| 2026-12-05 | Astro cutover (T8) on `astro-migration`: `site/` moved to the repo root and deleted; root `npm run build` is the Astro build (`vercel.json` `buildCommand` switched, rest byte-identical); old builder untouched and dormant via `build:legacy`. Parity vs main-repo baseline `dist/`: 14 routes, 0 defects. Not pushed/merged/deployed. Details in §12. |
 
 ---
 
@@ -881,9 +883,10 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   marked `demo: true`), `clients/example.json` (fixture, pages off).
 - **Decisions and reasons:** `docs/MULTIPAGE_DECISIONS.md`, including the Projects detail decision (not built) and the
   home-sections finding below.
-- **Astro migration (in progress, branch `astro-migration`):** the site is being rebuilt in Astro + React
-  islands + Tailwind + shadcn/ui (restyled to project tokens) inside `site/`; the old builder above stays
-  untouched and live until a parity-verified, owner-gated cutover. Plan and spec:
+- **Astro migration (branch `astro-migration`, cutover done on-branch, not merged/deployed):** the site is rebuilt in Astro + React
+  islands + Tailwind + shadcn/ui (restyled to project tokens) at the repo root (`src/`, `astro.config.mjs`,
+  `tsconfig.json`); `site/` is deleted. The old builder above stays untouched and dormant as the rollback
+  path (`npm run build:legacy`); per-client robots/sitemap endpoints ship with the Astro routes. Plan and spec:
   `docs/superpowers/plans/2026-12-05-astro-migration.md`, `docs/superpowers/specs/2026-12-05-astro-migration-design.md`.
   Task 1 done: scaffold + token-matched shadcn Button (variants default/dark/ghost/phone/plain); assets sync
   from `../assets` at build (gitignored copy). Task 2 done: `getSite()` data layer (client/content merge,
@@ -898,9 +901,13 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   CTA sub-slot + muted-token fixes at integration) and the contact page with its form island. Tasks 1–7
   complete: parity harness clean after fix round (14 routes, buttons compared), final review fix wave
   (back-to-top ported) and browser pass done (9 pass / 2 fail; Radix select registration and projects
-  filter visibility fixed after review, both re-verified). Cutover (T8: move `site/` to root, switch
-  `vercel.json`, retire old builder, per-client robots/sitemap) is owner-gated and not done; submit
-  against a live `/api/lead` is still unverified in a browser (static preview has no endpoint).
+  filter visibility fixed after review, both re-verified). Task 8 cutover done on-branch (2026-12-05):
+  `site/` moved to the repo root and deleted, root `npm run build` builds the Astro site to `dist/`,
+  `vercel.json` `buildCommand` is `npm run build` (everything else byte-identical), merged root
+  `package.json` keeps every old script except `build` (now `build:legacy`) plus the Astro scripts; parity
+  vs the main-repo baseline `dist/` clean (14 routes, 0 defects). Not pushed, merged or deployed — the
+  owner merge still gates production. Submit against a live `/api/lead` is still unverified in a browser
+  (static preview has no endpoint).
 
 **Checked on the demo** (2026-12-04): `npm run build` exit 0; `client:check alder` exit 0 with warnings only;
 client-config 26/26 (home pin re-pinned for the new BIZ keys; the visible home matches the previous build);

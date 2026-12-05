@@ -1,5 +1,5 @@
 /*
- * site/src/pages/site.webmanifest.ts — the generated web app manifest,
+ * src/pages/site.webmanifest.ts — the generated web app manifest,
  * emitted at the dist root (/site.webmanifest) exactly as the old builder
  * generated it from BIZ (build-static.js §10, same content as the old
  * dist/site.webmanifest). An Astro endpoint so the values come from the

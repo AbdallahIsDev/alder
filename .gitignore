@@ -71,3 +71,10 @@ docs/alt-providers/
 .vercel/
 # Written by tests/run.mjs so lib/tg.js and lib/mail.js refuse real outbound calls.
 .test-mode
+
+# --- Astro build ------------------------------------------------------------
+.astro/
+# Copied from ./assets by `npm run sync-assets` (runs automatically as
+# prebuild). ~124 MB of images/video that are already tracked at the repo
+# root assets/ — never duplicate them in git. The script regenerates this.
+public/assets/

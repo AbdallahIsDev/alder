@@ -1,4 +1,4 @@
-// Parity check: baseline old-builder dist/ vs Astro site/dist/.
+// Parity check: baseline old-builder dist/ vs Astro dist/.
 //
 // Verification harness only (not a test suite; not wired into any runner).
 // Per route it extracts, from both builds:
@@ -40,9 +40,9 @@
 // Everything else is reported as a defect. Exit 1 if any defect remains.
 //
 // Usage:
-//   node site/scripts/parity-check.mjs [--baseline <dir>] [--site <dir>]
+//   node scripts/parity-check.mjs [--baseline <dir>] [--site <dir>]
 // Defaults: baseline $PARITY_BASELINE or ../../Roofing-2/dist relative to
-// the repo root; site dir = site/dist next to this script's parent.
+// the repo root; site dir = dist at the repo root.
 
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -50,7 +50,7 @@ import { fileURLToPath } from "node:url";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const siteRoot = join(scriptDir, "..");
-const repoRoot = join(siteRoot, "..");
+const repoRoot = siteRoot;
 
 function argValue(name) {
   const i = process.argv.indexOf(name);
