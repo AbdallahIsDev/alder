@@ -2772,6 +2772,15 @@
       outline: none
     }
 
+    /* The dialog container is not a control either: an automatic open
+       focuses the dialog itself, and .est :focus-visible above would draw
+       its ring around the whole modal. Focus stays on the container (the
+       trap and the screen reader need it); no ring is drawn. */
+    .est .est-dialog:focus,
+    .est .est-dialog:focus-visible {
+      outline: none
+    }
+
     /* header: step text + four segments + close */
     .est-top {
       display: flex;

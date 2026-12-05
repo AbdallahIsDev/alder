@@ -283,6 +283,8 @@ no `.env` (`tests/dev-root.mjs`).
   cards' translucent resting border (`--ctl-line` aliases `--line`); focus
   turns only that border primary. The held panel uses a warning badge and an
   amber notice above the recap, and no focus ring; normal success is unchanged.
+  The dialog container, focused on an automatic open, draws no focus ring
+  either (Gate MD29).
 
 **2026-11-29, `owner-bot-fixes` (owner-authorised round):**
 

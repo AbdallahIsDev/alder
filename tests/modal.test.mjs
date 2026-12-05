@@ -38,6 +38,8 @@
 //       the dialog rather than a field
 //   MD23 a draft is restored only when it holds a real answer, is from this day
 //       and does not contradict the live form; an invitation focuses the dialog
+//   MD29 the dialog container, focused on an automatic open, draws no focus
+//       ring around the whole modal
 //
 // Mutations (each breaks the check named):
 //   put a literal title back into an option                      -> MD1, MD3
@@ -48,6 +50,7 @@
 //   go back to :nth-child delays                                 -> MD8
 //   lengthen one "what happens next" line past 34 characters     -> MD8
 //   drop a boxed selector from the radius rule                   -> MD14
+//   drop the .est-dialog no-outline rule                         -> MD29
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -907,6 +910,15 @@ try {
     line(badge && warning && amber && wrapName, 'MD27',
       'warning badge + amber notice above recap, long headings wrap',
       `badge=${badge} warning=${warning} amber=${amber} wrap=${wrapName}`);
+
+    // MD29: the dialog container takes the focus on an automatic open
+    // (MD22/MD23). It is not a control, so it must not draw the
+    // .est :focus-visible ring around the whole modal; the ring stays on
+    // the controls inside it.
+    const dlgNoRing = /\.est \.est-dialog:focus,\s*\.est \.est-dialog:focus-visible\s*\{\s*outline:\s*none\s*\}/.test(css);
+    line(dlgNoRing, 'MD29',
+      'dialog container has no focus ring on auto-open focus',
+      `noRing=${dlgNoRing}`);
     line(base && dbl && faq && ctaImage && arrow && img12 && images && cta && ctaFill && totRing && singleRing, 'MD16',
       '4px base; 12px FAQ/CTA image, 24px CTA section, one ring',
       `base=${base} img=${dbl} faq=${faq} ctaImg=${ctaImage} arrow=${arrow} reviewImg=${img12} images=${images} cta=${cta} fill=${ctaFill} tot=${totRing} ring=${singleRing}`);
