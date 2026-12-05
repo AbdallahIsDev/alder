@@ -52,8 +52,9 @@ New opening, light background, no band:
   set lower than the text column for asymmetry.
 - Heading copy: `aboutHeading` value changes. Alder: "The people who sell your roof build it."
   (taken from the client's own `aboutP1`, not invented). Content default: "Who builds your roof".
-- Values: numbered rows (accent number squares, hairline rules) instead of the card grid.
-- Then, unchanged: roof motif (How we work steps), credentials check-list, CTA band.
+- Values: three cards in a row (owner correction 2026-12-05, replacing the numbered-rows plan).
+- Then, unchanged: credentials check-list, CTA band. The How we work section is the home's own
+  `.hws` section (owner correction 2026-12-05), not the simplified roof-line motif.
 
 ## Services (`/services/`)
 

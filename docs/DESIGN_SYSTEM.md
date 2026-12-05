@@ -66,7 +66,7 @@ Hover: the existing `.btn` hover states (the arrow move and the `data-label` dup
 the only hover treatment on buttons. Cards and links keep their home hover.
 
 Sub-page openings: About opens with its story (statement heading, crew photo beside it,
-values as numbered rows), Services with the split home heading and numbered service rows
+values as three cards in a row, then the home "How we work" section itself), Services with the split home heading and numbered service rows
 (thumbnail only when a service has an image, and only at desktop widths), Contact dark with the phone number first and
 the quiet facts below. The other sub-pages keep the ink band title block, without a label.
 

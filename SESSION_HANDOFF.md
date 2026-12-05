@@ -853,8 +853,8 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   Each page is on or off in `pages`. A page with no content is not built. No sub-page opens with an eyebrow
   label (removed 2026-12-05; the label repeated the title on page after page).
 - **About:** a statement heading and the story beside the crew photo, signature and estimate button under the
-  text, then the client's values as numbered rows (`about.values`, hidden when empty), the home's three
-  "How we work" steps, and credentials (only when `credentials` is set).
+  text, then the client's values as three cards in a row (`about.values`, hidden when empty), the home's
+  own "How we work" section (`.hws`, same markup and steps as home), and credentials (only when set).
 - **Services overview:** the split home heading ("Four ways we take care of your roof") with `servicesIntro`
   beside it, then one numbered row per service (thumbnail only when the service has an image), three neutral
   estimate steps (content set), and a three-question FAQ excerpt from `faqGroups` with a link to `/faq/`
