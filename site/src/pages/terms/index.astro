@@ -1,0 +1,20 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHead from "../../components/subpages/PageHead.astro";
+import LegalSections from "../../components/subpages/LegalSections.astro";
+import "../../styles/home.css";
+import "../../styles/subpages.css";
+import { getSite } from "../../data/site";
+
+/* Terms (lib/pages.js renderTerms): page head dated with the legal
+   effective date, then the content set's sections. No CTA band. */
+const { biz, copy, pages, legal, termsSections } = getSite();
+const pg = pages.terms;
+const title = pg.title || `${pg.label} | ${biz.name}`;
+---
+<BaseLayout title={title} description={pg.description} currentPath="/terms/">
+  <PageHead title={copy.termsTitle} intro={legal.effectiveDate} />
+  <section class="wrap legal">
+    <LegalSections sections={termsSections} />
+  </section>
+</BaseLayout>

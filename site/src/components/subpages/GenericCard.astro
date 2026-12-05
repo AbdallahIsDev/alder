@@ -1,0 +1,37 @@
+---
+import SplitWords from "../SplitWords.astro";
+
+/*
+ * The generic card (lib/components.js card()): photo (or the solid cream
+ * block when the service/project has no image in config — never an empty
+ * .ph with a held-back pattern), heading, optional meta line, text and
+ * optional ghost link. Title and text ship pre-split like the home Card
+ * (the split script's .card h3/.card p targets); meta and the link label
+ * stay plain, as the old static build emitted them. Image srcs are
+ * root-relative: config paths are `assets/...` and the old builder's
+ * toSiteRoot rewrite made them `/assets/...` on sub-pages.
+ */
+interface Props {
+  level: 2 | 3;
+  title: string;
+  text?: string;
+  image?: string;
+  alt?: string;
+  meta?: string;
+  linkHref?: string;
+  linkLabel?: string;
+}
+
+const { level, title, text, image, alt = "", meta, linkHref, linkLabel } = Astro.props;
+const H = (`h${level}`) as "h2" | "h3";
+const src = image ? (image.startsWith("/") ? image : `/${image}`) : "";
+---
+<article class="card">
+  <figure class="photo"><div class="ph l">{src && <img src={src} alt={alt} loading="lazy" decoding="async" />}</div></figure>
+  <div class="card-text">
+    <H><SplitWords text={title} /><span class="sr">{title.trim()}</span></H>
+    {meta && <p class="card-meta">{meta}</p>}
+    {text && <p><SplitWords text={text} /><span class="sr">{text.trim()}</span></p>}
+    {linkHref && <p><a class="btn ghost" href={linkHref}>{linkLabel}</a></p>}
+  </div>
+</article>

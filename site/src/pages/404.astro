@@ -1,0 +1,33 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHead from "../components/subpages/PageHead.astro";
+import "../styles/home.css";
+import "../styles/subpages.css";
+import { getSite } from "../data/site";
+
+/*
+ * Not found (lib/pages.js renderNotFound + pageMeta): same header and
+ * footer, links only to pages that are built (home always; services and
+ * contact when the plan includes them). The old 404 rule forces the
+ * non-indexable head (BaseLayout's noSeo).
+ */
+const { biz, copy, pages, plan } = getSite();
+const links: [string, string][] = [["/", copy.homeLabel]];
+if (plan.some((p) => p.id === "services")) links.push(["/services/", pages.services.label]);
+if (plan.some((p) => p.id === "contact")) links.push(["/contact/", pages.contact.label]);
+---
+<BaseLayout
+  title={`${copy.notFoundTitle} | ${biz.name}`}
+  description={copy.notFoundText}
+  currentPath="/404.html"
+  noSeo={true}
+>
+  <PageHead title={copy.notFoundTitle} intro={copy.notFoundText} />
+  <section class="wrap">
+    <ul class="plain-list not-found-links">
+      {links.map(([href, label]) => (
+        <li><a class="btn ghost" href={href}>{label}</a></li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

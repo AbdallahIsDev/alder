@@ -1,0 +1,93 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import CtaSection from "../../../components/CtaSection.astro";
+import EstimateButton from "../../../components/EstimateButton.astro";
+import PageHead from "../../../components/subpages/PageHead.astro";
+import RoofMotif from "../../../components/subpages/RoofMotif.astro";
+import FaqSection from "../../../components/subpages/FaqSection.astro";
+import GenericCard from "../../../components/subpages/GenericCard.astro";
+import "../../../styles/home.css";
+import "../../../styles/subpages.css";
+import { getSite } from "../../../data/site";
+import type { Service } from "../../../data/site";
+
+/*
+ * One service (lib/pages.js renderService): page head with title/summary and
+ * the estimate action (no eyebrow — pageHead never had one), what is
+ * included, the process on the roof line, what affects the price, related
+ * service cards, its FAQ and the CTA band. Title/description/JSON-LD follow
+ * pageMeta for a service page.
+ */
+export function getStaticPaths() {
+  return getSite().services.map((s) => ({ params: { slug: s.slug } }));
+}
+
+const { slug } = Astro.params;
+const { biz, copy, services } = getSite();
+const s: Service = services.find((x) => x.slug === slug) as Service;
+const related = s.related
+  .map((r) => services.find((x) => x.slug === r))
+  .filter((x): x is Service => !!x);
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: s.title,
+    description: s.summary,
+    provider: { "@type": "Organization", name: biz.name, url: biz.url },
+  },
+];
+---
+<BaseLayout
+  title={`${s.title} | ${biz.name}`}
+  description={s.summary}
+  currentPath={`/services/${s.slug}/`}
+  jsonLd={jsonLd}
+>
+  <PageHead title={s.title} intro={s.summary}>
+    <p class="page-actions">
+      <EstimateButton label={copy.btnSub} iconName={copy.btnSubIcon} iconPos={copy.btnSubIconPosition} slotName="sub" />
+    </p>
+  </PageHead>
+  {s.included.length > 0 && (
+    <section class="wrap svc-part">
+      <h2>{copy.serviceIncludedTitle}</h2>
+      <ul class="check-list">
+        {s.included.map((x) => <li>{x}</li>)}
+      </ul>
+    </section>
+  )}
+  {s.process.length >= 2 && (
+    <RoofMotif steps={s.process} headingId="svc-process" heading={copy.serviceProcessTitle} />
+  )}
+  {s.priceFactors.length > 0 && (
+    <section class="wrap svc-part">
+      <h2>{copy.servicePriceTitle}</h2>
+      <ul class="plain-list">
+        {s.priceFactors.map((x) => <li>{x}</li>)}
+      </ul>
+    </section>
+  )}
+  {related.length > 0 && (
+    <section class="wrap svc-part">
+      <h2>{copy.serviceRelatedTitle}</h2>
+      <div class="grid">
+        {related.map((r) => (
+          <GenericCard
+            level={3}
+            title={r.title}
+            text={r.summary}
+            image={r.image}
+            alt={r.imageAlt}
+            linkHref={`/services/${r.slug}/`}
+            linkLabel={copy.serviceViewLabel}
+          />
+        ))}
+      </div>
+    </section>
+  )}
+  {s.faq.length > 0 && (
+    <FaqSection label={copy.faqEyebrow} title={copy.serviceFaqTitle} items={s.faq} />
+  )}
+  <CtaSection estimateSlot="sub" />
+</BaseLayout>

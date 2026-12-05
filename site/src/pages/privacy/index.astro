@@ -1,0 +1,20 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHead from "../../components/subpages/PageHead.astro";
+import LegalSections from "../../components/subpages/LegalSections.astro";
+import "../../styles/home.css";
+import "../../styles/subpages.css";
+import { getSite } from "../../data/site";
+
+/* Privacy (lib/pages.js renderPrivacy): page head dated with the legal
+   effective date, then the content set's sections. No CTA band. */
+const { biz, copy, pages, legal, privacySections } = getSite();
+const pg = pages.privacy;
+const title = pg.title || `${pg.label} | ${biz.name}`;
+---
+<BaseLayout title={title} description={pg.description} currentPath="/privacy/">
+  <PageHead title={copy.privacyTitle} intro={legal.effectiveDate} />
+  <section class="wrap legal">
+    <LegalSections sections={privacySections} />
+  </section>
+</BaseLayout>

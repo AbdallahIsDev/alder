@@ -1,0 +1,512 @@
+/*
+ * Sub-page CSS, distilled from assets/css/styles.css (old lines 5142-5851)
+ * by hand — no new colours, shadows or radii; every value below is the old
+ * stylesheet's own (tokens on :root in tokens.css/site.css). Imported by the
+ * sub-page routes together with home.css (which carries the shared
+ * components' styles: .card/.grid/.photo, .faq, .cta-sec, .hws, .sec-head,
+ * the split-text wraps) — the old build served one global stylesheet, and
+ * this file only adds the sub-page-only blocks the home page never loads.
+ *
+ * Line map (assets/css/styles.css):
+ *   page head band (.page-head/.page-title)     5142-5164
+ *   about/services light openings               5168-5337
+ *   lists (.svc-part/.plain-list/.check-list,
+ *     area/not-found, .card-meta, .page-actions) 5566-5636
+ *   projects filter + review list               5638-5670
+ *   legal text                                  5672-5687
+ *   roof-line motif (+ mobile, reduced motion)  5690-5851
+ *
+ * The contact-open/contact-form block (old 5339-5563) is NOT here: the
+ * contact page belongs to the parallel lane, which lands its CSS with it.
+ *
+ * Two token notes: --color-muted stays the old rules' var (the Astro token
+ * layer resolves it; see task-6a-report). --border-control is the
+ * tokens.generated.css token (1.5px) the motif's borders referenced; the
+ * Astro :root never carried it, so it is scoped to .roof-motif here.
+ */
+
+/* --- Page head band (old lines 5142-5164) ---------------------------------- */
+.page-head {
+  background: var(--ink);
+  color: var(--white);
+  padding: calc(var(--gap) * .5 + 72px) 0 calc(var(--gap) * .5)
+}
+
+.page-head .sec-head {
+  gap: 12px
+}
+
+.page-head .sub2 {
+  color: var(--muted);
+  max-width: 36em
+}
+
+.page-title {
+  font-size: clamp(32px, 3.6vw, 44px);
+  font-weight: 450;
+  letter-spacing: -.035em;
+  line-height: 1.05;
+  color: var(--white);
+  max-width: 16em
+}
+
+/* --- Per-page openings: About and Services open on light (old 5168-5337) --- */
+.about-open,
+.svc-open {
+  padding: calc(var(--gap) * .5 + 72px) 0 calc(var(--gap) * .5)
+}
+
+.about-open .page-title,
+.svc-open .page-title {
+  color: var(--ink)
+}
+
+.about-open-grid {
+  display: grid;
+  gap: 32px
+}
+
+.about-open .about-text {
+  height: auto;
+  gap: 24px
+}
+
+.about-open .reveal {
+  margin-top: 20px
+}
+
+.about-open .about-sub {
+  margin-top: 16px
+}
+
+.about-open .photo {
+  aspect-ratio: 1 / 1
+}
+
+@media (min-width: 900px) {
+  .about-open-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    gap: clamp(32px, 5vw, 72px)
+  }
+
+  .about-open .photo {
+    margin-top: 48px
+  }
+}
+
+.val-rows {
+  list-style: none;
+  display: grid;
+  gap: 24px;
+  padding: 0
+}
+
+@media (min-width: 900px) {
+  .val-rows {
+    grid-template-columns: repeat(3, minmax(0, 1fr))
+  }
+}
+
+.val-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px;
+  border: var(--border-hairline) solid var(--cream);
+  border-radius: var(--box-radius)
+}
+
+.val-no,
+.svc-no {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  color: var(--white);
+  border-radius: var(--box-radius);
+  font-weight: 550;
+  flex: none
+}
+
+.val-row h3 {
+  font-size: 1.125em;
+  font-weight: 450;
+  color: var(--ink)
+}
+
+.val-row p {
+  color: var(--color-muted);
+  max-width: 62ch
+}
+
+.svc-index {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  padding: 0
+}
+
+.svc-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 8px;
+  border-top: var(--border-hairline) solid var(--cream);
+  color: var(--ink);
+  text-decoration: none
+}
+
+.svc-row:has(.svc-thumb) {
+  grid-template-columns: auto minmax(0, 1fr) auto auto
+}
+
+.svc-index li:last-child .svc-row {
+  border-bottom: var(--border-hairline) solid var(--cream)
+}
+
+.svc-row-main h2 {
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 450;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+  color: var(--ink)
+}
+
+.svc-row-main p {
+  color: var(--color-muted);
+  margin-top: 6px;
+  max-width: 62ch
+}
+
+.svc-thumb {
+  width: 176px;
+  aspect-ratio: 4 / 3;
+  margin: 0;
+  flex: none
+}
+
+.svc-arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--ink);
+  color: var(--white);
+  border-radius: var(--radius-arrow);
+  flex: none
+}
+
+.svc-arrow svg {
+  width: 18px;
+  height: 18px
+}
+
+.svc-row:hover {
+  background: var(--cream)
+}
+
+.svc-row:hover .svc-arrow {
+  background: var(--accent)
+}
+
+@media (max-width: 899px) {
+  .svc-thumb {
+    display: none
+  }
+
+  .svc-row:has(.svc-thumb) {
+    grid-template-columns: auto 1fr auto
+  }
+}
+
+/* --- Sub-pages: lists, gallery filter, reviews, legal text (old 5566-5687) - */
+.svc-part {
+  display: flex;
+  flex-direction: column;
+  gap: 24px
+}
+
+.svc-part h2,
+.legal-sec h2 {
+  font-size: clamp(24px, 2.8vw, 32px);
+  font-weight: 450;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+  color: var(--ink)
+}
+
+.plain-list,
+.check-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0
+}
+
+.plain-list li,
+.check-list li {
+  position: relative;
+  padding-left: 22px
+}
+
+.plain-list li::before,
+.check-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .72em;
+  width: 10px;
+  height: 2px;
+  background: var(--accent)
+}
+
+.area-list li {
+  border-top: var(--border-hairline) solid var(--cream);
+  padding: 12px 0 12px 0
+}
+
+.area-list li::before {
+  display: none
+}
+
+.page-actions {
+  margin-top: 8px
+}
+
+.not-found-links {
+  flex-direction: row;
+  flex-wrap: wrap
+}
+
+.not-found-links li::before {
+  display: none
+}
+
+.not-found-links li {
+  padding-left: 0
+}
+
+.card-meta {
+  color: var(--color-muted);
+  font-size: .875em
+}
+
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 32px
+}
+
+.filter button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--white)
+}
+
+.project[hidden] {
+  display: none
+}
+
+.projects-grid {
+  margin-top: 0
+}
+
+.review-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  padding: 0
+}
+
+.review blockquote p {
+  font-size: 1.125em;
+  color: var(--ink);
+  line-height: 1.4
+}
+
+.legal {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px
+}
+
+.legal-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 12px
+}
+
+.legal-sec p {
+  color: var(--ink2)
+}
+
+/* --- The roof line (old lines 5690-5851) ----------------------------------- */
+.roof-motif {
+  --border-control: 1.5px; /* tokens.generated.css token, scoped (see header) */
+  background: var(--ink);
+  color: var(--white);
+  padding: var(--gap) 0
+}
+
+.roof-motif .sec-head h2 {
+  color: var(--white);
+  font-size: clamp(24px, 2.8vw, 32px);
+  font-weight: 450;
+  letter-spacing: -.03em;
+  line-height: 1.1
+}
+
+.roof-track {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 1;
+  margin-top: 40px
+}
+
+.roof-track svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible
+}
+
+/* Scoped to the motif (its path carries pathLength="1" for the draw effect).
+   Unscoped, this dasharray also hit the .hws slope edge, which has no
+   pathLength and broke into tiny dashes. */
+.roof-motif .roof-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0
+}
+
+.roof-motif.roof-js .roof-line {
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.6s ease
+}
+
+.roof-motif.roof-js.is-drawn .roof-line {
+  stroke-dashoffset: 0
+}
+
+.roof-dot {
+  position: absolute;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  background: var(--ink);
+  color: var(--white);
+  border: var(--border-control) solid var(--accent);
+  font-size: 15px;
+  font-weight: 500
+}
+
+.roof-dot::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 1
+}
+
+.roof-motif.roof-js .roof-dot::before {
+  opacity: 0;
+  transition: opacity .6s ease
+}
+
+.roof-motif .roof-dot.is-lit::before {
+  opacity: 1
+}
+
+.roof-steps {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 0 24px;
+  margin-top: 32px
+}
+
+.roof-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px
+}
+
+.roof-step h3 {
+  font-size: 1.125em;
+  font-weight: 450;
+  color: var(--white)
+}
+
+.roof-step p {
+  color: var(--muted)
+}
+
+.roof-badge {
+  display: none
+}
+
+@media (max-width: 899px) {
+  .roof-track {
+    display: none
+  }
+
+  .roof-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    margin-top: 24px;
+    border-left: var(--border-control) solid var(--accent);
+    padding-left: 40px
+  }
+
+  .roof-step {
+    gap: 6px
+  }
+
+  .roof-badge {
+    display: grid;
+    position: absolute;
+    left: -40px;
+    top: 0;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    background: var(--accent);
+    color: var(--white);
+    font-size: 15px;
+    font-weight: 500;
+    transform: translateX(-50%)
+  }
+}
+
+@media (min-width: 900px) {
+  .review-list {
+    grid-template-columns: 1fr 1fr
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roof-motif.roof-js .roof-line,
+  .roof-motif.roof-js .roof-dot::before {
+    transition: none
+  }
+}

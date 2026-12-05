@@ -33,7 +33,7 @@
   --color-ink-2: #2a2d33;
   --color-cream: #f1f1f1;
   --color-accent: #d93917;
-  --color-muted: #a9adb3;
+  --color-muted: #73777d;
 
   /* shadcn-style semantic aliases, registered in @theme so Tailwind
      utilities (bg-primary, text-foreground, border-border, ...) generate.
