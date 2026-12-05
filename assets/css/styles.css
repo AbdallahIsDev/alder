@@ -1042,7 +1042,8 @@
 
     .hws-sub {
       max-width: 40ch;
-      color: var(--muted);
+      /* the same mid-grey body colour as the About paragraph (6.5:1 on white). --muted is 2.3:1 on white and fails. */
+      color: #5a5e66;
       font-size: var(--fs)
     }
 
