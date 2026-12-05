@@ -1,0 +1,49 @@
+---
+import SplitWords from "../SplitWords.astro";
+
+/*
+ * The roof-line motif (lib/components.js roofMotif): one diagonal gable at the
+ * shared 6:12 pitch (viewBox 1000x250), numbered dots on the line, the steps
+ * as a list. Geometry ported exactly: dot i sits at the centre of its column
+ * (f = (i + 0.5) / n along the run, top = |2f - 1| * 100). The heading is a
+ * .sec-head h2 (a split target), so it ships pre-split. The draw script is
+ * the template's, verbatim: the final state shows without JS and under
+ * reduced motion; with JS the line draws and the dots light on scroll.
+ */
+interface Props {
+  steps: { title: string; text: string }[];
+  headingId: string;
+  heading: string;
+}
+
+const { steps, headingId, heading } = Astro.props;
+const ROOF_W = 1000;
+const ROOF_H = (ROOF_W / 2) * (6 / 12);
+const dots = steps.map((s, i) => {
+  const f = (i + 0.5) / steps.length;
+  const top = Math.abs(2 * f - 1) * 100;
+  return { left: (f * 100).toFixed(2), top: top.toFixed(2), n: i + 1 };
+});
+---
+<section class="roof-motif" aria-labelledby={headingId}><div class="wrap roof-in">
+  <div class="sec-head"><h2 id={headingId}><SplitWords text={heading} /><span class="sr">{heading.trim()}</span></h2></div>
+  <div class="roof-track" aria-hidden="true"><svg viewBox={`0 0 ${ROOF_W} ${ROOF_H}`} preserveAspectRatio="none" focusable="false"><path class="roof-line" pathLength="1" d={`M0 ${ROOF_H} L${ROOF_W / 2} 0 L${ROOF_W} ${ROOF_H}`} /></svg>{dots.map((d) => <span class="roof-dot" style={`left:${d.left}%;top:${d.top}%`}>{d.n}</span>)}</div>
+  <ol class="roof-steps" style={`--n:${steps.length}`}>
+    {steps.map((s, i) => (
+      <li class="roof-step">
+        <span class="roof-badge" aria-hidden="true">{i + 1}</span>
+        <h3>{s.title}</h3>
+        {s.text && <p>{s.text}</p>}
+      </li>
+    ))}
+  </ol>
+</div></section>
+
+<script is:inline>
+(function(){var m=document.querySelector(".roof-motif");if(!m)return;
+var still=matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in window);
+if(still){m.classList.add("is-drawn");m.querySelectorAll(".roof-dot").forEach(function(d){d.classList.add("is-lit")});return;}
+m.classList.add("roof-js");var io=new IntersectionObserver(function(es){es.forEach(function(e){
+if(!e.isIntersecting)return;e.target.classList.add(e.target===m?"is-drawn":"is-lit");io.unobserve(e.target);});},{threshold:0.5});
+io.observe(m);m.querySelectorAll(".roof-dot").forEach(function(d){io.observe(d)});})();
+</script>

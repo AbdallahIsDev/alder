@@ -1,0 +1,69 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CtaSection from "../../components/CtaSection.astro";
+import HowWorkSection from "../../components/HowWorkSection.astro";
+import EstimateButton from "../../components/EstimateButton.astro";
+import SplitWords from "../../components/SplitWords.astro";
+import "../../styles/home.css";
+import "../../styles/subpages.css";
+import { getSite } from "../../data/site";
+
+/*
+ * About (lib/pages.js renderAbout): opens with the story, not a title band —
+ * statement heading, the crew photo (square 1/1, offset down on wide screens)
+ * beside it, signature and the dark estimate action under the text; then the
+ * value cards (only when configured), the home HowWorkSection, credentials
+ * (only when configured) and the CTA band. The signature lines and the second
+ * paragraph are split targets, so they ship pre-split. The CTA image is
+ * passed root-relative: CtaSection's default relative src resolves under
+ * /about/ on a sub-page (see task-6a-report).
+ */
+const { biz, copy, pages, about, credentials } = getSite();
+const pg = pages.about;
+const title = pg.title || `${pg.label} | ${biz.name}`;
+const photoSrc = about.image ? (about.image.startsWith("/") ? about.image : `/${about.image}`) : "";
+---
+<BaseLayout title={title} description={pg.description} currentPath="/about/">
+  <section class="wrap about-open"><div class="about-open-grid"><div class="about-text">
+    <div>
+      <h1 class="page-title">{copy.aboutHeading}</h1>
+      <p class="reveal">{copy.aboutP1}</p>
+      <p class="about-sub"><SplitWords text={copy.aboutP2} /><span class="sr">{copy.aboutP2.trim()}</span></p>
+    </div>
+    <div class="sign">
+      <div>
+        <p><SplitWords text={copy.aboutSignature} /><span class="sr">{copy.aboutSignature.trim()}</span></p>
+        <p class="role"><SplitWords text={copy.aboutRole} /><span class="sr">{copy.aboutRole.trim()}</span></p>
+      </div>
+      <EstimateButton label={copy.btnSub} variant="dark" iconName={copy.btnSubIcon} iconPos={copy.btnSubIconPosition} slotName="sub" />
+    </div>
+  </div>
+  <figure class="photo"><div class="ph l">{photoSrc && <img src={photoSrc} alt={copy.aboutPhotoAlt} loading="lazy" decoding="async" />}</div></figure>
+  </div></section>
+  {about.values.length > 0 && (
+    <section class="wrap svc-part about-values">
+      <h2>{copy.aboutValuesTitle}</h2>
+      <ol class="val-rows">
+        {about.values.map((v, i) => (
+          <li class="val-row">
+            <span class="val-no" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            <div>
+              <h3>{v.title}</h3>
+              {v.text && <p>{v.text}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+  <HowWorkSection />
+  {credentials.length > 0 && (
+    <section class="wrap svc-part">
+      <h2>{copy.aboutCredentialsTitle}</h2>
+      <ul class="check-list">
+        {credentials.map((c) => <li>{c}</li>)}
+      </ul>
+    </section>
+  )}
+  <CtaSection image="/assets/images/cta-roof.webp" />
+</BaseLayout>

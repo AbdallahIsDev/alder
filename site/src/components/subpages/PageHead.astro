@@ -1,0 +1,24 @@
+---
+import SplitWords from "../SplitWords.astro";
+
+/*
+ * Page head for the sub-pages (lib/components.js pageHead): the ink band with
+ * the page's one h1, an optional intro and optional actions. No eyebrow label
+ * (it repeated the title). The intro (.sub2) is a split target in BaseLayout's
+ * split script, so it ships pre-split like the home sections; the h1 is plain
+ * text, as the old static build emitted it (the split script never targeted
+ * .page-title). Actions (the service detail's estimate button) come through
+ * the default slot.
+ */
+interface Props {
+  title: string;
+  intro?: string;
+}
+
+const { title, intro } = Astro.props;
+---
+<section class="wrap page-head"><div class="sec-head">
+  <h1 class="page-title">{title}</h1>
+  {intro && <p class="sub2"><SplitWords text={intro} /><span class="sr">{intro.trim()}</span></p>}
+  <slot />
+</div></section>

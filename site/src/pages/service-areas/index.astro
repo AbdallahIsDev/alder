@@ -1,0 +1,24 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CtaSection from "../../components/CtaSection.astro";
+import PageHead from "../../components/subpages/PageHead.astro";
+import "../../styles/home.css";
+import "../../styles/subpages.css";
+import { getSite } from "../../data/site";
+
+/* Service areas (lib/pages.js renderAreas): plain text, no map. */
+const { biz, copy, pages, serviceAreas } = getSite();
+const pg = pages.areas;
+const title = pg.title || `${pg.label} | ${biz.name}`;
+---
+<BaseLayout title={title} description={pg.description} currentPath="/service-areas/">
+  <PageHead title={copy.areasTitle} intro={copy.areasIntro} />
+  <section class="wrap">
+    <ul class="plain-list area-list">
+      {serviceAreas.map((a) => (
+        <li><strong>{a.name}</strong>{a.text ? ` ${a.text}` : ""}</li>
+      ))}
+    </ul>
+  </section>
+  <CtaSection image="/assets/images/cta-roof.webp" />
+</BaseLayout>
