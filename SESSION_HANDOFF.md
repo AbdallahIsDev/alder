@@ -907,7 +907,12 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   `package.json` keeps every old script except `build` (now `build:legacy`) plus the Astro scripts; parity
   vs the main-repo baseline `dist/` clean (14 routes, 0 defects). Not pushed, merged or deployed — the
   owner merge still gates production. Submit against a live `/api/lead` is still unverified in a browser
-  (static preview has no endpoint).
+  (static preview has no endpoint). Home sections are now list-driven like the sub-pages: Services,
+  Before/After and Reviews render from `services`/`projects`/`reviews` config lists (hide-when-empty;
+  `homeDesc`, `baBefore/baAfter/baCaption`, review `image/color/initial/homeQuote` fields). Alder config
+  enriched to match the old slot copy exactly, except two intentional demo-data fixes: the appended
+  reviews rv4/rv5 now also appear on `/reviews/`, and project 4's caption is corrected to
+  "Cedar shake restoration · Iowa City" (copy slot duplicated project 3's caption).
 
 **Checked on the demo** (2026-12-04): `npm run build` exit 0; `client:check alder` exit 0 with warnings only;
 client-config 26/26 (home pin re-pinned for the new BIZ keys; the visible home matches the previous build);

@@ -78,3 +78,5 @@ docs/alt-providers/
 # prebuild). ~124 MB of images/video that are already tracked at the repo
 # root assets/ — never duplicate them in git. The script regenerates this.
 public/assets/
+
+.superpowers/
