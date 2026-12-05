@@ -173,7 +173,7 @@ export default function ContactForm({ copy, slug, phone, tel }: ContactFormProps
 
   /* the generic alert takes focus when it appears (old box.focus()) */
   React.useEffect(() => {
-    if (showAlert) alertRef.current?.focus({ preventScroll: true });
+    if (showAlert) alertRef.current?.focus();
   }, [showAlert]);
 
   /* finish(): heading focus, then scroll the answer block to the top */
@@ -188,7 +188,7 @@ export default function ContactForm({ copy, slug, phone, tel }: ContactFormProps
   };
 
   const focusField = (k: string) => {
-    document.getElementById(`cf-${k}`)?.focus({ preventScroll: true });
+    document.getElementById(`cf-${k}`)?.focus();
   };
 
   const errProps = (k: FieldKey) => ({
