@@ -54,7 +54,7 @@ Shadows: none are defined on the home page and none may be added.
 | Header bar and nav | `.bar`, `.links`, `.menu`, `.menu-btn` | every page (nav built from config) |
 | Footer | `.ft`, `.ft-top`, `.ft-col`, `.ft-legal` | every page (lists built from config) |
 | Button (primary, ghost, dark, phone) | `.btn`, `.btn.ghost`, `.btn.dark`, `.btn.phone` | every page; icon slot and position from config |
-| Section heading | `.sec-head`, `.label` (eyebrow) | every section with a heading |
+| Section heading | `.sec-head`, `.label` (eyebrow) | home sections; sub-page openings are per-page and carry no eyebrow (2026-12-05) |
 | Card | `.card`, `.card-text`, `.card h3`, `.card p` | services overview, projects, service areas |
 | FAQ accordion | `.faq .fi`, `.q`, `.a` | FAQ page, service detail FAQ |
 | Final CTA band | `.cta-sec` | every page that has an estimate call to action |
@@ -64,6 +64,11 @@ Shadows: none are defined on the home page and none may be added.
 
 Hover: the existing `.btn` hover states (the arrow move and the `data-label` duplicate) are
 the only hover treatment on buttons. Cards and links keep their home hover.
+
+Sub-page openings: About opens with its story (statement heading, crew photo beside it,
+values as numbered rows), Services with the split home heading and numbered service rows
+(thumbnail only when a service has an image), Contact dark with the phone number first and
+the quiet facts below. The other sub-pages keep the ink band title block, without a label.
 
 ## 4. Missing images
 

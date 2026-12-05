@@ -11,7 +11,7 @@ is gone on purpose, except for a short log at the end.
 > change it in the same task, not later. `AGENTS.md` carries the same rule for any
 > agent working in this repo. Never write a secret value in this file; names only.
 
-**Last updated:** 2026-12-04.
+**Last updated:** 2026-12-05.
 
 ---
 
@@ -850,11 +850,17 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
 
 - **Pages** (built with directory URLs): `/`, `/about/`, `/services/`, `/services/<slug>/` (one per configured
   service), `/projects/`, `/reviews/`, `/faq/`, `/service-areas/`, `/contact/`, `/privacy/`, `/terms/`, `/404.html`.
-  Each page is on or off in `pages`. A page with no content is not built.
-- **About:** the story and signature, then the client's values (`about.values`, hidden when empty), the home's
-  three "How we work" steps, and credentials (only when `credentials` is set).
-- **Services overview:** the service cards, three neutral estimate steps (content set), and a three-question FAQ
-  excerpt from `faqGroups` with a link to `/faq/` (hidden when there is no FAQ).
+  Each page is on or off in `pages`. A page with no content is not built. No sub-page opens with an eyebrow
+  label (removed 2026-12-05; the label repeated the title on page after page).
+- **About:** a statement heading and the story beside the crew photo, signature and estimate button under the
+  text, then the client's values as numbered rows (`about.values`, hidden when empty), the home's three
+  "How we work" steps, and credentials (only when `credentials` is set).
+- **Services overview:** the split home heading ("Four ways we take care of your roof") with `servicesIntro`
+  beside it, then one numbered row per service (thumbnail only when the service has an image), three neutral
+  estimate steps (content set), and a three-question FAQ excerpt from `faqGroups` with a link to `/faq/`
+  (hidden when there is no FAQ).
+- **Contact:** the phone number first in a dark opening (email second), then address, service area and hours
+  as quiet rows; the emergency note and map image show only when configured.
 - **Privacy:** includes a section for a paused or ended service. The facts were checked against `api/lead.js`,
   `lib/held-leads.js` and `lib/lifecycle-config.js`. The draft's wording for the ended state was not what the site
   shows, so the site uses the code's wording.
