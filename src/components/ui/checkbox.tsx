@@ -1,26 +1,43 @@
 import * as React from "react";
-import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
+import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 
 import { cn } from "@/lib/utils";
 
 /*
- * shadcn/ui Checkbox (Radix), restyled to the modal's claim box (.chk input
+ * shadcn/ui Checkbox (Base UI), restyled to the modal's claim box (.chk input
  * in assets/css/styles.css): 22px square, 1.5px white/40 border, transparent
- * ground, accent fill + white check when checked ([data-state="checked"],
- * mirrored in styles/estimate.css). The check is the old stylesheet's inline
- * SVG path, drawn as an element instead of a background image.
+ * ground, accent fill + white check when checked. Base UI exposes the state
+ * as data-checked / data-unchecked on the root span (estimate.css keys on
+ * data-checked); the root also carries a data-state="checked|unchecked"
+ * mirror because styles/subpages.css (outside this change's file scope)
+ * still keys the contact-form claim row on the old Radix attribute name.
+ * The check is the old stylesheet's inline SVG path, drawn as an element
+ * instead of a background image (estimate.css also paints it as a
+ * background-image on the checked box, as before).
+ *
+ * Base UI API notes vs Radix: onCheckedChange(checked: boolean, details)
+ * (Radix passed boolean | "indeterminate"; consumers comparing === true
+ * keep working unchanged), a hidden native <input> beside the span carries
+ * id/name/form submission, and the root itself is the focusable
+ * role="checkbox" element.
  */
-function Checkbox({
-  className,
-  ...props
-}: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
+type CheckboxProps = Omit<
+  React.ComponentProps<typeof CheckboxPrimitive.Root>,
+  "data-state"
+>;
+
+function Checkbox({ className, checked, indeterminate, ...props }: CheckboxProps) {
+  const state = indeterminate ? "indeterminate" : checked ? "checked" : "unchecked";
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
+      {...({ "data-state": state } as Record<string, string>)}
       className={cn(
-        "est-chk-box peer size-[22px] shrink-0 cursor-pointer rounded-[var(--box-radius)] border-[1.5px] border-white/40 bg-transparent outline-none focus-visible:outline-2 focus-visible:outline-[var(--sel)] focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-[var(--accent)] data-[state=checked]:bg-[var(--accent)]",
+        "est-chk-box peer size-[22px] shrink-0 cursor-pointer rounded-[var(--box-radius)] border-[1.5px] border-white/40 bg-transparent outline-none focus-visible:outline-2 focus-visible:outline-[var(--sel)] focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-checked:border-[var(--accent)] data-checked:bg-[var(--accent)]",
         className,
       )}
+      checked={checked}
+      indeterminate={indeterminate}
       {...props}
     >
       <CheckboxPrimitive.Indicator

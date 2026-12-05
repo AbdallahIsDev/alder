@@ -2,18 +2,18 @@
  * Estimate modal CSS — ported from assets/css/styles.css lines 2657-3913
  * (plus the .est tab-focus tokens 4820-4823, the <=900px focus block
  * 4919-4927 and the one-base-radius list 5062-5084), adapted only where
- * Radix mounting differs from the old .est wrapper:
- *  - the old fixed .est grid wrapper is the Radix dialog content itself
+ * Base UI mounting differs from the old .est wrapper:
+ *  - the old fixed .est grid wrapper is the Base UI dialog popup itself
  *    (.est-dialog, fixed + margin auto centring, entrance keyframes
  *    instead of the .open visibility transition);
- *  - the scrim is the Radix overlay (.est-scrim, fixed, fade-in);
+ *  - the scrim is the Base UI backdrop (.est-scrim, fixed, fade-in);
  *  - its custom properties ride on both .est-dialog and .sel-list, since
- *    Radix portals the select content to <body>;
- *  - .sel-btn gets data-state="open" from Radix, .sel-item (a div) replaces
+ *    Base UI portals the select popup to <body>;
+ *  - .sel-btn gets data-popup-open from Base UI, .sel-item (a div) replaces
  *    the old <li>, data-highlighted replaces li.on and
- *    [data-state="checked"] replaces li[aria-selected="true"];
- *  - the claim checkbox is a Radix button (.est-chk-box) instead of a
- *    native input, keyed on [data-state="checked"].
+ *    [data-selected] replaces li[aria-selected="true"];
+ *  - the claim checkbox is a Base UI span (.est-chk-box) beside a hidden
+ *    native input, keyed on [data-checked].
  * No new colours, shadows or radii: every value is the old stylesheet's own,
  * and the radius package below is the old --box-radius (4px) list.
  */
@@ -38,9 +38,9 @@
   }
 }
 
-/* ===== ESTIMATE MODAL: ported .est CSS, adapted to Radix Dialog/Select mounting (see EstimateModal.tsx).
-   The old .est fixed grid wrapper becomes the Radix dialog content itself (fixed, margin-auto centred);
-   its custom properties also ride on .sel-list because Radix portals the select content to <body>. ===== */
+/* ===== ESTIMATE MODAL: ported .est CSS, adapted to Base UI Dialog/Select mounting (see EstimateModal.tsx).
+   The old .est fixed grid wrapper becomes the Base UI dialog popup itself (fixed, margin-auto centred);
+   its custom properties also ride on .sel-list because Base UI portals the select popup to <body>. ===== */
 .est-dialog,
 .sel-list {
   color-scheme: dark;
@@ -449,17 +449,17 @@
 }
 
 /* Keep one focus ring: the accent outline, never a second white border. */
-.sel-btn[data-state="open"] {
+.sel-btn[data-popup-open] {
   border-color: var(--ctl-line)
 }
 
-.sel-btn[data-state="open"] svg {
+.sel-btn[data-popup-open] svg {
   transform: rotate(180deg)
 }
 
 .sel-list {
   z-index: 210;
-  min-width: var(--radix-select-trigger-width);
+  min-width: var(--anchor-width);
   margin: 0;
   padding: 6px;
   list-style: none;
@@ -499,12 +499,12 @@
 /* The selected row is told apart by its weight and the check mark on the
    right, never by an accent bar down its left edge: the bar read as a
    second focus ring. */
-.sel-list .sel-item[data-state="checked"] {
+.sel-list .sel-item[data-selected] {
   font-weight: 600;
   box-shadow: none
 }
 
-.sel-list .sel-item[data-state="checked"]::after {
+.sel-list .sel-item[data-selected]::after {
   content: "";
   position: absolute;
   right: 14px;
@@ -649,7 +649,7 @@
   transform: scale(.992)
 }
 
-.chk:has(.est-chk-box[data-state="checked"]) {
+.chk:has(.est-chk-box[data-checked]) {
   border-color: var(--sel)
 }
 
@@ -666,7 +666,7 @@
   border-radius: 0
 }
 
-.chk .est-chk-box[data-state="checked"] {
+.chk .est-chk-box[data-checked] {
   background-color: var(--accent);
   border-color: var(--accent);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M4.5 9.5l3 3 6-7'/%3E%3C/svg%3E")
@@ -1271,7 +1271,7 @@
 .sel-btn,
 .sel-list,
 .sel-list .sel-item,
-.sel-list .sel-item[data-state="checked"]::after,
+.sel-list .sel-item[data-selected]::after,
 .chk,
 .chk .est-chk-box,
 .est-alert,

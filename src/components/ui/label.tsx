@@ -1,20 +1,21 @@
 import * as React from "react";
-import * as LabelPrimitive from "@radix-ui/react-label";
 
 import { cn } from "@/lib/utils";
 
 /*
- * shadcn/ui Label (Radix), restyled to the modal field labels (.f>label in
- * assets/css/styles.css): 500 weight at the fluid --fs size, modal --fg on
- * the dark dialog. estimate.css carries the same rule in context; this keeps
- * the primitive correct on its own.
+ * Label (native <label> — Base UI has no label primitive), restyled to the
+ * modal field labels (.f>label in assets/css/styles.css): 500 weight at the
+ * fluid --fs size, modal --fg on the dark dialog. estimate.css carries the
+ * same rule in context; this keeps the primitive correct on its own.
+ * Same public API as the former Radix wrapper: htmlFor, id, className and
+ * every native label attribute pass through.
  */
 function Label({
   className,
   ...props
-}: React.ComponentProps<typeof LabelPrimitive.Root>) {
+}: React.ComponentProps<"label">) {
   return (
-    <LabelPrimitive.Root
+    <label
       data-slot="label"
       className={cn(
         "text-[length:var(--fs)] font-medium text-[var(--fg)] select-none peer-disabled:cursor-not-allowed peer-disabled:opacity-50",

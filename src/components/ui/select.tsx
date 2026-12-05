@@ -1,25 +1,73 @@
 import * as React from "react";
-import * as SelectPrimitive from "@radix-ui/react-select";
+import { Select as SelectPrimitive } from "@base-ui/react/select";
 
 import { cn } from "@/lib/utils";
 
 /*
- * shadcn/ui Select (Radix), restyled to the modal's themed dropdown (.sel-btn
+ * shadcn/ui Select (Base UI), restyled to the modal's themed dropdown (.sel-btn
  * / .sel-list in assets/css/styles.css): 52px trigger with the same resting
  * border/ground as the text fields, chevron that rotates when open
- * ([data-state="open"]), frosted list (rgb(32 35 41/.96), blur, 1px line,
- * 6px padding), rows told apart by highlighted ground and by weight + the
- * accent check on the selected row ([data-state="checked"]) — never an edge
- * bar. All of that lives in styles/estimate.css (.sel-btn/.sel-list/.sel-item);
- * the classes below mirror it so the primitive also reads correctly alone.
- * Radix portals the content to <body>, flips it upward when it does not fit
- * below (the old script's .up behaviour) and handles type-ahead, arrows and
- * Escape closing only the list.
+ * ([data-popup-open] on the trigger — Base UI's name for Radix's
+ * data-state="open"), frosted list (rgb(32 35 41/.96), blur, 1px line,
+ * 6px padding), rows told apart by highlighted ground ([data-highlighted],
+ * same attribute name as Radix) and by weight + the accent check on the
+ * selected row ([data-selected] — Base UI's name for Radix's
+ * [data-state="checked"]) — never an edge bar. All of that lives in
+ * styles/estimate.css (.sel-btn/.sel-list/.sel-item); the classes below
+ * mirror it so the primitive also reads correctly alone.
+ * Base UI portals the popup (Positioner + Popup + List), flips it when it
+ * does not fit below (the old script's .up behaviour) and handles
+ * type-ahead, arrows and Escape closing only the list.
+ *
+ * Base UI API notes vs Radix:
+ *  - `items` (array of {value, label} or a value->label record) is the
+ *    label registry: Select.Value renders the selected item's label from
+ *    it, and the hidden form input takes its value from the same registry.
+ *    Consumers must pass it (both current consumers do). ItemText inside
+ *    each item remains load-bearing for type-ahead text matching — the
+ *    Base UI analogue of the old Radix ItemText trap, where a missing
+ *    ItemText broke value registration entirely (D1/D5).
+ *  - value is string | null (null = no selection, placeholder shows);
+ *    onValueChange receives string | null, so consumers map null to "".
+ *  - Content is Portal > Positioner > Popup > List. alignItemWithTrigger
+ *    is off so the popup edges align with the trigger like Radix's popper
+ *    did, instead of Base UI's native-select item alignment.
  */
-function Select({
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.Root>) {
-  return <SelectPrimitive.Root data-slot="select" {...props} />;
+type SelectItems =
+  | Record<string, React.ReactNode>
+  | ReadonlyArray<{ label: React.ReactNode; value: string }>;
+
+interface SelectProps {
+  children?: React.ReactNode;
+  items?: SelectItems;
+  value?: string | null;
+  defaultValue?: string | null;
+  onValueChange?: ((value: string | null) => void) | undefined;
+  onOpenChange?: ((open: boolean) => void) | undefined;
+  name?: string | undefined;
+  required?: boolean | undefined;
+  disabled?: boolean | undefined;
+  readOnly?: boolean | undefined;
+  form?: string | undefined;
+  id?: string | undefined;
+}
+
+function Select({ items, value, defaultValue, onValueChange, onOpenChange, ...props }: SelectProps) {
+  return (
+    <SelectPrimitive.Root
+      data-slot="select"
+      items={items}
+      value={value}
+      defaultValue={defaultValue}
+      onValueChange={
+        onValueChange
+          ? (v) => onValueChange(v as string | null)
+          : undefined
+      }
+      onOpenChange={onOpenChange ? (open) => onOpenChange(open) : undefined}
+      {...props}
+    />
+  );
 }
 
 function SelectTrigger({
@@ -37,7 +85,7 @@ function SelectTrigger({
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon asChild>
+      <SelectPrimitive.Icon>
         <svg
           viewBox="0 0 16 16"
           fill="none"
@@ -62,29 +110,25 @@ function SelectValue({
 function SelectContent({
   className,
   children,
-  position = "popper",
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.Content>) {
+}: React.ComponentProps<typeof SelectPrimitive.Popup>) {
   return (
     <SelectPrimitive.Portal>
-      <SelectPrimitive.Content
-        data-slot="select-content"
-        position={position}
-        className={cn(
-          "sel-list relative z-[210] max-h-[260px] min-w-[var(--radix-select-trigger-width)] overflow-y-auto rounded-[var(--box-radius)] border border-[var(--line)] bg-[rgb(32_35_41/0.96)] p-1.5 text-[var(--fg)] shadow-[0_18px_40px_rgb(0_0_0/0.45)] backdrop-blur-[18px]",
-          className,
-        )}
-        {...props}
+      <SelectPrimitive.Positioner
+        alignItemWithTrigger={false}
+        className="z-[210] outline-none"
       >
-        <SelectPrimitive.Viewport
+        <SelectPrimitive.Popup
+          data-slot="select-content"
           className={cn(
-            position === "popper" &&
-              "h-[var(--radix-select-content-available-height)] w-full min-w-[var(--radix-select-trigger-width)]",
+            "sel-list relative z-[210] max-h-[260px] min-w-[var(--anchor-width)] overflow-y-auto rounded-[var(--box-radius)] border border-[var(--line)] bg-[rgb(32_35_41/0.96)] p-1.5 text-[var(--fg)] shadow-[0_18px_40px_rgb(0_0_0/0.45)] backdrop-blur-[18px] outline-none",
+            className,
           )}
+          {...props}
         >
-          {children}
-        </SelectPrimitive.Viewport>
-      </SelectPrimitive.Content>
+          <SelectPrimitive.List>{children}</SelectPrimitive.List>
+        </SelectPrimitive.Popup>
+      </SelectPrimitive.Positioner>
     </SelectPrimitive.Portal>
   );
 }
@@ -92,24 +136,24 @@ function SelectContent({
 function SelectItem({
   className,
   children,
+  label,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Item>) {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
+      label={label ?? (typeof children === "string" ? children : undefined)}
       className={cn(
-        "sel-item relative cursor-pointer px-[14px] py-3 pr-[42px] text-[length:var(--fs)] text-[var(--fg)] outline-none select-none data-[highlighted]:bg-[var(--card-h)] data-[state=checked]:font-semibold",
+        "sel-item relative cursor-pointer px-[14px] py-3 pr-[42px] text-[length:var(--fs)] text-[var(--fg)] outline-none select-none data-highlighted:bg-[var(--card-h)] data-selected:font-semibold",
         className,
       )}
       {...props}
     >
-      {/* ItemText is load-bearing, not decorative: Radix registers the
-          item's native <option> (for the bubble input) and portals the
-          selected item's text into the trigger's value node ONLY through
-          ItemText. Without it the bubble select has no real options, so
-          setting its value reads back "" and its change handler calls
-          onValueChange("") — resetting the controlled value — and the
-          trigger can never show the selected label (this was D1/D5). */}
+      {/* ItemText is load-bearing, not decorative: Base UI reads the item's
+          text from it for type-ahead matching, and (together with the
+          Root's items registry) it is how the selected label reaches the
+          trigger. Omitting it was the Radix D1/D5 trap — the trigger could
+          never show the selected label and the value never registered. */}
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
     </SelectPrimitive.Item>
   );

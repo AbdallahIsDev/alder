@@ -1,22 +1,29 @@
 import * as React from "react";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 
 import { cn } from "@/lib/utils";
 
 /*
- * shadcn/ui Dialog (Radix), restyled to the estimate modal's dark look
+ * shadcn/ui Dialog (Base UI), restyled to the estimate modal's dark look
  * (.est-scrim / .est-dialog / .est-x in assets/css/styles.css; see
  * styles/estimate.css for the ported rules):
- *  - overlay: fixed inset, rgb(28 31 36/.5) with 14px backdrop blur;
- *  - content: frosted dark panel (var(--bg) rgb(28 31 36/.74) + 26px blur,
+ *  - backdrop: fixed inset, rgb(28 31 36/.5) with 14px backdrop blur;
+ *  - popup: frosted dark panel (var(--bg) rgb(28 31 36/.74) + 26px blur,
  *    1px var(--line) edge, the old sheet's 0 30px 90px shadow), centred,
  *    width min(680px, 100% - 32px), max-height 100dvh - 32px;
  *  - close: the project rule — a 32px box (size-8) with a 16px icon
  *    (size-4) on every screen, pressed area grown by the .est-x::after
  *    rule in estimate.css (44px desktop, the box itself on phones).
  * Entrance motion is the ported CSS keyframes in estimate.css
- * (estFadeIn on the overlay, estDialogIn on the content), so no
+ * (estFadeIn on the backdrop, estDialogIn on the popup), so no
  * animation library is needed.
+ *
+ * Base UI API notes vs Radix: Overlay -> Backdrop, Content -> Popup,
+ * onOpenAutoFocus/onCloseAutoFocus -> the popup's initialFocus/finalFocus
+ * (pass a function returning false after focusing manually, as
+ * EstimateModal does; its onPointerDownOutside/onInteractOutside dismissal
+ * guard becomes disablePointerDismissal on the Root, which still leaves
+ * Escape, scrim-click-free dismissal off, and the close button working).
  */
 function Dialog({
   ...props
@@ -45,9 +52,9 @@ function DialogClose({
 function DialogOverlay({
   className,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
+}: React.ComponentProps<typeof DialogPrimitive.Backdrop>) {
   return (
-    <DialogPrimitive.Overlay
+    <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
         "est-scrim fixed inset-0 z-[200] bg-[rgb(28_31_36/0.5)] backdrop-blur-[14px]",
@@ -64,14 +71,14 @@ function DialogContent({
   showCloseButton = true,
   closeLabel = "Close",
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & {
+}: React.ComponentProps<typeof DialogPrimitive.Popup> & {
   showCloseButton?: boolean;
   closeLabel?: string;
 }) {
   return (
     <DialogPortal>
       <DialogOverlay />
-      <DialogPrimitive.Content
+      <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn("est-dialog", className)}
         {...props}
@@ -95,7 +102,7 @@ function DialogContent({
             </svg>
           </DialogPrimitive.Close>
         )}
-      </DialogPrimitive.Content>
+      </DialogPrimitive.Popup>
     </DialogPortal>
   );
 }

@@ -45,7 +45,7 @@ import {
  * SSR / no-JS: the first render (server + hydration) is the old form
  * verbatim — native inputs/selects/checkbox with the template's names,
  * values and required/maxlength attrs, posting urlencoded to /api/lead.
- * After mount the selects and claim box swap to the shadcn Radix
+ * After mount the selects and claim box swap to the shadcn Base UI
  * primitives (EstimateModal's pattern), restyled to the light
  * contact-form look by the .contact-form rules in styles/subpages.css;
  * the swap is behaviour-neutral (same names/values, controlled by the
@@ -154,7 +154,7 @@ export default function ContactForm({ copy, slug, phone, tel }: ContactFormProps
   const [sending, setSending] = React.useState(false);
   const [showAlert, setShowAlert] = React.useState(false);
   const [phase, setPhase] = React.useState<Phase>("edit");
-  /* native controls until mounted (see header), then shadcn Radix */
+  /* native controls until mounted (see header), then shadcn Base UI */
   const [mounted, setMounted] = React.useState(false);
 
   const formRef = React.useRef<HTMLFormElement | null>(null);
@@ -286,7 +286,7 @@ export default function ContactForm({ copy, slug, phone, tel }: ContactFormProps
     );
   };
 
-  /* one select field: native <select> pre-mount, shadcn Radix after */
+  /* one select field: native <select> pre-mount, shadcn Base UI after */
   const selectField = (
     k: "service" | "home" | "timing" | "age",
     labelKey: string,
@@ -298,8 +298,9 @@ export default function ContactForm({ copy, slug, phone, tel }: ContactFormProps
         <Select
           name={k}
           required
-          value={values[k] || undefined}
-          onValueChange={(v) => setField(k, v)}
+          items={options}
+          value={values[k] || null}
+          onValueChange={(v) => setField(k, v ?? "")}
         >
           <SelectTrigger
             id={`cf-${k}`}

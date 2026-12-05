@@ -1278,9 +1278,9 @@ html.js .ba:not(.ba-ready) .frame > * {
   }
 }
 
-/* ===== FAQ (old lines 1847-1933) — Radix adaptation: the old script's .open
-   class is Radix's data-state="open" on .fi/.a, so both selectors ride along.
-   .a keeps display:grid over Radix's closed [hidden] (author origin wins):
+/* ===== FAQ (old lines 1847-1933) — Base UI adaptation: the old script's .open
+   class is Base UI's data-open on .fi/.a, so both selectors ride along.
+   .a keeps display:grid over Base UI's closed [hidden] (author origin wins):
    the closed panel is the same 0-row clipped box as baseline, and the
    grid-rows transition animates both ways exactly as before. ===== */
 .faq-in {
@@ -1338,7 +1338,7 @@ html.js .ba:not(.ba-ready) .frame > * {
 }
 
 .fi.open .q::after,
-.fi[data-state="open"] .q::after {
+.fi[data-open] .q::after {
   transform: rotate(45deg);
 }
 
@@ -1359,7 +1359,7 @@ html.js .ba:not(.ba-ready) .frame > * {
 }
 
 .fi.open .a,
-.fi[data-state="open"] > .a {
+.fi[data-open] > .a {
   grid-template-rows: 1fr;
 }
 

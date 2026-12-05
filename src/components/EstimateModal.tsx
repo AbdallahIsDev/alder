@@ -32,7 +32,7 @@ import {
  * (lines 2404-3106) plus the delivery semantics in lib/estimateDeliver.ts.
  * Behaviour map (old -> here):
  *  - 4 steps, option cards for service/home/timing, ZIP, themed age select
- *    (Radix Select), claim checkbox, name/phone/email/notes, honeypot;
+ *    (Base UI Select), claim checkbox, name/phone/email/notes, honeypot;
  *  - validation messages from the same copy keys (formErr*), per-field
  *    aria-invalid/aria-describedby, re-check on input once an error shows,
  *    Enter = Continue (not in textarea/select/button/link), focus moves to
@@ -989,51 +989,41 @@ export default function EstimateModal({
   );
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange} disablePointerDismissal>
       <DialogContent
         ref={contentRef}
         tabIndex={-1}
         className="est-dialog"
         showCloseButton={!terminated}
         data-site-state={terminated ? "terminated" : undefined}
-        onOpenAutoFocus={(e) => {
-          e.preventDefault();
+        /* Base UI initialFocus/finalFocus replace Radix's
+           onOpenAutoFocus/onCloseAutoFocus: returning false means "already
+           focused manually", as preventDefault did before. Outside presses
+           never dismiss (disablePointerDismissal on the Root above, the
+           Base UI form of the old onPointerDownOutside guard — which also
+           keeps clicks on the portalled select list from closing us). */
+        initialFocus={() => {
           if (terminated || phaseRef.current === "sending") {
             contentRef.current?.focus({ preventScroll: true });
-            return;
+            return false;
           }
           if (phaseRef.current === "sent") {
             focusSentHeading();
-            return;
+            return false;
           }
           const { auto, restored } = focusModeRef.current;
           if (auto && !restored) contentRef.current?.focus({ preventScroll: true });
           else focusFirst();
+          return false;
         }}
-        onCloseAutoFocus={(e) => {
-          e.preventDefault();
+        finalFocus={() => {
           const tr = triggerRef.current;
           const target =
             tr && tr.closest && tr.closest(".menu")
               ? document.querySelector<HTMLElement>(".menu-btn")
               : tr;
           target?.focus?.({ preventScroll: true });
-        }}
-        onPointerDownOutside={(e) => {
-          /* clicks on the portalled select list are inside the form's own
-             dropdown, never a dismissal of the dialog */
-          const target = (
-            e.detail as { originalEvent?: { target?: EventTarget | null } }
-          )?.originalEvent?.target as HTMLElement | null;
-          if (target?.closest?.('[data-slot="select-content"]')) return;
-          e.preventDefault();
-        }}
-        onInteractOutside={(e) => {
-          const target = (
-            e.detail as { originalEvent?: { target?: EventTarget | null } }
-          )?.originalEvent?.target as HTMLElement | null;
-          if (target?.closest?.('[data-slot="select-content"]')) return;
-          e.preventDefault();
+          return false;
         }}
       >
         <DialogTitle className="sr-only">{t("formDialogLabel")}</DialogTitle>
@@ -1203,8 +1193,9 @@ export default function EstimateModal({
                     {t("formAgeLabel")}
                   </Label>
                   <Select
-                    value={values.age || undefined}
-                    onValueChange={(v) => setField("age", v)}
+                    items={AGE_OPTIONS.map((a) => ({ value: a, label: a }))}
+                    value={values.age || null}
+                    onValueChange={(v) => setField("age", v ?? "")}
                   >
                     <SelectTrigger
                       id="e-age"

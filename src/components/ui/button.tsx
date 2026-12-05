@@ -1,12 +1,16 @@
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
 /*
- * shadcn/ui Button (cva variants + Radix Slot `asChild`), restyled onto the
- * project tokens only — no shadcn default colours, shadows or radius.
+ * shadcn/ui Button (cva variants + Base UI Button primitive), restyled onto
+ * the project tokens only — no shadcn default colours, shadows or radius.
+ * `asChild` is kept for existing callers: the single child element is passed
+ * to Base UI's `render` prop (with nativeButton={false}), which merges this
+ * button's props/classes onto that element — the Base UI equivalent of the
+ * Radix Slot behaviour it replaces.
  *
  * Variant map (today's .btn in assets/css/styles.css):
  *  - default  .btn            cream ground, ink label, 36px accent arrow
@@ -56,24 +60,30 @@ const buttonVariants = cva(
   },
 );
 
-function Button({
-  className,
-  variant,
-  size,
-  asChild = false,
-  ...props
-}: React.ComponentProps<"button"> &
+type ButtonProps = React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
-  }) {
-  const Comp = asChild ? Slot : "button";
+  };
+
+function Button({ className, variant, size, asChild = false, ...props }: ButtonProps) {
+  const classes = cn(buttonVariants({ variant, size, className }));
+
+  if (asChild) {
+    const child = React.Children.only(props.children) as React.ReactElement;
+    const { children: _child, ...rest } = props;
+    return (
+      <ButtonPrimitive
+        data-slot="button"
+        className={classes}
+        nativeButton={false}
+        render={child}
+        {...rest}
+      />
+    );
+  }
 
   return (
-    <Comp
-      data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
-    />
+    <ButtonPrimitive data-slot="button" className={classes} {...props} />
   );
 }
 
