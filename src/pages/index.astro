@@ -20,10 +20,12 @@ import { getSite } from "../data/site";
  * JSON-LD (home blocks only, identical content to the baseline
  * dist/index.html): the template's RoofingContractor + WebSite graph,
  * filled from the same merged values the old build used — offer names are
- * the service1..4 copy titles, sameAs is the template's google/facebook/
- * instagram/youtube/x slots in that order (BaseLayout prunes empties).
+ * the getSite().services titles in config order (falling back to the
+ * service1..4 copy titles only when the services list is empty), sameAs
+ * is the template's google/facebook/instagram/youtube/x slots in that
+ * order (BaseLayout prunes empties).
  */
-const { biz, copy, projects } = getSite();
+const { biz, copy, projects, services } = getSite();
 /* Before/after pairs from the project list, in config order: only projects
  * with both pair images. Caption falls back to "title · location"; alts fall
  * back to the project imageAlt, then the title. No pairs, no BA section
@@ -33,8 +35,8 @@ const baPairs = projects
   .map((p) => ({
     before: p.baBefore ?? "",
     after: p.baAfter ?? "",
-    beforeAlt: p.baBeforeAlt ?? p.imageAlt ?? p.title,
-    afterAlt: p.baAfterAlt ?? p.imageAlt ?? p.title,
+    beforeAlt: p.baBeforeAlt || p.imageAlt || p.title,
+    afterAlt: p.baAfterAlt || p.imageAlt || p.title,
     caption: p.baCaption ?? [p.title, p.location].filter(Boolean).join(" · "),
   }));
 const jsonLd = [
@@ -58,9 +60,12 @@ const jsonLd = [
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: biz.serviceCatalogName ?? copy.serviceCatalogName ?? "",
-          itemListElement: [1, 2, 3, 4].map((n) => ({
+          itemListElement: (services.length > 0
+            ? services.map((s) => s.title)
+            : [1, 2, 3, 4].map((n) => copy[`service${n}Title`] ?? "")
+          ).map((name) => ({
             "@type": "Offer",
-            itemOffered: { "@type": "Service", name: copy[`service${n}Title`] ?? "" },
+            itemOffered: { "@type": "Service", name },
           })),
         },
       },

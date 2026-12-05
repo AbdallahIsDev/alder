@@ -11,20 +11,19 @@ import SplitWords from "../SplitWords.astro";
  * load-order script, then the image-reveal/parallax scripts take over).
  *
  * The photo comes from `image` (the configured service image path, an .avif
- * asset whose .webp twin is derived by replacing the extension); the legacy
- * `imgStem` prop still works for callers that pass a stem. With neither, the
- * card renders without the photo block at all — no empty .ph placeholder.
+ * asset whose .webp twin is derived by replacing the extension). Without
+ * an image, the card renders without the photo block at all — no empty
+ * .ph placeholder.
  */
 interface Props {
   title: string;
   desc: string;
   image?: string;
-  imgStem?: string;
   alt?: string;
 }
 
-const { title, desc, image, imgStem, alt = "" } = Astro.props;
-const avif = image || (imgStem ? `assets/images/services/${imgStem}.avif` : "");
+const { title, desc, image, alt = "" } = Astro.props;
+const avif = image || "";
 const webp = avif.replace(/\.avif$/, ".webp");
 ---
 <article class="card">
