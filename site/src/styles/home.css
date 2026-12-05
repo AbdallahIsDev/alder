@@ -21,8 +21,8 @@
  *                                     scrollbar block at 2613+ is chrome, not
  *                                     ported — T2 omitted it too)
  *   reveal system states              3988-4057 (data-rv, rv-pre, gsap-ok;
- *                                     the sticky-footer rules at 4035-4052 are
- *                                     NOT ported: T2's footer stays in flow)
+ *                                     the sticky-footer rules at 4035-4052
+ *                                     live in site.css since Task 4)
  *   hero/stats/about responsive       4327-4445, 4449-4508 (home selectors)
  *   parallax image class              4512-4515
  *   reduced-motion slide/card subset  4747-4760 (the html scroll-behavior
@@ -30,6 +30,15 @@
  *   Inter body copy (home selectors)  4787-4799
  *   hero mobile band                  4949-5014
  *   one base radius (home subset)     5024-5090, 5107-5114
+ *
+ * Sections ported for Task 4 (line refs are assets/css/styles.css):
+ *
+ *   .roof-ba wrapper                    256-262
+ *   how-we-work (+ mobile, reduced)     1006-1362
+ *   BA / reviews / FAQ / CTA core       1531-2038
+ *   BA nav + grid v3 + dark tone        2434-2588
+ *   BA very-narrow                      4470-4497 (inside the 400px block)
+ *   selection/tab focus (CTA, .q, BA)   4825-4830, 4838-4841, 4885-4893, 4930-4932
  *
  * The bx button system itself lives in site.css (it is chrome-wide); this
  * file only carries the section rules that sit around it.
@@ -57,6 +66,17 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* --- roof-ba wrapper (old lines 256-262; Task 4) ------------------------------ */
+/* The roof section and the before/after gallery are one visual block with no gap.
+   The wrapper carries no ground of its own: only the gallery paints the dark tone. */
+.roof-ba {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  background: var(--ink);
+  --roof-fill: var(--ink);
 }
 
 /* --- hero (old lines 524-709) -------------------------------------------------- */
@@ -503,6 +523,365 @@ h1 {
   color: var(--ink);
 }
 
+/* --- how we work (old lines 1006-1362, Task 4) --------------------------------- */
+.hws {
+  position: relative;
+  overflow: clip;
+  background: var(--white);
+  --roof-fill: var(--ink);
+  --roof-pill: var(--ink2);
+}
+
+.hws-in {
+  position: relative;
+  display: block;
+  min-height: clamp(780px, 58vw, 900px);
+  --sq: 56px;
+}
+
+.hws-head {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: calc(100% - 2 * var(--pad));
+  max-width: 620px;
+  margin-left: var(--pad);
+  text-align: left;
+  padding-top: clamp(96px, 8vw, 128px);
+}
+
+.hws .label {
+  justify-content: flex-start;
+}
+
+.hws h2 {
+  font-size: clamp(32px, 3.6vw, 44px);
+  font-weight: 450;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--ink);
+  max-width: 14em;
+}
+
+.hws-sub {
+  max-width: 40ch;
+  /* the same mid-grey body colour as the About paragraph (6.5:1 on white). --muted is 2.3:1 on white and fails. */
+  color: #5a5e66;
+  font-size: var(--fs);
+}
+
+/* Decorative roof: the polygon is the dark surface, the polyline is the
+   accent edge that draws with --p. */
+.roof-slope {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  /* One pixel into the wrapper's dark gap: no hairline at the boundary at any zoom. */
+  height: calc(100% + 1px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.roof-slope .roof-fill {
+  fill: var(--roof-fill);
+}
+
+.roof-slope .roof-line {
+  fill: none;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+  stroke: var(--accent);
+  /* The stroke is revealed by [data-roof-slope]'s clip rect, driven by the same
+     scroll progress as the badges. A dash pattern wrapped onto the downslope. */
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+}
+
+.step {
+  position: absolute;
+  left: calc(var(--x, 0%) - var(--sq) / 2);
+  top: var(--y, 0);
+  z-index: 1;
+  width: clamp(180px, 22vw, 320px);
+  transform: translateY(calc(var(--sq) / -2));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  text-align: left;
+}
+
+/* size of the numbered circle; the mobile layout reads --sq for its column */
+.step .n {
+  display: grid;
+  place-items: center;
+  width: var(--sq);
+  height: var(--sq);
+  background: var(--ink2);
+  color: var(--muted);
+  font-size: 22px;
+  font-weight: 500;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  transition: background 0.45s ease, color 0.45s ease, border-color 0.45s ease;
+}
+
+/* The shared radius list gives .step .n a 4px box; the desktop motif needs a circle. */
+@media (min-width: 768px) {
+  .hws .step .n {
+    border-radius: 50% !important;
+  }
+}
+
+.step.on .n,
+html:not(.js) .step .n {
+  background: var(--accent);
+  color: #fff;
+  border-color: rgb(0 0 0 / 0);
+}
+
+.step div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.step h3 {
+  font-size: clamp(20px, 1.6vw, 24px);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--cream);
+  opacity: 0.45;
+  transition: opacity 0.45s ease;
+}
+
+.step p {
+  color: var(--muted);
+  max-width: 30ch;
+  opacity: 0.45;
+  transition: opacity 0.45s ease;
+}
+
+.step.on h3,
+.step.on p,
+html:not(.js) .step h3,
+html:not(.js) .step p {
+  opacity: 1;
+}
+
+.step-fact {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 4px 10px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: calc(var(--radius) * 999);
+  background: var(--roof-pill);
+  color: var(--cream);
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
+.hws-close {
+  position: absolute;
+  right: 4%;
+  bottom: 7%;
+  z-index: 3;
+  width: min(320px, 32%);
+  color: var(--cream);
+}
+
+.hws-close p {
+  margin: 0 0 16px;
+  font-size: clamp(18px, 1.5vw, 22px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.hws-close .btn {
+  background: var(--accent);
+  color: var(--white);
+  --bx-c: var(--white);
+  --bx-fill: var(--accent);
+  --bx-hc: var(--white);
+}
+
+html.bx .hws-close .bx-p {
+  --bx-c: var(--white);
+  --bx-fill: var(--accent);
+  --bx-hc: var(--white);
+}
+
+.hws-close .btn:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+}
+
+.hws-close .btn i {
+  background: var(--white);
+  color: var(--accent);
+}
+
+@media (max-width: 767px) {
+  .hws-in {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(48px, 6vw, 88px);
+    min-height: 0;
+    padding-inline: var(--pad);
+    --sq: 56px;
+  }
+
+  .hws-head {
+    align-items: center;
+    width: auto;
+    max-width: none;
+    margin-left: 0;
+    text-align: center;
+    padding-top: 0;
+  }
+
+  .hws .label {
+    justify-content: center;
+  }
+
+  .roof-slope,
+  .hws-close,
+  .step-fact {
+    display: none;
+  }
+
+  .steps {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: calc(var(--space-pad) * 2);
+  }
+
+  /* The connector is a pseudo-element, not a child: a <ol> may only contain <li>,
+     and the span made the list invalid (Lighthouse 'list'). Same box, same paint
+     order — ::before is the track, ::after the accent fill that reads --p. */
+  .steps::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    left: calc(var(--sq) / 2 - 1px);
+    top: calc(var(--sq) / 2);
+    bottom: calc(var(--last, var(--sq) / 2) - var(--sq) / 2);
+    width: 2px;
+    height: auto;
+    background: var(--cream);
+  }
+
+  .steps::after {
+    content: "";
+    display: block;
+    position: absolute;
+    z-index: 0;
+    left: calc(var(--sq) / 2 - 1px);
+    top: calc(var(--sq) / 2);
+    bottom: calc(var(--last, var(--sq) / 2) - var(--sq) / 2);
+    width: 2px;
+    height: auto;
+    background: var(--accent);
+    transform: scaleY(var(--p, 1));
+    transform-origin: top;
+  }
+
+  .step {
+    position: relative;
+    left: auto;
+    top: auto;
+    z-index: 1;
+    width: auto;
+    transform: none;
+    display: grid;
+    grid-template-columns: var(--sq) 1fr;
+    gap: 20px;
+    align-items: start;
+    text-align: left;
+  }
+
+  .step div {
+    width: auto;
+    align-items: flex-start;
+  }
+
+  .step .n {
+    position: relative;
+    z-index: 2;
+    background: var(--cream);
+    color: var(--ink);
+    border-color: #0000001a;
+    border-radius: var(--radius) !important;
+  }
+
+  .step h3 {
+    color: var(--ink);
+    opacity: 1;
+  }
+
+  .step p {
+    color: #4a4e56;
+    opacity: 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .steps {
+    --sq: 40px;
+    gap: calc(var(--space-pad) * 2);
+  }
+
+  .step {
+    gap: 16px;
+  }
+
+  .step .n {
+    font-size: 17px;
+  }
+
+  .step div {
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hws,
+  .steps {
+    --p: 1 !important;
+  }
+
+  .step .n {
+    transition: none;
+    background: var(--accent);
+    color: #fff;
+    border-color: transparent;
+  }
+
+  .step h3,
+  .step p {
+    transition: none;
+    opacity: 1;
+  }
+}
+
 /* --- split-text (old lines 969-1003) ------------------------------------------- */
 /* Headings ship pre-split (see SplitWords.astro): the .sr span carries the full
    text for screen readers, the .sw wraps are aria-hidden, and the split script
@@ -591,14 +970,682 @@ html.split-pending :is(.hero h1, .sub, .about-sub, .sign p, .services h2, .servi
   }
 }
 
+/* --- BA / reviews / FAQ / CTA core (old lines 1531-2038, Task 4) ---------------- */
+.ba,
+.faq-in,
+.rvs > .wrap {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 4vw, 32px);
+}
+
+/* ===== BEFORE & AFTER (final): one slider at a time + arrows ===== */
+.ba-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.ba-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pair {
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+}
+
+.pair.active {
+  display: flex;
+}
+
+.ba {
+  gap: clamp(20px, 2.5vw, 32px);
+}
+
+.pair {
+  gap: 10px;
+}
+
+.frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3/2;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: ew-resize;
+}
+
+/* Before/After keeps the same cream block under its photos. Nothing in the frame is visible until the first
+   pair has loaded and decoded (the loader script adds .ba-ready), then it fades in. */
+.ba .ph {
+  background: var(--cream);
+}
+
+.ba img:not([src]) {
+  visibility: hidden;
+}
+
+.ba .frame > * {
+  transition: opacity 0.4s ease;
+}
+
+html.js .ba:not(.ba-ready) .frame > * {
+  opacity: 0;
+}
+
+.pic {
+  position: absolute;
+  inset: 0;
+}
+
+.pic.after {
+  clip-path: inset(0 0 0 var(--x, 50%));
+}
+
+/* a real <img> starts a native drag on mousedown, which fires pointercancel and stops the slider
+   dead after the first move; taking the image out of hit-testing leaves the frame in charge */
+.pic img {
+  pointer-events: none;
+}
+
+.tag {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  background: rgb(28 31 36 / 0.85);
+  color: #fff;
+}
+
+.t-b {
+  left: 12px;
+}
+
+.t-a {
+  right: 12px;
+  background: var(--accent);
+}
+
+.handle {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  left: var(--x, 50%);
+  width: 1px;
+  background: #fff;
+  box-shadow: 0 0 6px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+
+.handle::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  box-shadow: 0 0 6px rgb(0 0 0 / 0.35);
+}
+
+.handle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 56px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 16' fill='none' stroke='white' stroke-width='1.8'%3E%3Cpath d='M11 4 7 8l4 4'/%3E%3Cpath d='M45 4l4 4-4 4'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.5));
+}
+
+.pair figcaption {
+  font-size: var(--fs);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* ===== REVIEWS (final): 2 feature cards over 3 cards (image / text only / image). Every review image is 3:2. ===== */
+.rv-list {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+}
+
+.rv {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 2vw, 28px);
+  padding: clamp(16px, 1.6vw, 24px);
+  background: var(--cream);
+  min-width: 0;
+}
+
+.rv-std {
+  grid-column: span 2;
+}
+
+.rv-feat {
+  grid-column: span 3;
+}
+
+.rv-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  flex: 1;
+  min-width: 0;
+}
+
+.rv-top,
+.rv-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stars {
+  color: var(--accent);
+  display: flex;
+  gap: 0.12em;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.stars svg {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+.rv blockquote {
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.5;
+  color: var(--ink);
+  margin: 0;
+}
+
+.rv-feat blockquote,
+.rv-text blockquote {
+  font-size: clamp(20px, 1.9vw, 28px);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+
+.rv-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.av {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--c);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.who2 {
+  display: flex;
+  flex-direction: column;
+}
+
+.who2 strong {
+  color: var(--ink);
+}
+
+.who2 span {
+  font-size: 14px;
+  color: #6a6e76;
+}
+
+.rv-text {
+  min-height: 320px;
+}
+
+/* no photo: give the quote room so the card does not look squeezed next to the photo cards */
+.rv-media {
+  position: relative;
+  flex: none;
+  background: var(--cream);
+}
+
+/* one quiet cream block until the clip-path reveal brings the photo in */
+.rv-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rv-feat .rv-media,
+.rv-hasimg .rv-media {
+  width: 100%;
+  aspect-ratio: 3/2;
+}
+
+@media (min-width: 1800px) {
+  .rv-feat {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .rv-feat .rv-media {
+    width: 50%;
+    align-self: start;
+  }
+}
+
+@media (max-width: 900px) {
+  .rv-list {
+    grid-template-columns: 1fr;
+  }
+
+  .rv-std,
+  .rv-feat {
+    grid-column: auto;
+  }
+
+  .rv-feat {
+    flex-direction: column;
+  }
+
+  .rv-feat .rv-media {
+    width: 100%;
+    align-self: auto;
+  }
+}
+
+/* ===== FAQ (old lines 1847-1933) — Radix adaptation: the old script's .open
+   class is Radix's data-state="open" on .fi/.a, so both selectors ride along.
+   .a keeps display:grid over Radix's closed [hidden] (author origin wins):
+   the closed panel is the same 0-row clipped box as baseline, and the
+   grid-rows transition animates both ways exactly as before. ===== */
+.faq-in {
+  display: grid !important;
+  grid-template-columns: 5fr 7fr;
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+
+.faq .sec-head {
+  position: sticky;
+  top: 120px;
+}
+
+.sub2 {
+  max-width: 34ch;
+  margin-top: 8px;
+  color: #4a4e56;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fi {
+  background: var(--cream);
+  padding: 4px clamp(20px, 2.4vw, 32px);
+}
+
+.q {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 20px 0;
+  font: 500 clamp(18px, 1.6vw, 22px) var(--f);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.q::after {
+  content: "+";
+  font-weight: 450;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--accent);
+  transition: transform 0.3s;
+}
+
+.fi.open .q::after,
+.fi[data-state="open"] .q::after {
+  transform: rotate(45deg);
+}
+
+.a {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s ease;
+}
+
+.a > div {
+  overflow: hidden;
+}
+
+.a p {
+  padding-bottom: 20px;
+  max-width: 62ch;
+  color: #4a4e56;
+}
+
+.fi.open .a,
+.fi[data-state="open"] > .a {
+  grid-template-rows: 1fr;
+}
+
+@media (max-width: 900px) {
+  .faq-in {
+    grid-template-columns: 1fr;
+  }
+
+  .faq .sec-head {
+    position: static;
+  }
+}
+
+/* ===== CTA (old lines 1939-2038) =====
+   One row, two flex items: the image and ONE content column (title, text, buttons share a single gap, so
+   nothing floats apart). Flexbox is enough here: there is only one dimension to lay out. */
+.cta-sec {
+  position: relative;
+  overflow: var(--clip);
+  margin-bottom: calc(-1 * var(--gap));
+  background: var(--accent);
+  color: #fff;
+}
+
+/* clip, not hidden: hidden would turn the section into a scroll container */
+.cta-in {
+  display: flex;
+  align-items: center;
+  gap: clamp(32px, 5vw, 80px);
+  padding-block: clamp(24px, 4vw, 64px);
+}
+
+.cta-img {
+  order: -1;
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  aspect-ratio: 4/3;
+  background: rgb(255 255 255 / 0.18);
+}
+
+.cta-body {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(20px, 2vw, 28px);
+  text-align: left;
+}
+
+.cta-sec h2 {
+  font-size: clamp(32px, 4vw, 64px);
+  font-weight: 450;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  max-width: 14em;
+  color: #fff;
+}
+
+.cta-sub {
+  max-width: 46ch;
+  font-weight: 400;
+}
+
+/* The same reply promise that used to sit under the hero buttons now sits
+   directly under the final CTA button, in white on the accent ground. */
+.cta-sec .micro {
+  margin: 0;
+  color: #fff;
+}
+
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.cta-micro {
+  width: 100%;
+  font-size: 14px;
+  text-align: inherit;
+}
+
+.cta-sec .label {
+  color: #fff;
+}
+
+.cta-sec .label::before {
+  background: #fff;
+}
+
+.cta-sec .cta-micro {
+  color: #ffe3da;
+}
+
+.cta-sec .btn i {
+  background: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .cta-in {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cta-img {
+    order: 0;
+    flex: none;
+  }
+
+  .cta-body {
+    flex: none;
+  }
+}
+
+/* --- BA nav + grid v3 + dark tone (old lines 2434-2588, Task 4) ----------------- */
+/* before/after arrows: cream pair, next one in ink, both accent on hover */
+.ba-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ba-nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 52px;
+  height: 52px;
+  border: 1px solid #0000001a;
+  cursor: pointer;
+  font: 500 var(--fs) var(--f);
+  background: var(--cream);
+  color: var(--ink);
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
+}
+
+.ba-nav svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.25s;
+}
+
+.ba-nav .bt {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .ba-nav button {
+    min-width: 40px;
+    height: 40px;
+  }
+
+  .ba-nav svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.ba-nav button[data-d="1"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.ba-nav button:hover {
+  background: var(--accent);
+  color: #fff;
+  border-color: rgb(0 0 0 / 0);
+}
+
+/* ===== BEFORE & AFTER (v3): the frame is 3:2 on every screen and only scales ===== */
+.ba {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: clamp(20px, 2.5vw, 32px) 16px;
+}
+
+.ba > .sec-head {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.ba > .ba-nav {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.ba > .pairs {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+}
+
+@media (min-width: 901px) {
+  .ba {
+    --w: clamp(490px, calc((100svh - 380px) * 1.63), min(1061px, calc(100vw - 2 * var(--pad) - 168px)));
+    grid-template-columns: auto var(--w) auto;
+    justify-content: center;
+    align-items: start;
+    column-gap: clamp(16px, 2vw, 32px);
+  }
+
+  .ba > .sec-head {
+    grid-column: 1 / -1;
+    justify-self: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .ba .sec-head .label {
+    justify-content: center;
+  }
+
+  .ba > .ba-nav {
+    display: contents;
+  }
+
+  .ba > .ba-nav button {
+    grid-row: 2;
+    margin-top: calc(var(--w) / 3 - 26px);
+  }
+
+  .ba > .ba-nav button[data-d="-1"] {
+    grid-column: 1;
+  }
+
+  .ba > .ba-nav button[data-d="1"] {
+    grid-column: 3;
+  }
+
+  .ba > .pairs {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .ba .pair figcaption {
+    text-align: center;
+  }
+}
+
+/* Reusable dark tone for the gallery. Full-bleed ground, same token as the roof fill,
+   so the two sections read as one surface without a wrapper background or a shadow. */
+.ba[data-tone="dark"] {
+  width: 100%;
+  margin-inline: 0;
+  padding-inline: var(--pad);
+  padding-bottom: var(--sec-pad);
+  background: var(--roof-fill);
+  color: var(--cream);
+}
+
+.ba[data-tone="dark"] .sec-head h2,
+.ba[data-tone="dark"] .label,
+.ba[data-tone="dark"] .pair figcaption {
+  color: var(--cream);
+}
+
+.ba[data-tone="dark"] .ba-nav button,
+.ba[data-tone="dark"] .ba-nav button[data-d="1"] {
+  background: var(--ink2);
+  border-color: rgb(255 255 255 / 0.05);
+  color: var(--cream);
+}
+
+.ba[data-tone="dark"] .ba-nav button:hover {
+  background: var(--accent);
+  border-color: rgb(255 255 255 / 0.05);
+  color: var(--white);
+}
+
 /* --- type scale (old lines 2599-2611, home selectors only) --------------------- */
 .sub,
+.cta-sub,
 .intro,
+.sum,
+.sub2,
 .sh-r p {
   font-size: var(--fs);
 }
 
-.label {
+.label,
+.cta-micro {
   font-size: var(--fs);
 }
 
@@ -781,6 +1828,34 @@ html.gsap-ok .reveal-img {
     letter-spacing: 0.04em;
     overflow-wrap: break-word;
   }
+
+  .ba {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ba > .sec-head,
+  .ba > .ba-nav,
+  .ba > .pairs {
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  .ba > .sec-head {
+    grid-row: 1;
+  }
+
+  .ba > .ba-nav {
+    grid-row: 2;
+    justify-self: end;
+  }
+
+  .ba > .pairs {
+    grid-row: 3;
+  }
+
+  .ba .sec-head h2 {
+    overflow-wrap: anywhere;
+  }
 }
 
 @media (max-width: 300px) {
@@ -812,12 +1887,43 @@ html.gsap-ok .reveal-img {
 }
 
 /* --- Inter: body copy (old lines 4787-4799, home selectors) -------------------- */
-:is(.badge, .sub, .micro, .stats p, .label, .about-sub, .sign .role, .services .intro, .card p, .more p, .sh-r p) {
+:is(.badge, .sub, .micro, .stats p, .label, .about-sub, .sign .role, .services .intro, .card p, .more p, .step p, .sec-head .sum, .sh-r p, .sub2, .tag, .pair figcaption, .rv blockquote p, .who2 span, .a p, .cta-sub, .cta-micro) {
   font-family: var(--f2);
 }
 
-:is(.sub, .micro, .about-sub, .services .intro, .card p, .more p, .sh-r p) {
+:is(.sub, .micro, .about-sub, .services .intro, .card p, .more p, .step p, .sec-head .sum, .sh-r p, .sub2, .rv blockquote p, .who2 span, .a p, .cta-sub, .cta-micro) {
   font-weight: 450;
+}
+
+/* --- selection + tab focus for the Task 4 sections (old lines 4825-4830,
+       4838-4841, 4885-4893, 4930-4932; tokens already in site.css :root) ------- */
+.cta-sec {
+  --sel-bg: var(--ink);
+  --sel-fg: #fff;
+  --tab: #fff;
+  --tab-bg: rgb(255 255 255 / 0.2);
+}
+
+.q:focus-visible {
+  background: var(--tab-bg);
+  outline-offset: -3px;
+}
+
+.cta-sec ::selection {
+  background: var(--ink);
+  color: #fff;
+}
+
+.cta-sec ::-moz-selection {
+  background: var(--ink);
+  color: #fff;
+}
+
+@media (max-width: 900px) {
+  /* before/after slider handle */
+  [role="slider"]:focus-visible {
+    outline-offset: 4px;
+  }
 }
 
 /* --- hero mobile band (old lines 4949-5014) ------------------------------------ */
@@ -878,15 +1984,53 @@ html.gsap-ok .reveal-img {
 .photo,
 .ph,
 .ph::after,
+.cta-img,
 .hero-video,
 [data-hero-video],
+.frame,
 .badge::before,
-.label::before {
+.label::before,
+.cta-sec .label::before,
+.steps::before,
+.steps::after,
+.step .n,
+.ba-nav button,
+.tag,
+.handle::before,
+.pair figcaption,
+.rv,
+.rv-media,
+.rv-media img,
+.rv-text,
+.fi,
+.q {
   border-radius: var(--box-radius) !important;
 }
 
 .photo,
 .ph,
-.ph::after {
+.ph::after,
+.frame,
+.rv,
+.rv-media {
   border-radius: var(--radius-image) !important;
+}
+
+.rv-media img {
+  border-radius: var(--box-radius) !important;
+}
+
+/* the two 3x exceptions, explicitly requested (old lines 5120-5128) */
+.fi {
+  border-radius: var(--radius-faq-card) !important;
+}
+
+.cta-img,
+.cta-img .ph,
+.cta-img img {
+  border-radius: var(--radius-cta-image) !important;
+}
+
+.cta-sec {
+  border-radius: calc(var(--radius) * 6);
 }

@@ -18,6 +18,7 @@
  *   one-base-radius rule (subset)       5016-5106 (chrome selectors only)
  *   bx button system, full (see below)  4531-4745, 5092-5101, 5134-5136
  *   masthead / .page / lenis styles     264-274, 417-423, 4762-4782 (Task 3)
+ *   footer sticky reveal + .fw/.fl     3975-3978, 4035-4052 (Task 4)
  *
  * bx DECISION (Task 2, completed Task 3): the old page's <html class="bx">
  * button system wraps the label in .bx-l at runtime and rolls it on hover.
@@ -48,6 +49,9 @@
   --sec-pad: var(--gap); /* old line 29; used by the dark before/after tone (later task) */
   --radius-image: calc(var(--radius) * 1); /* tokens.generated.css; home.css radius rules */
   --radius-arrow: calc(var(--radius) * 1); /* tokens.generated.css; html.bx .bx-p i */
+  --radius-faq-card: calc(var(--radius) * 3); /* tokens.generated.css; .fi exception */
+  --radius-cta-image: calc(var(--radius) * 3); /* tokens.generated.css; .cta-img exception */
+  --space-pad: 24px; /* tokens.generated.css; mobile .steps gap */
 
   --fs: clamp(14px, 0.5vw + 8.5px, 18px);
   --f: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -756,6 +760,32 @@ html.at-ft header {
   width: 7px;
   height: 7px;
   background: currentColor;
+}
+
+/* sticky footer reveal (old lines 3975-3978, 4035-4052; Task 4): the footer
+   waits fixed behind .page and is uncovered as the page ends; --ft-h (set by
+   the reveal script in BaseLayout) reserves its height on body, and a footer
+   taller than the window falls back to normal flow via html.ft-tall. */
+.fw,
+.fl {
+  display: inline-block;
+}
+
+html.rv-ready:not(.ft-tall) body {
+  padding-bottom: var(--ft-h, 0px);
+}
+
+html.rv-ready:not(.ft-tall) .page {
+  position: relative;
+  z-index: 1;
+}
+
+html.rv-ready:not(.ft-tall) .ft {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
 }
 
 /* footer text is Inter (old lines 4787-4799, chrome selectors only) */

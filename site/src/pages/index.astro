@@ -4,15 +4,19 @@ import Hero from "../components/home/Hero.astro";
 import Stats from "../components/home/Stats.astro";
 import AboutHome from "../components/home/AboutHome.astro";
 import ServicesHome from "../components/home/ServicesHome.astro";
+import HowWorkSection from "../components/HowWorkSection.astro";
+import BeforeAfter from "../components/home/BeforeAfter.tsx";
+import Reviews from "../components/home/Reviews.astro";
+import FaqHome from "../components/home/FaqHome.astro";
+import CtaSection from "../components/CtaSection.astro";
 import "../styles/home.css";
 import { getSite } from "../data/site";
 
 /*
- * Home page (Task 3): masthead band (header + menu from BaseLayout, hero +
- * stats through its `masthead` slot), then About and Services. Later home
- * sections fill the commented slots below in the template's order:
- *   TASK 4: How We Work (.hws) + Before/After (.ba inside .roof-ba)
- *   TASK 5: Reviews, FAQ, CTA section, back-to-top, estimate modal
+ * Home page: masthead band (header + menu from BaseLayout, hero + stats
+ * through its `masthead` slot), then About, Services, the .roof-ba block
+ * (How We Work + Before/After, Task 4), Reviews, FAQ and the CTA section.
+ *   TASK 5: back-to-top, estimate modal
  *
  * JSON-LD (home blocks only, identical content to the baseline
  * dist/index.html): the template's RoofingContractor + WebSite graph,
@@ -61,6 +65,29 @@ const jsonLd = [
   </Fragment>
   <AboutHome />
   <ServicesHome />
-  <!-- TASK 4: How We Work + Before/After -->
-  <!-- TASK 5: Reviews, FAQ, CTA, back-to-top, estimate modal -->
+  <div class="roof-ba">
+    <HowWorkSection />
+    <BeforeAfter
+      client:load
+      ariaLabel={copy.ariaBeforeAfter ?? ""}
+      eyebrow={copy.baEyebrow ?? ""}
+      titleA={copy.baTitleA ?? ""}
+      titleB={copy.baTitleB ?? ""}
+      titleC={copy.baTitleC ?? ""}
+      prevLabel={copy.baPrevLabel ?? ""}
+      nextLabel={copy.baNextLabel ?? ""}
+      beforeTag={copy.baBeforeTag ?? ""}
+      afterTag={copy.baAfterTag ?? ""}
+      pairs={[1, 2, 3, 4].map((n) => ({
+        stem: `ba-${n}`,
+        beforeAlt: copy[`baPair${n}BeforeAlt`] ?? "",
+        afterAlt: copy[`baPair${n}AfterAlt`] ?? "",
+        caption: copy[`project${n}Caption`] ?? "",
+      }))}
+    />
+  </div>
+  <Reviews />
+  <FaqHome />
+  <CtaSection />
+  <!-- TASK 5: back-to-top, estimate modal -->
 </BaseLayout>

@@ -1,0 +1,132 @@
+---
+import { getSite } from "../data/site";
+import EstimateButton from "./EstimateButton.astro";
+import SplitWords from "./SplitWords.astro";
+
+/*
+ * Home "How we work" (template <section class="hws" id="how-we-work">) —
+ * identical markup/classes/copy keys to lib/components.js howWorkSection():
+ * the roof-slope svg (defs/clip/fill/line verbatim), head (eyebrow, h2 with
+ * the .hl segment, .hws-sub), the three steps (data-x + the --x/--y inline
+ * styles the values below produce) and the close row with its estimate
+ * button (copy slot "how"; config icon none/none, so no arrow square and no
+ * bx classes, exactly as the old script left it).
+ *
+ * Headings ship pre-split (SplitWords + .sr) per Tasks 3-4 precedent; the
+ * BaseLayout split script's SEL already covers .hws h2, .hws-sub, .step h3
+ * and .step p, and its How-We-Work ScrollTrigger (in BaseLayout, Task 3)
+ * drives --p on this section, .on classes from data-at and calls
+ * window.__setRoofProgress — this component only supplies the two template
+ * scripts that feed it, in their template positions (after the section's
+ * markup in the template's end-of-body stack; here inline after the section,
+ * still before the BaseLayout split script runs):
+ *   1. the mobile --last measurement (stacked layout line stop), and
+ *   2. the roof-slope build (pitch-driven points, clip id, per-step --x/--y
+ *      and data-at, and the __setRoofProgress clip-rect driver).
+ */
+const { copy } = getSite();
+
+const STEPS = [
+  { x: "0.18", pos: "18%", y: "70.7%", t: copy.step1Title ?? "", d: copy.step1Desc ?? "", f: copy.step1Fact ?? "" },
+  { x: "0.48", pos: "48%", y: "51.9%", t: copy.step2Title ?? "", d: copy.step2Desc ?? "", f: copy.step2Fact ?? "" },
+  { x: "0.78", pos: "78%", y: "33.0%", t: copy.step3Title ?? "", d: copy.step3Desc ?? "", f: copy.step3Fact ?? "" },
+];
+const h2Text = `${copy.howTitleA}${copy.howTitleB}`.trim();
+---
+
+<section class="hws" id="how-we-work" aria-label={copy.ariaHowWeWork}>
+  <svg class="roof-slope" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 760" data-roof-slope>
+    <defs><clipPath class="roof-clip" clipPathUnits="userSpaceOnUse"><rect class="roof-clip-rect" x="0" y="0" width="1000" height="760" /></clipPath></defs>
+    <polygon class="roof-fill" points="0,623.2 860,212.8 1000,288.8 1000,760 0,760"></polygon><polyline class="roof-line" points="0,623.2 860,212.8 1000,288.8"></polyline>
+  </svg>
+  <div class="hws-in">
+    <div class="hws-head">
+      <p class="label">{copy.howEyebrow}</p>
+      <h2><SplitWords text={copy.howTitleA} /><span class="hl"><SplitWords text={copy.howTitleB} /></span><span class="sr">{h2Text}</span></h2>
+      <p class="hws-sub"><SplitWords text={copy.howSub} /><span class="sr">{copy.howSub.trim()}</span></p>
+    </div>
+    <ol class="steps">
+      {STEPS.map((s, i) => (
+        <li class="step" data-x={s.x} style={`--x:${s.pos};--y:${s.y}`}>
+          <span class="n">{i + 1}</span>
+          <div>
+            <h3><SplitWords text={s.t} /><span class="sr">{s.t.trim()}</span></h3>
+            <p><SplitWords text={s.d} /><span class="sr">{s.d.trim()}</span></p>
+            <span class="step-fact">{s.f}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="hws-close">
+      <p>{copy.howClosing}</p>
+      <EstimateButton label={copy.howCtaLabel} iconName={copy.btnHowIcon} iconPos={copy.btnHowIconPosition} slotName="how" />
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+/* HOW WE WORK, stacked layout: the line stops at the centre of step 3's square (needs the height of step 3, so it is measured here, independent of the animation scripts). (Template script.) */
+(function () {
+  var st = document.querySelector('.steps'); if (!st) return;
+  var last = st.querySelectorAll('.step'); last = last[last.length - 1]; if (!last) return;
+  function setLast() { st.style.setProperty('--last', last.offsetHeight + 'px'); }
+  setLast(); addEventListener('resize', setLast); addEventListener('load', setLast);
+  if (window.ResizeObserver) new ResizeObserver(setLast).observe(last);
+})();
+</script>
+
+<script is:inline>
+/* ROOF SLOPE: one pitch value drives the SVG edge and the step positions. Reusable: call build on any [data-roof-slope] root. (Template script.)
+   Defines window.__setRoofProgress, which the BaseLayout split script's How-We-Work ScrollTrigger calls with its progress. */
+(function () {
+  var PITCH = 0.628;                       /* rise / run; the one shared pitch value */
+  var Y0 = 0.82, PEAK_X = 0.86, PEAK_Y = 0.28, END_Y = 0.38;
+  function yAt(x) {
+    if (x <= PEAK_X) return Y0 - PITCH * x;
+    return PEAK_Y + (x - PEAK_X) * (END_Y - PEAK_Y) / (1 - PEAK_X);
+  }
+  function seg(x1, y1, x2, y2) { return Math.hypot((x2 - x1) * 1000, (y2 - y1) * 760); }
+  var S1 = seg(0, Y0, PEAK_X, PEAK_Y), TOTAL = S1 + seg(PEAK_X, PEAK_Y, 1, END_Y);
+  function fracAt(x) {
+    var d = x <= PEAK_X ? seg(0, Y0, x, yAt(x)) : S1 + seg(PEAK_X, PEAK_Y, x, yAt(x));
+    return d / TOTAL;
+  }
+  function build(svg, i) {
+    var root = svg.closest('.hws') || svg.parentElement;
+    var line = [[0, Y0], [PEAK_X, PEAK_Y], [1, END_Y]]
+      .map(function (p) { return (p[0] * 1000).toFixed(1) + ',' + (p[1] * 760).toFixed(1); }).join(' ');
+    svg.querySelector('.roof-fill').setAttribute('points', line + ' 1000,760 0,760');
+    var edge = svg.querySelector('.roof-line');
+    if (edge) edge.setAttribute('points', line);
+    var clip = svg.querySelector('.roof-clip'), rect = svg.querySelector('.roof-clip-rect');
+    if (clip && rect) {
+      clip.setAttribute('id', 'roof-progress-' + i);
+      if (edge) edge.style.clipPath = 'url(#' + clip.id + ')';
+    }
+    root.querySelectorAll('.step[data-x]').forEach(function (el) {
+      var x = parseFloat(el.getAttribute('data-x')) || 0;
+      el.style.setProperty('--x', (x * 100) + '%');
+      el.style.setProperty('--y', (yAt(x) * 100) + '%');
+      el.setAttribute('data-at', fracAt(x).toFixed(4));
+    });
+  }
+  var roots = [].slice.call(document.querySelectorAll('[data-roof-slope]'));
+  var S2 = TOTAL - S1;
+  function xAtFrac(f) {
+    f = Math.max(0, Math.min(1, f));
+    var d = f * TOTAL;
+    return d <= S1 ? d / S1 * PEAK_X : PEAK_X + (d - S1) / S2 * (1 - PEAK_X);
+  }
+  /* One full-colour stroke revealed by a horizontal clip. A dash pattern left a segment on
+     the downslope at low progress; a clip cannot wrap around the corner. */
+  window.__setRoofProgress = function (f) {
+    roots.forEach(function (svg) {
+      var rect = svg.querySelector('.roof-clip-rect');
+      if (rect) rect.setAttribute('width', (xAtFrac(f) * 1000).toFixed(2));
+    });
+  };
+  roots.forEach(build);
+  window.__setRoofProgress(matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : (window.__roofProgress || 0));
+  addEventListener('resize', function () { roots.forEach(build); window.__setRoofProgress(window.__roofProgress || 0); });
+})();
+</script>

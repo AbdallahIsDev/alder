@@ -1,0 +1,83 @@
+---
+import { getSite } from "../../data/site";
+import SplitWords from "../SplitWords.astro";
+
+/*
+ * Home reviews (template <section class="rvs" id="reviews">): split section
+ * head (label, h2 with the .hl segment, .sum intro) and the five cards from
+ * the rv1..5 copy slots (the baseline home cards; the structured
+ * getSite().reviews[] list is the reviews page's data and is not read here,
+ * as with the services cards in Task 3). Card shapes follow the template:
+ * two .rv-feat image cards, then std image / text-only / image cards; the
+ * text-only card (rv4) has no media. Images are held back (data-src /
+ * data-srcset) and released by the Hero loader's releaseRest, as baseline.
+ *
+ * Stars: five SVG stars per card via the #i-star sprite symbol (added to the
+ * BaseLayout sprite in this task), role="img" with the rvStarsAria label,
+ * accent colour at 22px (.stars font-size, ported in home.css).
+ */
+const { copy } = getSite();
+
+interface RvCard {
+  cls: string;
+  stem?: string;
+  alt?: string;
+  quote: string;
+  color: string;
+  initial: string;
+  name: string;
+  meta: string;
+}
+const cards: RvCard[] = [
+  { cls: "rv rv-feat", stem: "review-1", alt: copy.rv1Alt ?? "", quote: copy.rv1Quote ?? "", color: copy.rv1Color ?? "", initial: copy.rv1Initial ?? "", name: copy.rv1Name ?? "", meta: copy.rv1Meta ?? "" },
+  { cls: "rv rv-feat", stem: "review-2", alt: copy.rv2Alt ?? "", quote: copy.rv2Quote ?? "", color: copy.rv2Color ?? "", initial: copy.rv2Initial ?? "", name: copy.rv2Name ?? "", meta: copy.rv2Meta ?? "" },
+  { cls: "rv rv-std rv-hasimg", stem: "review-3", alt: copy.rv3Alt ?? "", quote: copy.rv3Quote ?? "", color: copy.rv3Color ?? "", initial: copy.rv3Initial ?? "", name: copy.rv3Name ?? "", meta: copy.rv3Meta ?? "" },
+  { cls: "rv rv-std rv-text", quote: copy.rv4Quote ?? "", color: copy.rv4Color ?? "", initial: copy.rv4Initial ?? "", name: copy.rv4Name ?? "", meta: copy.rv4Meta ?? "" },
+  { cls: "rv rv-std rv-hasimg", stem: "review-4", alt: copy.rv5Alt ?? "", quote: copy.rv5Quote ?? "", color: copy.rv5Color ?? "", initial: copy.rv5Initial ?? "", name: copy.rv5Name ?? "", meta: copy.rv5Meta ?? "" },
+];
+const h2Text = `${copy.reviewsTitleA}${copy.reviewsTitleB}${copy.reviewsTitleC}`.trim();
+const star = '<svg class="star" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>';
+---
+
+<section class="rvs" id="reviews" aria-label={copy.ariaReviews}>
+  <div class="wrap">
+    <div class="sec-head split">
+      <div class="sh-l">
+        <p class="label">{copy.reviewsEyebrow}</p>
+        <h2><SplitWords text={copy.reviewsTitleA} /><span class="hl"><SplitWords text={copy.reviewsTitleB} /></span><SplitWords text={copy.reviewsTitleC} /><span class="sr">{h2Text}</span></h2>
+      </div>
+      <div class="sh-r">
+        <p class="sum"><SplitWords text={copy.reviewsIntro} /><span class="sr">{copy.reviewsIntro.trim()}</span></p>
+      </div>
+    </div>
+    <div class="rv-view">
+      <div class="rv-list">
+        {cards.map((c) => (
+          <article class={c.cls}>
+            {c.stem && (
+              <div class="rv-media" data-reveal-img>
+                <picture>
+                  <source data-srcset={`assets/images/reviews/${c.stem}.avif`} type="image/avif" />
+                  <source data-srcset={`assets/images/reviews/${c.stem}.webp`} type="image/webp" />
+                  <img data-src={`assets/images/reviews/${c.stem}.webp`} alt={c.alt} width="930" height="620" loading="lazy" decoding="async" />
+                </picture>
+              </div>
+            )}
+            <div class="rv-body">
+              <div class="rv-top">
+                <p class="stars" role="img" aria-label={copy.rvStarsAria} set:html={star.repeat(5)}></p>
+                <blockquote><p>{c.quote}</p></blockquote>
+              </div>
+              <div class="rv-foot">
+                <div class="rv-meta">
+                  <span class="av" style={`--c:${c.color}`} aria-hidden="true">{c.initial}</span>
+                  <div class="who2"><strong>{c.name}</strong><span>{c.meta}</span></div>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

@@ -36,12 +36,14 @@ import Footer from "../components/Footer.astro";
  * Scripts (Task 3): the template's head scripts (manifest runtime link,
  * beforeinstallprompt guard, js/split-pending/rv-pre classes) and the
  * end-of-body behaviour scripts (vendor libraries, lenis, image reveal,
- * parallax, image fallback, split-text, reveal system incl. the header
- * at-footer scroll rule, mobile menu, bx-on) are ported as inline classic
- * scripts — parse-time order and globals are part of their behaviour.
+ * parallax, image fallback, split-text, reveal system incl. the footer
+ * sticky/wordmark half and the header at-footer scroll rule, mobile menu,
+ * bx-on) are ported as inline classic scripts — parse-time order and globals
+ * are part of their behaviour.
  * Hero-local scripts live in Hero.astro; stats/about scripts in their
- * components. The footer sticky/wordmark half of the old reveal system and
- * the estimated-modal/BA/FAQ scripts are later tasks (see task-3-report).
+ * components; the How-We-Work roof-slope/--last scripts in HowWorkSection.
+ * The BA island and the Radix FAQ accordion carry their own behaviour
+ * (Task 4); the estimate modal is a later task.
  */
 interface Props {
   title?: string;
@@ -155,7 +157,7 @@ const ldHtml = (jsonLd ?? [])
   </head>
   <body>
     <!-- ICON SPRITE: defined once, drawn anywhere with <svg><use href="#i-phone"/></svg> -->
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M9.1585 5.71217L8.75584 4.80619C8.49256 4.21382 8.36092 3.91762 8.16405 3.69095C7.91732 3.40688 7.59571 3.19788 7.23592 3.08779C6.94883 2.99994 6.6247 2.99994 5.97645 2.99994C5.02815 2.99994 4.554 2.99994 4.15597 3.18223C3.68711 3.39696 3.26368 3.86322 3.09497 4.35054C2.95175 4.76423 2.99278 5.18937 3.07482 6.03964C3.94815 15.0901 8.91006 20.052 17.9605 20.9254C18.8108 21.0074 19.236 21.0484 19.6496 20.9052C20.137 20.7365 20.6032 20.3131 20.818 19.8442C21.0002 19.4462 21.0002 18.972 21.0002 18.0237C21.0002 17.3755 21.0002 17.0514 20.9124 16.7643C20.8023 16.4045 20.5933 16.0829 20.3092 15.8361C20.0826 15.6393 19.7864 15.5076 19.194 15.2443L18.288 14.8417C17.6465 14.5566 17.3257 14.414 16.9998 14.383C16.6878 14.3533 16.3733 14.3971 16.0813 14.5108C15.7762 14.6296 15.5066 14.8543 14.9672 15.3038C14.4304 15.7511 14.162 15.9748 13.834 16.0946C13.5432 16.2009 13.1588 16.2402 12.8526 16.1951C12.5071 16.1442 12.2426 16.0028 11.7135 15.7201C10.0675 14.8404 9.15977 13.9327 8.28011 12.2867C7.99738 11.7576 7.85602 11.4931 7.80511 11.1476C7.75998 10.8414 7.79932 10.457 7.90554 10.1662C8.02536 9.83822 8.24905 9.5698 8.69643 9.03294C9.14586 8.49362 9.37058 8.22396 9.48939 7.91885C9.60309 7.62688 9.64686 7.31234 9.61719 7.00042C9.58618 6.67446 9.44362 6.3537 9.1585 5.71217Z"></path></g></symbol></svg>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M9.1585 5.71217L8.75584 4.80619C8.49256 4.21382 8.36092 3.91762 8.16405 3.69095C7.91732 3.40688 7.59571 3.19788 7.23592 3.08779C6.94883 2.99994 6.6247 2.99994 5.97645 2.99994C5.02815 2.99994 4.554 2.99994 4.15597 3.18223C3.68711 3.39696 3.26368 3.86322 3.09497 4.35054C2.95175 4.76423 2.99278 5.18937 3.07482 6.03964C3.94815 15.0901 8.91006 20.052 17.9605 20.9254C18.8108 21.0074 19.236 21.0484 19.6496 20.9052C20.137 20.7365 20.6032 20.3131 20.818 19.8442C21.0002 19.4462 21.0002 18.972 21.0002 18.0237C21.0002 17.3755 21.0002 17.0514 20.9124 16.7643C20.8023 16.4045 20.5933 16.0829 20.3092 15.8361C20.0826 15.6393 19.7864 15.5076 19.194 15.2443L18.288 14.8417C17.6465 14.5566 17.3257 14.414 16.9998 14.383C16.6878 14.3533 16.3733 14.3971 16.0813 14.5108C15.7762 14.6296 15.5066 14.8543 14.9672 15.3038C14.4304 15.7511 14.162 15.9748 13.834 16.0946C13.5432 16.2009 13.1588 16.2402 12.8526 16.1951C12.5071 16.1442 12.2426 16.0028 11.7135 15.7201C10.0675 14.8404 9.15977 13.9327 8.28011 12.2867C7.99738 11.7576 7.85602 11.4931 7.80511 11.1476C7.75998 10.8414 7.79932 10.457 7.90554 10.1662C8.02536 9.83822 8.24905 9.5698 8.69643 9.03294C9.14586 8.49362 9.37058 8.22396 9.48939 7.91885C9.60309 7.62688 9.64686 7.31234 9.61719 7.00042C9.58618 6.67446 9.44362 6.3537 9.1585 5.71217Z"></path></g></symbol><symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M14.05 4.37L15.59 7.42Q15.66 7.56 15.82 7.59L19.19 8.1Q19.83 8.2 20.33 8.62Q20.83 9.04 21.03 9.66Q21.24 10.28 21.08 10.92Q20.93 11.55 20.46 12.01L18.03 14.42Q17.92 14.53 17.94 14.68L18.51 18.04Q18.61 18.69 18.37 19.29Q18.12 19.9 17.59 20.28Q17.06 20.67 16.41 20.72Q15.76 20.77 15.18 20.47L12.14 18.9Q12 18.83 11.86 18.9L8.82 20.47Q8.24 20.77 7.59 20.72Q6.94 20.67 6.41 20.28Q5.88 19.9 5.63 19.29Q5.39 18.69 5.49 18.04L6.06 14.68Q6.08 14.53 5.97 14.42L3.54 12.01Q3.07 11.55 2.92 10.92Q2.76 10.28 2.97 9.66Q3.17 9.04 3.67 8.62Q4.17 8.2 4.81 8.1L8.18 7.59Q8.34 7.56 8.41 7.42L9.95 4.37Q10.24 3.79 10.8 3.45Q11.35 3.11 12 3.11Q12.65 3.11 13.2 3.45Q13.76 3.79 14.05 4.37H14.05H14.05Z"/></symbol></svg>
     <main class="page">
       <div class="masthead">
         <Header currentPath={currentPath} />
@@ -466,9 +468,8 @@ const ldHtml = (jsonLd ?? [])
     </script>
 
     <script is:inline>
-    /* REVEAL SYSTEM (template script): engine + picks + the header-at-footer rule.
-       The footer sticky/wordmark half is a later task (T2's footer stays in flow);
-       the picks below simply find nothing until their sections land. */
+    /* REVEAL SYSTEM (template script): engine + picks + the footer sticky/
+       wordmark half (Task 4) + the header-at-footer rule. */
     (function () {
       var html = document.documentElement;
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -500,6 +501,89 @@ const ldHtml = (jsonLd ?? [])
         void html.offsetWidth;
         HERO.sort(function (a, b) { var A = a.getBoundingClientRect(), B = b.getBoundingClientRect(); return (A.top - B.top) || (A.left - B.left); });
         HERO.forEach(function (el, k) { run(el, 300 + k * 90); });
+      }
+
+      /* ---------- footer: sticky, revealed as the page uncovers it (Task 4 port).
+         The footer sits fixed behind .page (site.css, html.rv-ready:not(.ft-tall));
+         --ft-h is measured here and body gets it as padding (see home.css/site.css),
+         with the ft-tall fallback when the footer is taller than the window.
+         One adaptation: window.BIZ is not emitted in the Astro port, so
+         __rebuildFooterBrand reads (window.BIZ || {}) instead of window.BIZ. */
+      var ft = document.querySelector('footer.ft'), main = document.querySelector('main.page');
+      if (ft && main && window.gsap && window.ScrollTrigger && window.__splitText) {
+        var split = window.__splitText, words = [], allDone = false, tick = 0, items = [];
+        [].forEach.call(ft.querySelectorAll('.ft-brand p, .ft-col h3, .ft-col li > a, .ft-col li:not(:has(> a)), .ft-legal p, .ft-legal a'), function (el) {
+          var w = split(el); words = words.concat(w); if (w.length) items.push({ el: el, kind: 'words', words: w, done: false });
+        });
+        var fword = ft.querySelector('.ft-word'), fw = document.createElement('span'), letters = [];
+        fw.className = 'fw';
+        [].slice.call(fword.childNodes).forEach(function (n) {
+          var host = n.nodeType === 3 ? fw : n.cloneNode(false);
+          Array.from(n.textContent).forEach(function (ch) { var s = document.createElement('span'); s.className = 'fl'; s.textContent = ch === ' ' ? '\u00a0' : ch; host.appendChild(s); letters.push(s); });
+          if (n.nodeType !== 3) fw.appendChild(host);
+        });
+        fword.textContent = ''; fword.appendChild(fw);
+        items.push({ el: fword, kind: 'letters', done: false });
+        window.__rebuildFooterBrand = function (tokens) {
+          var brand = tokens ? tokens.brand : String((window.BIZ || {}).brand || '');
+          var accent = tokens ? tokens.brandAccent : String((window.BIZ || {}).brandAccent || '');
+          fw.textContent = ''; letters.length = 0;
+          function add(text, host) {
+            Array.from(text).forEach(function (ch) {
+              var s = document.createElement('span'); s.className = 'fl';
+              s.textContent = ch === ' ' ? '\u00a0' : ch; host.appendChild(s); letters.push(s);
+            });
+          }
+          add(brand, fw);
+          if (accent) { var b = document.createElement('b'); add(accent, b); fw.appendChild(b); }
+          fword.textContent = ''; fword.appendChild(fw);
+          var wordItem = items.filter(function (it) { return it.kind === 'letters'; })[0];
+          gsap.set(letters, { yPercent: wordItem && wordItem.done ? 0 : 115 });
+        };
+        window.__refreshFooterWords = function () {
+          items.forEach(function (it) {
+            if (it.kind !== 'words') return;
+            var rec = window.__splitState.get(it.el);
+            if (!rec) return;
+            it.words = rec.words;
+            gsap.set(rec.words, { yPercent: it.done ? 0 : 115 });
+          });
+        };
+        var manual = [];
+        [].forEach.call(ft.querySelectorAll('.ft-brand .logo, .ft-social a'), function (el) { manual.push([el, 'btn']); });
+        [].forEach.call(ft.querySelectorAll('.ft-trust > span'), function (el) { manual.push([el, 'flag']); });
+        manual.forEach(function (m) { items.push({ el: m[0], kind: 'mark', done: false }); });
+
+        var sticky = function () { return !html.classList.contains('ft-tall'); };
+        var seen = function (el) {
+          var r = el.getBoundingClientRect(), top = sticky() ? Math.max(0, main.getBoundingClientRect().bottom) : 0;
+          return r.height ? (Math.min(r.bottom, innerHeight) - Math.max(r.top, top)) / r.height : 0;
+        };
+        var fire = function (it, k) {
+          if (it.kind === 'words') gsap.to(it.words, { yPercent: 0, duration: .9, ease: 'power3.out', stagger: .014, delay: .04 + k * .05 });
+          else if (it.kind === 'letters') gsap.to(letters, { yPercent: 0, duration: 1.1, ease: 'power4.out', stagger: .07, delay: .1 });
+          else run(it.el, 60 + k * 70);
+        };
+        var check = function () {
+          var k = 0, left = 0;
+          items.forEach(function (it) { if (it.done) return; if (seen(it.el) >= .35) { it.done = true; fire(it, k++); } else left++; });
+          allDone = !left;
+        };
+        function applyFooter() {
+          gsap.killTweensOf([fw].concat(letters));
+          allDone = false; items.forEach(function (it) { it.done = false; });
+          gsap.set(words, { yPercent: 115 }); gsap.set(letters, { yPercent: 115 });
+          manual.forEach(function (m) { clearTimeout(m[0]._rt); m[0].classList.remove('rv-run'); m[0].style.removeProperty('--d'); mark(m[0], m[1], true); });
+          void ft.offsetWidth; ScrollTrigger.refresh(); check();
+        }
+        var lastH = 0, raf = 0, sync = function () {
+          var h = ft.offsetHeight; if (h !== lastH) { lastH = h; html.style.setProperty('--ft-h', h + 'px'); }
+          html.classList.toggle('ft-tall', h > innerHeight + 2); check();
+        };
+        new ResizeObserver(function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); }).observe(ft);
+        addEventListener('scroll', function () { if (allDone || tick) return; tick = requestAnimationFrame(function () { tick = 0; check(); }); }, { passive: true });
+        addEventListener('resize', function () { html.classList.toggle('ft-tall', ft.offsetHeight > innerHeight + 2); check(); });
+        applyFooter();
       }
 
       /* the header gets out of the way once the footer starts showing:

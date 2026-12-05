@@ -1,0 +1,37 @@
+---
+import { getSite } from "../../data/site";
+import SplitWords from "../SplitWords.astro";
+import FaqAccordion from "./FaqAccordion.tsx";
+
+/*
+ * Home FAQ (template <section class="faq" id="faq">): sticky sec-head list
+ * (label, h2 with the .hl segment, .sub2 intro — all pre-split per Tasks 3-4)
+ * plus the six faq1..6 copy items through the shadcn/Radix Accordion
+ * (ui/accordion.tsx, restyled to .fi/.q/.a in home.css).
+ *
+ * Behaviour matches the baseline FAQ script exactly: ONE item open at a
+ * time, the first open initially, clicking the open item closes it
+ * (Radix `type="single" collapsible` + defaultValue on item 1), and
+ * aria-expanded stays wired on each .q trigger. The old script's `.open`
+ * class is now Radix's data-state="open" on .fi/.a (home.css carries both
+ * selectors); Radix adds its arrow/Home/End keyboard navigation on top.
+ */
+const { copy } = getSite();
+const items = [1, 2, 3, 4, 5, 6].map((n) => ({
+  value: `faq-${n}`,
+  question: copy[`faq${n}Question`] ?? "",
+  answer: copy[`faq${n}Answer`] ?? "",
+}));
+const h2Text = `${copy.faqTitleA}${copy.faqTitleB}${copy.faqTitleC}`.trim();
+---
+
+<section class="faq" id="faq" aria-label={copy.ariaFaq}>
+  <div class="wrap faq-in">
+    <div class="sec-head list">
+      <p class="label">{copy.faqEyebrow}</p>
+      <h2><SplitWords text={copy.faqTitleA} /><span class="hl"><SplitWords text={copy.faqTitleB} /></span><SplitWords text={copy.faqTitleC} /><span class="sr">{h2Text}</span></h2>
+      <p class="sub2"><SplitWords text={copy.faqIntro} /><span class="sr">{copy.faqIntro.trim()}</span></p>
+    </div>
+    <FaqAccordion client:load items={items} />
+  </div>
+</section>

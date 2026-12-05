@@ -1,0 +1,64 @@
+---
+import { getSite } from "../data/site";
+import EstimateButton from "./EstimateButton.astro";
+import PhoneButton from "./PhoneButton.astro";
+import SplitWords from "./SplitWords.astro";
+
+/*
+ * The final CTA band (template/.cta-sec, also lib/components.js ctaBand() for
+ * subpages): accent ground, title, sub, estimate + phone actions and the
+ * .micro note, beside the roof photo. Props default to the site copy
+ * (ctaTitle/ctaSub/ctaNote/ctaImageAlt); the estimate button is copy slot
+ * "cta" and the phone button slot "call", both with the static bx markup
+ * (Task 3) — inside .cta-sec the ported bx rules rest them on ink ground
+ * with a white arrow square, exactly as baseline runtime.
+ *
+ * Image: DIRECT src/srcset (not held-back data-src) per the Task 4 brief —
+ * this component is reused off the home page where the Hero loader does not
+ * run. (The home baseline held its CTA image back for the loader; on the
+ * home page the visible result is the same photo either way — recorded as a
+ * diff in task-4-report.md.) The `image` prop, when given, is used as the
+ * single direct <img> src inside the same .ph slot.
+ */
+interface Props {
+  title?: string;
+  sub?: string;
+  note?: string;
+  image?: string;
+  imageAlt?: string;
+}
+
+const { copy } = getSite();
+const {
+  title = copy.ctaTitle ?? "",
+  sub = copy.ctaSub ?? "",
+  note = copy.ctaNote ?? "",
+  image,
+  imageAlt = copy.ctaImageAlt ?? "",
+} = Astro.props;
+---
+
+<section class="cta-sec" id="estimate" aria-label={copy.ariaCta}>
+  <div class="wrap cta-in">
+    <div class="cta-body">
+      <h2><SplitWords text={title} /><span class="sr">{title.trim()}</span></h2>
+      <p class="cta-sub"><SplitWords text={sub} /><span class="sr">{sub.trim()}</span></p>
+      <div class="cta-actions">
+        <EstimateButton label={copy.btnCta} iconName={copy.btnCtaIcon} iconPos={copy.btnCtaIconPosition} slotName="cta" />
+        <PhoneButton />
+      </div>
+      <p class="micro">{note}</p>
+    </div>
+    <div class="cta-img">
+      <div class="ph l">
+        {image ? (
+          <img src={image} alt={imageAlt} width="940" height="564" loading="lazy" decoding="async" />
+        ) : (
+          <picture>
+            <source srcset="assets/images/cta-roof.avif" type="image/avif" /><source srcset="assets/images/cta-roof.webp" type="image/webp" /><img src="assets/images/cta-roof.webp" alt={imageAlt} width="940" height="564" loading="lazy" decoding="async" />
+          </picture>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
