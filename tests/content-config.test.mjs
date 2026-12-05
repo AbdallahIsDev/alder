@@ -195,12 +195,15 @@ try {
       'head, JSON-LD, logo and manifest are client data',
       `hard=${hard.length} alder=${aOk} example=${eOk} manifest=${mfOk} logo=${logo}`);
   }
-  /* CC11: every image alternative, review card and before/after label is client copy. */
+  /* CC11: every image alternative, review card and before/after label is client copy.
+     MEANING CHANGE 2026-12-05 (owner): review stars are the #i-star SVG icon, not the
+     rvStars glyph text — that key is gone from schema and both clients; the star rating
+     words still come from rvStarsAria. Before: five ★ glyphs from the rvStars copy key. */
   {
     const cfg = JSON.parse(read('clients/alder.json')).copy;
     const keys = ['preloaderLabel', 'preloaderNote', 'heroSlide1Alt', 'heroSlide2Alt', 'heroSlide3Alt',
       'aboutPhotoAlt', 'service1Alt', 'service2Alt', 'service3Alt', 'service4Alt', 'baPrevLabel',
-      'baNextLabel', 'baBeforeTag', 'baAfterTag', 'ctaImageAlt', 'rvStars', 'rvStarsAria'];
+      'baNextLabel', 'baBeforeTag', 'baAfterTag', 'ctaImageAlt', 'rvStarsAria'];
     for (let n = 1; n <= 5; n++) keys.push('rv' + n + 'Quote', 'rv' + n + 'Name', 'rv' + n + 'Meta', 'rv' + n + 'Initial', 'rv' + n + 'Color');
     for (let n = 1; n <= 4; n++) keys.push('baPair' + n + 'BeforeAlt', 'baPair' + n + 'AfterAlt');
     for (const n of [1, 2, 3, 5]) keys.push('rv' + n + 'Alt');
@@ -211,6 +214,7 @@ try {
     const built = fs.readFileSync(path.join(OUT, 'alder', 'index.html'), 'utf8');
     const baked = built.includes('alt="' + cfg.rv1Alt + '"') && built.includes(cfg.rv1Quote)
       && built.includes('aria-label="' + cfg.rvStarsAria.replace('{{rating}}', '4.8') + '"')
+      && built.includes('id="i-star"') && built.includes('href="#i-star"')
       && built.includes('alt="' + cfg.baPair4AfterAlt + '"');
     line(missing.length === 0 && hard.length === 0 && baked, 'CC11',
       'alts, reviews, stars and slider labels come from config',

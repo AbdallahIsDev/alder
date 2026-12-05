@@ -1720,9 +1720,16 @@
 
     .stars {
       color: var(--accent);
-      letter-spacing: .12em;
+      display: flex;
+      gap: .12em;
       font-size: 22px;
       line-height: 1
+    }
+
+    .stars svg {
+      width: 1em;
+      height: 1em;
+      flex: none
     }
 
     .rv blockquote {
