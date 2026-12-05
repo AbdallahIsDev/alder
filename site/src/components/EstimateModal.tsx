@@ -312,6 +312,13 @@ export default function EstimateModal({
   ];
   const AGE_OPTIONS = [t("formAge1"), t("formAge2"), t("formAge3"), t("formAge4")];
 
+  /* Age preselects formAge4 ("Not sure", the old template's selected option,
+   * template line 809): it is a real answered value for validation
+   * (validateField "age" passes any non-empty age, so step 2 advances by
+   * default) but it is NOT a draft answer — isDefault() below compares
+   * against this INITIAL, so draftHasAnswers/formHasAnswers treat the
+   * preselected "Not sure" as untouched and a draft with only that value
+   * is discarded. Keep the two meanings tied to this one default. */
   const INITIAL: EstimateValues = {
     service: "",
     zip: "",

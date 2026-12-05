@@ -103,7 +103,14 @@ function SelectItem({
       )}
       {...props}
     >
-      {children}
+      {/* ItemText is load-bearing, not decorative: Radix registers the
+          item's native <option> (for the bubble input) and portals the
+          selected item's text into the trigger's value node ONLY through
+          ItemText. Without it the bubble select has no real options, so
+          setting its value reads back "" and its change handler calls
+          onValueChange("") — resetting the controlled value — and the
+          trigger can never show the selected label (this was D1/D5). */}
+      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
     </SelectPrimitive.Item>
   );
 }
