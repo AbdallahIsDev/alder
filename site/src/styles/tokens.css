@@ -1,0 +1,70 @@
+/*
+ * Project tokens -> Tailwind v4 theme.
+ *
+ * Values are the live ones from assets/css/styles.css :root (which @imports
+ * tokens.generated.css and then re-declares --cream/--muted; .btn reads
+ * --cream #f1f1f1 / --muted #a9adb3, not design-tokens.json's
+ * #F7F4EF / #73777D). Radius is the permanent 4px package
+ * (design-tokens.json: radius.base 4px, box 1). No new colours, fonts,
+ * shadows or radii beyond this file.
+ */
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  src: url("/assets/fonts/geist-var.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  src: url("/assets/fonts/inter-var.woff2") format("woff2");
+}
+
+@theme {
+  /* Colours (styles.css :root) */
+  --color-white: #ffffff;
+  --color-ink: #1c1f24;
+  --color-ink-2: #2a2d33;
+  --color-cream: #f1f1f1;
+  --color-accent: #d93917;
+  --color-muted: #a9adb3;
+
+  /* Fonts (self-hosted variable files above, same files as the old page) */
+  --font-display: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Radius: the one permanent 4px token */
+  --radius: 4px;
+  --radius-base: 4px;
+
+  /* Button heights (design-tokens.json size.button / size.buttonHeader) */
+  --size-button: 48px;
+  --size-button-header: 44px;
+}
+
+:root {
+  --radius: 4px;
+  --btn-h: 48px;
+  --btn-h-header: 44px;
+  --border-hairline: 1px;
+  --border-focus-ring: 2px;
+
+  /* shadcn-style semantic aliases mapped onto project tokens only, so any
+     shadcn pattern referencing them lands on the project look. */
+  --background: #ffffff;
+  --foreground: #1c1f24;
+  --primary: #f1f1f1;
+  --primary-foreground: #1c1f24;
+  --accent: #d93917;
+  --accent-foreground: #ffffff;
+  --muted: #a9adb3;
+  --border: rgb(28 31 36 / 0.15);
+  --ring: #d93917;
+}
