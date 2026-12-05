@@ -13,10 +13,9 @@ import { getSite } from "../../data/site";
  * statement heading, the crew photo (square 1/1, offset down on wide screens)
  * beside it, signature and the dark estimate action under the text; then the
  * value cards (only when configured), the home HowWorkSection, credentials
- * (only when configured) and the CTA band. The signature lines and the second
- * paragraph are split targets, so they ship pre-split. The CTA image is
- * passed root-relative: CtaSection's default relative src resolves under
- * /about/ on a sub-page (see task-6a-report).
+ * (only when configured) and the CTA band (estimateSlot "sub", as the old
+ * sub-page ctaBand used). The signature lines and the second paragraph are
+ * split targets, so they ship pre-split.
  */
 const { biz, copy, pages, about, credentials } = getSite();
 const pg = pages.about;
@@ -65,5 +64,5 @@ const photoSrc = about.image ? (about.image.startsWith("/") ? about.image : `/${
       </ul>
     </section>
   )}
-  <CtaSection image="/assets/images/cta-roof.webp" />
+  <CtaSection estimateSlot="sub" />
 </BaseLayout>
