@@ -890,7 +890,9 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   page plan, nav with FAQ -> `/#faq`) and header/mobile-menu/footer matching the baseline build. Task 3 done:
   home Hero (video/slider templates + ported scripts), Stats, About (no label/border), Services cards,
   bx system (static markup), masthead, menu/JSON-LD/manifest ported, head/data gates hardened. Nothing is
-  deployed from `site/` yet; estimate buttons stay inert until the modal task.
+  deployed from `site/` yet; estimate buttons stay inert until the modal task. Task 4 done: HowWorkSection,
+  Before/After island, Reviews (#i-star), FAQ (shadcn accordion), CtaSection component, footer sticky reveal;
+  BA hydration re-activation fixed after review.
 
 **Checked on the demo** (2026-12-04): `npm run build` exit 0; `client:check alder` exit 0 with warnings only;
 client-config 26/26 (home pin re-pinned for the new BIZ keys; the visible home matches the previous build);
