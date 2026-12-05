@@ -39,6 +39,8 @@ for (const slug of ['alder', 'example']) {
       const has = !!icon && (icon.querySelector('use')?.getAttribute('href') === '#i-phone'
         || icon.querySelector('path')?.getAttribute('d') === 'M3 8h10M9 4l4 4-4 4'
         || (name !== 'arrow-right' && icon.querySelector('path') !== null));
+      /* the arrow is drawn on a 16-unit grid: a 24-unit box made it small and off-centre in the built page */
+      if (has && icon.querySelector('path')?.getAttribute('d') === 'M3 8h10M9 4l4 4-4 4' && icon.getAttribute('viewBox') !== '0 0 16 16') bad.push(slot + ': arrow viewBox is not 0 0 16 16');
       if (name === 'none' && has) bad.push(slot + ': icon present');
       if (name !== 'none' && !has) bad.push(slot + ': icon missing');
       if (has && pos !== 'none' && label) {
