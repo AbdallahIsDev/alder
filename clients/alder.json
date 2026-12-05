@@ -492,18 +492,18 @@
     "image": "assets/images/about-crew.webp",
     "values": [
       {
-        "title": "Demo value one",
-        "text": "Sample text for the demo. Replace it with what your business stands for.",
+        "title": "Clear communication",
+        "text": "We tell you what we plan to do and what we need from you, in plain words.",
         "demo": true
       },
       {
-        "title": "Demo value two",
-        "text": "Sample text for the demo. Replace it with what your business stands for.",
+        "title": "Tidy work",
+        "text": "We keep the work area clean and look after the rest of your home.",
         "demo": true
       },
       {
-        "title": "Demo value three",
-        "text": "Sample text for the demo. Replace it with what your business stands for.",
+        "title": "Honest estimates",
+        "text": "We explain what we found and what the price covers, so you can decide with the facts.",
         "demo": true
       }
     ]
