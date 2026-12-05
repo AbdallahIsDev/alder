@@ -889,11 +889,11 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   path (`npm run build:legacy`); per-client robots/sitemap endpoints ship with the Astro routes. Plan and spec:
   `docs/superpowers/plans/2026-12-05-astro-migration.md`, `docs/superpowers/specs/2026-12-05-astro-migration-design.md`.
   Task 1 done: scaffold + token-matched shadcn Button (variants default/dark/ghost/phone/plain); assets sync
-  from `../assets` at build (gitignored copy). Task 2 done: `getSite()` data layer (client/content merge,
+  from `./assets` at build (gitignored copy; `../assets` before the root move). Task 2 done: `getSite()` data layer (client/content merge,
   page plan, nav with FAQ -> `/#faq`) and header/mobile-menu/footer matching the baseline build. Task 3 done:
   home Hero (video/slider templates + ported scripts), Stats, About (no label/border), Services cards,
-  bx system (static markup), masthead, menu/JSON-LD/manifest ported, head/data gates hardened. Nothing is
-  deployed from `site/` yet; estimate buttons stay inert until the modal task. Task 4 done: HowWorkSection,
+  bx system (static markup), masthead, menu/JSON-LD/manifest ported, head/data gates hardened. At that
+  stage nothing was deployed from `site/` yet and estimate buttons stayed inert until the modal task. Task 4 done: HowWorkSection,
   Before/After island, Reviews (#i-star), FAQ (shadcn accordion), CtaSection component, footer sticky reveal;
   BA hydration re-activation fixed after review. Task 5 done: estimate modal wizard island (shadcn
   Dialog/form controls restyled to the current modal, identical lead payload/draft/invitation behaviour)
