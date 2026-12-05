@@ -21,6 +21,11 @@ import {
   resetEstimateDeliverKey,
   type EstimateCollected,
 } from "@/lib/estimateDeliver";
+import {
+  ascii as asciiDigits,
+  normalizePhone,
+  sanitizePhone,
+} from "@/lib/phone";
 
 /*
  * EstimateModal — port of the ESTIMATE MODAL behaviour script in index.html
@@ -33,10 +38,10 @@ import {
  *    Enter = Continue (not in textarea/select/button/link), focus moves to
  *    the first bad field, Back/Continue/Send labels from copy;
  *  - phone: entry-time filter (digits and + ( ) - . space, one leading +,
- *    15 digits / 20 chars caps), blur tidy, shared normalizePhone rule
- *    (NANP shapes byte-identical to lib/phone.js; see the note there on the
- *    non-NANP calling-code table, which this port does not ship — the
- *    server stays the final authority and its 400 lands under the field);
+ *    15 digits / 20 chars caps), blur tidy, shared normalizePhone rule from
+ *    lib/phone (port of lib/phone.js: NANP shapes byte-identical, non-NANP
+ *    validity by the generated calling-code table in lib/phoneTable —
+ *    the server stays the final authority and its 400 lands under the field);
  *  - draft in sessionStorage `${prefix}-est-draft-v1` {step,touched,at,values}
  *    (never the honeypot), restored on open only when <24h, holding a chosen
  *    answer and not contradicting the live form; Start over while a restored
@@ -180,83 +185,11 @@ function lenisOf(): { stop?: () => void; start?: () => void } | undefined {
   ).__lenis;
 }
 
-/* ---------- phone rule (port of the block in index.html / lib/phone.js) ----------
- * NANP handling is byte-identical. The old build also baked libphonenumber's
- * calling-code length table for non-NANP numbers (~64KB); the template
- * source carries that table as null and this island ships without it, so a
- * non-NANP number is sanity-checked (7-15 digits) here and the server —
- * libphonenumber-js/max there — remains the final authority, its refusal
- * arriving as the phone field error. US shapes are unaffected. */
-const AR = "٠١٢٣٤٥٦٧٨٩";
-const FA = "۰۱۲۳۴۵۶۷۸۹";
-function asciiDigits(s: string): string {
-  return s.replace(/[\u0660-\u0669\u06f0-\u06f9]/g, (ch) => {
-    const i = AR.indexOf(ch);
-    return i > -1 ? String(i) : String(FA.indexOf(ch));
-  });
-}
-function sanitizePhone(raw: string): string {
-  let v = asciiDigits(raw ?? "");
-  if (v.slice(0, 2) === "00") v = "+" + v.slice(2);
-  let out = "";
-  for (let i = 0; i < v.length; i++) {
-    const ch = v.charAt(i);
-    if (ch === "+" && i === 0) {
-      out += "+";
-      continue;
-    }
-    if (
-      (ch >= "0" && ch <= "9") ||
-      (ch >= "A" && ch <= "Z") ||
-      (ch >= "a" && ch <= "z") ||
-      ch === " " ||
-      ch === "(" ||
-      ch === ")" ||
-      ch === "." ||
-      ch === "-" ||
-      ch === "/" ||
-      (ch >= "‐" && ch <= "―")
-    )
-      out += ch;
-  }
-  return out;
-}
-function normalizePhone(
-  raw: string,
-  defaultCc: string,
-): { ok: boolean; value: string | null } {
-  const fail = { ok: false, value: null };
-  const v = sanitizePhone(raw ?? "").trim();
-  if (!v) return fail;
-  if (/[A-Za-z]/.test(v)) return fail;
-  if (/[^\d+\s().\-\/‐-―]/.test(v)) return fail;
-  const digits = v.replace(/\D/g, "");
-  if (!digits) return fail;
-  const plus = v.charAt(0) === "+";
-  const localCc = defaultCc || "1";
-  const nanp =
-    (!plus && localCc === "1") || (plus && digits.charAt(0) === "1");
-  if (nanp) {
-    let national = digits;
-    if (national.length === 11 && national.charAt(0) === "1")
-      national = national.slice(1);
-    if (national.length < 10 || national.length > 10) return fail;
-    const area = national.slice(0, 3);
-    if (area.charAt(0) === "0" || area.charAt(0) === "1") return fail;
-    return { ok: true, value: "+1" + national };
-  }
-  /* Non-NANP without the baked table: generic E.164 sanity, server decides. */
-  if (digits.length < 7 || digits.length > 15) return fail;
-  if (plus) return { ok: true, value: "+" + digits };
-  let national = digits;
-  if (
-    localCc !== "1" &&
-    national.length > 10 &&
-    national.indexOf(localCc) === 0
-  )
-    national = national.slice(localCc.length);
-  return { ok: true, value: "+" + localCc + national };
-}
+/* ---------- phone rule: lib/phone (port of lib/phone.js) ----------
+ * normalizePhone/sanitizePhone/ascii are imported above; the generated
+ * calling-code table (lib/phoneTable) covers non-NANP numbers, NANP shapes
+ * byte-identical to the old build. The entry-time filter below stays local
+ * (old PHONE_ENTRY block, unchanged). */
 /* Entry-time filter (old PHONE_ENTRY block): digits and + ( ) - . space only,
  * one +, caps of 15 digits / 20 raw chars; an over-cap value is refused whole. */
 function filterPhoneInput(raw: string, previous: string | null): string {
