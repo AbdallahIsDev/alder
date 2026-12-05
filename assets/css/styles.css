@@ -2036,14 +2036,13 @@
       gap: 10px
     }
 
-    /* 44px is the touch target; the square takes the base radius (--box-radius). The focus ring is white, which shows on the dark footer. */
+    /* 44px is the touch target. The square's radius comes from the sitewide --box-radius rule. The focus ring is white, which shows on the dark footer. */
     .ft-social a {
       display: grid;
       place-items: center;
       width: 44px;
       height: 44px;
       border: 1px solid rgb(255 255 255/.15);
-      border-radius: var(--box-radius);
       color: #fff;
       transition: background .2s, border-color .2s
     }
