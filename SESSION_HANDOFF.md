@@ -872,7 +872,9 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   `legal.terms` overrides them and must be https. A URL is required only when that page is off (`client:check`).
 - **Lead path:** every estimate entry is a link to the one `#est` modal, including the contact page. The modal posts to
   `/api/lead`. A paused business holds the request; an ended one accepts nothing.
-- **Config:** `lib/site.js` (page model), `lib/pages.js` (renderers), `lib/client-schema.js` (copy keys),
+- **Config:** `lib/site.js` (page model), `lib/components.js` (reusable components: buttons, page head,
+  CTA band, cards, FAQ, roof motif, home How-we-work section, contact form), `lib/pages.js` (page
+  renderers composed from those components), `lib/client-schema.js` (copy keys),
   `content/roofing.json` (neutral copy, page labels, legal section text), `clients/alder.json` (demo; every demo item
   marked `demo: true`), `clients/example.json` (fixture, pages off).
 - **Decisions and reasons:** `docs/MULTIPAGE_DECISIONS.md`, including the Projects detail decision (not built) and the

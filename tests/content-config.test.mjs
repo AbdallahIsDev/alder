@@ -327,7 +327,7 @@ try {
       const derived = new Set(['prodHost', 'prodVercelHost', 'robotsContent', 'tel', 'privacyUrl', 'termsUrl', 'siteRoot', ...allButtonIconKeys]);
       const unknown = [...tokens].filter(k => !copyKeys.includes(k) && !templateKeys.has(k) && !derived.has(k));
       /* sub-page copy keys are named in the renderer (lib/pages.js) rather than in the template */
-      const renderer = fs.readFileSync(path.join(ROOT, 'lib', 'pages.js'), 'utf8');
+      const renderer = fs.readFileSync(path.join(ROOT, 'lib', 'pages.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'lib', 'components.js'), 'utf8');
       const named = k => renderer.includes("'" + k + "'") || renderer.includes('{{' + k + '}}');
       const unused = copyKeys.filter(k => !tokens.has(k) && !jsKeys.has(k) && !derived.has(k) && !named(k));
       line(unknown.length === 0 && unused.length === 0, 'CC15',

@@ -27,7 +27,7 @@ const nonException = ['box', 'image', 'section', 'arrowSquare', 'noJs', 'apiCard
 const wrong = nonException.filter((k) => T.radius[k] !== 1);
 const exceptions = T.radius.faqCard === 3 && T.radius.ctaImage === 3;
 /* lib/pages.js renders every sub-page: its markup and inline styles are in scope too. */
-const cssText = ['assets/css/styles.css', 'assets/css/tokens.generated.css', 'index.html', 'lib/pages.js', 'lib/site.js']
+const cssText = ['assets/css/styles.css', 'assets/css/tokens.generated.css', 'index.html', 'lib/pages.js', 'lib/site.js', 'lib/components.js']
   .map(read).join('\n');
 const raw = [...cssText.matchAll(/border-radius:\s*\d+(?:\.\d+)?(?:px|rem|em)\b/gi)].map((m) => m[0]);
 line(BASE === '4px' && wrong.length === 0 && exceptions && raw.length === 0, 'R1',
