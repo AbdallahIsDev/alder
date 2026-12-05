@@ -1,0 +1,101 @@
+---
+import "../styles/tokens.css";
+import "../styles/site.css";
+import { getSite } from "../data/site";
+import Header from "../components/Header.astro";
+import MobileMenu from "../components/MobileMenu.astro";
+import Footer from "../components/Footer.astro";
+
+/*
+ * The shared page shell: <head> meta, the phone sprite, header + mobile
+ * menu, the page slot inside <main class="page">, and the footer after it —
+ * the old builder's shell order (build-static.js SHELL).
+ *
+ * Head rules follow the old build exactly for this client (alder is
+ * indexable:false): robots is noindex,nofollow and canonical / Open Graph /
+ * Twitter tags are omitted — on the home page too, per the current build.
+ * Indexable clients get the template's canonical + OG + Twitter block, with
+ * empty-valued tags dropped. `noSeo` lets a later task force the
+ * non-indexable head on one page (the old 404 rule). JSON-LD and the
+ * manifest/hero scripts are not ported yet (later tasks).
+ *
+ * Favicon hrefs are relative on the home page (assets/...) and root-relative
+ * on subpages (/assets/...), as the old build's toSiteRoot rewrite did.
+ */
+interface Props {
+  title?: string;
+  description?: string;
+  currentPath?: string;
+  canonicalUrl?: string;
+  noSeo?: boolean;
+}
+
+const {
+  title,
+  description,
+  currentPath = "/",
+  canonicalUrl,
+  noSeo = false,
+} = Astro.props;
+
+const site = getSite();
+const { biz, indexable } = site;
+const pageTitle = title ?? biz.seoTitle ?? "";
+const pageDesc = description ?? biz.desc ?? "";
+const showSeo = indexable && !noSeo;
+const robotsContent = showSeo ? "index,follow" : "noindex,nofollow";
+const pageUrl = canonicalUrl ?? biz.url ?? "";
+const assetPrefix = currentPath === "/" ? "" : "/";
+const ogImageUrl = biz.ogImage ? `${biz.siteRoot ?? ""}${biz.ogImage}` : "";
+---
+<!doctype html>
+<html lang="en" class="bx" data-prod-host={biz.prodHost || undefined} data-prod-vercel-host={biz.prodVercelHost || undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content={robotsContent} />
+    {biz.themeColor && <meta name="theme-color" content={biz.themeColor} />}
+    <title>{pageTitle}</title>
+    {pageDesc && <meta name="description" content={pageDesc} />}
+    {showSeo && pageUrl && <link rel="canonical" href={pageUrl} />}
+    {biz.name && <meta name="author" content={biz.name} />}
+    {biz.name && <meta name="application-name" content={biz.name} />}
+    {biz.keywords && <meta name="keywords" content={biz.keywords} />}
+    {showSeo && (
+      <>
+        <meta property="og:type" content="website" />
+        {biz.name && <meta property="og:site_name" content={biz.name} />}
+        {pageTitle && <meta property="og:title" content={pageTitle} />}
+        {pageDesc && <meta property="og:description" content={pageDesc} />}
+        {pageUrl && <meta property="og:url" content={pageUrl} />}
+        {biz.locale && <meta property="og:locale" content={biz.locale} />}
+        {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+        {ogImageUrl && <meta property="og:image:secure_url" content={ogImageUrl} />}
+        {ogImageUrl && <meta property="og:image:type" content="image/jpeg" />}
+        {ogImageUrl && <meta property="og:image:width" content="1200" />}
+        {ogImageUrl && <meta property="og:image:height" content="630" />}
+        {ogImageUrl && biz.ogAlt && <meta property="og:image:alt" content={biz.ogAlt} />}
+        <meta name="twitter:card" content="summary_large_image" />
+        {pageTitle && <meta name="twitter:title" content={pageTitle} />}
+        {pageDesc && <meta name="twitter:description" content={pageDesc} />}
+        {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+        {ogImageUrl && biz.ogAlt && <meta name="twitter:image:alt" content={biz.ogAlt} />}
+        {biz.twitter && <meta name="twitter:site" content={biz.twitter} />}
+      </>
+    )}
+    <link rel="icon" href={`${assetPrefix}assets/icons/favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${assetPrefix}assets/icons/favicon-32x32.png`} sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href={`${assetPrefix}assets/icons/apple-touch-icon-v1.png`} sizes="180x180" />
+    {biz.brand && <meta name="apple-mobile-web-app-title" content={biz.brand} />}
+  </head>
+  <body>
+    <!-- ICON SPRITE: defined once, drawn anywhere with <svg><use href="#i-phone"/></svg> -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M9.1585 5.71217L8.75584 4.80619C8.49256 4.21382 8.36092 3.91762 8.16405 3.69095C7.91732 3.40688 7.59571 3.19788 7.23592 3.08779C6.94883 2.99994 6.6247 2.99994 5.97645 2.99994C5.02815 2.99994 4.554 2.99994 4.15597 3.18223C3.68711 3.39696 3.26368 3.86322 3.09497 4.35054C2.95175 4.76423 2.99278 5.18937 3.07482 6.03964C3.94815 15.0901 8.91006 20.052 17.9605 20.9254C18.8108 21.0074 19.236 21.0484 19.6496 20.9052C20.137 20.7365 20.6032 20.3131 20.818 19.8442C21.0002 19.4462 21.0002 18.972 21.0002 18.0237C21.0002 17.3755 21.0002 17.0514 20.9124 16.7643C20.8023 16.4045 20.5933 16.0829 20.3092 15.8361C20.0826 15.6393 19.7864 15.5076 19.194 15.2443L18.288 14.8417C17.6465 14.5566 17.3257 14.414 16.9998 14.383C16.6878 14.3533 16.3733 14.3971 16.0813 14.5108C15.7762 14.6296 15.5066 14.8543 14.9672 15.3038C14.4304 15.7511 14.162 15.9748 13.834 16.0946C13.5432 16.2009 13.1588 16.2402 12.8526 16.1951C12.5071 16.1442 12.2426 16.0028 11.7135 15.7201C10.0675 14.8404 9.15977 13.9327 8.28011 12.2867C7.99738 11.7576 7.85602 11.4931 7.80511 11.1476C7.75998 10.8414 7.79932 10.457 7.90554 10.1662C8.02536 9.83822 8.24905 9.5698 8.69643 9.03294C9.14586 8.49362 9.37058 8.22396 9.48939 7.91885C9.60309 7.62688 9.64686 7.31234 9.61719 7.00042C9.58618 6.67446 9.44362 6.3537 9.1585 5.71217Z"></path></g></symbol></svg>
+    <main class="page">
+      <Header currentPath={currentPath} />
+      <MobileMenu currentPath={currentPath} />
+      <slot />
+    </main>
+    <Footer currentPath={currentPath} />
+  </body>
+</html>

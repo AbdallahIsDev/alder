@@ -1,0 +1,955 @@
+/*
+ * Ported chrome CSS, distilled from assets/css/styles.css by hand — no new
+ * colours, shadows or radii; every value below is the old stylesheet's own
+ * (design tokens on :root, the 4px --box-radius package, existing rgb()
+ * tints). Sections ported for Task 2 (line refs are assets/css/styles.css):
+ *
+ *   :root tokens + clip fallback        19-41 (live values: --cream #f1f1f1,
+ *                                          --muted #a9adb3, not tokens.generated)
+ *   base html/body/a/img + :focus       43-70, 244-247
+ *   .wrap                               249-252
+ *   buttons (.btn, .btn i, .btn.phone,
+ *     .btn.ghost, .btn.dark, data-icon) 302-415
+ *   header bar (.bar/.logo/.links/.right) 417-522 lines, header fixed 425-443
+ *   footer (.ft*, .ft-social, .ft-trust) 1364-1504, 2040-2075, 3947-3973
+ *   mobile menu (.menu*, .mk/.mi)       2077-2370, 3915-3945
+ *   header intro animation              2372-2392
+ *   Inter footer text + selection/tab   4784-4916 (chrome selectors only)
+ *   one-base-radius rule (subset)       5016-5106 (chrome selectors only)
+ *   bx resting context (see below)      4531-4588, 5092-5101
+ *
+ * bx DECISION (Task 2): the old page's <html class="bx"> button system wraps
+ * the label in .bx-l at runtime and rolls it on hover. Task 2 ports only the
+ * RESTING bar/menu context, with the estimate anchors carrying bx-p statically
+ * (the class the bx script adds), so bar/menu primaries rest on ACCENT ground
+ * with a white arrow square and white label — the baseline's resting look —
+ * instead of shipping the cream .btn base. The label is the plain .bl span
+ * (no .bx-l roll markup) and carries its white from an explicit `color: #fff`
+ * merged into the ported 4559 block; the hover flood/roll stays for the
+ * motion task. Old selectors ported verbatim: `html.bx`, `html.bx .bx-p`,
+ * `html.bx :is(.bar, .menu, .hero) .bx-p`,
+ * `html.bx :is(.bar, .menu, .hero) .bx-p i`, `html.bx .bx-p` (background-image:
+ * none, line 5095), `html.bx .bx-p i` (background: var(--bx-fill), line 5099;
+ * this later rule wins over the line-4703 transparent square, exactly as in
+ * the old file). `.cta-sec` bx rules and the .bx-l/.bx-ic hover rules are
+ * NOT ported yet.
+ *
+ * Fonts come from tokens.css (@font-face Geist/Inter, body stacks there);
+ * --f/--f2 below are the old stylesheet's variable names for the same stacks.
+ */
+
+/* --- :root tokens (live styles.css values) ---------------------------------- */
+:root {
+  --white: #fff;
+  --ink: #1c1f24;
+  --ink2: #2a2d33;
+  --cream: #f1f1f1;
+  --accent: #d93917;
+  --clip: hidden; /* @supports below upgrades this to clip */
+  --muted: #a9adb3;
+  --pad: clamp(20px, 4vw, 48px);
+  --gap: clamp(72px, 10vw, 140px);
+  --fs: clamp(14px, 0.5vw + 8.5px, 18px);
+  --f: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f2: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 4px;
+  --box-radius: calc(var(--radius) * 1);
+  /* keyboard focus tint tokens (old lines 4808-4818); --legal-shift is set by
+     the back-to-top script in a later task and defaults to no shift */
+  --sel-bg: var(--accent);
+  --sel-fg: #fff;
+  --tab: var(--accent);
+  --tab-bg: rgb(217 57 23 / 0.12);
+  --legal-shift: 0px;
+}
+
+@supports (overflow: clip) {
+  :root {
+    --clip: clip;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+body {
+  font-size: var(--fs);
+  font-family: var(--f);
+  font-weight: 450;
+  color: var(--ink2);
+  background: var(--white);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: calc(100% - 2 * var(--pad));
+  margin-inline: auto;
+}
+
+/* --- buttons (old lines 310-415) --------------------------------------------- */
+:where(button, [role="button"]):not(:disabled):not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+:where(button, [role="button"]):is(:disabled, [aria-disabled="true"]) {
+  cursor: default;
+}
+
+.btn {
+  --btn-h: 48px;
+  --btn-pad: calc((var(--btn-h) - 36px) / 2);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--btn-h);
+  padding: 0 var(--btn-pad) 0 calc(var(--btn-pad) + 8px);
+  font: 550 var(--fs) var(--f2);
+  text-decoration: none;
+  border: 1px solid transparent;
+  background: var(--cream);
+  color: var(--ink);
+}
+
+/* primary (has the arrow square): the square sits at the right edge, the label takes the left */
+.btn:not(.ghost):not(.phone):not(.est-next) {
+  justify-content: space-between;
+}
+
+.btn i {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  color: #fff;
+}
+
+/* A button's icon position is client data, not page code. The default is
+   right (today's look); "left" mirrors the box and swaps the padding, and
+   "none" drops the icon entirely. The label always sits in .bl. */
+.btn[data-icon="left"] {
+  flex-direction: row-reverse;
+  padding-right: calc(var(--btn-pad) + 8px);
+  padding-left: var(--btn-pad);
+}
+
+.btn[data-icon="none"] i {
+  display: none;
+}
+
+.btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btn.dark {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* PHONE BUTTON: one component, used in the header, the open menu and the CTA section. */
+.btn.phone {
+  background: transparent;
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.15);
+  height: var(--btn-h);
+  padding: 0 16px;
+  gap: 8px;
+  font-weight: 450;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.btn.phone:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.btn.phone svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+/* header + menu buttons never go below 16px (the shared --fs token bottoms out at 14px) */
+.bar .btn,
+.menu-foot .btn,
+.menu-acts .btn,
+.btn.phone {
+  font-size: max(16px, var(--fs));
+  white-space: nowrap;
+}
+
+.btn.ghost {
+  background: transparent;
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.15);
+  padding: 0 16px;
+  height: var(--btn-h);
+  transition: background 0.2s;
+  font-weight: 450;
+}
+
+.btn.ghost:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+/* --- bx resting context (old lines 4535-4572, 5095-5101) --------------------- */
+html.bx {
+  --bx-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --bx-d: 0.4s;
+}
+
+html.bx .bx-p {
+  --bx-c: var(--ink);
+  --bx-fill: var(--accent);
+}
+
+/* CTA inversion ported for .bar/.menu/.hero only; the added `color: #fff` is
+   the resting label colour --bx-c carries via .bx-l::before in the full
+   system (Task 2 ships the plain .bl label, no roll markup). */
+html.bx :is(.bar, .menu, .hero) .bx-p {
+  background-color: var(--accent);
+  color: #fff;
+  --bx-c: #fff;
+  --bx-fill: #fff;
+  --bx-hc: var(--ink);
+}
+
+html.bx :is(.bar, .menu, .hero) .bx-p i {
+  color: var(--accent);
+}
+
+/* the white square is a real rounded box (old lines 5095-5101) */
+html.bx .bx-p {
+  background-image: none;
+}
+
+html.bx .bx-p i {
+  background: var(--bx-fill);
+}
+
+/* --- header bar (old lines 425-522) ------------------------------------------ */
+header {
+  position: fixed;
+  z-index: 50;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  transition: translate 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html.at-ft header {
+  translate: 0 calc(-100% - 24px);
+  pointer-events: none;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 12px 12px 20px;
+  background: rgb(28 31 36 / 0.92);
+  backdrop-filter: blur(10px);
+}
+
+/* From 1600 up there is room to pin the navigation to the true centre of the bar. */
+@media (min-width: 1600px) {
+  .bar {
+    grid-template-columns: 1fr auto 1fr;
+  }
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #fff;
+  grid-column: 1;
+  justify-self: start;
+}
+
+.logo svg {
+  width: 40px;
+  height: 40px;
+}
+
+.logo .word {
+  font-weight: 500;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.logo .word b {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.links {
+  display: flex;
+  gap: 30px;
+  font-size: var(--fs);
+  grid-column: 2;
+  justify-self: center;
+}
+
+.links a {
+  white-space: nowrap;
+  text-decoration: none;
+  opacity: 0.88;
+  font-weight: 350;
+  letter-spacing: 0.015em;
+  font-size: 16px;
+}
+
+.links a:hover {
+  opacity: 1;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  grid-column: 3;
+  justify-self: end;
+}
+
+/* --- footer (old lines 1364-1504, 2040-2075, 3947-3973) ---------------------- */
+.ft {
+  background: var(--ink);
+  color: #c9ccd1;
+  font-size: var(--fs);
+  text-align: left;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.ft a {
+  text-decoration: none;
+}
+
+.ft a:hover {
+  color: #fff;
+}
+
+.ft-in {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(40px, min(6vw, 6vh), 80px);
+  padding-block: clamp(40px, min(7vw, 8vh), 100px) 28px;
+}
+
+/* on a big screen the footer takes the whole window */
+@media (min-width: 1025px) {
+  .ft-in {
+    min-height: 100vh;
+    justify-content: space-between;
+  }
+}
+
+.ft-top {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, 1fr);
+  gap: clamp(28px, 4vw, 64px);
+}
+
+.ft-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 34ch;
+}
+
+.ft .logo {
+  color: #fff;
+}
+
+.ft-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ft-col h3 {
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+}
+
+.ft-col ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ft-word {
+  display: block;
+  text-align: center;
+  font-size: clamp(96px, min(30vw, 50vh), 460px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  margin-bottom: -0.04em;
+}
+
+.ft-word b {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ft-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-top: 24px;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+  font-size: 14px;
+  color: #9a9ea5;
+}
+
+.ft-legal > span {
+  display: flex;
+  align-items: center;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+}
+
+/* the legal cluster steps in while the back-to-top square is over it
+   (--legal-shift is set by that script, a later task) */
+.ft-legal > span {
+  translate: calc(var(--legal-shift, 0px) * -1) 0;
+  transition: translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-legal > span {
+    transition: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .ft-top {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ft-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .ft-top {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* footer socials */
+.ft-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* 44px is the touch target. The focus ring is white, which shows on the dark footer. */
+.ft-social a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(255 255 255 / 0.15);
+  color: #fff;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.ft-social a:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+}
+
+.ft-social a:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.ft-social svg {
+  width: 22px;
+  height: 22px;
+}
+
+.ft-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+/* The 44px back-to-top square sits over the last trust label at 375px when
+   the footer is tall. Reserve its lane instead of shifting the whole cluster. */
+@media (max-width: 700px) {
+  .ft-legal {
+    padding-right: 64px;
+  }
+}
+
+.ft-trust > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ft-trust > span::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+}
+
+/* footer text is Inter (old lines 4787-4799, chrome selectors only) */
+:is(.ft-brand p, .ft-col h3, .ft-col li, .ft-legal) {
+  font-family: var(--f2);
+}
+
+:is(.ft-brand p, .ft-col li, .ft-legal) {
+  font-weight: 450;
+}
+
+/* --- mobile menu (old lines 2077-2370, 3915-3945) ---------------------------- */
+/* ONE size for the open button and the close button: 44px, or 36px at <=520px. */
+:root {
+  --mb: 44px;
+}
+
+@media (max-width: 520px) {
+  :root {
+    --mb: 36px;
+  }
+}
+
+.menu-btn {
+  display: none;
+  width: var(--mb);
+  height: var(--mb);
+  place-items: center;
+  background: none;
+  border: 1px solid rgb(255 255 255 / 0.15);
+  color: #fff;
+  cursor: pointer;
+}
+
+.menu-btn svg,
+.menu-close svg {
+  width: 16px;
+  height: 9px;
+  overflow: visible;
+}
+
+/* two lines -> X */
+.menu-btn svg path,
+.menu-close svg path {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html:has(.menu.open) :is(.menu-btn, .menu-close) svg path:first-of-type {
+  transform: translateY(3.5px) rotate(45deg);
+}
+
+html:has(.menu.open) :is(.menu-btn, .menu-close) svg path:last-of-type {
+  transform: translateY(-3.5px) rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-btn svg path,
+  .menu-close svg path {
+    transition: none;
+  }
+}
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  flex-direction: column;
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 12px 32px;
+  overflow-y: auto;
+  visibility: hidden;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.6s cubic-bezier(0.7, 0, 0.2, 1), visibility 0s 0.6s;
+}
+
+.menu.open {
+  visibility: visible;
+  clip-path: inset(0);
+  transition-delay: 0s;
+}
+
+/* same side padding as the header bar at this size, so the close button sits exactly where the open button was */
+.menu-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+}
+
+@media (min-width: 521px) {
+  .menu-top {
+    min-height: 68px;
+  }
+}
+
+/* The overlay covers the header, so a button that is visible in the header is drawn again here, in the
+   same place and with the same breakpoints as the header (phone leaves at 760, estimate at 520). */
+.menu-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .menu-acts .btn.phone {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .menu-acts .btn:not(.phone) {
+    display: none;
+  }
+}
+
+.menu-close {
+  width: var(--mb);
+  height: var(--mb);
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 1px solid rgb(255 255 255 / 0.15);
+  color: #fff;
+  cursor: pointer;
+}
+
+.menu nav {
+  display: flex;
+  flex-direction: column;
+  margin-top: clamp(24px, 5vh, 56px);
+}
+
+.menu nav a {
+  padding: 16px 20px;
+  font-size: clamp(30px, 8vw, 44px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  text-decoration: none;
+  color: #fff;
+}
+
+/* the rule under the last link is drawn left to right when the menu opens */
+.menu nav a:last-child {
+  position: relative;
+}
+
+.menu nav a:last-child::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: rgb(255 255 255 / 0.15);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0s 0.65s;
+}
+
+.menu.open nav a:last-child::after {
+  transform: scaleX(1);
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.75s;
+}
+
+.menu-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 28px;
+  padding-inline: 20px;
+}
+
+/* HEADER ACTIONS: they leave one at a time as the window narrows
+   1141px and up   links + phone + estimate in the header
+   <= 1140px       links go, menu button appears; both buttons stay
+   <= 760px        phone leaves the header (it moves into the menu)
+   <= 520px        estimate leaves too (the menu then holds both) */
+@media (max-width: 1140px) {
+  .links {
+    display: none;
+  }
+
+  .menu-btn {
+    display: grid;
+  }
+
+  .menu {
+    display: flex;
+  }
+
+  .bar {
+    padding-left: 12px;
+  }
+}
+
+@media (max-width: 1140px) {
+  .bar .btn,
+  .menu-acts .btn {
+    --btn-h: 44px;
+  }
+}
+
+@media (max-width: 760px) {
+  .bar .btn.phone {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .bar .btn:not(.phone) {
+    display: none;
+  }
+}
+
+@media (min-width: 761px) {
+  .menu-foot {
+    display: none;
+  }
+
+  .menu nav a:last-child::after {
+    display: none;
+  }
+}
+
+/* both buttons in the header: none in the menu */
+@media (min-width: 521px) and (max-width: 760px) {
+  .menu-foot .menu-est {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    transition: none !important;
+  }
+}
+
+/* PHONES: the header sits 8px from the top, left and right instead of 12; the open menu takes the same inset. */
+@media (max-width: 767px) {
+  header {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+  }
+
+  .menu {
+    padding: 8px 8px 32px;
+  }
+}
+
+/* MOBILE MENU LINK HOVER: accent slider, from the left behind the label. No script involved. */
+.menu nav a {
+  position: relative;
+}
+
+.menu nav a > .mk {
+  position: relative;
+  z-index: 1;
+}
+
+.menu nav a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--accent);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.menu nav a:hover::before {
+  clip-path: inset(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu nav a::before {
+    transition: none !important;
+  }
+}
+
+/* text balance everywhere */
+* {
+  text-wrap: balance;
+}
+
+/* header intro: slides down on load */
+header {
+  animation: hdrIn 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
+}
+
+@keyframes hdrIn {
+  from {
+    transform: translateY(calc(-100% - 24px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header {
+    animation: none;
+  }
+}
+
+/* MOBILE MENU: mask reveal — text starts below its final position inside an overflow mask */
+.mk {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.mi {
+  display: block;
+  transform: translateY(115%);
+  transition: transform 0s 0.65s;
+}
+
+.menu.open .mi {
+  transform: none;
+  transition: transform 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 70ms + 0.3s);
+}
+
+.menu-foot .mk {
+  padding: 6px;
+  margin: -6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mi {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* --- selection + tab focus (old lines 4808-4916, chrome selectors only) ------ */
+:is(header, .ft, .menu) {
+  --tab: #fff;
+  --tab-bg: rgb(255 255 255 / 0.16);
+}
+
+* {
+  -webkit-tap-highlight-color: var(--tab-bg);
+}
+
+.btn,
+.btn * {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--sel-bg);
+  color: var(--sel-fg);
+  text-shadow: none;
+}
+
+::-moz-selection {
+  background: var(--sel-bg);
+  color: var(--sel-fg);
+  text-shadow: none;
+}
+
+/* the accent-coloured footer dot keeps a readable colour while selected */
+:is(.ft-word b)::selection {
+  color: var(--sel-fg);
+}
+
+:is(img, picture, video, canvas, svg)::selection,
+:is(img, picture, video, canvas, svg) ::selection {
+  background: transparent;
+}
+
+:is(img, picture, video, canvas)::-moz-selection {
+  background: transparent;
+}
+
+img,
+picture,
+video,
+canvas {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@media (max-width: 900px) {
+  :root :focus-visible {
+    outline: 3px solid var(--tab);
+    outline-offset: 3px;
+  }
+
+  /* plain text links (footer) get a soft tint so the focused link reads as a block */
+  :root :where(p, li, dd, .ft-legal, .ft-top) a:not([class]):focus-visible {
+    background: var(--tab-bg);
+    box-shadow: 0 0 0 3px var(--tab-bg);
+    outline-offset: 3px;
+  }
+
+  /* mobile menu: the accent plane that wipes in on hover also marks the tab position */
+  .menu nav a:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -6px;
+  }
+
+  .menu nav a:focus-visible::before {
+    clip-path: inset(0);
+  }
+}
+
+/* --- one base radius (old lines 5016-5101, chrome selectors only) ------------ */
+.btn,
+.btn i,
+.menu-btn,
+.menu-close,
+.bar,
+.ft-trust > span,
+.ft-trust > span::before,
+.ft-social a,
+.menu-top,
+.menu-acts,
+.menu-foot,
+.menu nav a::before {
+  border-radius: var(--box-radius) !important;
+}

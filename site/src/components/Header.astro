@@ -1,0 +1,45 @@
+---
+import { getSite } from "../data/site";
+import Logo from "./Logo.astro";
+import PhoneButton from "./PhoneButton.astro";
+import EstimateButton from "./EstimateButton.astro";
+
+/*
+ * The fixed header bar. Markup/classes are the template's (index.html
+ * <header>); link rows come from getSite().nav (applyChrome semantics:
+ * built on-menu pages in order, FAQ pointing at /#faq when it has no page),
+ * plus the home-only "How We Work" anchor first. The current page's link
+ * carries aria-current="page". An empty row list removes the nav, as in
+ * applyChrome.
+ */
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = "/" } = Astro.props;
+const { copy, nav } = getSite();
+const isHome = currentPath === "/";
+const rows = [
+  ...(isHome ? [{ id: "how-we-work", path: "#how-we-work", label: copy.navHowWeWork }] : []),
+  ...nav,
+];
+---
+<header>
+  <div class="bar">
+    <Logo href={isHome ? "#top" : "/"} />
+    {rows.length > 0 && (
+      <nav class="links" aria-label={copy.ariaMainNav}>
+        {rows.map((p) => (
+          <a href={p.path} aria-current={p.path === currentPath ? "page" : undefined}>{p.label}</a>
+        ))}
+      </nav>
+    )}
+    <div class="right">
+      <PhoneButton />
+      <EstimateButton />
+      <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+        <svg viewBox="0 0 16 9" width="16" height="9" fill="none" aria-hidden="true"><path d="M0 .75H16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path d="M0 7.75H16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg>
+      </button>
+    </div>
+  </div>
+</header>
