@@ -3,15 +3,15 @@
 // Verification harness only (not a test suite; not wired into any runner).
 // Per route it extracts, from both builds:
 //   - visible text (excluding script/style/svg internals, .sr spans,
-//     <noscript>, [hidden] and aria-hidden="true" subtrees other than
-//     pre-split heading/paragraph spans (.sw), whose .wi words ARE the
-//     visible text. That covers the closed-at-rest overlays: the mobile
-//     menu (identical both sides), the estimate modal (baseline
-//     serialises its closed markup; Radix renders a closed dialog as
-//     nothing server-side) and the preloader (.pre is display:none and
-//     unported per controller ruling — see progress.md). Behaviour
-//     parity for overlays is covered by the T5 harness and the owed
-//     browser pass, not by rest-state text.)
+//     <noscript>, [hidden], and three NAMED overlays only: the estimate
+//     modal root (.est), the preloader root (.pre) and the mobile menu
+//     (#menu, compared separately below). Generic aria-hidden content is
+//     NOT skipped. The modal is asymmetric SSR (baseline serialises its
+//     closed markup; a closed Radix dialog renders nothing server-side),
+//     so its content is listed as UNVERIFIED by this harness — behaviour
+//     parity is covered by the T5 harness and the owed browser pass.
+//     The preloader is dead in baseline (.pre{display:none}, nothing
+//     drives it) and unported per controller ruling (progress.md).)
 //   - heading sequence (level + visible text)
 //   - links (href + visible text)
 //   - media (img/source/video: effective src/srcset/poster + alt)
@@ -24,8 +24,9 @@
 //   Astro serialization, absent data-page-node-id, estimate anchors
 //   (#estimate-form vs baseline mailto rewrite), HOME CTA direct media,
 //   React SSR attribute casing (normalised here by lower-casing attr
-//   names during parsing), .sr spans (excluded above; their text is
-//   checked against baseline visible text separately).
+//   names during parsing), .sr spans (excluded above; counted two-way
+//   against the other build's .sr set + visible text, plus a structural
+//   check that every split target keeps its .sr twin).
 // Everything else is reported as a defect. Exit 1 if any defect remains.
 //
 // Usage:
@@ -171,28 +172,99 @@ function parseHtml(html) {
 // --------------------------------------------------------------- tree walks
 const hasClass = (node, cls) => (node.attrs.class || "").split(/\s+/).includes(cls);
 
+const isMenuRoot = (node) =>
+  node.attrs.id === "menu" || (hasClass(node, "menu") && node.attrs.role === "dialog");
+
 function isSkippedSubtree(node) {
   if (node.tag === "script" || node.tag === "style" || node.tag === "svg" ||
       node.tag === "noscript" || node.tag === "template") return true;
   if ("hidden" in node.attrs) return true;
-  // aria-hidden subtrees are not visible-at-rest text (closed modal/menu,
-  // dead preloader, decorative layers) — except pre-split .sw spans, whose
-  // .wi words are the rendered heading/paragraph text.
-  if (node.attrs["aria-hidden"] === "true" && !hasClass(node, "sw")) return true;
+  // Named overlays only (never generic aria-hidden):
+  if (hasClass(node, "est")) return true;   // estimate modal root (unverified, see header)
+  if (hasClass(node, "pre")) return true;   // preloader root (dead in baseline)
+  if (isMenuRoot(node)) return true;        // mobile menu (compared separately)
   return false;
+}
+// Inside the menu subtree the menu root's own aria-hidden must not skip
+// everything; only hard-invisible mechanisms apply there.
+function isMenuSkipped(node) {
+  return node.tag === "script" || node.tag === "style" || node.tag === "svg" ||
+    node.tag === "noscript" || node.tag === "template" || "hidden" in node.attrs;
 }
 
 // visible text segments of a subtree; .sr spans excluded (checked separately)
-function visibleSegments(node, out = []) {
-  if (isSkippedSubtree(node)) return out;
+function segmentsWithin(node, skipFn, out = []) {
+  if (skipFn(node)) return out;
   for (const child of node.children) {
     if (child.text !== undefined) { out.push(child.text); continue; }
     if (hasClass(child, "sr")) continue;
-    visibleSegments(child, out);
+    segmentsWithin(child, skipFn, out);
   }
   return out;
 }
+const visibleSegments = (node, out) => segmentsWithin(node, isSkippedSubtree, out);
 const visibleTextOf = (node) => normText(visibleSegments(node).join(" "));
+const menuTextOf = (node) => normText(segmentsWithin(node, isMenuSkipped).join(" "));
+
+// Full srcset compare: normalised path per candidate, descriptors preserved.
+const normSrcset = (s) =>
+  s == null ? null : s.split(",").map((part) => {
+    const t = part.trim().split(/\s+/).filter(Boolean);
+    return t.length ? [normPath(t[0]), ...t.slice(1)].join(" ") : "";
+  }).join(", ");
+
+function mediaEntry(node) {
+  if (node.tag === "img") {
+    const held = !("src" in node.attrs) && "data-src" in node.attrs;
+    return { kind: "img", src: normPath(node.attrs.src ?? node.attrs["data-src"] ?? null),
+      srcset: normSrcset(node.attrs.srcset ?? node.attrs["data-srcset"] ?? null),
+      alt: node.attrs.alt ?? null, held,
+      rawSrc: node.attrs.src ?? node.attrs["data-src"] ?? null };
+  }
+  if (node.tag === "source") {
+    const held = !("srcset" in node.attrs) && "data-srcset" in node.attrs;
+    return { kind: "source", src: normPath(node.attrs.src ?? node.attrs["data-src"] ?? null),
+      srcset: normSrcset(node.attrs.srcset ?? node.attrs["data-srcset"] ?? null),
+      alt: null, type: node.attrs.type ?? null, held,
+      rawSrc: node.attrs.srcset ?? node.attrs["data-srcset"] ?? null };
+  }
+  if (node.tag === "video") {
+    const held = !("src" in node.attrs) && "data-src" in node.attrs;
+    return { kind: "video", src: normPath(node.attrs.src ?? node.attrs["data-src"] ?? null),
+      srcset: null, alt: null,
+      poster: normPath(node.attrs.poster ?? node.attrs["data-poster"] ?? null), held,
+      rawSrc: node.attrs.src ?? node.attrs["data-src"] ?? null };
+  }
+  return null;
+}
+
+function extractMenu(doc) {
+  let root = null;
+  walkAll(doc, (node) => { if (!root && isMenuRoot(node)) root = node; });
+  if (!root) return null;
+  const menu = { text: menuTextOf(root), headings: [], links: [], media: [], srs: [] };
+  const rec = (node) => {
+    for (const child of node.children || []) {
+      if (child.text !== undefined) continue;
+      if (isMenuSkipped(child)) continue;
+      if (hasClass(child, "sr")) {
+        menu.srs.push(normText(segmentsWithin(child, isMenuSkipped).join(" ")));
+        continue;
+      }
+      if (/^h[1-6]$/.test(child.tag)) menu.headings.push({ level: child.tag, text: menuTextOf(child) });
+      if (child.tag === "a") {
+        menu.links.push({ href: child.attrs.href ?? null, text: menuTextOf(child),
+          openEstimate: "data-open-estimate" in child.attrs,
+          bx: hasClass(child, "bx-p") || hasClass(child, "bx-ph") });
+      }
+      const m = mediaEntry(child);
+      if (m) menu.media.push(m);
+      rec(child);
+    }
+  };
+  rec(root);
+  return menu;
+}
 
 function walk(node, fn,skipClosed = true) {
   if (node.tag !== "#root") fn(node);
@@ -226,7 +298,6 @@ function extract(html) {
   walkAll(doc, (node) => {
     if (hasClass(node, "pre")) hasPreloader = true;
     if (hasClass(node, "est")) hasEstModal = true;
-    if (hasClass(node, "sr")) srs.push(normText(visibleSegments(node).join(" ")));
     if (node.tag === "title") title = normText(rawTextOf(node));
     if (node.tag === "meta") {
       if (node.attrs.name === "description") metaDesc = node.attrs.content ?? null;
@@ -237,6 +308,29 @@ function extract(html) {
       catch { jsonLd.push({ __parseError: rawTextOf(node).slice(0, 200) }); }
     }
   });
+
+  // .sr collection + split-target structure, main scope only (named
+  // overlays/menu excluded by isSkippedSubtree; menu .sr handled in menu).
+  const splitIssues = [];
+  const visitMain = (node) => {
+    const kids = (node.children || []).filter((c) => c.text === undefined);
+    const srKids = kids.filter((k) => hasClass(k, "sr"));
+    const srTexts = srKids.map((k) => normText(visibleSegments(k).join(" ")));
+    for (const t of srTexts) srs.push({ text: t, parentTag: node.tag });
+    const swKids = kids.filter((k) => hasClass(k, "sw"));
+    const isSplitTag = /^h[1-6]$/.test(node.tag) || node.tag === "p";
+    if (srKids.length) {
+      const joined = normText(srTexts.join(" "));
+      const vis = visibleTextOf(node);
+      if (joined !== vis) {
+        splitIssues.push(`sr parent <${node.tag}>: sr text "${joined.slice(0, 80)}" != visible text "${vis.slice(0, 80)}"`);
+      }
+    } else if (isSplitTag && swKids.length) {
+      splitIssues.push(`split <${node.tag}> has .sw words but no .sr twin: "${visibleTextOf(node).slice(0, 80)}"`);
+    }
+    for (const k of kids) if (!isSkippedSubtree(k)) visitMain(k);
+  };
+  visitMain(doc);
 
   walk(doc, (node) => {
     if (/^h[1-6]$/.test(node.tag)) {
@@ -250,45 +344,13 @@ function extract(html) {
         bx: hasClass(node, "bx-p") || hasClass(node, "bx-ph"),
       });
     }
-    if (node.tag === "img") {
-      const held = !("src" in node.attrs) && "data-src" in node.attrs;
-      media.push({
-        kind: "img",
-        src: normPath(node.attrs.src ?? node.attrs["data-src"] ?? null),
-        srcset: node.attrs.srcset ?? node.attrs["data-srcset"] ?? null,
-        alt: node.attrs.alt ?? null,
-        held,
-        rawSrc: node.attrs.src ?? node.attrs["data-src"] ?? null,
-      });
-    }
-    if (node.tag === "source") {
-      const held = !("srcset" in node.attrs) && "data-srcset" in node.attrs;
-      media.push({
-        kind: "source",
-        src: normPath(node.attrs.src ?? node.attrs["data-src"] ?? null),
-        srcset: (node.attrs.srcset ?? node.attrs["data-srcset"] ?? null)?.split(",").map((p) => normPath(p.trim().split(/\s+/)[0])).join(",") ?? null,
-        alt: null,
-        type: node.attrs.type ?? null,
-        held,
-        rawSrc: node.attrs.srcset ?? node.attrs["data-srcset"] ?? null,
-      });
-    }
-    if (node.tag === "video") {
-      const held = !("src" in node.attrs) && "data-src" in node.attrs;
-      media.push({
-        kind: "video",
-        src: normPath(node.attrs.src ?? node.attrs["data-src"] ?? null),
-        srcset: null,
-        alt: null,
-        poster: normPath(node.attrs.poster ?? node.attrs["data-poster"] ?? null),
-        held,
-        rawSrc: node.attrs.src ?? node.attrs["data-src"] ?? null,
-      });
-    }
+    const m = mediaEntry(node);
+    if (m) media.push(m);
   });
 
   return {
-    doc, bodyText, headings, links, media, srs, hasPreloader, hasEstModal,
+    doc, bodyText, headings, links, media, srs, splitIssues, hasPreloader, hasEstModal,
+    menu: extractMenu(doc),
     title, metaDesc, metaRobots, jsonLd,
     astroIslands: html.split("astro-island").length - 1,
     pageNodeIds: (html.match(/data-page-node-id/g) || []).length,
@@ -339,13 +401,75 @@ function jsonDiffPaths(a, b, path = "", out = []) {
 }
 
 // estimate anchors: baseline static build rewrites href to mailto (with
-// data-open-estimate), new build uses #estimate-form. Canonicalise both
-// data-open-estimate hrefs to #estimate-form for comparison.
-const canonHref = (l) => (l.openEstimate ? "#estimate-form" : l.href);
+// data-open-estimate); new build must use exactly #estimate-form.
+// Only the baseline mailto form is canonicalised; any other new href on a
+// data-open-estimate anchor is a defect.
+const canonBaselineHref = (l) =>
+  l.openEstimate && l.href?.startsWith("mailto:") ? "#estimate-form" : l.href;
+
+const countOf = (items, keyFn) => {
+  const m = new Map();
+  for (const it of items) { const k = keyFn(it); m.set(k, (m.get(k) || 0) + 1); }
+  return m;
+};
+const occurrencesIn = (haystack, needle) =>
+  !needle ? 0 : haystack.split(needle).length - 1;
+
+function compareLinks(baseLinks, newLinks, label) {
+  const defects = [];
+  for (const l of newLinks) {
+    if (l.openEstimate && l.href !== "#estimate-form") {
+      defects.push(`${label}: new estimate anchor href is ${JSON.stringify(l.href)}, expected "#estimate-form" (text "${l.text.slice(0, 60)}")`);
+    }
+  }
+  const estRewrites = baseLinks.filter((l) => l.openEstimate && l.href?.startsWith("mailto:")).length;
+  const baseL = baseLinks.map((l) => ({ href: canonBaselineHref(l), text: l.text }));
+  const newL = newLinks.map((l) => ({ href: l.href, text: l.text }));
+  const key = (l) => `${l.text}\u00a6${l.href}`;
+  const bm = countOf(baseL, key), nm = countOf(newL, key);
+  let multisetDiffs = 0;
+  for (const [k, c] of bm) {
+    const d = c - (nm.get(k) || 0);
+    if (d > 0) { defects.push(`${label} links missing x${d}: ${k.slice(0, 160)}`); multisetDiffs++; }
+  }
+  for (const [k, c] of nm) {
+    const d = c - (bm.get(k) || 0);
+    if (d > 0) { defects.push(`${label} links extra x${d}: ${k.slice(0, 160)}`); multisetDiffs++; }
+  }
+  if (!multisetDiffs && JSON.stringify(baseL.map(key)) !== JSON.stringify(newL.map(key))) {
+    defects.push(`${label} links: same set, different order`);
+  }
+  return { defects, estRewrites };
+}
+
+const mediaKey = (m) => `${m.kind}\u00a6${m.src ?? ""}\u00a6${m.srcset ?? ""}\u00a6${m.alt ?? ""}\u00a6${m.type ?? ""}\u00a6${m.poster ?? ""}`;
+
+function compareMediaList(baseMedia, newMedia, { allowCtaHome = false, label = "media" } = {}) {
+  const defects = [];
+  let ctaFormDiffs = 0;
+  if (baseMedia.length !== newMedia.length) {
+    defects.push(`${label} count differs: ${baseMedia.length} baseline vs ${newMedia.length} new`);
+  }
+  const pairs = Math.min(baseMedia.length, newMedia.length);
+  for (let k = 0; k < pairs; k++) {
+    const b = baseMedia[k], n = newMedia[k];
+    if (mediaKey(b) !== mediaKey(n)) {
+      defects.push(`${label}[${k}] differs: baseline {${mediaKey(b).slice(0, 200)}} new {${mediaKey(n).slice(0, 200)}}`);
+      continue;
+    }
+    if (b.held !== n.held) {
+      const isCta = `${b.src ?? ""} ${b.srcset ?? ""}`.includes("cta-roof");
+      if (allowCtaHome && isCta) ctaFormDiffs++;
+      else defects.push(`${label}[${k}] held-back form differs (${b.kind} ${n.src ?? n.srcset}): baseline held=${b.held} new held=${n.held}`);
+    }
+  }
+  return { defects, ctaFormDiffs };
+}
 
 function compareRoute(route, base, neu) {
   const defects = [];
   const whitelist = [];
+  const unverified = [];
   const isHome = route === "index.html";
 
   // visible text
@@ -360,28 +484,63 @@ function compareRoute(route, base, neu) {
     defects.push(`visible text context new:      …${d.newCtx}…`);
   }
 
-  // .sr text checked against baseline visible text
-  for (const s of neu.srs) {
-    if (s && !base.bodyText.includes(s)) {
-      defects.push(`.sr text not found in baseline visible text: "${s.slice(0, 120)}"`);
+  // .sr spans: counted two-way comparison + structural twin check.
+  // Baseline .sr texts must survive in new .sr set (counts); new .sr texts
+  // must be accounted for by baseline .sr counts + baseline visible-text
+  // occurrences (split headings/paragraphs are plain text in baseline).
+  {
+    const bSr = countOf(base.srs, (s) => s.text);
+    const nSr = countOf(neu.srs, (s) => s.text);
+    for (const [t, c] of bSr) {
+      const nc = nSr.get(t) || 0;
+      if (c > nc) defects.push(`.sr text short in new build x${c - nc}: "${t.slice(0, 100)}" (baseline ${c}, new ${nc})`);
     }
+    for (const [t, c] of nSr) {
+      const occ = occurrencesIn(base.bodyText, t);
+      const allowed = (bSr.get(t) || 0) + occ;
+      if (c > allowed) {
+        defects.push(`.sr text not accounted in baseline x${c - allowed}: "${t.slice(0, 100)}" (new ${c}, baseline sr ${bSr.get(t) || 0}, baseline visible occurrences ${occ})`);
+      }
+    }
+    for (const issue of neu.splitIssues) defects.push(`.sr structure: ${issue}`);
+    whitelist.push(`.sr spans (main scope): baseline ${base.srs.length}, new ${neu.srs.length}; two-way counted comparison + split-twin structure`);
   }
-  if (neu.srs.length) whitelist.push(`.sr spans excluded from visible text: ${neu.srs.length} (each checked against baseline visible text)`);
   if (base.hasPreloader && !neu.hasPreloader) {
-    whitelist.push("preloader unported (controller ruling): baseline .pre is display:none / dead markup (aria-hidden, nothing drives it); absent in new build");
+    whitelist.push("preloader unported (controller ruling): baseline .pre is display:none / dead markup (nothing drives it); absent in new build");
   }
   if (base.hasEstModal && !neu.hasEstModal) {
-    whitelist.push("closed estimate modal overlay serialized only in baseline (closed Radix dialog renders nothing SSR): excluded from rest visible text/headings/links");
+    unverified.push("estimate modal content: baseline serialises closed .est markup, new closed Radix dialog renders nothing SSR — modal text/headings/links are NOT compared by this harness (T5 harness + owed browser pass cover behaviour)");
   }
 
-  // headings
-  const stripFaq = (hs) => hs.filter((h) => !h.contents);
-  const baseH = base.headings.map((h) => `${h.level} ${h.text}`);
-  const newH = stripFaq(neu.headings).map((h) => `${h.level} ${h.text}`);
+  // headings — Radix FAQ h3.contents wrappers stripped only under strict
+  // assertion: home route, exactly 6, all h3, every text present in
+  // baseline visible text (baseline questions are .q buttons, not headings).
   const faqExtra = neu.headings.filter((h) => h.contents);
+  let faqStripOk = false;
   if (faqExtra.length) {
-    whitelist.push(`Radix FAQ h3.contents wrapper headings: ${faqExtra.length} extra heading(s) (${faqExtra.map((h) => h.text).join(" | ").slice(0, 140)})`);
+    if (!isHome) {
+      defects.push(`h3.contents headings outside home: ${faqExtra.length} (${faqExtra.map((h) => `${h.level} ${h.text}`).join(" | ").slice(0, 140)})`);
+    } else {
+      const nonH3 = faqExtra.filter((h) => h.level !== "h3");
+      if (nonH3.length) defects.push(`Radix FAQ contents headings must all be h3: ${nonH3.map((h) => h.level).join(",")}`);
+      if (faqExtra.length !== 6) defects.push(`Radix FAQ h3.contents headings: expected exactly 6 on home, found ${faqExtra.length}`);
+      let textsOk = true;
+      for (const h of faqExtra) {
+        if (!occurrencesIn(base.bodyText, h.text)) {
+          defects.push(`Radix FAQ contents heading text not in baseline visible text: "${h.text.slice(0, 100)}"`);
+          textsOk = false;
+        }
+      }
+      faqStripOk = !nonH3.length && faqExtra.length === 6 && textsOk;
+      if (faqStripOk) {
+        whitelist.push(`Radix FAQ h3.contents wrapper headings: 6 extra h3(s) on home, texts matched baseline question text (${faqExtra.map((h) => h.text).join(" | ").slice(0, 140)})`);
+      }
+    }
   }
+  const baseH = base.headings.map((h) => `${h.level} ${h.text}`);
+  const newH = neu.headings
+    .filter((h) => !(faqStripOk && h.contents))
+    .map((h) => `${h.level} ${h.text}`);
   if (JSON.stringify(baseH) !== JSON.stringify(newH)) {
     const d = wordDiff(baseH.join(" \u00a6 "), newH.join(" \u00a6 "));
     defects.push(`heading sequence differs (${baseH.length} baseline vs ${newH.length} new)`);
@@ -392,53 +551,47 @@ function compareRoute(route, base, neu) {
     }
   }
 
-  // links
-  const baseL = base.links.map((l) => ({ href: canonHref(l), text: l.text, mailtoRewrite: l.openEstimate && l.href?.startsWith("mailto:") }));
-  const newL = neu.links.map((l) => ({ href: canonHref(l), text: l.text }));
-  const estRewrites = base.links.filter((l) => l.openEstimate && l.href?.startsWith("mailto:")).length;
-  if (estRewrites) whitelist.push(`estimate anchors href="#estimate-form" vs baseline mailto rewrite: ${estRewrites} link(s) canonicalised`);
-  const key = (l) => `${l.text}\u00a6${l.href}`;
-  const countKeys = (ls) => { const m = new Map(); for (const l of ls) m.set(key(l), (m.get(key(l)) || 0) + 1); return m; };
-  const bm = countKeys(baseL), nm = countKeys(newL);
-  for (const [k, c] of bm) {
-    const d = c - (nm.get(k) || 0);
-    if (d > 0) defects.push(`links missing x${d}: ${k.slice(0, 160)}`);
-  }
-  for (const [k, c] of nm) {
-    const d = c - (bm.get(k) || 0);
-    if (d > 0) defects.push(`links extra x${d}: ${k.slice(0, 160)}`);
-  }
-  if (bm.size === nm.size && defects.length === 0 && JSON.stringify(baseL.map(key)) !== JSON.stringify(newL.map(key))) {
-    defects.push("links: same set, different order");
+  // links (main scope, menu excluded — compared separately below)
+  {
+    const r = compareLinks(base.links, neu.links, "links");
+    defects.push(...r.defects);
+    if (r.estRewrites) whitelist.push(`estimate anchors href="#estimate-form" vs baseline mailto rewrite: ${r.estRewrites} link(s) canonicalised (new side asserted == #estimate-form)`);
   }
   if (neu.bxAnchors) whitelist.push(`bx static markup (bx-p/bx-ph, .bx-l, twin svg.bx-2): ${neu.bxAnchors} anchor(s) in new build (runtime-injected in baseline; visible text unchanged)`);
   if (neu.astroIslands) whitelist.push(`Astro serialization: ${neu.astroIslands} astro-island marker(s) in new build`);
   if (base.pageNodeIds && !neu.pageNodeIds) whitelist.push(`data-page-node-id attributes absent: ${base.pageNodeIds} in baseline, 0 in new`);
 
-  // media
-  const mkey = (m) => `${m.kind}\u00a6${m.src ?? ""}\u00a6${m.srcset ?? ""}\u00a6${m.alt ?? ""}\u00a6${m.type ?? ""}\u00a6${m.poster ?? ""}`;
-  if (base.media.length !== neu.media.length) {
-    defects.push(`media count differs: ${base.media.length} baseline vs ${neu.media.length} new`);
+  // media (main scope)
+  {
+    const r = compareMediaList(base.media, neu.media, { allowCtaHome: isHome, label: "media" });
+    defects.push(...r.defects);
+    if (r.ctaFormDiffs) whitelist.push(`CTA image direct src/picture vs baseline held-back attrs on HOME: ${r.ctaFormDiffs} media entr${r.ctaFormDiffs === 1 ? "y" : "ies"} (effective src/srcset exactly equal)`);
   }
-  const mediaPairs = Math.min(base.media.length, neu.media.length);
-  let ctaFormDiffs = 0;
-  for (let k = 0; k < mediaPairs; k++) {
-    const b = base.media[k], n = neu.media[k];
-    if (mkey(b) === mkey(n)) {
-      if (b.held !== n.held) {
-        const cta = `${b.src ?? ""} ${b.srcset ?? ""}`.includes("cta-roof") && `${n.src ?? ""} ${n.srcset ?? ""}`.includes("cta-roof");
-        if (isHome && cta) ctaFormDiffs++;
-        else defects.push(`media[${k}] held-back form differs (${b.kind} ${n.src ?? n.srcset}): baseline held=${b.held} new held=${n.held}`);
+
+  // mobile menu subtree (separate compare: text/headings/links/media/.sr)
+  {
+    if (!base.menu !== !neu.menu) {
+      defects.push(`mobile menu presence differs: baseline ${base.menu ? "present" : "absent"}, new ${neu.menu ? "present" : "absent"}`);
+    } else if (base.menu && neu.menu) {
+      whitelist.push(`mobile menu (#menu) compared separately: present both sides (text/headings/links/media/.sr)`);
+      if (base.menu.text !== neu.menu.text) {
+        const d = wordDiff(base.menu.text, neu.menu.text);
+        defects.push(`menu text differs: missing [${d.missing.slice(0, 12).join(", ")}] extra [${d.extra.slice(0, 12).join(", ")}]`);
+        defects.push(`menu text baseline: …${d.baseCtx}…`);
+        defects.push(`menu text new:      …${d.newCtx}…`);
       }
-      continue;
+      const bh = base.menu.headings.map((h) => `${h.level} ${h.text}`);
+      const nh = neu.menu.headings.map((h) => `${h.level} ${h.text}`);
+      if (JSON.stringify(bh) !== JSON.stringify(nh)) {
+        defects.push(`menu headings differ: baseline [${bh.join(" | ")}] new [${nh.join(" | ")}]`);
+      }
+      defects.push(...compareLinks(base.menu.links, neu.menu.links, "menu").defects);
+      defects.push(...compareMediaList(base.menu.media, neu.menu.media, { label: "menu media" }).defects);
+      const bSr = countOf(base.menu.srs, (t) => t), nSr = countOf(neu.menu.srs, (t) => t);
+      for (const [t, c] of bSr) if (c !== (nSr.get(t) || 0)) defects.push(`menu .sr count differs for "${t.slice(0, 80)}": baseline ${c}, new ${nSr.get(t) || 0}`);
+      for (const [t, c] of nSr) if (c !== (bSr.get(t) || 0)) defects.push(`menu .sr count differs for "${t.slice(0, 80)}": baseline ${bSr.get(t) || 0}, new ${c}`);
     }
-    if (isHome && `${b.src ?? ""} ${b.srcset ?? ""}`.includes("cta-roof") && `${n.src ?? ""} ${n.srcset ?? ""}`.includes("cta-roof") && b.alt === n.alt && b.kind === n.kind) {
-      ctaFormDiffs++;
-      continue;
-    }
-    defects.push(`media[${k}] differs: baseline {${mkey(b).slice(0, 200)}} new {${mkey(n).slice(0, 200)}}`);
   }
-  if (ctaFormDiffs) whitelist.push(`CTA image direct src/picture vs baseline held-back attrs on HOME: ${ctaFormDiffs} media entr${ctaFormDiffs === 1 ? "y" : "ies"}`);
 
   // title / meta
   if (base.title !== neu.title) defects.push(`title differs: baseline "${base.title}" new "${neu.title}"`);
@@ -455,7 +608,7 @@ function compareRoute(route, base, neu) {
     }
   }
 
-  return { defects, whitelist };
+  return { defects, whitelist, unverified };
 }
 
 // --------------------------------------------------------------------- main
@@ -484,7 +637,10 @@ console.log(`parity site:     ${siteDir} (${newRoutes.length} routes)`);
 
 let totalDefects = 0;
 for (const r of newRoutes) {
-  if (!baseRoutes.includes(r)) console.log(`DEFECT route only in new build: ${r}`);
+  if (!baseRoutes.includes(r)) {
+    console.log(`DEFECT route only in new build: ${r}`);
+    totalDefects++;
+  }
 }
 for (const route of baseRoutes) {
   const baseFile = join(baselineDir, route);
@@ -497,8 +653,9 @@ for (const route of baseRoutes) {
   }
   const base = extract(readFileSync(baseFile, "utf8"));
   const neu = extract(readFileSync(newFile, "utf8"));
-  const { defects, whitelist } = compareRoute(route, base, neu);
+  const { defects, whitelist, unverified } = compareRoute(route, base, neu);
   for (const w of whitelist) console.log(`WHITELISTED ${w}`);
+  for (const u of unverified) console.log(`UNVERIFIED ${u}`);
   for (const d of defects) console.log(`DEFECT ${d}`);
   if (!defects.length) console.log("OK no defects");
   totalDefects += defects.length;
