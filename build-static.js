@@ -199,7 +199,11 @@ if (clash.length) fail('clients/' + opt.client + '.json copy key(s) collide with
   const rendererTokens = [...pageSrc.matchAll(/\{\{(\w+)\}\}/g)].map(m => m[1]);
   const contentTokens = contentSet ? [...JSON.stringify(contentSet).matchAll(/\{\{(\w+)\}\}/g)].map(m => m[1]) : [];
   const used = new Set([...html.matchAll(/\{\{(\w+)\}\}/g)].map(m => m[1]).concat(allButtonIconKeys, [...named], rendererTokens, contentTokens));
-  const unused = Object.keys(copy).filter(k => !used.has(k));
+  // Astro-only contact keys: consumed by the Astro contact page (src/pages/contact).
+  // The legacy template/renderer never references them, so they must not fail
+  // the legacy rollback build.
+  const astroOnlyCopyKeys = new Set(['contactFormIntro', 'contactEmailNote', 'contactDirectionsLabel']);
+  const unused = Object.keys(copy).filter(k => !used.has(k) && !astroOnlyCopyKeys.has(k));
   if (unused.length) {
     fail('clients/' + opt.client + '.json copy key(s) not used by the page: ' + unused.join(', ') + '.');
   }
