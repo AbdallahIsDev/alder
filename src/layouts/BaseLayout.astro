@@ -44,8 +44,9 @@ import EstimateModal from "../components/EstimateModal";
  * are part of their behaviour.
  * Hero-local scripts live in Hero.astro; stats/about scripts in their
  * components; the How-We-Work roof-slope/--last scripts in HowWorkSection.
- * The BA island and the Radix FAQ accordion carry their own behaviour
- * (Task 4). The estimate modal island (Task 5) is mounted once after the
+ * The BA island carries its own behaviour (Task 4); the shared FAQ
+ * component (Faq.astro, plain toggle script) lives in its callers.
+ * The estimate modal island (Task 5) is mounted once after the
  * footer on every page, with the template's no-JS form inside <noscript>
  * beside it; its copy/biz values are passed as props (JSON), never
  * window.BIZ.
