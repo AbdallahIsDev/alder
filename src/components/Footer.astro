@@ -40,12 +40,14 @@ const SOCIAL_GLYPHS: Record<string, string> = {
 const ICON_GLYPHS: Record<string, string> = {
   "arrow-right": '<path d="M3 8h10M9 4l4 4-4 4"/>',
   "arrow-up-right": '<path d="M5 11 11 5M6 5h5v5"/>',
-  mail: '<path d="M3 6h18v12H3zM3 6l9 7 9-7"/>',
   calendar: '<path d="M4 6h16v14H4zM8 3v5M16 3v5M4 10h16"/>',
 };
 function iconSvg(name: string): string {
   const key = String(name || "none").trim();
   if (key === "phone") return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>';
+  if (key === "mail") return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>';
+  if (key === "clock") return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>';
+  if (key === "pin") return '<svg viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>';
   if (!ICON_GLYPHS[key]) return "";
   const grid16 = key === "arrow-right" || key === "arrow-up-right";
   const box = grid16 ? "0 0 16 16" : "0 0 24 24";
