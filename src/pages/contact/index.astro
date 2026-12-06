@@ -78,7 +78,7 @@ for (const k of [
   contactCopy[k] = copy[k] ?? "";
 }
 const hasHours = openingHours.length > 0 || !!biz.hours;
-const hasCards = !!biz.phone || !!biz.email || !!biz.address || hasHours;
+const hasCards = !!biz.phone || !!biz.email || !!biz.address || !!biz.area || hasHours;
 const directionsHref = biz.address
   ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(biz.address)}`
   : "";
@@ -122,12 +122,13 @@ const mapSrc = contact.mapImage
           {copy.contactEmailNote && <p class="contact-card-sub">{copy.contactEmailNote}</p>}
         </article>
       )}
-      {biz.address && (
+      {(biz.address || biz.area) && (
         <article class="contact-card">
           <span class="contact-card-icon"><svg aria-hidden="true" focusable="false"><use href="#i-pin" /></svg></span>
           <h3>{copy.contactAddressLabel}</h3>
-          <p class="contact-card-text">{biz.address}</p>
-          {copy.contactDirectionsLabel && <a class="contact-dirs" href={directionsHref} target="_blank" rel="noopener">{copy.contactDirectionsLabel} ↗</a>}
+          {biz.address && <p class="contact-card-text">{biz.address}</p>}
+          {biz.area && <p class="contact-card-sub">{biz.area}</p>}
+          {biz.address && copy.contactDirectionsLabel && <a class="contact-dirs" href={directionsHref} target="_blank" rel="noopener">{copy.contactDirectionsLabel} ↗</a>}
         </article>
       )}
       {hasHours && (

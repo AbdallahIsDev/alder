@@ -8,6 +8,7 @@ dist/
 # Full-resolution originals the image pipeline reads. ~51 MB, and they are the
 # only copy, so they stay on disk — just not in the repo.
 _source-assets/
+_source-images/
 # Agent scratch and project memory.
 .workbuddy-ai/
 # Verification screenshots and crops. Regenerated on demand, never shipped.
