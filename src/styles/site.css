@@ -716,6 +716,23 @@ html.at-ft header {
   gap: 8px;
 }
 
+/* contact row icons: iconSvg() glyphs carry a viewBox only (no width/height),
+   so without an explicit size they fill the column width. The [data-contact-col]
+   scope keeps the social icons (.ft-social svg, 22px) untouched. Rows are either
+   li > svg + text or li > a > svg + text, so both the li and its anchor align. */
+[data-contact-col] li,
+[data-contact-col] li > a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+[data-contact-col] li svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
 .ft-word {
   display: block;
   text-align: center;
