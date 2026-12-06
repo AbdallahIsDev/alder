@@ -910,6 +910,7 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   (static preview has no endpoint). Post-cutover browser fixes: custom scrollbar + stable gutter +
   back-to-top radius/clip restored, modal close icon centered with closing/step/dropdown animations
   restored, FAQ unified into one shared component fed by `faqGroups` (slot fallback when empty).
+  Contact info cards lay out 4-in-a-row on desktop, 2×2 on tablet, stacked on mobile.
   Legacy rollback restored after the icon/copy changes (iconSvg clock/pin glyphs + unknown guard,
   Astro-only contact keys exempted in build-static, C1 baseline re-pinned with cause recorded).
   Icons: supplied round-star, feather phone, envelope/clock/map-pin glyphs are sprite symbols
