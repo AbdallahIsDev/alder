@@ -17,7 +17,11 @@ import { cn } from "@/lib/utils";
  * mirror it so the primitive also reads correctly alone.
  * Base UI portals the popup (Positioner + Popup + List), flips it when it
  * does not fit below (the old script's .up behaviour) and handles
- * type-ahead, arrows and Escape closing only the list.
+ * type-ahead, arrows and Escape closing only the list. Exit motion is
+ * estimate.css's estMenuOut keyframes on the popup's [data-ending-style]
+ * (the old .sel.closing rules, .14s cubic-bezier(.4,0,1,1), mirrored
+ * translateY for [data-side="top"]); Base UI keeps the popup mounted
+ * until that animation finishes.
  *
  * Base UI API notes vs Radix:
  *  - `items` (array of {value, label} or a value->label record) is the

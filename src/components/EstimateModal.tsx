@@ -67,9 +67,12 @@ import {
  *    (`${prefix}-est-sent-v1`); session flag `${prefix}-est-invited-v1`;
  *  - site-state: one GET /api/site-state; only "terminated" changes the
  *    page (the one-sentence unavailable pane, no progress, no X).
- * Step-change animation is simplified to a short CSS fade/scale on the pane
- * (the old script's WAAPI scale/blur swap + height tween are not ported);
- * colours, spacing, cards, fields and panels are the ported .est CSS in
+ * Step changes replay the old script's WAAPI swap (index.html reflow/swap/
+ * goTo): the outgoing pane scales+blurs out over 180ms, the incoming pane
+ * scales+blurs in over 460ms (direction-aware scales) while the form height
+ * tweens between the measured before/after heights over 460ms, then focus
+ * moves to the first field. Reduced motion (or no WAAPI) swaps instantly.
+ * Colours, spacing, cards, fields and panels are the ported .est CSS in
  * styles/estimate.css.
  */
 
@@ -268,6 +271,10 @@ export default function EstimateModal({
 
   const [open, setOpen] = React.useState(false);
   const [step, setStep] = React.useState(0);
+  /* the pane actually rendered: lags `step` only during a step-change
+     animation (the old script kept the outgoing pane mounted while it
+     faded out, then cut to the incoming one) */
+  const [displayStep, setDisplayStep] = React.useState(0);
   const [values, setValues] = React.useState<EstimateValues>(INITIAL);
   const [errors, setErrors] = React.useState<Partial<Record<FieldKey, string>>>({});
   const [phase, setPhase] = React.useState<Phase>("edit");
@@ -283,6 +290,9 @@ export default function EstimateModal({
   const [shakeField, setShakeField] = React.useState<FieldKey | null>(null);
 
   const contentRef = React.useRef<HTMLDivElement | null>(null);
+  const formRef = React.useRef<HTMLFormElement | null>(null);
+  const movingRef = React.useRef(false);
+  const hAnimRef = React.useRef<Animation | null>(null);
   const sentHeadingRef = React.useRef<HTMLHeadingElement | null>(null);
   const alertRef = React.useRef<HTMLDivElement | null>(null);
   const triggerRef = React.useRef<HTMLElement | null>(null);
@@ -478,6 +488,12 @@ export default function EstimateModal({
     sentHeadingRef.current?.focus({ preventScroll: true });
   };
 
+  /* kept in sync outside animations (draft restore, reset); during a
+     step swap goToStep drives displayStep itself at the cut point */
+  React.useEffect(() => {
+    if (!movingRef.current) setDisplayStep(step);
+  }, [step]);
+
   /* focus the first field after a step change completes (old goTo().then) */
   const prevStepRef = React.useRef(step);
   React.useEffect(() => {
@@ -485,6 +501,9 @@ export default function EstimateModal({
     prevStepRef.current = step;
     const scroller = contentRef.current?.querySelector(".est-body");
     if (scroller) scroller.scrollTop = 0;
+    /* mid-swap the old chrome() ran at the cut but focus waited for the
+       entrance animation; goToStep focuses when it finishes */
+    if (movingRef.current) return;
     if (focusPendingRef.current && phaseRef.current === "edit" && openRef.current) {
       focusPendingRef.current = false;
       focusFirst();
@@ -492,10 +511,119 @@ export default function EstimateModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
-  const goToStep = (n: number) => {
-    setStep(n);
+  /* old swap()/reflow()/goTo(): direction-aware WAAPI scale+blur swap
+     (180ms out, 460ms in) with the form height tweened 440-460ms between
+     the measured before/after heights; instant when reduced motion, no
+     WAAPI, or no pane/form to measure. One swap at a time (old `moving`). */
+  const goToStep = async (n: number): Promise<void> => {
     setShowAlert(false);
     focusPendingRef.current = true;
+    const from = stepRef.current;
+    if (n === from || movingRef.current) return;
+    const rootEl = contentRef.current;
+    const formEl = formRef.current;
+    const fromPane =
+      rootEl?.querySelector<HTMLElement>("[data-est-pane]") ?? null;
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const canAnimateStep =
+      !reduced &&
+      !!rootEl &&
+      !!formEl &&
+      !!fromPane &&
+      typeof fromPane.animate === "function" &&
+      typeof formEl.animate === "function" &&
+      openRef.current;
+    if (!canAnimateStep) {
+      setStep(n);
+      setDisplayStep(n);
+      return;
+    }
+    movingRef.current = true;
+    const dir = n > from ? 1 : -1;
+    const s = dir > 0 ? [0.96, 0.94] : [1.04, 1.06];
+    rootEl.classList.add("est-anim");
+    let heightAnim: Animation | null = null;
+    try {
+      const out = fromPane.animate(
+        [
+          { opacity: 1, transform: "scale(1)", filter: "blur(0px)" },
+          {
+            opacity: 0,
+            transform: `scale(${s[0]})`,
+            filter: "blur(8px)",
+          },
+        ],
+        {
+          duration: 180,
+          easing: "cubic-bezier(.4,0,1,1)",
+          fill: "forwards",
+        },
+      );
+      try {
+        await out.finished;
+      } catch {
+        /* a cancelled exit still cuts to the new pane, as the old code did */
+      }
+      const fromH = formEl.offsetHeight;
+      if (hAnimRef.current) {
+        hAnimRef.current.cancel();
+        hAnimRef.current = null;
+      }
+      setStep(n);
+      setDisplayStep(n);
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => resolve()),
+        ),
+      );
+      const toH = formEl.offsetHeight;
+      const toPane =
+        rootEl.querySelector<HTMLElement>("[data-est-pane]") ?? null;
+      const inn = toPane
+        ? toPane.animate(
+            [
+              {
+                opacity: 0,
+                transform: `scale(${s[1]})`,
+                filter: "blur(10px)",
+              },
+              { opacity: 1, transform: "scale(1)", filter: "blur(0px)" },
+            ],
+            {
+              duration: 460,
+              easing: "cubic-bezier(.2,.7,.2,1)",
+              fill: "backwards",
+            },
+          )
+        : null;
+      if (Math.abs(toH - fromH) >= 2) {
+        heightAnim = formEl.animate(
+          [{ height: `${fromH}px` }, { height: `${toH}px` }],
+          { duration: 460, easing: "cubic-bezier(.2,.7,.2,1)" },
+        );
+        hAnimRef.current = heightAnim;
+      }
+      await Promise.all([
+        inn ? inn.finished.catch(() => undefined) : Promise.resolve(),
+        heightAnim
+          ? heightAnim.finished.catch(() => undefined)
+          : Promise.resolve(),
+      ]);
+    } finally {
+      if (hAnimRef.current === heightAnim) hAnimRef.current = null;
+      movingRef.current = false;
+      rootEl.classList.remove("est-anim");
+      if (
+        focusPendingRef.current &&
+        phaseRef.current === "edit" &&
+        openRef.current
+      ) {
+        focusPendingRef.current = false;
+        focusFirst();
+      }
+    }
   };
 
   /* ---------- open / close ---------- */
@@ -818,8 +946,10 @@ export default function EstimateModal({
       const loc = firstErrorStep(errs);
       if (loc) {
         const changed = loc.step !== stepRef.current;
-        if (changed) goToStep(loc.step);
-        window.setTimeout(() => focusField(loc.field), changed ? 80 : 0);
+        /* old goTo(loc.step).then(focusField): after a step swap the
+           target field exists only once the swap cuts to it */
+        if (changed) void goToStep(loc.step).then(() => focusField(loc.field));
+        else window.setTimeout(() => focusField(loc.field), 0);
       }
     } else {
       setShowAlert(true);
@@ -1045,6 +1175,7 @@ export default function EstimateModal({
           )}
         </div>
         <form
+          ref={formRef}
           className="est-form"
           noValidate
           data-slug={slug}
@@ -1150,14 +1281,14 @@ export default function EstimateModal({
                   </div>
                 </div>
               </section>
-            ) : step === 0 ? (
+            ) : displayStep === 0 ? (
               <section className="est-pane" data-est-pane key="step-1">
                 <div className="est-head">
                   <h3>{t("formStep1Heading")}</h3>
                 </div>
                 {optGroup("service", t("formServiceAria"), undefined, SERVICE_OPTIONS)}
               </section>
-            ) : step === 1 ? (
+            ) : displayStep === 1 ? (
               <section className="est-pane" data-est-pane key="step-2">
                 <div className="est-head">
                   <h3>{t("formStep2Heading")}</h3>
@@ -1222,7 +1353,7 @@ export default function EstimateModal({
                   </p>
                 </div>
               </section>
-            ) : step === 2 ? (
+            ) : displayStep === 2 ? (
               <section className="est-pane" data-est-pane key="step-3">
                 <div className="est-head">
                   <h3>{t("formStep3Heading")}</h3>

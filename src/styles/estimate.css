@@ -72,13 +72,14 @@
   background: rgb(28 31 36/.5);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  animation: estFadeIn .35s ease both
+  /* Base UI mount/unmount: the transition runs in (starting style) and
+     back out (ending style), the old .35s scrim fade both ways. */
+  transition: opacity .35s ease
 }
 
-@keyframes estFadeIn {
-  from {
-    opacity: 0
-  }
+.est-scrim[data-starting-style],
+.est-scrim[data-ending-style] {
+  opacity: 0
 }
 
 .est-dialog {
@@ -101,14 +102,17 @@
   backdrop-filter: blur(26px);
   box-shadow: 0 30px 90px rgb(0 0 0/.35);
   outline: 0;
-  animation: estDialogIn .45s cubic-bezier(.2, .7, .2, 1) both
+  /* The old sheet's own entrance/exit transition (opacity .35s, transform
+     .45s cubic-bezier(.2,.7,.2,1); closed state opacity 0 + translateY(18px)),
+     driven by Base UI's starting/ending styles so closing reverses opening
+     instead of unmounting instantly. */
+  transition: opacity .35s ease, transform .45s cubic-bezier(.2, .7, .2, 1)
 }
 
-@keyframes estDialogIn {
-  from {
-    opacity: 0;
-    transform: translateY(18px)
-  }
+.est-dialog[data-starting-style],
+.est-dialog[data-ending-style] {
+  opacity: 0;
+  transform: translateY(18px)
 }
 
 .est-dialog .label {
@@ -195,11 +199,17 @@
    button is no harder to hit with a thumb. */
 .est-x {
   /* 32px box: position (absolute, top/right) comes from ui/dialog.tsx's close button;
-     this rule keeps the box, press area and icon size identical to the old .est-x. */
+     this rule keeps the box, press area and icon size identical to the old .est-x.
+     Centring is flex, never grid: the home page's own `.grid` section class
+     (home.css, 2 columns above 900px) also matches Tailwind's `grid` utility
+     name, and on the close button it silently split the 32px box into two
+     16px columns and pinned the icon to the left edge. Flex centring here
+     plus no `grid` class on the button (ui/dialog.tsx) keeps the icon exact. */
   width: 32px;
   height: 32px;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: 0;
   color: #fff;
@@ -228,6 +238,8 @@
 }
 
 .est-x svg {
+  display: block;
+  flex: none;
   width: 16px;
   height: 16px
 }
@@ -480,6 +492,32 @@
   from {
     opacity: 0;
     transform: translateY(-6px) scale(.98)
+  }
+}
+
+/* closing: the entrance move played backwards, a little quicker (the old
+   .sel.closing / estMenuOut rules) — Base UI holds the popup mounted under
+   [data-ending-style] until this finishes, instead of dropping it at once. */
+.sel-list[data-ending-style] {
+  animation: estMenuOut .14s cubic-bezier(.4, 0, 1, 1) both;
+  pointer-events: none
+}
+
+.sel-list[data-ending-style][data-side="top"] {
+  animation-name: estMenuOutUp
+}
+
+@keyframes estMenuOut {
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(.98)
+  }
+}
+
+@keyframes estMenuOutUp {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(.98)
   }
 }
 
@@ -1169,6 +1207,7 @@
   .est,
   .est-scrim,
   .est-dialog,
+  .sel-list,
   .est-dots li,
   .opt,
   .chk,

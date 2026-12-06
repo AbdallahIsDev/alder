@@ -14,9 +14,14 @@ import { cn } from "@/lib/utils";
  *  - close: the project rule — a 32px box (size-8) with a 16px icon
  *    (size-4) on every screen, pressed area grown by the .est-x::after
  *    rule in estimate.css (44px desktop, the box itself on phones).
- * Entrance motion is the ported CSS keyframes in estimate.css
- * (estFadeIn on the backdrop, estDialogIn on the popup), so no
- * animation library is needed.
+ * Entrance/exit motion is the ported CSS transition in estimate.css,
+ * keyed on Base UI's data-starting-style / data-ending-style attributes
+ * (opacity .35s + transform .45s cubic-bezier(.2,.7,.2,1), the old
+ * sheet's own values), so closing reverses opening and no animation
+ * library is needed. The close button centres with flex, not grid:
+ * Tailwind's `grid` utility collides with the home page's `.grid`
+ * section class (home.css), which split this 32px box into two 16px
+ * columns above 900px and pinned the icon left.
  *
  * Base UI API notes vs Radix: Overlay -> Backdrop, Content -> Popup,
  * onOpenAutoFocus/onCloseAutoFocus -> the popup's initialFocus/finalFocus
@@ -88,7 +93,7 @@ function DialogContent({
           <DialogPrimitive.Close
             data-slot="dialog-close-button"
             aria-label={closeLabel}
-            className="est-x absolute top-[22px] right-6 grid size-8 shrink-0 cursor-pointer place-items-center rounded-[var(--box-radius)] border-0 bg-transparent text-white opacity-55 transition-[background,opacity,transform] duration-200 outline-none hover:bg-white/5 hover:opacity-100 active:scale-[0.94] [&_svg]:size-4"
+            className="est-x absolute top-[22px] right-6 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--box-radius)] border-0 bg-transparent text-white opacity-55 transition-[background,opacity,transform] duration-200 outline-none hover:bg-white/5 hover:opacity-100 active:scale-[0.94] [&_svg]:size-4"
           >
             <svg
               viewBox="0 0 24 24"
