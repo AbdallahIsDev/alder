@@ -306,7 +306,7 @@ export default function ContactForm({ copy, slug, phone, tel }: ContactFormProps
             id={`cf-${k}`}
             className={
               (values[k] ? "" : "empty ") +
-              "border-[var(--cream)] bg-[var(--white)] text-[var(--ink)] [font:400_var(--fs)_var(--f2)] hover:bg-[var(--white)] focus:border-[var(--accent)]"
+              "border-[var(--border)] bg-[var(--white)] text-[var(--ink)] [font:400_var(--fs)_var(--f2)] hover:bg-[var(--white)] focus:border-[var(--accent)]"
             }
             {...errProps(k)}
           >
@@ -353,7 +353,7 @@ export default function ContactForm({ copy, slug, phone, tel }: ContactFormProps
       <Input
         id={`cf-${k}`}
         name={k}
-        className="border-[var(--cream)] bg-[var(--white)] text-[var(--ink)] [font:400_var(--fs)_var(--f2)] placeholder:text-[var(--color-muted)] focus:border-[var(--accent)]"
+        className="border-[var(--border)] bg-[var(--white)] text-[var(--ink)] [font:400_var(--fs)_var(--f2)] placeholder:text-[var(--color-muted)] focus:border-[var(--accent)]"
         defaultValue={values[k] || undefined}
         onChange={(e) => setField(k, e.target.value)}
         {...errProps(k)}
@@ -470,7 +470,7 @@ export default function ContactForm({ copy, slug, phone, tel }: ContactFormProps
               name="notes"
               maxLength={2000}
               rows={4}
-              className="min-h-[120px] w-full resize-y rounded-[var(--box-radius)] border border-[var(--cream)] bg-[var(--white)] p-[12px_14px] text-[var(--ink)] [font:400_var(--fs)_var(--f2)] focus:border-[var(--accent)] focus-visible:outline-none aria-[invalid=true]:border-[var(--accent)]"
+              className="min-h-[120px] w-full resize-y rounded-[var(--box-radius)] border border-[var(--border)] bg-[var(--white)] p-[12px_14px] text-[var(--ink)] [font:400_var(--fs)_var(--f2)] focus:border-[var(--accent)] focus-visible:outline-none aria-[invalid=true]:border-[var(--accent)]"
               value={values.notes}
               onChange={(e) => setField("notes", e.target.value)}
               {...errProps("notes")}
