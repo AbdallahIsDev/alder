@@ -909,7 +909,13 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   owner merge still gates production. Submit against a live `/api/lead` is still unverified in a browser
   (static preview has no endpoint). Post-cutover browser fixes: custom scrollbar + stable gutter +
   back-to-top radius/clip restored, modal close icon centered with closing/step/dropdown animations
-  restored, FAQ unified into one shared component fed by `faqGroups` (slot fallback when empty). Post-migration browser fixes: custom scrollbar + stable gutter +
+  restored, FAQ unified into one shared component fed by `faqGroups` (slot fallback when empty).
+  Icons: supplied round-star, feather phone, envelope/clock/map-pin glyphs are sprite symbols
+  (`#i-star/#i-phone/#i-mail/#i-clock/#i-pin`); footer contact rows use phone/mail/pin/clock.
+  Contact page revamped: masked right-half hero photo (`assets/images/contact-roof.avif/.webp` from
+  `_source-images/contact/` via the image pipeline), title "Get in touch with our *roofing team*",
+  centred form, Phone/Email/Address/Hours cards in a 2x2 grid below it (service area in the Address
+  card). No asterisk markers on required fields; "(optional)" stays on Email/Notes labels. Post-migration browser fixes: custom scrollbar + stable gutter +
   back-to-top radius restored; FAQ unified into one shared component fed by `faqGroups` everywhere
   (copy-slot fallback when groups empty; Alder texts unchanged); Radix select registration fixed
   (missing `ItemText`); projects inactive filter buttons made legible (pre-existing baseline bug). Home sections are now list-driven like the sub-pages: Services,
