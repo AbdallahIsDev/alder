@@ -207,7 +207,7 @@
   align-items: flex-start;
   gap: 12px;
   padding: 24px;
-  border: var(--border-hairline) solid var(--cream);
+  border: var(--border-hairline) solid var(--border);
   border-radius: var(--box-radius)
 }
 
@@ -248,7 +248,7 @@
   align-items: center;
   gap: 20px;
   padding: 24px 8px;
-  border-top: var(--border-hairline) solid var(--cream);
+  border-top: var(--border-hairline) solid var(--border);
   color: var(--ink);
   text-decoration: none
 }
@@ -258,7 +258,7 @@
 }
 
 .svc-index li:last-child .svc-row {
-  border-bottom: var(--border-hairline) solid var(--cream)
+  border-bottom: var(--border-hairline) solid var(--border)
 }
 
 .svc-row-main h2 {
@@ -359,7 +359,7 @@
 }
 
 .area-list li {
-  border-top: var(--border-hairline) solid var(--cream);
+  border-top: var(--border-hairline) solid var(--border);
   padding: 12px 0 12px 0
 }
 
@@ -405,7 +405,7 @@
 .filter button[aria-pressed="false"] {
   background: transparent;
   color: var(--ink);
-  border: var(--border-hairline) solid var(--border, var(--cream))
+  border: var(--border-hairline) solid var(--border)
 }
 
 .filter button[aria-pressed="false"]:hover {
@@ -707,7 +707,7 @@
 }
 
 .contact-form-col {
-  border: 1px solid var(--cream);
+  border: 1px solid var(--border);
   border-radius: var(--box-radius);
   padding: clamp(20px, 3vw, 36px)
 }
@@ -748,7 +748,7 @@
 .contact-form textarea {
   height: 52px;
   padding: 0 14px;
-  border: 1px solid var(--cream);
+  border: 1px solid var(--border);
   background: var(--white);
   color: var(--ink);
   font: 400 var(--fs) var(--f2);
@@ -781,7 +781,7 @@
 .contact-form .chk {
   margin-top: 20px;
   background: var(--white);
-  border: 1px solid var(--cream);
+  border: 1px solid var(--border);
   border-radius: var(--box-radius)
 }
 
@@ -838,7 +838,7 @@
   align-items: flex-start;
   gap: 10px;
   padding: 24px;
-  border: var(--border-hairline) solid var(--cream);
+  border: var(--border-hairline) solid var(--border);
   border-radius: var(--box-radius)
 }
 
@@ -946,7 +946,7 @@
 .contact-form .sel-btn {
   height: 52px;
   padding: 0 14px;
-  border: 1px solid var(--cream);
+  border: 1px solid var(--border);
   background: var(--white);
   color: var(--ink);
   font: 400 var(--fs) var(--f2);
@@ -969,7 +969,7 @@
 .contact-sel-list {
   background: var(--white);
   color: var(--ink);
-  border-color: var(--cream);
+  border-color: var(--border);
   box-shadow: none
 }
 

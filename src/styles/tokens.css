@@ -42,7 +42,7 @@
   --color-primary-foreground: #ffffff;
   --color-background: #ffffff;
   --color-foreground: #1c1f24;
-  --color-border: rgb(28 31 36 / 0.15);
+  --color-border: rgb(28 31 36 / 0.1);
   --color-ring: #d93917;
 
   /* Fonts (self-hosted variable files above, same files as the old page) */
@@ -79,6 +79,6 @@
   --accent: #d93917;
   --accent-foreground: #ffffff;
   --muted: #a9adb3;
-  --border: rgb(28 31 36 / 0.15);
+  --border: rgb(28 31 36 / 0.1);
   --ring: #d93917;
 }

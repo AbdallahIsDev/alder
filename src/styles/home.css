@@ -264,7 +264,7 @@ h1 {
 
 /* --- stats (old lines 711-755) ------------------------------------------------- */
 .stats {
-  border-top: 1px solid rgb(255 255 255 / 0.12);
+  border-top: 1px solid rgb(255 255 255 / 0.1);
 }
 
 .stats ul {
@@ -285,7 +285,7 @@ h1 {
 }
 
 .stats li + li {
-  border-left: 1px solid rgb(255 255 255 / 0.12);
+  border-left: 1px solid rgb(255 255 255 / 0.1);
 }
 
 .num {
@@ -421,7 +421,7 @@ h1 {
   flex-wrap: wrap;
   gap: 20px !important;
   padding-top: 24px;
-  border-top: 1px solid #e3e0da;
+  border-top: 1px solid rgb(28 31 36 / 0.1);
 }
 
 .sign p {
@@ -1734,7 +1734,7 @@ html.gsap-ok .reveal-img {
     left: 0;
     right: 0;
     height: 1px;
-    background: rgb(255 255 255 / 0.12);
+    background: rgb(255 255 255 / 0.1);
   }
 
   .stats li:nth-child(3)::before {
