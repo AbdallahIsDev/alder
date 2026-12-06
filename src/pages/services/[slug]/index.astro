@@ -4,7 +4,7 @@ import CtaSection from "../../../components/CtaSection.astro";
 import EstimateButton from "../../../components/EstimateButton.astro";
 import PageHead from "../../../components/subpages/PageHead.astro";
 import RoofMotif from "../../../components/subpages/RoofMotif.astro";
-import FaqSection from "../../../components/subpages/FaqSection.astro";
+import Faq from "../../../components/Faq.astro";
 import GenericCard from "../../../components/subpages/GenericCard.astro";
 import "../../../styles/home.css";
 import "../../../styles/subpages.css";
@@ -87,7 +87,7 @@ const jsonLd = [
     </section>
   )}
   {s.faq.length > 0 && (
-    <FaqSection label={copy.faqEyebrow} title={copy.serviceFaqTitle} items={s.faq} />
+    <Faq eyebrow={copy.faqEyebrow} title={copy.serviceFaqTitle} items={s.faq} />
   )}
   <CtaSection estimateSlot="sub" />
 </BaseLayout>

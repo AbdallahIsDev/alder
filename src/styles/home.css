@@ -1278,11 +1278,10 @@ html.js .ba:not(.ba-ready) .frame > * {
   }
 }
 
-/* ===== FAQ (old lines 1847-1933) — Base UI adaptation: the old script's .open
-   class is Base UI's data-open on .fi/.a, so both selectors ride along.
-   .a keeps display:grid over Base UI's closed [hidden] (author origin wins):
-   the closed panel is the same 0-row clipped box as baseline, and the
-   grid-rows transition animates both ways exactly as before. ===== */
+/* ===== FAQ (old lines 1847-1933) — the one shared Faq.astro markup
+   (.faq .fi > button.q + .a panel): the toggle script flips .open and
+   aria-expanded, and the grid-rows transition animates both ways.
+   This core is duplicated identically in subpages.css. ===== */
 .faq-in {
   display: grid !important;
   grid-template-columns: 5fr 7fr;
@@ -1337,8 +1336,7 @@ html.js .ba:not(.ba-ready) .frame > * {
   transition: transform 0.3s;
 }
 
-.fi.open .q::after,
-.fi[data-open] .q::after {
+.fi.open .q::after {
   transform: rotate(45deg);
 }
 
@@ -1358,8 +1356,7 @@ html.js .ba:not(.ba-ready) .frame > * {
   color: #4a4e56;
 }
 
-.fi.open .a,
-.fi[data-open] > .a {
+.fi.open .a {
   grid-template-rows: 1fr;
 }
 

@@ -3,7 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import CtaSection from "../../components/CtaSection.astro";
 import SplitWords from "../../components/SplitWords.astro";
 import RoofMotif from "../../components/subpages/RoofMotif.astro";
-import FaqSection from "../../components/subpages/FaqSection.astro";
+import Faq from "../../components/Faq.astro";
 import "../../styles/home.css";
 import "../../styles/subpages.css";
 import { getSite } from "../../data/site";
@@ -54,7 +54,7 @@ const arrow =
   </section>
   <RoofMotif steps={estimateSteps} headingId="svc-estimate" heading={copy.servicesStepsTitle} />
   {excerpt.length > 0 && (
-    <FaqSection label={copy.faqEyebrow} title={copy.servicesFaqTitle} items={excerpt} linkHref="/#faq" linkLabel={copy.faqExcerptLinkLabel} />
+    <Faq eyebrow={copy.faqEyebrow} title={copy.servicesFaqTitle} items={excerpt} linkHref="/#faq" linkLabel={copy.faqExcerptLinkLabel} />
   )}
   <CtaSection estimateSlot="sub" />
 </BaseLayout>

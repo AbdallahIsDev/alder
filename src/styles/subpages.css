@@ -3,9 +3,11 @@
  * by hand — no new colours, shadows or radii; every value below is the old
  * stylesheet's own (tokens on :root in tokens.css/site.css). Imported by the
  * sub-page routes together with home.css (which carries the shared
- * components' styles: .card/.grid/.photo, .faq, .cta-sec, .hws, .sec-head,
- * the split-text wraps) — the old build served one global stylesheet, and
- * this file only adds the sub-page-only blocks the home page never loads.
+ * components' styles: .card/.grid/.photo, .cta-sec, .hws, .sec-head,
+ * the split-text wraps; the .faq core below is duplicated identically
+ * in home.css for the shared Faq.astro section) — the old build served
+ * one global stylesheet, and this file only adds the sub-page-only
+ * blocks the home page never loads.
  *
  * Line map (assets/css/styles.css):
  *   page head band (.page-head/.page-title)     5142-5164
@@ -25,6 +27,97 @@
  * tokens.generated.css token (1.5px) the motif's borders referenced; the
  * Astro :root never carried it, so it is scoped to .roof-motif here.
  */
+
+/* --- FAQ core: identical copy of the FAQ block in home.css (old lines
+   1847-1933), so the shared Faq.astro section carries its open/close
+   grid-rows animation whichever sheet a page loads. Keep both in sync. --- */
+.faq-in {
+  display: grid !important;
+  grid-template-columns: 5fr 7fr;
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+
+.faq .sec-head {
+  position: sticky;
+  top: 120px;
+}
+
+.sub2 {
+  max-width: 34ch;
+  margin-top: 8px;
+  color: #4a4e56;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fi {
+  background: var(--cream);
+  padding: 4px clamp(20px, 2.4vw, 32px);
+}
+
+.q {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 20px 0;
+  font: 500 clamp(18px, 1.6vw, 22px) var(--f);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.q::after {
+  content: "+";
+  font-weight: 450;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--accent);
+  transition: transform 0.3s;
+}
+
+.fi.open .q::after {
+  transform: rotate(45deg);
+}
+
+.a {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s ease;
+}
+
+.a > div {
+  overflow: hidden;
+}
+
+.a p {
+  padding-bottom: 20px;
+  max-width: 62ch;
+  color: #4a4e56;
+}
+
+.fi.open .a {
+  grid-template-rows: 1fr;
+}
+
+@media (max-width: 900px) {
+  .faq-in {
+    grid-template-columns: 1fr;
+  }
+
+  .faq .sec-head {
+    position: static;
+  }
+}
 
 /* --- Page head band (old lines 5142-5164) ---------------------------------- */
 .page-head {
