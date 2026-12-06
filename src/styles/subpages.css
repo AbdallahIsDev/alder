@@ -621,60 +621,82 @@
   }
 }
 
-/* --- Contact page (Task 6b): contact-open/contact-form block, old 5339-5563 --- */
-.contact-open {
-  background: var(--ink);
-  color: var(--white);
+/* --- Contact page: light hero with a feather-masked photo panel, centred
+   form column, info cards (2026-12 revamp). The Task 6b .contact-form
+   field rules below are kept intact; only the old dark-opening / grid /
+   side-list layout rules were replaced. --- */
+.contact-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--white);
   padding: calc(var(--gap) * .5 + 72px) 0 calc(var(--gap) * .5)
 }
 
-.contact-open .sub2 {
-  color: var(--muted);
-  max-width: 36em
+.contact-hero-img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 45%;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 38%);
+  mask-image: linear-gradient(to right, transparent, black 38%)
 }
 
-.contact-action {
-  margin-top: 28px
-}
-
-.contact-k {
+.contact-hero-img picture,
+.contact-hero-img img {
   display: block;
-  color: var(--muted);
-  font-size: .875em;
-  margin-bottom: 6px
+  width: 100%;
+  height: 100%
 }
 
-.contact-phone-link {
-  display: inline-flex;
-  align-items: center;
+.contact-hero-img img {
+  object-fit: cover
+}
+
+.contact-hero-in {
+  position: relative;
+  z-index: 1
+}
+
+.contact-hero-text {
+  display: flex;
+  flex-direction: column;
   gap: 16px;
-  color: var(--white);
-  font-size: clamp(28px, 4vw, 44px);
-  font-weight: 450;
-  letter-spacing: -.03em;
-  line-height: 1.1;
-  text-decoration: none
+  max-width: 560px
 }
 
-.contact-phone-link .svc-arrow {
-  background: var(--accent)
+.contact-hero .page-title {
+  color: var(--ink)
 }
 
-.contact-mail-link {
-  color: var(--white);
-  font-size: 1.25em;
-  text-decoration: underline;
-  text-underline-offset: 4px
+.contact-hero .sub2 {
+  margin-top: 0
+}
+
+@media (max-width: 900px) {
+  .contact-hero {
+    padding-top: 72px;
+    padding-bottom: 0
+  }
+
+  .contact-hero-img {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    height: 220px;
+    -webkit-mask-image: none;
+    mask-image: none
+  }
+
+  .contact-hero-in {
+    margin-top: 24px
+  }
 }
 
 /* Contact form: plain fields on light (the modal's field vars are scoped to its
    dark dialog, so these restate the same look with page tokens). */
-@media (min-width: 900px) {
-  .contact-grid.contact-main {
-    grid-template-columns: 1.35fr .85fr
-  }
-}
-
 .contact-form-title,
 .contact-sent h2 {
   font-size: clamp(24px, 2.8vw, 32px);
@@ -688,6 +710,16 @@
   border: 1px solid var(--cream);
   border-radius: var(--box-radius);
   padding: clamp(20px, 3vw, 36px)
+}
+
+.contact-form-wrap {
+  max-width: 760px;
+  margin: 0 auto
+}
+
+.contact-form-intro {
+  color: var(--color-muted);
+  margin-bottom: 24px
 }
 
 .contact-form-title {
@@ -788,47 +820,98 @@
   color: var(--color-muted)
 }
 
-.contact-side {
+.contact-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px
+}
+
+@media (min-width: 900px) {
+  .contact-cards {
+    grid-template-columns: 1fr 1fr
+  }
+}
+
+.contact-card {
   display: flex;
   flex-direction: column;
-  gap: 40px
+  align-items: flex-start;
+  gap: 10px;
+  padding: 24px;
+  border: var(--border-hairline) solid var(--cream);
+  border-radius: var(--box-radius)
 }
 
-.contact-grid {
+.contact-card-icon {
   display: grid;
-  gap: 40px;
-  padding-top: calc(var(--gap) * .5)
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--cream);
+  color: var(--accent);
+  border-radius: var(--box-radius);
+  flex: none
 }
 
-.contact-list {
-  display: grid;
-  gap: 20px
+.contact-card-icon svg {
+  width: 20px;
+  height: 20px
 }
 
-.contact-list>div {
-  display: grid;
-  gap: 4px;
-  border-top: var(--border-hairline) solid var(--cream);
-  padding-top: 16px
+.contact-card h3 {
+  font-size: 1.125em;
+  font-weight: 450;
+  color: var(--ink)
 }
 
-.contact-list dt {
-  font-size: .875em;
+.contact-card-link {
+  color: var(--ink);
+  font-size: 1.25em;
+  font-weight: 450;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  text-decoration: none;
+  overflow-wrap: anywhere
+}
+
+.contact-card-link:hover {
+  color: var(--accent)
+}
+
+.contact-card-sub {
   color: var(--color-muted)
 }
 
-.contact-list dd {
+.contact-card-text {
   color: var(--ink);
-  font-size: 1.125em
+  white-space: pre-line
 }
 
-.contact-list a {
+.contact-dirs {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: none
+}
+
+.contact-dirs:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px
+}
+
+.contact-hours {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 6px;
   color: var(--ink)
 }
 
 .contact-note {
   border-left: 2px solid var(--accent);
-  padding-left: 16px
+  background: var(--cream);
+  border-radius: var(--box-radius);
+  padding: 20px 24px;
+  margin-top: 24px
 }
 
 .contact-note-title {
@@ -840,13 +923,6 @@
 .contact-map {
   position: relative;
   aspect-ratio: 4 / 3
-}
-
-@media (min-width: 900px) {
-  .contact-grid {
-    grid-template-columns: 1fr 1fr;
-    align-items: start
-  }
 }
 
 /* Light-ground overrides for the shadcn primitives inside the contact
