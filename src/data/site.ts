@@ -523,7 +523,7 @@ function resolveLogo(client: Record<string, unknown>, slug: string): Logo | null
   throw new Error('clients/' + slug + '.json logo.type must be svg or image.');
 }
 
-const BUTTON_ICON_NAMES = ["phone", "arrow-right", "arrow-up-right", "mail", "calendar", "none"];
+const BUTTON_ICON_NAMES = ["phone", "arrow-right", "arrow-up-right", "mail", "calendar", "clock", "pin", "none"];
 
 function resolveFooterContact(client: Record<string, unknown>, slug: string): FooterContactRow[] {
   const lists = isObj(client.lists) ? (client.lists as Record<string, unknown>) : null;
