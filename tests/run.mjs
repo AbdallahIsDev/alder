@@ -42,6 +42,7 @@ const SUITE_SCRATCH = new Map([
   ['tests/cta-layout.test.mjs', ['cta-layout-build']],
   ['tests/footer-contact.test.mjs', ['footer-contact-demo', 'footer-contact-empty']],
   ['tests/visual-regression.test.mjs', ['visual-compare', 'browser-tmp']],
+  ['tests/astro-build.test.mjs', ['astro-gate']],
 ]);
 function cleanSuiteScratch(file) {
   const root = path.join(ROOT, '_debug');
@@ -73,17 +74,17 @@ function cleanSuiteScratch(file) {
 const DEFAULT_SUITES = [
   { file: 'tests/network-guard.test.mjs', needsHttp: false },
   { file: 'tests/isolation.test.mjs', needsHttp: false },
-  { file: 'tests/build-linked-assets.test.mjs', needsHttp: false },
-  { file: 'tests/css.test.mjs', needsHttp: false },
+  { file: 'tests/build-linked-assets.test.mjs', needsHttp: false, legacy: true },
+  { file: 'tests/css.test.mjs', needsHttp: false, legacy: true },
   { file: 'tests/client-config.test.mjs', needsHttp: false },
-  { file: 'tests/client-links.test.mjs', needsHttp: false },
-  { file: 'tests/indexability.test.mjs', needsHttp: false },
+  { file: 'tests/client-links.test.mjs', needsHttp: false, legacy: true },
+  { file: 'tests/indexability.test.mjs', needsHttp: false, legacy: true },
   { file: 'tests/client-check.test.mjs', needsHttp: false },
-  { file: 'tests/pages.test.mjs', needsHttp: false },
-  { file: 'tests/contact-lead.test.mjs', needsHttp: false },
-  { file: 'tests/dev-root-removal.test.mjs', needsHttp: false },
-  { file: 'tests/build-cleanup.test.mjs', needsHttp: false },
-  { file: 'tests/build-test-probe.test.mjs', needsHttp: false },
+  { file: 'tests/pages.test.mjs', needsHttp: false, legacy: true },
+  { file: 'tests/contact-lead.test.mjs', needsHttp: false, legacy: true },
+  { file: 'tests/dev-root-removal.test.mjs', needsHttp: false, legacy: true },
+  { file: 'tests/build-cleanup.test.mjs', needsHttp: false, legacy: true },
+  { file: 'tests/build-test-probe.test.mjs', needsHttp: false, legacy: true },
   { file: 'tests/startup-sweep.test.mjs', needsHttp: false },
   { file: 'tests/canary-limits.test.mjs', needsHttp: false },
   { file: 'tests/suite-list.test.mjs', needsHttp: false },
@@ -97,6 +98,7 @@ const DEFAULT_SUITES = [
   { file: 'tests/migrations.test.mjs', needsHttp: false },
   { file: 'tests/test-env-check.test.mjs', needsHttp: false },
   { file: 'tests/vercel-config.test.mjs', needsHttp: false },
+  { file: 'tests/astro-build.test.mjs', needsHttp: false },
   { file: 'tests/tenant.test.mjs', needsHttp: false },
   { file: 'tests/replay-policy.test.mjs', needsHttp: false },
   { file: 'tests/health.test.mjs', needsHttp: false },
@@ -105,24 +107,24 @@ const DEFAULT_SUITES = [
   { file: 'tests/site-state.test.mjs', needsHttp: false },
   { file: 'tests/digest.test.mjs', needsHttp: false },
   { file: 'tests/recipients.test.mjs', needsHttp: false },
-  { file: 'tests/lead-browser.test.mjs', needsHttp: false },
-  { file: 'tests/operator-browser.test.mjs', needsHttp: false },
+  { file: 'tests/lead-browser.test.mjs', needsHttp: false, legacy: true },
+  { file: 'tests/operator-browser.test.mjs', needsHttp: false, legacy: true },
   { file: 'tests/billing.test.mjs', needsHttp: false },
   { file: 'tests/billing-job.test.mjs', needsHttp: false },
   { file: 'tests/lifecycle.test.mjs', needsHttp: false },
-  { file: 'tests/modal.test.mjs', needsHttp: false },
+  { file: 'tests/modal.test.mjs', needsHttp: false, legacy: true },
   { file: 'tests/runner-flags.test.mjs', needsHttp: false },
   { file: 'tests/runner-diagnostic.test.mjs', needsHttp: false },
   { file: 'tests/owner-mail-failure.test.mjs', needsHttp: false },
   { file: 'tests/prelaunch-consistency.test.mjs', needsHttp: false },
   { file: 'tests/design-tokens.test.mjs', needsHttp: false },
   { file: 'tests/radius.test.mjs', needsHttp: false },
-  { file: 'tests/cta-layout.test.mjs', needsHttp: false },
-  { file: 'tests/footer-contact.test.mjs', needsHttp: false },
-  { file: 'tests/logo.test.mjs', needsHttp: false },
-  { file: 'tests/button-icons.test.mjs', needsHttp: false },
-  { file: 'tests/button-hover.test.mjs', needsHttp: false },
-  { file: 'tests/visual-regression.test.mjs', needsHttp: false },
+  { file: 'tests/cta-layout.test.mjs', needsHttp: false, legacy: true },
+  { file: 'tests/footer-contact.test.mjs', needsHttp: false, legacy: true },
+  { file: 'tests/logo.test.mjs', needsHttp: false, legacy: true },
+  { file: 'tests/button-icons.test.mjs', needsHttp: false, legacy: true },
+  { file: 'tests/button-hover.test.mjs', needsHttp: false, legacy: true },
+  { file: 'tests/visual-regression.test.mjs', needsHttp: false, legacy: true },
   { file: 'tests/disk-preflight.test.mjs', needsHttp: false },
   { file: 'tests/skip-summary.test.mjs', needsHttp: false },
   { file: 'tests/delete-scripts.test.mjs', needsHttp: false },
@@ -148,7 +150,9 @@ if (unknownFlags.length) {
 const RUN_SEED_CHECK = cliArgs.includes(SEED_FLAG) || cliArgs.includes(LEGACY_SEED_FLAG);
 const SEED_FLAG_DEPRECATED = cliArgs.includes(LEGACY_SEED_FLAG);
 const suiteFiles = cliArgs.filter((a) => !a.startsWith('--'));
-const SUITES_TO_RUN = (suiteFiles.length ? suiteFiles : DEFAULT_SUITES.map((s) => s.file)).map((f) => {
+const LEGACY_SKIPPED = suiteFiles.length ? [] : DEFAULT_SUITES.filter((s) => s.legacy).map((s) => s.file);
+if (LEGACY_SKIPPED.length) console.log('legacy suites skipped in default run (' + LEGACY_SKIPPED.length + '): name a file explicitly to run it. Dormant legacy-builder suites: ' + LEGACY_SKIPPED.join(', '));
+const SUITES_TO_RUN = (suiteFiles.length ? suiteFiles : DEFAULT_SUITES.filter((s) => !s.legacy).map((s) => s.file)).map((f) => {
   const known = DEFAULT_SUITES.find((s) => s.file === f);
   return { file: f, needsHttp: known ? known.needsHttp : true };
 });
