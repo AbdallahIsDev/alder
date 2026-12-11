@@ -692,6 +692,8 @@ immediately.
 | Alert check, "⚠️ Test mode is on …" | `MAIL_REDIRECT_TO` is set while `VERCEL_ENV=production` | remove it (§7). Demo businesses only — a client never sees this line |
 | Digest section `⚠️ Needs attention` | the same four kinds, same 24 h window, for that business | same as above |
 | `/api/health` → `mail_redirect_active: true` | `MAIL_REDIRECT_TO` is set, in **any** environment | if production, remove it |
+| `/api/health` → `mail_redirect_production_warning: true` | `MAIL_REDIRECT_TO` is set while `VERCEL_ENV=production` (customer mail is being diverted) | remove it |
+| `/api/health` → `site_url_ok: false` | production `SITE_URL` is missing, non-https or loopback (emailed review links fall back to it only when a business has no `site_host`) | set a real https `SITE_URL` |
 | `/api/health` → `webhook_secret_set: false` | `TELEGRAM_WEBHOOK_SECRET` missing → `/api/tg` answers 503 | set it (§6) |
 | `/api/health` → `salt_set: false` | `IP_HASH_SALT` missing → `/api/lead` answers 500 | set it (§6) |
 | Log line `owner_alert_fallback` | both owner channels failed; at least one eligible channel got one retry, including owner email after a 5xx | check Telegram and Resend |
