@@ -26,10 +26,13 @@ import path from 'node:path';
  * Windows refuses with EPERM).
  */
 /* 'content' is the content set (content/<name>.json) the build reads for copy and pages. */
-export const LINKED = ['api', 'lib', 'scripts', 'node_modules', 'assets', 'clients', 'content'];
+export const LINKED = ['api', 'lib', 'scripts', 'node_modules', 'assets', 'clients', 'content', 'src'];
 
-/** Root files the build reads, copied into the root. */
-export const COPIED = ['vercel.json', 'package.json', 'index.html', 'build-static.js'];
+/** Root files the build reads, copied into the root. `package-lock.json` lets
+ *  `vercel dev` detect npm (without it the CLI falls back to yarn, which this
+ *  machine does not have); the Astro config/tsconfig let the dev build run
+ *  in the root; the legacy files keep build:legacy working here too. */
+export const COPIED = ['vercel.json', 'package.json', 'package-lock.json', 'index.html', 'build-static.js', 'astro.config.mjs', 'tsconfig.json'];
 
 /**
  * Create a dev root for `sourceRoot`. Returns its absolute path.

@@ -1,0 +1,34 @@
+---
+import SplitWords from "../SplitWords.astro";
+
+/*
+ * One home service card (template <article class="card">): photo, title,
+ * description. Astro card matching .card — the React/shadcn Card was not
+ * used because the template's card is a plain article whose classes the
+ * split/reveal/parallax scripts key on (.card h3, .card p, .card .ph img).
+ * Title/description are pre-split like every other split target; the photo
+ * keeps the load-order held-back data-src pattern (released by the hero
+ * load-order script, then the image-reveal/parallax scripts take over).
+ *
+ * The photo comes from `image` (the configured service image path, an .avif
+ * asset whose .webp twin is derived by replacing the extension). Without
+ * an image, the card renders without the photo block at all — no empty
+ * .ph placeholder.
+ */
+interface Props {
+  title: string;
+  desc: string;
+  image?: string;
+  alt?: string;
+}
+
+const { title, desc, image, alt = "" } = Astro.props;
+const avif = image || "";
+const webp = avif.replace(/\.avif$/, ".webp");
+---
+<article class="card">
+  {avif && (
+    <div class="photo"><div class="ph l" data-src={avif}><picture><source data-srcset={avif} type="image/avif" /><source data-srcset={webp} type="image/webp" /><img data-src={webp} alt={alt} loading="lazy" /></picture></div></div>
+  )}
+  <div class="card-text"><h3><SplitWords text={title} /><span class="sr">{title.trim()}</span></h3><p><SplitWords text={desc} /><span class="sr">{desc.trim()}</span></p></div>
+</article>

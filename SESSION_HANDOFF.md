@@ -11,7 +11,7 @@ is gone on purpose, except for a short log at the end.
 > change it in the same task, not later. `AGENTS.md` carries the same rule for any
 > agent working in this repo. Never write a secret value in this file; names only.
 
-**Last updated:** 2026-12-04.
+**Last updated:** 2026-12-05.
 
 ---
 
@@ -283,6 +283,8 @@ no `.env` (`tests/dev-root.mjs`).
   cards' translucent resting border (`--ctl-line` aliases `--line`); focus
   turns only that border primary. The held panel uses a warning badge and an
   amber notice above the recap, and no focus ring; normal success is unchanged.
+  The dialog container, focused on an automatic open, draws no focus ring
+  either (Gate MD29).
 
 **2026-11-29, `owner-bot-fixes` (owner-authorised round):**
 
@@ -362,12 +364,16 @@ interface; the exact clicks are in the task report. The license is detected by
 GitHub from the `LICENSE` file once it is on `main`.
 
 Commands: `npm run serve` (dependency-free static server for the repo root on
-127.0.0.1:8791, `npm run serve -- 3000` for another port), `npm run build` (bake
-a client config into `dist/`), `images`, `icons`, `og`, `db:apply`,
+127.0.0.1:8791, `npm run serve -- 3000` for another port), `npm run build` (Astro
+build into `dist/`; `npm run build:legacy` bakes a client config with the
+dormant old builder), `images`, `icons`, `og`, `db:apply`,
 `bind -- <slug>`, `tg:commands` / `tg:commands:info`, `purge:expired`,
 `delete:lead`, `offboard`, `test:env-check`, `test:port-guard`,
-`client:check -- <slug>` (demo values and missing live settings; also run by
-the build for non-demo clients), `legal:build` (renders Whop legal PDFs into
+`client:check -- <slug>` (demo values and missing live settings; the Astro
+prebuild gate `scripts/check-client-build.mjs` runs it plus the copy-schema
+gates for the selected `CLIENT` on every build — non-demo failures fail the
+build, demo/sample only warn; an indexable build also fails without a real
+`SITE_URL`), `legal:build` (renders Whop legal PDFs into
 `_debug/legal-pdf/`; fails on customer-facing blanks and flags).
 Tests: `node tests/run.mjs [suites...]`.
 
@@ -718,6 +724,7 @@ pre-publish checks there must be ticked before taking money.
 | 2026-12-04 | UI polish follow-up (local only, no push): roof sweep retuned to `START_STEP1_VH=.78`, `END_STEP3_VH=.24`, `AT_TOL=.001` (198 px at 1440x950; no section-height change). `.roof-ba` now uses `gap: var(--gap)` and the dark roof-fill ground; `.hws` has an explicit `--white` ground; gallery gets `padding-bottom: var(--sec-pad)`. New `howSub` copy key: "A clear process keeps the work moving and the outcome easy to understand." Real-content mode now fills live or from cache, resolves tokens split across child elements (footer wordmark), rebuilds rolling button labels, select `data-value`s and stat counters, and re-splits words idempotently with real spaces at part boundaries. Dev-only `__domScan()` reports zero findings in both paths. `client-config` build pin refreshed to `c646d8d4...`. Cumulative review diff: `_debug/patches/ui-polish-cumulative.diff`. |
 | 2026-12-01 | `ui-regressions-fix` (PR #53, 11 commits): repaired the visual regressions introduced by `content-config-pass`. Root causes: extra `</div>` in `.cta-in`; stale radius multipliers with `!important` overrides; `{{...}}` tokens in SVG path data; no config logo/contact list; `firstText()` in the hover script could not find labels wrapped in `.bl`, so `.bx-p` was never added. New config: top-level `logo`, `lists.footerContact`, nine `btn<Slot>Icon` + `btn<Slot>IconPosition` pairs. Base radius is now 4 px on every rounded rectangle; only the CTA image and FAQ items keep 12 px. Dev placeholders are confined to visible text nodes. Gates: 15 DB-free suites / 118 assertions green (no full suite, per owner); mutation checks recorded for radius, CTA, contact, logo and icon slots. Review artefact `_debug/patches/ui-regressions-fix-review.diff`: 112,465 bytes / 1,653 lines, `git apply --check` OK, secret counts 50 secret-word / 6 demo emails / 6 demo phones. PR #53 merged to `origin/main` at `108233c`; Vercel production Ready. Smoke: no console errors or `.dbg`, `?dev=1`/`?debug=1` show no DEV panel, no dead footer links, clean title, 4 px base / 12 px CTA image and FAQ, two-column CTA, filled contact column, visible header/footer logo, hover expands the square. One `ZZ PROD CHECK` lead with `(555) 123-4567` returned HTTP 200, stored `+15551234567` with all four events, then was deleted with its events; lead count 11 → 12 → 11. |
 | 2026-12-04 | Multi-page site on `arena/9f0ea813-alder` (PR #57, draft): base merged with `main` (PR #56) and `local-wip-1204`; About, Services, Privacy and Terms sections; client-check legal rule; placeholders removed. Details in §12. |
+| 2026-12-05 | Astro cutover (T8) on `astro-migration`: `site/` moved to the repo root and deleted; root `npm run build` is the Astro build (`vercel.json` `buildCommand` switched, rest byte-identical); old builder untouched and dormant via `build:legacy`. Parity vs main-repo baseline `dist/`: 14 routes, 0 defects. Not pushed/merged/deployed. Details in §12. |
 
 ---
 
@@ -848,11 +855,22 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
 
 - **Pages** (built with directory URLs): `/`, `/about/`, `/services/`, `/services/<slug>/` (one per configured
   service), `/projects/`, `/reviews/`, `/faq/`, `/service-areas/`, `/contact/`, `/privacy/`, `/terms/`, `/404.html`.
-  Each page is on or off in `pages`. A page with no content is not built.
-- **About:** the story and signature, then the client's values (`about.values`, hidden when empty), the home's
-  three "How we work" steps, and credentials (only when `credentials` is set).
-- **Services overview:** the service cards, three neutral estimate steps (content set), and a three-question FAQ
-  excerpt from `faqGroups` with a link to `/faq/` (hidden when there is no FAQ).
+  Each page is on or off in `pages`. A page with no content is not built. No sub-page opens with an eyebrow
+  label (removed 2026-12-05; the label repeated the title on page after page). The FAQ page is off for
+  Alder: its nav and footer item stays and links to `/#faq` (the home FAQ section), and `/faq/` redirects
+  there in production (`vercel.json` — delete those redirects if a client turns the FAQ page on).
+- **About:** a statement heading and the story beside the crew photo, signature and estimate button under the
+  text, then the client's values as three cards in a row (`about.values`, hidden when empty), the home's
+  own "How we work" section (`.hws`, same markup and steps as home), and credentials (only when set).
+- **Services overview:** the split home heading ("Four ways we take care of your roof") with `servicesIntro`
+  beside it, then one numbered row per service (thumbnail only when the service has an image), three neutral
+  estimate steps (content set), and a three-question FAQ excerpt from `faqGroups` with a link to the home
+  FAQ section (`/#faq`; hidden when there is no FAQ).
+- **Contact:** the phone number first in a dark opening (email second), then a message form beside the
+  address, service area and hours rows. The form posts to the same `/api/lead` as the modal with the
+  modal's fields (service, property, timing, age, ZIP, name, phone, optional email/notes/claim), inline
+  field errors from the API, and the sent/held/unavailable panels on-page. The emergency note and map
+  image show only when configured.
 - **Privacy:** includes a section for a paused or ended service. The facts were checked against `api/lead.js`,
   `lib/held-leads.js` and `lib/lifecycle-config.js`. The draft's wording for the ended state was not what the site
   shows, so the site uses the code's wording.
@@ -861,11 +879,61 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   `legal.terms` overrides them and must be https. A URL is required only when that page is off (`client:check`).
 - **Lead path:** every estimate entry is a link to the one `#est` modal, including the contact page. The modal posts to
   `/api/lead`. A paused business holds the request; an ended one accepts nothing.
-- **Config:** `lib/site.js` (page model), `lib/pages.js` (renderers), `lib/client-schema.js` (copy keys),
+- **Config:** `lib/site.js` (page model), `lib/components.js` (reusable components: buttons, page head,
+  CTA band, cards, FAQ, roof motif, home How-we-work section, contact form), `lib/pages.js` (page
+  renderers composed from those components), `lib/client-schema.js` (copy keys),
   `content/roofing.json` (neutral copy, page labels, legal section text), `clients/alder.json` (demo; every demo item
   marked `demo: true`), `clients/example.json` (fixture, pages off).
 - **Decisions and reasons:** `docs/MULTIPAGE_DECISIONS.md`, including the Projects detail decision (not built) and the
   home-sections finding below.
+- **Astro migration (branch `astro-merge-prep`, cutover done on-branch, merge to main pending):** the site is rebuilt in Astro + React
+  islands + Tailwind + shadcn/ui (restyled to project tokens) at the repo root (`src/`, `astro.config.mjs`,
+  `tsconfig.json`); `site/` is deleted. The old builder above stays untouched and dormant as the rollback
+  path (`npm run build:legacy`); per-client robots/sitemap endpoints ship with the Astro routes. Plan and spec:
+  `docs/superpowers/plans/2026-12-05-astro-migration.md`, `docs/superpowers/specs/2026-12-05-astro-migration-design.md`.
+  Task 1 done: scaffold + token-matched shadcn Button (variants default/dark/ghost/phone/plain); assets sync
+  from `./assets` at build (gitignored copy; `../assets` before the root move). Task 2 done: `getSite()` data layer (client/content merge,
+  page plan, nav with FAQ -> `/#faq`) and header/mobile-menu/footer matching the baseline build. Task 3 done:
+  home Hero (video/slider templates + ported scripts), Stats, About (no label/border), Services cards,
+  bx system (static markup), masthead, menu/JSON-LD/manifest ported, head/data gates hardened. At that
+  stage nothing was deployed from `site/` yet and estimate buttons stayed inert until the modal task. Task 4 done: HowWorkSection,
+  Before/After island, Reviews (#i-star), FAQ (shadcn accordion), CtaSection component, footer sticky reveal;
+  BA hydration re-activation fixed after review. Task 5 done: estimate modal wizard island (shadcn
+  Dialog/form controls restyled to the current modal, identical lead payload/draft/invitation behaviour)
+  with the no-JS form fallback in BaseLayout. Tasks 6+6b done: sub-page routes (parallel lane merged,
+  CTA sub-slot + muted-token fixes at integration) and the contact page with its form island. Tasks 1–7
+  complete: parity harness clean after fix round (14 routes, buttons compared), final review fix wave
+  (back-to-top ported) and browser pass done (9 pass / 2 fail; Radix select registration and projects
+  filter visibility fixed after review, both re-verified). Task 8 cutover done on-branch (2026-12-05):
+  `site/` moved to the repo root and deleted, root `npm run build` builds the Astro site to `dist/`,
+  `vercel.json` `buildCommand` is `npm run build` (everything else byte-identical), merged root
+  `package.json` keeps every old script except `build` (now `build:legacy`) plus the Astro scripts; parity
+  vs the main-repo baseline `dist/` clean (14 routes, 0 defects). Not pushed, merged or deployed — the
+  owner merge still gates production. Submit against a live `/api/lead` is still unverified in a browser
+  (static preview has no endpoint). Post-cutover browser fixes: custom scrollbar + stable gutter +
+  back-to-top radius/clip restored, modal close icon centered with closing/step/dropdown animations
+  restored, FAQ unified into one shared component fed by `faqGroups` (slot fallback when empty).
+  Contact info cards lay out 4-in-a-row on desktop, 2×2 on tablet, stacked on mobile. Borders follow
+  the 10% rule: ink at 10% opacity on light sections, white at 10% on dark — cream is never a border
+  colour (ghost/phone button borders at 15% and the modal `--line` at 18% are existing white-alpha
+  exceptions left for an owner decision). Footer contact-row icons are sized 18px (they previously had
+  no size rule and rendered giant once enabled in Alder config).
+  Legacy rollback restored after the icon/copy changes (iconSvg clock/pin glyphs + unknown guard,
+  Astro-only contact keys exempted in build-static, C1 baseline re-pinned with cause recorded).
+  Icons: supplied round-star, feather phone, envelope/clock/map-pin glyphs are sprite symbols
+  (`#i-star/#i-phone/#i-mail/#i-clock/#i-pin`); footer contact rows use phone/mail/pin/clock.
+  Contact page revamped: masked right-half hero photo (`assets/images/contact-roof.avif/.webp` from
+  `_source-images/contact/` via the image pipeline), title "Get in touch with our *roofing team*",
+  centred form, Phone/Email/Address/Hours cards in a 2x2 grid below it (service area in the Address
+  card). No asterisk markers on required fields; "(optional)" stays on Email/Notes labels. Post-migration browser fixes: custom scrollbar + stable gutter +
+  back-to-top radius restored; FAQ unified into one shared component fed by `faqGroups` everywhere
+  (copy-slot fallback when groups empty; Alder texts unchanged); Radix select registration fixed
+  (missing `ItemText`); projects inactive filter buttons made legible (pre-existing baseline bug). Home sections are now list-driven like the sub-pages: Services,
+  Before/After and Reviews render from `services`/`projects`/`reviews` config lists (hide-when-empty;
+  `homeDesc`, `baBefore/baAfter/baCaption`, review `image/color/initial/homeQuote` fields). Alder config
+  enriched to match the old slot copy exactly, except two intentional demo-data fixes: the appended
+  reviews rv4/rv5 now also appear on `/reviews/`, and project 4's caption is corrected to
+  "Cedar shake restoration · Iowa City" (copy slot duplicated project 3's caption).
 
 **Checked on the demo** (2026-12-04): `npm run build` exit 0; `client:check alder` exit 0 with warnings only;
 client-config 26/26 (home pin re-pinned for the new BIZ keys; the visible home matches the previous build);

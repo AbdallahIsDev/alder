@@ -1,0 +1,60 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CtaSection from "../components/CtaSection.astro";
+import SplitWords from "../components/SplitWords.astro";
+import RoofMotif from "../components/subpages/RoofMotif.astro";
+import Faq from "../components/Faq.astro";
+import "../styles/home.css";
+import "../styles/subpages.css";
+import { getSite } from "../data/site";
+
+/*
+ * Services overview (lib/pages.js renderServices): the split page title
+ * (servicesTitleA + highlighted B + C) with the intro (.sh-r p, a split
+ * target), one numbered row per configured service — a thumbnail only when
+ * the service has an image in config, never an empty photo block — then the
+ * roof-motif estimate steps, the FAQ excerpt (first three questions,
+ * linking /#faq; hidden when there are none) and the CTA band.
+ */
+const { biz, copy, pages, services, faqGroups } = getSite();
+const pg = pages.services;
+const title = pg.title || `${pg.label} | ${biz.name}`;
+const estimateSteps = [1, 2, 3].map((n) => ({
+  title: copy[`estimateStep${n}Title`] ?? "",
+  text: copy[`estimateStep${n}Desc`] ?? "",
+}));
+const excerpt = faqGroups.flatMap((g) => g.items).slice(0, 3);
+const arrow =
+  '<span class="svc-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>';
+---
+<BaseLayout title={title} description={pg.description} currentPath="/services/">
+  <section class="wrap svc-open"><div class="sec-head split"><div class="sh-l">
+    <h1 class="page-title">{copy.servicesTitleA}<span class="hl">{copy.servicesTitleB}</span>{copy.servicesTitleC}</h1>
+  </div><div class="sh-r">
+    <p class="intro"><SplitWords text={copy.servicesIntro} /><span class="sr">{copy.servicesIntro.trim()}</span></p>
+  </div></div></section>
+  <section class="wrap">
+    <ol class="svc-index">
+      {services.map((s, i) => (
+        <li>
+          <a class="svc-row" data-svc-row href={`/services/${s.slug}/`}>
+            <span class="svc-no" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            <div class="svc-row-main">
+              <h2>{s.title}</h2>
+              <p>{s.summary}</p>
+            </div>
+            {s.image && (
+              <figure class="photo svc-thumb"><div class="ph l"><img src={s.image.startsWith("/") ? s.image : `/${s.image}`} alt={s.imageAlt} loading="lazy" decoding="async" /></div></figure>
+            )}
+            <Fragment set:html={arrow} />
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+  <RoofMotif steps={estimateSteps} headingId="svc-estimate" heading={copy.servicesStepsTitle} />
+  {excerpt.length > 0 && (
+    <Faq eyebrow={copy.faqEyebrow} title={copy.servicesFaqTitle} items={excerpt} linkHref="/#faq" linkLabel={copy.faqExcerptLinkLabel} />
+  )}
+  <CtaSection estimateSlot="sub" />
+</BaseLayout>

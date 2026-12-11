@@ -1,0 +1,76 @@
+---
+import { getSite } from "../data/site";
+import EstimateButton from "./EstimateButton.astro";
+import PhoneButton from "./PhoneButton.astro";
+import SplitWords from "./SplitWords.astro";
+
+/*
+ * The final CTA band (template/.cta-sec, also lib/components.js ctaBand() for
+ * subpages): accent ground, title, sub, estimate + phone actions and the
+ * .micro note, beside the roof photo. Props default to the site copy
+ * (ctaTitle/ctaSub/ctaNote/ctaImageAlt); the phone button is slot "call",
+ * both with the static bx markup (Task 3) — inside .cta-sec the ported bx
+ * rules rest them on ink ground with a white arrow square, exactly as
+ * baseline runtime.
+ *
+ * Estimate slot: the home CTA uses copy slot "cta" (btnCta, "Get My Free
+ * Estimate"); the old sub-page ctaBand() used estimateButton(), i.e. slot
+ * "sub" (btnSub, "Get a Free Estimate"). The `estimateSlot` prop selects
+ * which copy slot (label/icon/position + data-icon-slot) the button uses;
+ * default "cta" keeps the home output unchanged, sub-pages pass "sub".
+ *
+ * Image: DIRECT src/srcset, root-relative (not held-back data-src) per the
+ * Task 4 brief — this component is reused off the home page where the Hero
+ * loader does not run, and root-relative paths resolve from every route
+ * depth (the old builder's toSiteRoot rewrite did the same). The `image`
+ * prop, when given, is used as the single direct <img> src inside the
+ * same .ph slot.
+ */
+interface Props {
+  title?: string;
+  sub?: string;
+  note?: string;
+  image?: string;
+  imageAlt?: string;
+  estimateSlot?: string;
+}
+
+const { copy } = getSite();
+const {
+  title = copy.ctaTitle ?? "",
+  sub = copy.ctaSub ?? "",
+  note = copy.ctaNote ?? "",
+  image,
+  imageAlt = copy.ctaImageAlt ?? "",
+  estimateSlot = "cta",
+} = Astro.props;
+const slotKey = estimateSlot.charAt(0).toUpperCase() + estimateSlot.slice(1);
+const estimateLabel = copy[`btn${slotKey}`] ?? copy.btnCta ?? "";
+const estimateIcon = copy[`btn${slotKey}Icon`] ?? copy.btnCtaIcon ?? "";
+const estimateIconPos = copy[`btn${slotKey}IconPosition`] ?? copy.btnCtaIconPosition ?? "";
+---
+
+<section class="cta-sec" id="estimate" aria-label={copy.ariaCta}>
+  <div class="wrap cta-in">
+    <div class="cta-body">
+      <h2><SplitWords text={title} /><span class="sr">{title.trim()}</span></h2>
+      <p class="cta-sub"><SplitWords text={sub} /><span class="sr">{sub.trim()}</span></p>
+      <div class="cta-actions">
+        <EstimateButton label={estimateLabel} iconName={estimateIcon} iconPos={estimateIconPos} slotName={estimateSlot} />
+        <PhoneButton />
+      </div>
+      <p class="micro">{note}</p>
+    </div>
+    <div class="cta-img">
+      <div class="ph l">
+        {image ? (
+          <img src={image} alt={imageAlt} width="940" height="564" loading="lazy" decoding="async" />
+        ) : (
+          <picture>
+            <source srcset="/assets/images/cta-roof.avif" type="image/avif" /><source srcset="/assets/images/cta-roof.webp" type="image/webp" /><img src="/assets/images/cta-roof.webp" alt={imageAlt} width="940" height="564" loading="lazy" decoding="async" />
+          </picture>
+        )}
+      </div>
+    </div>
+  </div>
+</section>

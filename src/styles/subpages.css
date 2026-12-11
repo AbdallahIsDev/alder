@@ -1,0 +1,982 @@
+/*
+ * Sub-page CSS, distilled from assets/css/styles.css (old lines 5142-5851)
+ * by hand — no new colours, shadows or radii; every value below is the old
+ * stylesheet's own (tokens on :root in tokens.css/site.css). Imported by the
+ * sub-page routes together with home.css (which carries the shared
+ * components' styles: .card/.grid/.photo, .cta-sec, .hws, .sec-head,
+ * the split-text wraps; the .faq core below is duplicated identically
+ * in home.css for the shared Faq.astro section) — the old build served
+ * one global stylesheet, and this file only adds the sub-page-only
+ * blocks the home page never loads.
+ *
+ * Line map (assets/css/styles.css):
+ *   page head band (.page-head/.page-title)     5142-5164
+ *   about/services light openings               5168-5337
+ *   lists (.svc-part/.plain-list/.check-list,
+ *     area/not-found, .card-meta, .page-actions) 5566-5636
+ *   projects filter + review list               5638-5670
+ *   legal text                                  5672-5687
+ *   roof-line motif (+ mobile, reduced motion)  5690-5851
+ *
+ * The contact-open/contact-form block (old 5339-5563) is appended at the
+ * end of this file (Task 6b), clearly headed, with the light-ground
+ * overrides the shadcn primitives need outside the dark modal dialog.
+ *
+ * Two token notes: --color-muted stays the old rules' var (the Astro token
+ * layer resolves it; see task-6a-report). --border-control is the
+ * tokens.generated.css token (1.5px) the motif's borders referenced; the
+ * Astro :root never carried it, so it is scoped to .roof-motif here.
+ */
+
+/* --- FAQ core: identical copy of the FAQ block in home.css (old lines
+   1847-1933), so the shared Faq.astro section carries its open/close
+   grid-rows animation whichever sheet a page loads. Keep both in sync. --- */
+.faq-in {
+  display: grid !important;
+  grid-template-columns: 5fr 7fr;
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+
+.faq .sec-head {
+  position: sticky;
+  top: 120px;
+}
+
+.sub2 {
+  max-width: 34ch;
+  margin-top: 8px;
+  color: #4a4e56;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fi {
+  background: var(--cream);
+  padding: 4px clamp(20px, 2.4vw, 32px);
+}
+
+.q {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 20px 0;
+  font: 500 clamp(18px, 1.6vw, 22px) var(--f);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.q::after {
+  content: "+";
+  font-weight: 450;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--accent);
+  transition: transform 0.3s;
+}
+
+.fi.open .q::after {
+  transform: rotate(45deg);
+}
+
+.a {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s ease;
+}
+
+.a > div {
+  overflow: hidden;
+}
+
+.a p {
+  padding-bottom: 20px;
+  max-width: 62ch;
+  color: #4a4e56;
+}
+
+.fi.open .a {
+  grid-template-rows: 1fr;
+}
+
+@media (max-width: 900px) {
+  .faq-in {
+    grid-template-columns: 1fr;
+  }
+
+  .faq .sec-head {
+    position: static;
+  }
+}
+
+/* --- Page head band (old lines 5142-5164) ---------------------------------- */
+.page-head {
+  background: var(--ink);
+  color: var(--white);
+  padding: calc(var(--gap) * .5 + 72px) 0 calc(var(--gap) * .5)
+}
+
+.page-head .sec-head {
+  gap: 12px
+}
+
+.page-head .sub2 {
+  color: var(--muted);
+  max-width: 36em
+}
+
+.page-title {
+  font-size: clamp(32px, 3.6vw, 44px);
+  font-weight: 450;
+  letter-spacing: -.035em;
+  line-height: 1.05;
+  color: var(--white);
+  max-width: 16em
+}
+
+/* --- Per-page openings: About and Services open on light (old 5168-5337) --- */
+.about-open,
+.svc-open {
+  padding: calc(var(--gap) * .5 + 72px) 0 calc(var(--gap) * .5)
+}
+
+.about-open .page-title,
+.svc-open .page-title {
+  color: var(--ink)
+}
+
+.about-open-grid {
+  display: grid;
+  gap: 32px
+}
+
+.about-open .about-text {
+  height: auto;
+  gap: 24px
+}
+
+.about-open .reveal {
+  margin-top: 20px
+}
+
+.about-open .about-sub {
+  margin-top: 16px
+}
+
+.about-open .photo {
+  aspect-ratio: 1 / 1
+}
+
+@media (min-width: 900px) {
+  .about-open-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    gap: clamp(32px, 5vw, 72px)
+  }
+
+  .about-open .photo {
+    margin-top: 48px
+  }
+}
+
+.val-rows {
+  list-style: none;
+  display: grid;
+  gap: 24px;
+  padding: 0
+}
+
+@media (min-width: 900px) {
+  .val-rows {
+    grid-template-columns: repeat(3, minmax(0, 1fr))
+  }
+}
+
+.val-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px;
+  border: var(--border-hairline) solid var(--border);
+  border-radius: var(--box-radius)
+}
+
+.val-no,
+.svc-no {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  color: var(--white);
+  border-radius: var(--box-radius);
+  font-weight: 550;
+  flex: none
+}
+
+.val-row h3 {
+  font-size: 1.125em;
+  font-weight: 450;
+  color: var(--ink)
+}
+
+.val-row p {
+  color: var(--color-muted);
+  max-width: 62ch
+}
+
+.svc-index {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  padding: 0
+}
+
+.svc-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 8px;
+  border-top: var(--border-hairline) solid var(--border);
+  color: var(--ink);
+  text-decoration: none
+}
+
+.svc-row:has(.svc-thumb) {
+  grid-template-columns: auto minmax(0, 1fr) auto auto
+}
+
+.svc-index li:last-child .svc-row {
+  border-bottom: var(--border-hairline) solid var(--border)
+}
+
+.svc-row-main h2 {
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 450;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+  color: var(--ink)
+}
+
+.svc-row-main p {
+  color: var(--color-muted);
+  margin-top: 6px;
+  max-width: 62ch
+}
+
+.svc-thumb {
+  width: 176px;
+  aspect-ratio: 4 / 3;
+  margin: 0;
+  flex: none
+}
+
+.svc-arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--ink);
+  color: var(--white);
+  border-radius: var(--radius-arrow);
+  flex: none
+}
+
+.svc-arrow svg {
+  width: 18px;
+  height: 18px
+}
+
+.svc-row:hover {
+  background: var(--cream)
+}
+
+.svc-row:hover .svc-arrow {
+  background: var(--accent)
+}
+
+@media (max-width: 899px) {
+  .svc-thumb {
+    display: none
+  }
+
+  .svc-row:has(.svc-thumb) {
+    grid-template-columns: auto 1fr auto
+  }
+}
+
+/* --- Sub-pages: lists, gallery filter, reviews, legal text (old 5566-5687) - */
+.svc-part {
+  display: flex;
+  flex-direction: column;
+  gap: 24px
+}
+
+.svc-part h2,
+.legal-sec h2 {
+  font-size: clamp(24px, 2.8vw, 32px);
+  font-weight: 450;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+  color: var(--ink)
+}
+
+.plain-list,
+.check-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0
+}
+
+.plain-list li,
+.check-list li {
+  position: relative;
+  padding-left: 22px
+}
+
+.plain-list li::before,
+.check-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .72em;
+  width: 10px;
+  height: 2px;
+  background: var(--accent)
+}
+
+.area-list li {
+  border-top: var(--border-hairline) solid var(--border);
+  padding: 12px 0 12px 0
+}
+
+.area-list li::before {
+  display: none
+}
+
+.page-actions {
+  margin-top: 8px
+}
+
+.not-found-links {
+  flex-direction: row;
+  flex-wrap: wrap
+}
+
+.not-found-links li::before {
+  display: none
+}
+
+.not-found-links li {
+  padding-left: 0
+}
+
+.card-meta {
+  color: var(--color-muted);
+  font-size: .875em
+}
+
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 32px
+}
+
+/* Intentional divergence from baseline (defect D2): .btn.ghost is
+   white-on-transparent for dark grounds, so inactive filters rendered
+   white-on-white on this light page in the old build too. Inactive
+   buttons get ink text and a hairline border here; the active button
+   keeps the ink-filled look below. The global :focus-visible accent
+   ring (site.css) is untouched and still applies. */
+.filter button[aria-pressed="false"] {
+  background: transparent;
+  color: var(--ink);
+  border: var(--border-hairline) solid var(--border)
+}
+
+.filter button[aria-pressed="false"]:hover {
+  background: var(--cream)
+}
+
+.filter button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--white)
+}
+
+.project[hidden] {
+  display: none
+}
+
+.projects-grid {
+  margin-top: 0
+}
+
+.review-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  padding: 0
+}
+
+.review blockquote p {
+  font-size: 1.125em;
+  color: var(--ink);
+  line-height: 1.4
+}
+
+.legal {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px
+}
+
+.legal-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 12px
+}
+
+.legal-sec p {
+  color: var(--ink2)
+}
+
+/* --- The roof line (old lines 5690-5851) ----------------------------------- */
+.roof-motif {
+  --border-control: 1.5px; /* tokens.generated.css token, scoped (see header) */
+  background: var(--ink);
+  color: var(--white);
+  padding: var(--gap) 0
+}
+
+.roof-motif .sec-head h2 {
+  color: var(--white);
+  font-size: clamp(24px, 2.8vw, 32px);
+  font-weight: 450;
+  letter-spacing: -.03em;
+  line-height: 1.1
+}
+
+.roof-track {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 1;
+  margin-top: 40px
+}
+
+.roof-track svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible
+}
+
+/* Scoped to the motif (its path carries pathLength="1" for the draw effect).
+   Unscoped, this dasharray also hit the .hws slope edge, which has no
+   pathLength and broke into tiny dashes. */
+.roof-motif .roof-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0
+}
+
+.roof-motif.roof-js .roof-line {
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.6s ease
+}
+
+.roof-motif.roof-js.is-drawn .roof-line {
+  stroke-dashoffset: 0
+}
+
+.roof-dot {
+  position: absolute;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  background: var(--ink);
+  color: var(--white);
+  border: var(--border-control) solid var(--accent);
+  font-size: 15px;
+  font-weight: 500
+}
+
+.roof-dot::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 1
+}
+
+.roof-motif.roof-js .roof-dot::before {
+  opacity: 0;
+  transition: opacity .6s ease
+}
+
+.roof-motif .roof-dot.is-lit::before {
+  opacity: 1
+}
+
+.roof-steps {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 0 24px;
+  margin-top: 32px
+}
+
+.roof-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px
+}
+
+.roof-step h3 {
+  font-size: 1.125em;
+  font-weight: 450;
+  color: var(--white)
+}
+
+.roof-step p {
+  color: var(--muted)
+}
+
+.roof-badge {
+  display: none
+}
+
+@media (max-width: 899px) {
+  .roof-track {
+    display: none
+  }
+
+  .roof-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    margin-top: 24px;
+    border-left: var(--border-control) solid var(--accent);
+    padding-left: 40px
+  }
+
+  .roof-step {
+    gap: 6px
+  }
+
+  .roof-badge {
+    display: grid;
+    position: absolute;
+    left: -40px;
+    top: 0;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    background: var(--accent);
+    color: var(--white);
+    font-size: 15px;
+    font-weight: 500;
+    transform: translateX(-50%)
+  }
+}
+
+@media (min-width: 900px) {
+  .review-list {
+    grid-template-columns: 1fr 1fr
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roof-motif.roof-js .roof-line,
+  .roof-motif.roof-js .roof-dot::before {
+    transition: none
+  }
+}
+
+/* --- Contact page: light hero with a feather-masked photo panel, centred
+   form column, info cards (2026-12 revamp). The Task 6b .contact-form
+   field rules below are kept intact; only the old dark-opening / grid /
+   side-list layout rules were replaced. --- */
+.contact-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--white);
+  padding: calc(var(--gap) * .5 + 72px) 0 calc(var(--gap) * .5)
+}
+
+.contact-hero-img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 45%;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 38%);
+  mask-image: linear-gradient(to right, transparent, black 38%)
+}
+
+.contact-hero-img picture,
+.contact-hero-img img {
+  display: block;
+  width: 100%;
+  height: 100%
+}
+
+.contact-hero-img img {
+  object-fit: cover
+}
+
+.contact-hero-in {
+  position: relative;
+  z-index: 1
+}
+
+.contact-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 560px
+}
+
+.contact-hero .page-title {
+  color: var(--ink)
+}
+
+.contact-hero .sub2 {
+  margin-top: 0
+}
+
+@media (max-width: 900px) {
+  .contact-hero {
+    padding-top: 72px;
+    padding-bottom: 0
+  }
+
+  .contact-hero-img {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    height: 220px;
+    -webkit-mask-image: none;
+    mask-image: none
+  }
+
+  .contact-hero-in {
+    margin-top: 24px
+  }
+}
+
+/* Contact form: plain fields on light (the modal's field vars are scoped to its
+   dark dialog, so these restate the same look with page tokens). */
+.contact-form-title,
+.contact-sent h2 {
+  font-size: clamp(24px, 2.8vw, 32px);
+  font-weight: 450;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+  color: var(--ink)
+}
+
+.contact-form-col {
+  border: 1px solid var(--border);
+  border-radius: var(--box-radius);
+  padding: clamp(20px, 3vw, 36px)
+}
+
+.contact-form-wrap {
+  max-width: 760px;
+  margin: 0 auto
+}
+
+.contact-form-intro {
+  color: var(--color-muted);
+  margin-bottom: 24px
+}
+
+.contact-form-title {
+  margin-bottom: 24px
+}
+
+.cf-grid {
+  display: grid;
+  gap: 20px
+}
+
+@media (min-width: 700px) {
+  .cf-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
+  }
+
+  .cf-full {
+    grid-column: 1 / -1
+  }
+}
+
+.contact-form input[type="text"],
+.contact-form input[type="tel"],
+.contact-form input[type="email"],
+.contact-form select,
+.contact-form textarea {
+  height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--ink);
+  font: 400 var(--fs) var(--f2);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border-radius: var(--box-radius)
+}
+
+.contact-form textarea {
+  height: auto;
+  min-height: 120px;
+  padding: 12px 14px;
+  resize: vertical
+}
+
+.contact-form :is(input, select, textarea):focus {
+  border-color: var(--accent)
+}
+
+.contact-form .err {
+  color: var(--accent)
+}
+
+.contact-form .fine {
+  color: var(--color-muted);
+  margin-top: 16px
+}
+
+.contact-form .chk {
+  margin-top: 20px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--box-radius)
+}
+
+.contact-form .chk:has(input:checked),
+.contact-form .chk:has(.est-chk-box[data-state="checked"]) {
+  border-color: var(--accent)
+}
+
+.contact-form .btn {
+  margin-top: 24px
+}
+
+.contact-alert {
+  border-left: 2px solid var(--accent);
+  background: var(--cream);
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  color: var(--ink)
+}
+
+.contact-alert b {
+  display: block;
+  margin-bottom: 4px
+}
+
+.contact-alert a {
+  color: var(--ink)
+}
+
+.contact-sent h2:focus {
+  outline: none
+}
+
+.contact-sent p {
+  margin-top: 12px;
+  color: var(--color-muted)
+}
+
+.contact-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px
+}
+
+@media (min-width: 900px) {
+  .contact-cards {
+    grid-template-columns: 1fr 1fr
+  }
+}
+
+.contact-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 24px;
+  border: var(--border-hairline) solid var(--border);
+  border-radius: var(--box-radius)
+}
+
+.contact-card-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--cream);
+  color: var(--accent);
+  border-radius: var(--box-radius);
+  flex: none
+}
+
+.contact-card-icon svg {
+  width: 20px;
+  height: 20px
+}
+
+.contact-card h3 {
+  font-size: 1.125em;
+  font-weight: 450;
+  color: var(--ink)
+}
+
+.contact-card-link {
+  color: var(--ink);
+  font-size: 1.25em;
+  font-weight: 450;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  text-decoration: none;
+  overflow-wrap: anywhere
+}
+
+.contact-card-link:hover {
+  color: var(--accent)
+}
+
+.contact-card-sub {
+  color: var(--color-muted)
+}
+
+.contact-card-text {
+  color: var(--ink);
+  white-space: pre-line
+}
+
+.contact-dirs {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: none
+}
+
+.contact-dirs:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px
+}
+
+.contact-hours {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  color: var(--ink)
+}
+
+.contact-note {
+  border-left: 2px solid var(--accent);
+  background: var(--cream);
+  border-radius: var(--box-radius);
+  padding: 20px 24px;
+  margin-top: 24px
+}
+
+.contact-note-title {
+  font-size: 1.125em;
+  color: var(--ink);
+  font-weight: 450
+}
+
+.contact-map {
+  position: relative;
+  aspect-ratio: 4 / 3
+}
+
+/* Light-ground overrides for the shadcn primitives inside the contact
+   form (Task 6b): the modal's field tokens (--fg/--field/--ctl-line/…)
+   are scoped to .est-dialog/.sel-list, so on this light page the
+   ported rules above carry the native controls and these carry the
+   Radix replacements (trigger button, claim box, portalled list) —
+   same tokens, same 52px/border-radius look, nothing new. */
+.contact-form .f>label {
+  color: var(--ink)
+}
+
+.contact-form .f ::placeholder {
+  color: var(--color-muted)
+}
+
+.contact-form .f [aria-invalid="true"] {
+  border-color: var(--accent)
+}
+
+.contact-form .sel-btn {
+  height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--ink);
+  font: 400 var(--fs) var(--f2);
+  border-radius: var(--box-radius)
+}
+
+.contact-form .sel-btn:focus {
+  border-color: var(--accent)
+}
+
+.contact-form .sel-btn.empty .sel-val {
+  color: var(--color-muted)
+}
+
+.contact-form .chk .est-chk-box:not([data-state="checked"]) {
+  border-color: var(--color-muted);
+  background: transparent
+}
+
+.contact-sel-list {
+  background: var(--white);
+  color: var(--ink);
+  border-color: var(--border);
+  box-shadow: none
+}
+
+.contact-sel-list .sel-item {
+  color: var(--ink)
+}
+
+.contact-sel-list .sel-item[data-highlighted] {
+  background: var(--cream)
+}

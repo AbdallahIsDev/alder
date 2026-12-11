@@ -1,0 +1,49 @@
+---
+import { getSite } from "../data/site";
+import Logo from "./Logo.astro";
+import PhoneButton from "./PhoneButton.astro";
+import EstimateButton from "./EstimateButton.astro";
+
+/*
+ * The open-menu overlay (template's .menu). Same nav rows as the header,
+ * each wrapped in the .mk mask / .mi line spans with the --i stagger index
+ * (home's "How We Work" row is index 0, the rest follow). The menu-foot
+ * indices (--i:5 / --i:6) are the template's fixed values. Opening/closing
+ * behaviour (the .open class toggle) is the modal/menu script task; the
+ * markup ships closed, as the template does.
+ */
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = "/" } = Astro.props;
+const { copy, nav } = getSite();
+const isHome = currentPath === "/";
+const rows = [
+  ...(isHome ? [{ id: "how-we-work", path: "#how-we-work", label: copy.navHowWeWork }] : []),
+  ...nav,
+];
+---
+<div class="menu" id="menu" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
+  <div class="menu-top">
+    <Logo href={isHome ? "#top" : "/"} tabindex="-1" />
+    <div class="menu-acts">
+      <PhoneButton />
+      <EstimateButton />
+      <button class="menu-close" type="button" aria-label="Close menu">
+        <svg viewBox="0 0 16 9" width="16" height="9" fill="none" aria-hidden="true"><path d="M0 .75H16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path d="M0 7.75H16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg>
+      </button>
+    </div>
+  </div>
+  {rows.length > 0 && (
+    <nav aria-label={copy.ariaMobileNav}>
+      {rows.map((p, i) => (
+        <a href={p.path} aria-current={p.path === currentPath ? "page" : undefined}><span class="mk" style={`--i:${i}`}><span class="mi">{p.label}</span></span></a>
+      ))}
+    </nav>
+  )}
+  <div class="menu-foot">
+    <div class="mk menu-est" style="--i:5"><div class="mi"><EstimateButton /></div></div>
+    <div class="mk menu-tel" style="--i:6"><div class="mi"><PhoneButton /></div></div>
+  </div>
+</div>

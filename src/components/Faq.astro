@@ -1,0 +1,84 @@
+---
+import SplitWords from "./SplitWords.astro";
+
+/*
+ * The one shared FAQ section (home, services excerpt, service detail).
+ * Plain server markup + the template toggle script — the implementation
+ * that already animated both ways on the sub-pages (.faq .fi > button.q
+ * + .a panel, grid-rows transition in home.css/subpages.css). Behaviour:
+ * one item open at a time, clicking the open item closes it,
+ * aria-expanded wired on each .q. `openFirst` reproduces the home
+ * baseline (first item ships open); sub-pages ship all closed.
+ *
+ * Heading: either `title` (one pre-split segment + .sr twin, sub-pages)
+ * or titleA/titleB/titleC (plain / .hl / plain segments + .sr twin, home).
+ * `intro` renders the home .sub2 line (pre-split + .sr twin). The optional
+ * ghost link under the list is the services excerpt's route to /#faq.
+ */
+interface Props {
+  items: { question: string; answer: string }[];
+  eyebrow?: string;
+  title?: string;
+  titleA?: string;
+  titleB?: string;
+  titleC?: string;
+  intro?: string;
+  sectionId?: string;
+  ariaLabel?: string;
+  openFirst?: boolean;
+  linkHref?: string;
+  linkLabel?: string;
+}
+
+const {
+  items,
+  eyebrow,
+  title,
+  titleA = "",
+  titleB = "",
+  titleC = "",
+  intro,
+  sectionId,
+  ariaLabel,
+  openFirst = false,
+  linkHref,
+  linkLabel,
+} = Astro.props;
+const segmented = titleA !== "" || titleB !== "" || titleC !== "";
+const headingText = segmented
+  ? `${titleA}${titleB}${titleC}`.trim()
+  : (title ?? "").trim();
+---
+<section class="faq" id={sectionId} aria-label={ariaLabel}><div class="wrap faq-in">
+  <div class="sec-head list">
+    {eyebrow && <p class="label">{eyebrow}</p>}
+    {segmented ? (
+      <h2><SplitWords text={titleA} /><span class="hl"><SplitWords text={titleB} /></span><SplitWords text={titleC} /><span class="sr">{headingText}</span></h2>
+    ) : (
+      <h2><SplitWords text={title ?? ""} /><span class="sr">{headingText}</span></h2>
+    )}
+    {intro && <p class="sub2"><SplitWords text={intro} /><span class="sr">{intro.trim()}</span></p>}
+  </div>
+  <div class="faq-list">
+    {items.map((q, i) => {
+      const open = openFirst && i === 0;
+      return (
+        <div class:list={["fi", { open }]}>
+          <button class="q" type="button" aria-expanded={open ? "true" : "false"}>{q.question}</button>
+          <div class="a"><div><p>{q.answer}</p></div></div>
+        </div>
+      );
+    })}
+  </div>
+  {linkHref && <p class="page-actions"><a class="btn ghost" href={linkHref}>{linkLabel}</a></p>}
+</div></section>
+
+<script is:inline>
+/* FAQ: only one question open at a time (template script, verbatim). */
+(function () {
+  var items = document.querySelectorAll('.faq .fi');
+  function setOpen(it, o) { it.classList.toggle('open', o); it.querySelector('.q').setAttribute('aria-expanded', o); }
+  items.forEach(function (it) { it.querySelector('.q').addEventListener('click', function () {
+    var o = !it.classList.contains('open'); items.forEach(function (x) { setOpen(x, false); }); setOpen(it, o); }); });
+})();
+</script>

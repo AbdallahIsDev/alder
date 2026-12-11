@@ -1,0 +1,20 @@
+---
+/*
+ * One pre-split word wrap: exactly what the old split-text script built per
+ * text node — a .sw span (aria-hidden) holding one .w > .wi per word, with a
+ * single space text node between words (whitespace runs collapse to one
+ * space, leading/trailing whitespace included). Headings compose these per
+ * text-node segment (plain / .hl / after-<br>) and append the hidden .sr
+ * span with the element's full trimmed text, so the built markup is the
+ * post-split DOM the old page produced at runtime — no plain-text headings,
+ * no-JS and screen-reader text included. The split script in BaseLayout
+ * detects the existing .sr and only animates the .wi words.
+ */
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+const parts = text.split(/(\s+)/).filter(Boolean);
+---
+<span class="sw" aria-hidden="true">{parts.map((p) => (/^\s+$/.test(p) ? " " : <span class="w"><span class="wi">{p}</span></span>))}</span>

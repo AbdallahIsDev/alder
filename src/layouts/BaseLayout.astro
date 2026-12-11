@@ -1,0 +1,847 @@
+---
+import "../styles/tokens.css";
+import "../styles/site.css";
+import "../styles/estimate.css";
+import { getSite } from "../data/site";
+import Header from "../components/Header.astro";
+import MobileMenu from "../components/MobileMenu.astro";
+import Footer from "../components/Footer.astro";
+import EstimateModal from "../components/EstimateModal";
+
+/*
+ * The shared page shell: <head> meta, the phone sprite, the .masthead band
+ * (header + mobile menu + the `masthead` slot), the page slot inside
+ * <main class="page">, and the footer after it — the old builder's shell
+ * order (build-static.js SHELL: subpages close .masthead after the chrome,
+ * the home page keeps it open across hero + stats; the named slot is how the
+ * home page fills it, empty slot = chrome-only band).
+ *
+ * Head rules follow the old build exactly for this client (alder is
+ * indexable:false): robots is noindex,nofollow and canonical / Open Graph /
+ * Twitter tags are omitted — on the home page too, per the current build.
+ * Indexable clients get the template's canonical + OG + Twitter block, with
+ * empty-valued tags dropped: ogAlt comes from copy (its config slot), the
+ * canonical/og:url is the PAGE's url (biz.url at home, biz.url + path on
+ * subpages, as build-static.js derived it; the canonicalUrl prop overrides),
+ * and seoTitle falls back to the derived biz.seoTitle getSite() now always
+ * returns. `noSeo` lets a later task force the non-indexable head on one
+ * page (the old 404 rule).
+ *
+ * JSON-LD: pages pass blocks via the jsonLd prop; they are pruned with the
+ * old build's rule (empty / '#' / unfilled / relative-asset values dropped,
+ * empty objects/arrays removed) and serialised as build-static.js did.
+ * A later task owns subpage dropLd behaviour (home blocks only here).
+ *
+ * Favicon hrefs are relative on the home page (assets/...) and root-relative
+ * on subpages (/assets/...), as the old build's toSiteRoot rewrite did.
+ *
+ * Scripts (Task 3): the template's head scripts (manifest runtime link,
+ * beforeinstallprompt guard, js/split-pending/rv-pre classes) and the
+ * end-of-body behaviour scripts (vendor libraries, lenis, image reveal,
+ * parallax, image fallback, split-text, reveal system incl. the footer
+ * sticky/wordmark half and the header at-footer scroll rule, mobile menu,
+ * bx-on) are ported as inline classic scripts — parse-time order and globals
+ * are part of their behaviour.
+ * Hero-local scripts live in Hero.astro; stats/about scripts in their
+ * components; the How-We-Work roof-slope/--last scripts in HowWorkSection.
+ * The BA island carries its own behaviour (Task 4); the shared FAQ
+ * component (Faq.astro, plain toggle script) lives in its callers.
+ * The estimate modal island (Task 5) is mounted once after the
+ * footer on every page, with the template's no-JS form inside <noscript>
+ * beside it; its copy/biz values are passed as props (JSON), never
+ * window.BIZ.
+ *
+ * Back-to-top (final-review fix wave): the .tot button is the last element
+ * inside <main class="page"> on every page and its scroll script is the last
+ * inline script in <body>, both as in the baseline build (index.html button
+ * ~659 and script ~3122; .tot/.ring CSS in site.css). Its script also drives
+ * --legal-shift and the html.tot-cta / html.tot-dark states.
+ */
+interface Props {
+  title?: string;
+  description?: string;
+  currentPath?: string;
+  canonicalUrl?: string;
+  noSeo?: boolean;
+  jsonLd?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  currentPath = "/",
+  canonicalUrl,
+  noSeo = false,
+  jsonLd,
+} = Astro.props;
+
+const site = getSite();
+const { biz, copy, indexable } = site;
+const pageTitle = title ?? biz.seoTitle ?? "";
+const pageDesc = description ?? biz.desc ?? "";
+const showSeo = indexable && !noSeo;
+const robotsContent = showSeo ? "index,follow" : "noindex,nofollow";
+/* per-page url (build-static.js): home is biz.url; a subpage appends its path */
+const pageUrl = canonicalUrl ?? (currentPath === "/" ? (biz.url ?? "") : `${(biz.url ?? "").replace(/\/+$/, "")}${currentPath}`);
+const assetPrefix = currentPath === "/" ? "" : "/";
+const ogImageUrl = biz.ogImage ? `${biz.siteRoot ?? ""}${biz.ogImage}` : "";
+const ogAlt = copy.ogAlt ?? "";
+
+/* JSON-LD prune + serialise, mirroring build-static.js finishPage step 6 */
+const ldBadValue = (v: unknown): boolean =>
+  typeof v === "string" && (v === "" || v === "#" || v.indexOf("{{") > -1 || /^assets\//.test(v));
+const pruneLd = (o: unknown): unknown => {
+  if (Array.isArray(o)) {
+    const arr = o.map(pruneLd).filter((v) => v !== undefined);
+    return arr.length ? arr : undefined;
+  }
+  if (o && typeof o === "object") {
+    const out: Record<string, unknown> = {};
+    let n = 0;
+    for (const [k, v] of Object.entries(o as Record<string, unknown>)) {
+      const p = pruneLd(v);
+      if (p !== undefined) { out[k] = p; if (k !== "@type" && k !== "@context") n++; }
+    }
+    return n ? out : undefined;
+  }
+  return ldBadValue(o) ? undefined : o;
+};
+/* Estimate modal props: only the copy keys the island reads (form* copy,
+ * the service option titles/hints and the modal's button labels), plus the
+ * biz values it needs (slug, phone display + tel link, storage prefix and
+ * the default phone country code). */
+const estimateCopy: Record<string, string> = {};
+for (const [k, v] of Object.entries(copy)) {
+  if (
+    k.startsWith("form") ||
+    /^service[1-4](Title|Hint)$/.test(k) ||
+    ["btnBack", "btnClose", "btnContinue", "btnSend", "btnStartOver", "btnCallPrefix"].includes(k)
+  ) {
+    estimateCopy[k] = v;
+  }
+}
+const estSlug = biz.slug ?? "";
+const estPhone = biz.phone ?? "";
+const estTel = biz.tel ?? "";
+const estStoragePrefix = biz.storageKeyPrefix ?? "alder";
+const estCountryCode = biz.countryCode ?? "";
+
+const ldHtml = (jsonLd ?? [])
+  .map((b) => pruneLd(b))
+  .filter(Boolean)
+  .map((b) => '<script type="application/ld+json">\n  ' + JSON.stringify(b, null, 2).replace(/</g, "\\u003c").replace(/\n/g, "\n  ") + "\n  </script>")
+  .join("\n");
+---
+<!doctype html>
+<html lang="en" class="bx" data-prod-host={biz.prodHost || undefined} data-prod-vercel-host={biz.prodVercelHost || undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content={robotsContent} />
+    {biz.themeColor && <meta name="theme-color" content={biz.themeColor} />}
+    <title>{pageTitle}</title>
+    {pageDesc && <meta name="description" content={pageDesc} />}
+    {showSeo && pageUrl && <link rel="canonical" href={pageUrl} />}
+    {biz.name && <meta name="author" content={biz.name} />}
+    {biz.name && <meta name="application-name" content={biz.name} />}
+    {biz.keywords && <meta name="keywords" content={biz.keywords} />}
+    {showSeo && (
+      <>
+        <meta property="og:type" content="website" />
+        {biz.name && <meta property="og:site_name" content={biz.name} />}
+        {pageTitle && <meta property="og:title" content={pageTitle} />}
+        {pageDesc && <meta property="og:description" content={pageDesc} />}
+        {pageUrl && <meta property="og:url" content={pageUrl} />}
+        {biz.locale && <meta property="og:locale" content={biz.locale} />}
+        {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+        {ogImageUrl && <meta property="og:image:secure_url" content={ogImageUrl} />}
+        {ogImageUrl && <meta property="og:image:type" content="image/jpeg" />}
+        {ogImageUrl && <meta property="og:image:width" content="1200" />}
+        {ogImageUrl && <meta property="og:image:height" content="630" />}
+        {ogImageUrl && ogAlt && <meta property="og:image:alt" content={ogAlt} />}
+        <meta name="twitter:card" content="summary_large_image" />
+        {pageTitle && <meta name="twitter:title" content={pageTitle} />}
+        {pageDesc && <meta name="twitter:description" content={pageDesc} />}
+        {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+        {ogImageUrl && ogAlt && <meta name="twitter:image:alt" content={ogAlt} />}
+        {biz.twitter && <meta name="twitter:site" content={biz.twitter} />}
+      </>
+    )}
+    <link rel="icon" href={`${assetPrefix}assets/icons/favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${assetPrefix}assets/icons/favicon-32x32.png`} sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href={`${assetPrefix}assets/icons/apple-touch-icon-v1.png`} sizes="180x180" />
+    {biz.brand && <meta name="apple-mobile-web-app-title" content={biz.brand} />}
+    {/* Installable web app: the manifest link is added at runtime and only on a real
+        origin (file:// gives origin "null" and Chrome refuses it). The manifest file
+        itself is generated by the site.webmanifest endpoint. */}
+    <script is:inline>
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        var mf = document.createElement('link');
+        mf.rel = 'manifest';
+        mf.href = '/site.webmanifest';
+        document.head.appendChild(mf);
+      }
+    </script>
+    {/* Suppress Chrome's install mini-infobar; the menu item still installs. */}
+    <script is:inline>window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault() });</script>
+    {ldHtml && <Fragment set:html={ldHtml} />}
+    <script is:inline>document.documentElement.classList.add('js', 'split-pending'); setTimeout(function () { document.documentElement.classList.remove('split-pending') }, 3000); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('rv-pre'); setTimeout(function () { document.documentElement.classList.remove('rv-pre') }, 3000) }</script>
+  </head>
+  <body>
+    <!-- ICON SPRITE: defined once, drawn anywhere with <svg><use href="#i-phone"/></svg> -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 3H6a3 3 0 0 0-3 3c0 8.3 6.7 15 15 15a3 3 0 0 0 3-3v-1.6a2 2 0 0 0-1.4-1.9l-2.9-.9a2 2 0 0 0-2 .5l-1.4 1.4a12 12 0 0 1-5.8-5.8l1.4-1.4A2 2 0 0 0 10 6.9V5a2 2 0 0 0-2-2Z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 17.27l4.15 2.51c.76.46 1.69-.22 1.49-1.08l-1.1-4.72l3.67-3.18c.67-.58.31-1.68-.57-1.75l-4.83-.41l-1.89-4.46c-.34-.81-1.5-.81-1.84 0L9.19 8.63l-4.83.41c-.88.07-1.24 1.17-.57 1.75l3.67 3.18l-1.1 4.72c-.2.86.73 1.54 1.49 1.08z"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M2.804 8.353c-.28 2.603-.268 5.605.122 8.198a3.14 3.14 0 0 0 2.831 2.66l1.51.13c3.15.274 6.316.274 9.466 0l1.51-.13a3.14 3.14 0 0 0 2.831-2.66c.39-2.593.402-5.595.122-8.198a30 30 0 0 0-.122-.904a3.14 3.14 0 0 0-2.831-2.66l-1.51-.13a54.7 54.7 0 0 0-9.465 0l-1.51.13a3.14 3.14 0 0 0-2.832 2.66q-.068.452-.122.904m4.593-2.2a53 53 0 0 1 9.205 0l1.51.131a1.64 1.64 0 0 1 1.479 1.389l.034.233l-5.561 3.09a4.25 4.25 0 0 1-4.128 0l-5.561-3.09l.034-.233a1.64 1.64 0 0 1 1.478-1.389zM19.808 9.52a29 29 0 0 1-.217 6.807a1.64 1.64 0 0 1-1.478 1.389l-1.51.131a53 53 0 0 1 9.206 0l1.51-.131a1.64 1.64 0 0 1-1.478-1.389a29 29 0 0 1-.218-6.807l5.016 2.787a5.75 5.75 0 0 0 5.585 0z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0a9 9 0 0 1 18 0"/></symbol><symbol id="i-pin" viewBox="0 0 256 256"><path fill="currentColor" d="M128 64a40 40 0 1 0 40 40a40 40 0 0 0-40-40m0 64a24 24 0 1 1 24-24a24 24 0 0 1-24 24m0-112a88.1 88.1 0 0 0-88 88c0 31.4 14.51 64.68 42 96.25a254.2 254.2 0 0 0 41.45 38.3a8 8 0 0 0 9.18 0a254.2 254.2 0 0 0 41.37-38.3c27.45-31.57 42-64.85 42-96.25a88.1 88.1 0 0 0-88-88m0 206c-16.53-13-72-60.75-72-118a72 72 0 0 1 144 0c0 57.23-55.47 105-72 118"/></symbol></svg>
+    <main class="page">
+      <div class="masthead">
+        <Header currentPath={currentPath} />
+        <MobileMenu currentPath={currentPath} />
+        <slot name="masthead" />
+      </div>
+      <slot />
+      {/* BACK TO TOP (index.html ~659): appears after half a screen; the accent
+          ring is the scroll readout in site.css (.tot), the arrow is the only
+          content and the label lives on the button. In the baseline build this
+          button is the last element inside <main>, before the footer. */}
+      <button class="tot" type="button" aria-label={copy.ariaBackTop}>
+        <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 1H43A4 4 0 0 1 47 5V43A4 4 0 0 1 43 47H5A4 4 0 0 1 1 43V5A4 4 0 0 1 5 1Z" pathLength="100" /></svg>
+        <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16.5V4M4.6 9.4 10 4l5.4 5.4" /></svg>
+      </button>
+    </main>
+    <Footer currentPath={currentPath} />
+
+    {/* Estimate modal (Task 5): one island per page. It intercepts every
+        [data-open-estimate] click by capture-phase delegation (before the
+        lenis anchor handler below) and owns the auto-open invitation. */}
+    <EstimateModal
+      client:load
+      copy={estimateCopy}
+      slug={estSlug}
+      phone={estPhone}
+      tel={estTel}
+      storageKeyPrefix={estStoragePrefix}
+      countryCode={estCountryCode}
+    />
+
+    {/* No-JS fallback (template block, index.html ~728): the modal above is
+        opened by JavaScript, so without it none of the estimate buttons work.
+        This renders only when scripts are disabled and posts straight to
+        /api/lead as urlencoded data with the same field names/values. */}
+    <noscript>
+      <section style="max-width:560px;margin:48px auto;padding:24px;font:16px/1.5 Arial,Helvetica,sans-serif;color:#1c1f24">
+        <h2 style="font-size:22px;margin:0 0 8px">{copy.formNojsTitle}</h2>
+        <p style="margin:0 0 18px">{copy.formNojsIntro}</p>
+        <form method="post" action="/api/lead">
+          <input type="hidden" name="slug" value={estSlug} />
+          <div style="position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden" aria-hidden="true">
+            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          </div>
+          <p style="margin:0 0 10px"><label for="ns-name">{copy.formNameLabel}</label><br /><input id="ns-name" name="name" type="text" maxlength="80" required style="width:100%;padding:8px" /></p>
+          <p style="margin:0 0 10px"><label for="ns-phone">{copy.formPhoneLabel}</label><br /><input id="ns-phone" name="phone" type="tel" maxlength="32" required style="width:100%;padding:8px" /></p>
+          <p style="margin:0 0 10px"><label for="ns-email">{copy.formEmailLabel}</label><br /><input id="ns-email" name="email" type="email" maxlength="254" style="width:100%;padding:8px" /></p>
+          <p style="margin:0 0 10px"><label for="ns-zip">{copy.formZipLabel}</label><br /><input id="ns-zip" name="zip" type="text" inputmode="numeric" maxlength="5" required style="width:100%;padding:8px" /></p>
+          <p style="margin:0 0 10px"><label for="ns-service">{copy.formServiceLabel}</label><br />
+            <select id="ns-service" name="service" required style="width:100%;padding:8px">
+              <option value="">{copy.formChooseOne}</option>
+              <option value="replacement">{copy.service1Title}</option>
+              <option value="storm">{copy.service2Title}</option>
+              <option value="repair">{copy.service3Title}</option>
+              <option value="unsure">{copy.service4Title}</option>
+            </select></p>
+          <p style="margin:0 0 10px"><label for="ns-home">{copy.formHomeLabel}</label><br />
+            <select id="ns-home" name="home" required style="width:100%;padding:8px">
+              <option value="">{copy.formChooseOne}</option>
+              <option value="house">{copy.formHome1}</option>
+              <option value="multi">{copy.formHome2}</option>
+              <option value="commercial">{copy.formHome3}</option>
+              <option value="other">{copy.formHome4}</option>
+            </select></p>
+          <p style="margin:0 0 10px"><label for="ns-age">{copy.formAgeLabel}</label><br />
+            <select id="ns-age" name="age" required style="width:100%;padding:8px">
+              <option value="">{copy.formChooseOne}</option>
+              <option>{copy.formAge1}</option>
+              <option>{copy.formAge2}</option>
+              <option>{copy.formAge3}</option>
+              <option>{copy.formAge4}</option>
+            </select></p>
+          <p style="margin:0 0 10px"><label for="ns-timing">{copy.formTimingLabel}</label><br />
+            <select id="ns-timing" name="timing" required style="width:100%;padding:8px">
+              <option value="">{copy.formChooseOne}</option>
+              <option value="asap">{copy.formTiming1}</option>
+              <option value="month">{copy.formTiming2}</option>
+              <option value="quarter">{copy.formTiming3}</option>
+              <option value="planning">{copy.formTiming4}</option>
+            </select></p>
+          <p style="margin:0 0 16px"><label for="ns-notes">{copy.formNotesLabel}</label><br />
+            <textarea id="ns-notes" name="notes" maxlength="2000" rows="4" style="width:100%;padding:8px"></textarea></p>
+          <button type="submit" data-icon-slot="send" style="padding:10px 20px;background:#1c1f24;color:#fff;border:0;border-radius:var(--radius-nojs, 4px);cursor:pointer">{copy.btnSend}</button>
+        </form>
+      </section>
+    </noscript>
+
+    <!-- Vendor libraries live in assets/js/vendor (synced to dist root-relative
+         on subpages, relative on home, as the old build's toSiteRoot did).
+         Lenis 1.1.20 (MIT) - GSAP 3.12.5 + ScrollTrigger 3.12.5 (GreenSock licence). -->
+    <script is:inline src={`${assetPrefix}assets/js/vendor/lenis.min.js`}></script>
+    <script is:inline src={`${assetPrefix}assets/js/vendor/gsap.min.js`}></script>
+    <script is:inline src={`${assetPrefix}assets/js/vendor/ScrollTrigger.min.js`}></script>
+
+    <script is:inline>
+    /* LENIS SMOOTH SCROLL (template block, wrapped so its consts stay scoped) */
+    (function () {
+      var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!rm && typeof Lenis !== 'undefined') {
+        var lenis = window.__lenis = new Lenis({
+          lerp: .09,
+          wheelMultiplier: 1,
+          touchMultiplier: 1.4,
+          smoothWheel: true,
+          syncTouch: false
+        });
+        var raf = function (t) { lenis.raf(t); requestAnimationFrame(raf) };
+        requestAnimationFrame(raf);
+
+        /* Lenis owns the scroll, so anchors need the header offset applied by hand
+           (it mirrors scroll-padding-top: 90px) */
+        var HDR = 90;
+        document.querySelectorAll('a[href^="#"]').forEach(function (a) { a.addEventListener('click', function (e) {
+          var id = a.getAttribute('href');
+          if (id.length < 2) return;
+          var t = document.querySelector(id);
+          if (!t) return;
+          e.preventDefault();
+          lenis.scrollTo(t, { offset: -HDR, duration: 1.1 });
+          try { history.pushState(null, '', id) } catch (_) { }
+        }) });
+
+        window.lenis = lenis;
+      }
+    })();
+    </script>
+
+    <script is:inline>
+    /* IMAGE REVEAL: every image is revealed with a clip-path wipe. Images are found
+       automatically (any <img>, plus .photo / .cta-img / [data-reveal-img] boxes).
+       The hero slider, header, menu, modal and before/after are skipped. Opt out
+       with data-no-reveal. Direction: top to bottom everywhere. No JS, reduced
+       motion or a failed GSAP load shows the images as normal. (Template script.) */
+    (function () {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!window.gsap || !window.ScrollTrigger) { console.warn('[reveal] GSAP/ScrollTrigger did not load (check internet / CDN).'); return; }
+      gsap.registerPlugin(ScrollTrigger);
+      document.documentElement.classList.add('gsap-ok');
+      var SKIP = '.hero, header, .menu, .est, .ba, .dbg, [data-no-reveal]', seen = new WeakSet();
+      function reveal(el) {
+        var from = 'inset(0% 0% 100% 0%)';
+        el.classList.add('reveal-img');
+        gsap.set(el, { clipPath: from, webkitClipPath: from });
+        ScrollTrigger.create({
+          trigger: el, start: 'top 85%', once: true,
+          onEnter: function () {
+            gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', webkitClipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power3.inOut',
+              onComplete: function () { el.classList.remove('reveal-img'); gsap.set(el, { clearProps: 'clipPath,webkitClipPath' }); } });
+          }
+        });
+      }
+      function bind(el) { if (!el || seen.has(el) || el.closest(SKIP)) return; seen.add(el); reveal(el); }
+      function scan(root) {
+        if (root.matches && root.matches('img')) bind(root.closest('.photo, .cta-img, [data-reveal-img]') || root.closest('.ph') || root);
+        if (root.matches && root.matches('.photo, .cta-img, [data-reveal-img]')) bind(root);
+        if (!root.querySelectorAll) return;
+        [].forEach.call(root.querySelectorAll('.photo, .cta-img, [data-reveal-img]'), bind);
+        [].forEach.call(root.querySelectorAll('img'), function (i) { bind(i.closest('.photo, .cta-img, [data-reveal-img]') || i.closest('.ph') || i); });
+      }
+      scan(document.body);
+      new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) scan(n); }); }); }).observe(document.body, { childList: true, subtree: true });
+      if (window.__lenis) window.__lenis.on('scroll', ScrollTrigger.update);
+      addEventListener('load', function () { ScrollTrigger.refresh(); });
+    })();
+    </script>
+
+    <script is:inline>
+    /* PARALLAX: every image except the hero slides drifts against the scroll inside
+       its own frame, via the independent translate property. Opt out with
+       data-no-parallax. (Template script.) */
+    (function () {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var SCALE = 1.11, EASE = .14, SKIP = '.hero, .ba, .rvs, header, .menu, .est, .dbg, [data-no-parallax]';
+      var live = new Set(), raf = 0, last = 0;
+      function strength() { var w = innerWidth; SCALE = w <= 640 ? 1.24 : w <= 1024 ? 1.18 : 1.11; document.documentElement.style.setProperty('--px-s', SCALE); }
+      strength();
+
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          var it = e.target.__px; if (!it) return;
+          if (e.isIntersecting) { it.ready = false; live.add(it); } else live.delete(it);
+        });
+        kick();
+      }, { rootMargin: '150px 0px' });
+
+      function aim(it) {
+        var r = it.host.getBoundingClientRect(); if (!r.height) return null;
+        var p = ((r.top + r.height / 2) - innerHeight / 2) / ((innerHeight + r.height) / 2);
+        p = Math.max(-1, Math.min(1, p));
+        return -p * (SCALE - 1) / 2 * r.height;
+      }
+      function frame(now) {
+        raf = 0; var busy = false, k = 1 - Math.pow(1 - EASE, Math.min(64, now - last || 16.7) / 16.7); last = now;
+        live.forEach(function (it) {
+          var t = aim(it); if (t === null) return;
+          if (!it.ready) { it.cur = t; it.ready = true; }
+          else { it.cur += (t - it.cur) * k; if (Math.abs(t - it.cur) < .05) it.cur = t; else busy = true; }
+          it.img.style.translate = '0 ' + it.cur.toFixed(2) + 'px';
+        });
+        if (busy) raf = requestAnimationFrame(frame);
+      }
+      function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+
+      function add(img) {
+        if (img.__pxDone || img.closest(SKIP)) return;
+        var host = img.closest('.ph, .rv-media') || img.parentElement; if (!host) return;
+        img.__pxDone = true; img.classList.add('px-img');
+        host.__px = { img: img, host: host, cur: 0, ready: false };
+        io.observe(host);
+      }
+      function scan(root) {
+        if (root.matches && root.matches('img')) add(root);
+        if (root.querySelectorAll) [].forEach.call(root.querySelectorAll('img'), add);
+      }
+      scan(document.body);
+      new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) scan(n); }); }); }).observe(document.body, { childList: true, subtree: true });
+      addEventListener('scroll', kick, { passive: true });
+      addEventListener('resize', function () { strength(); kick(); });
+      addEventListener('load', kick);
+    })();
+    </script>
+
+    <script is:inline>
+    /* IMAGE FALLBACK: <picture> negotiates ON type and never retries when the chosen
+       file is missing. This walks the candidates the picture declares (AVIF, then
+       WebP, then the img src) and on error promotes the next one. (Template script.) */
+    (function () {
+      function chain(img) {
+        var out = [], pic = img.closest('picture');
+        if (pic) [].forEach.call(pic.querySelectorAll('source'), function (s) {
+          var mq = s.getAttribute('media');
+          if (mq) { try { if (!matchMedia(mq).matches) return; } catch (e) { return; } }
+          var u = (s.getAttribute('srcset') || '').trim().split(/\s+/)[0];
+          if (u) out.push(new URL(u, document.baseURI).href);
+        });
+        var own = img.getAttribute('src');
+        if (own) out.push(new URL(own, document.baseURI).href);
+        return out;
+      }
+      function fail(img) {
+        var list = chain(img), cur = img.currentSrc || img.src || '';
+        var i = list.indexOf(cur);
+        var next = list[(i < 0 ? 0 : i) + 1];
+        if (!next || next === cur) { img.remove(); return; }
+        var pic = img.closest('picture');
+        if (pic) [].forEach.call(pic.querySelectorAll('source'), function (s) { s.remove(); });
+        if (img.src !== next) img.src = next;
+      }
+      document.addEventListener('error', function (e) {
+        if (e.target && e.target.tagName === 'IMG') fail(e.target);
+      }, true);
+      function sweep() {
+        [].forEach.call(document.images, function (i) {
+          if (i.getAttribute('src') && i.complete && !i.naturalWidth) fail(i);
+        });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sweep);
+      else sweep();
+      addEventListener('load', sweep);
+    })();
+    </script>
+
+    <script is:inline>
+    /* SPLIT TEXT + HOW WE WORK ANIMATIONS (template script, adapted).
+       Headings now ship pre-split (SplitWords.astro): split() detects the existing
+       .sr span and only collects the .wi words to animate — the DOM the old script
+       built is the built markup. Plain elements (the footer paragraphs later) still
+       split at runtime exactly as before. */
+    (function () {
+      var root = document.documentElement, rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function done() { root.classList.remove('split-pending'); }
+      if (rm || !window.gsap || !window.ScrollTrigger) {
+        if (rm) document.querySelectorAll('.step').forEach(function (s) { s.classList.add('on'); });
+        else console.warn('[split] GSAP/ScrollTrigger did not load.');
+        done(); return;
+      }
+      gsap.registerPlugin(ScrollTrigger);
+      var SEL = '.hero h1,.sub,.about-sub,.sign p,.services h2,.services .intro,.card h3,.card p,.more p,.hws h2,.hws-sub,.sec-head h2,.cta-sec h2,.cta-sub,.sec-head .sum,.sh-r p,.sub2,.hws .intro,.step h3,.step p';
+      var splitEls = [], splitState = new WeakMap();
+      window.__splitState = splitState;
+      function split(el) {
+        var preSr = el.querySelector('.sr');
+        if (preSr) {
+          var preWords = [].slice.call(el.querySelectorAll('.wi'));
+          splitState.set(el, { parts: [], wraps: [], sr: preSr, words: preWords, originals: [], started: false, st: null, pre: true });
+          if (splitEls.indexOf(el) < 0) splitEls.push(el);
+          return preWords;
+        }
+        var sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = el.textContent.trim();
+        var nodes = [], words = [], parts = [], wraps = [], originals = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        while (tw.nextNode()) nodes.push(tw.currentNode);
+        nodes.forEach(function (n) {
+          if (!n.nodeValue.trim()) return;
+          var parent = n.parentNode, index = [].indexOf.call(parent.childNodes, n);
+          var wrap = document.createElement('span'); wrap.className = 'sw'; wrap.setAttribute('aria-hidden', 'true');
+          n.nodeValue.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { wrap.appendChild(document.createTextNode(' ')); return; }
+            var w = document.createElement('span'), i = document.createElement('span');
+            w.className = 'w'; i.className = 'wi'; i.textContent = part; w.appendChild(i); wrap.appendChild(w); words.push(i);
+          });
+          parent.replaceChild(wrap, n);
+          parts.push({ parent: parent, index: index }); wraps.push(wrap); originals.push(n.nodeValue);
+        });
+        el.appendChild(sr);
+        splitState.set(el, { parts: parts, wraps: wraps, sr: sr, words: words, originals: originals, started: false, st: null });
+        if (splitEls.indexOf(el) < 0) splitEls.push(el);
+        return words;
+      }
+      window.__splitText = split;
+      function unsplit(el, useOriginal) {
+        var rec = splitState.get(el); if (!rec) return;
+        if (rec.pre) { splitState.delete(el); return; } /* pre-split markup IS the source; nothing to restore */
+        if (rec.st) { rec.st.kill(); rec.st = null; }
+        var values = rec.wraps.map(function (w, i) { return useOriginal ? rec.originals[i] : w.textContent; });
+        rec.wraps.forEach(function (w) { if (w.parentNode) w.parentNode.removeChild(w); });
+        if (rec.sr.parentNode) rec.sr.parentNode.removeChild(rec.sr);
+        rec.parts.forEach(function (p, i) { p.parent.insertBefore(document.createTextNode(values[i]), p.parent.childNodes[p.index] || null); });
+        splitState.delete(el);
+      }
+      function arm(el, words, started) {
+        var rec = splitState.get(el); if (!rec) return;
+        var vars = { yPercent: 0, duration: .9, ease: 'power3.out', stagger: Math.min(.035, .45 / words.length) };
+        if (el.matches('.services .intro')) vars.delay = .25;
+        rec.started = !!started;
+        if (el.closest('footer')) { gsap.set(words, { yPercent: 0 }); return; }
+        if (el.closest('.hero')) {
+          vars.delay = el.matches('h1') ? .15 : .4;
+          if (started) gsap.set(words, { yPercent: 0 });
+          else { gsap.set(words, { yPercent: 115 }); gsap.to(words, vars); rec.started = true; }
+          return;
+        }
+        if (started) gsap.set(words, { yPercent: 0 });
+        else rec.st = ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: function () { rec.started = true; gsap.to(words, vars); } });
+      }
+      window.__resplitAll = function (useOriginal) {
+        splitEls.forEach(function (el) {
+          var rec = splitState.get(el); if (!rec) return;
+          var started = rec.started;
+          unsplit(el, useOriginal);
+          var words = split(el); if (!words.length) return;
+          arm(el, words, started);
+        });
+        if (window.__refreshFooterWords) window.__refreshFooterWords();
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      };
+      document.querySelectorAll(SEL).forEach(function (el) {
+        if (!el.textContent.trim()) return;
+        var words = split(el); if (!words.length) return;
+        gsap.set(words, { yPercent: 115 });
+        arm(el, words, false);
+      });
+      done();
+
+      /* HOW WE WORK: one progress value drives the line and every badge (the section
+         lands in a later task; this part no-ops until .steps exists). */
+      var START_STEP1_VH = .78, END_STEP3_VH = .24, AT_TOL = .001;
+      var st = document.querySelector('.steps'), steps = [].slice.call(document.querySelectorAll('.step'));
+      if (st && steps.length) {
+        var shell = st.closest('.hws') || st.parentNode;
+        var atValues = [], firstN = steps[0].querySelector('.n'), lastN = steps[steps.length - 1].querySelector('.n');
+        shell.style.setProperty('--p', 0);
+        function measureAt() {
+          if (matchMedia('(max-width: 767px)').matches) {
+            var mids = steps.map(function (el) { var n = el.querySelector('.n'), r = n.getBoundingClientRect(); return r.top + r.height / 2; });
+            var a = mids[0], b = mids[mids.length - 1];
+            atValues = mids.map(function (v) { return b > a ? Math.min((v - a) / (b - a), 1 - AT_TOL * 2) : 0; });
+          } else {
+            atValues = steps.map(function (el) { return parseFloat(el.getAttribute('data-at')) || 0; });
+          }
+        }
+        function scrollAt(el, vh) { var r = el.getBoundingClientRect(); return r.top + scrollY - innerHeight * vh; }
+        ScrollTrigger.create({ start: function () { return scrollAt(firstN, START_STEP1_VH); }, end: function () { return scrollAt(lastN, END_STEP3_VH); },
+          onRefresh: measureAt, onUpdate: function (s) {
+            if (atValues.length !== steps.length) measureAt();
+            shell.style.setProperty('--p', s.progress);
+            window.__roofProgress = s.progress;
+            if (window.__setRoofProgress) window.__setRoofProgress(s.progress);
+            steps.forEach(function (el, k) { el.classList.toggle('on', s.progress >= atValues[k] + AT_TOL); });
+          } });
+      }
+
+      addEventListener('load', function () { ScrollTrigger.refresh(); });
+    })();
+    </script>
+
+    <script is:inline>
+    /* REVEAL SYSTEM (template script): engine + picks + the footer sticky/
+       wordmark half (Task 4) + the header-at-footer rule. */
+    (function () {
+      var html = document.documentElement;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var G = { flag: [], btn: [], card: [], ba: [] }, HERO = [];
+      html.classList.add('rv-ready');
+
+      function mark(el, g, manual) {
+        el._g = g; el.setAttribute('data-rv', g);
+        if (manual) return;
+        G[g].push(el);
+        if (el.closest('.hero')) HERO.push(el); else io.observe(el);
+      }
+      function run(el, delay) {
+        clearTimeout(el._rt); el.style.setProperty('--d', delay + 'ms'); el.classList.add('rv-run');
+        el._rt = setTimeout(function () { el.removeAttribute('data-rv'); el.classList.remove('rv-run'); el.style.removeProperty('--d'); }, 2000 + delay);
+      }
+      var io = new IntersectionObserver(function (es) {
+        var vis = es.filter(function (e) { return e.isIntersecting; }).map(function (e) { return e.target; });
+        vis.sort(function (a, b) { var A = a.getBoundingClientRect(), B = b.getBoundingClientRect(); return (A.top - B.top) || (A.left - B.left); });
+        vis.forEach(function (el, k) { io.unobserve(el); run(el, (el.closest('.hero') ? 300 : 0) + k * 90); });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      function pick(sel, g, skip) { [].forEach.call(document.querySelectorAll(sel), function (el) { if (skip && el.closest(skip)) return; if (el.closest('[data-rv]')) return; mark(el, g); }); }
+      pick('.rv, .fi', 'card');
+      pick('.ba .pairs', 'ba');
+      pick('main .btn, .ba-nav button', 'btn', 'header, .menu, .est, .dbg');
+      pick('.label, .badge, .trust > span, .micro, .cta-micro, .stats p, .tag, .pair figcaption, .who2 span, .stars', 'flag', '.est, .menu, .dbg');
+      html.classList.remove('rv-pre');
+      if (HERO.length) {
+        void html.offsetWidth;
+        HERO.sort(function (a, b) { var A = a.getBoundingClientRect(), B = b.getBoundingClientRect(); return (A.top - B.top) || (A.left - B.left); });
+        HERO.forEach(function (el, k) { run(el, 300 + k * 90); });
+      }
+
+      /* ---------- footer: sticky, revealed as the page uncovers it (Task 4 port).
+         The footer sits fixed behind .page (site.css, html.rv-ready:not(.ft-tall));
+         --ft-h is measured here and body gets it as padding (see home.css/site.css),
+         with the ft-tall fallback when the footer is taller than the window.
+         One adaptation: window.BIZ is not emitted in the Astro port, so
+         __rebuildFooterBrand reads (window.BIZ || {}) instead of window.BIZ. */
+      var ft = document.querySelector('footer.ft'), main = document.querySelector('main.page');
+      if (ft && main && window.gsap && window.ScrollTrigger && window.__splitText) {
+        var split = window.__splitText, words = [], allDone = false, tick = 0, items = [];
+        [].forEach.call(ft.querySelectorAll('.ft-brand p, .ft-col h3, .ft-col li > a, .ft-col li:not(:has(> a)), .ft-legal p, .ft-legal a'), function (el) {
+          var w = split(el); words = words.concat(w); if (w.length) items.push({ el: el, kind: 'words', words: w, done: false });
+        });
+        var fword = ft.querySelector('.ft-word'), fw = document.createElement('span'), letters = [];
+        fw.className = 'fw';
+        [].slice.call(fword.childNodes).forEach(function (n) {
+          var host = n.nodeType === 3 ? fw : n.cloneNode(false);
+          Array.from(n.textContent).forEach(function (ch) { var s = document.createElement('span'); s.className = 'fl'; s.textContent = ch === ' ' ? '\u00a0' : ch; host.appendChild(s); letters.push(s); });
+          if (n.nodeType !== 3) fw.appendChild(host);
+        });
+        fword.textContent = ''; fword.appendChild(fw);
+        items.push({ el: fword, kind: 'letters', done: false });
+        window.__rebuildFooterBrand = function (tokens) {
+          var brand = tokens ? tokens.brand : String((window.BIZ || {}).brand || '');
+          var accent = tokens ? tokens.brandAccent : String((window.BIZ || {}).brandAccent || '');
+          fw.textContent = ''; letters.length = 0;
+          function add(text, host) {
+            Array.from(text).forEach(function (ch) {
+              var s = document.createElement('span'); s.className = 'fl';
+              s.textContent = ch === ' ' ? '\u00a0' : ch; host.appendChild(s); letters.push(s);
+            });
+          }
+          add(brand, fw);
+          if (accent) { var b = document.createElement('b'); add(accent, b); fw.appendChild(b); }
+          fword.textContent = ''; fword.appendChild(fw);
+          var wordItem = items.filter(function (it) { return it.kind === 'letters'; })[0];
+          gsap.set(letters, { yPercent: wordItem && wordItem.done ? 0 : 115 });
+        };
+        window.__refreshFooterWords = function () {
+          items.forEach(function (it) {
+            if (it.kind !== 'words') return;
+            var rec = window.__splitState.get(it.el);
+            if (!rec) return;
+            it.words = rec.words;
+            gsap.set(rec.words, { yPercent: it.done ? 0 : 115 });
+          });
+        };
+        var manual = [];
+        [].forEach.call(ft.querySelectorAll('.ft-brand .logo, .ft-social a'), function (el) { manual.push([el, 'btn']); });
+        [].forEach.call(ft.querySelectorAll('.ft-trust > span'), function (el) { manual.push([el, 'flag']); });
+        manual.forEach(function (m) { items.push({ el: m[0], kind: 'mark', done: false }); });
+
+        var sticky = function () { return !html.classList.contains('ft-tall'); };
+        var seen = function (el) {
+          var r = el.getBoundingClientRect(), top = sticky() ? Math.max(0, main.getBoundingClientRect().bottom) : 0;
+          return r.height ? (Math.min(r.bottom, innerHeight) - Math.max(r.top, top)) / r.height : 0;
+        };
+        var fire = function (it, k) {
+          if (it.kind === 'words') gsap.to(it.words, { yPercent: 0, duration: .9, ease: 'power3.out', stagger: .014, delay: .04 + k * .05 });
+          else if (it.kind === 'letters') gsap.to(letters, { yPercent: 0, duration: 1.1, ease: 'power4.out', stagger: .07, delay: .1 });
+          else run(it.el, 60 + k * 70);
+        };
+        var check = function () {
+          var k = 0, left = 0;
+          items.forEach(function (it) { if (it.done) return; if (seen(it.el) >= .35) { it.done = true; fire(it, k++); } else left++; });
+          allDone = !left;
+        };
+        function applyFooter() {
+          gsap.killTweensOf([fw].concat(letters));
+          allDone = false; items.forEach(function (it) { it.done = false; });
+          gsap.set(words, { yPercent: 115 }); gsap.set(letters, { yPercent: 115 });
+          manual.forEach(function (m) { clearTimeout(m[0]._rt); m[0].classList.remove('rv-run'); m[0].style.removeProperty('--d'); mark(m[0], m[1], true); });
+          void ft.offsetWidth; ScrollTrigger.refresh(); check();
+        }
+        var lastH = 0, raf = 0, sync = function () {
+          var h = ft.offsetHeight; if (h !== lastH) { lastH = h; html.style.setProperty('--ft-h', h + 'px'); }
+          html.classList.toggle('ft-tall', h > innerHeight + 2); check();
+        };
+        new ResizeObserver(function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); }).observe(ft);
+        addEventListener('scroll', function () { if (allDone || tick) return; tick = requestAnimationFrame(function () { tick = 0; check(); }); }, { passive: true });
+        addEventListener('resize', function () { html.classList.toggle('ft-tall', ft.offsetHeight > innerHeight + 2); check(); });
+        applyFooter();
+      }
+
+      /* the header gets out of the way once the footer starts showing:
+         html.at-ft lifts it (site.css); it has to own most of the screen first */
+      var ft = document.querySelector('footer.ft'), main = document.querySelector('main.page');
+      if (ft && main) {
+        var hdrOn = false, hTick = 0;
+        var hdrSync = function () {
+          var covered = innerHeight - main.getBoundingClientRect().bottom;
+          var on = covered > innerHeight * .87;
+          if (on !== hdrOn) { hdrOn = on; html.classList.toggle('at-ft', on); }
+        };
+        addEventListener('scroll', function () { if (!hTick) hTick = requestAnimationFrame(function () { hTick = 0; hdrSync(); }); }, { passive: true });
+        addEventListener('resize', hdrSync);
+        hdrSync();
+      }
+    })();
+    </script>
+
+    <script is:inline>
+    /* MOBILE MENU (template script, verbatim behaviour) */
+    (function () {
+      var btn = document.querySelector('.menu-btn'), menu = document.getElementById('menu');
+      if (!btn || !menu) return;
+      var close = menu.querySelector('.menu-close');
+      var focusables = function () { return menu.querySelectorAll('a[href], button'); };
+      function setOpen(o) {
+        menu.classList.toggle('open', o); menu.setAttribute('aria-hidden', !o); btn.setAttribute('aria-expanded', o);
+        document.documentElement.style.overflow = o ? 'hidden' : '';
+        if (window.__lenis) o ? window.__lenis.stop() : window.__lenis.start();
+        (o ? close : btn).focus({ preventScroll: true });
+      }
+      btn.addEventListener('click', function () { setOpen(true); });
+      close.addEventListener('click', function () { setOpen(false); });
+      /* capture: unlock scrolling before the smooth-scroll anchor handler runs */
+      menu.addEventListener('click', function (e) { if (e.target.closest('a[href^="#"], a[href^="tel:"]')) setOpen(false); }, true);
+      addEventListener('keydown', function (e) {
+        if (!menu.classList.contains('open')) return;
+        if (e.key === 'Escape') setOpen(false);
+        if (e.key === 'Tab') { var f = focusables(), a = f[0], z = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === a) { z.focus(); e.preventDefault(); } else if (!e.shiftKey && document.activeElement === z) { a.focus(); e.preventDefault(); } }
+      });
+      matchMedia('(min-width: 1141px)').addEventListener('change', function (m) { if (m.matches && menu.classList.contains('open')) setOpen(false); });
+    })();
+    </script>
+
+    <script is:inline>
+    /* BUTTON HOVER gate (template bx script tail): the buttons ship in their final
+       bx state; let one frame paint before the roll transitions switch on, with a
+       timed fallback so a backgrounded tab never leaves hover dead. */
+    (function () {
+      var root = document.documentElement;
+      requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('bx-on'); }); });
+      setTimeout(function () { root.classList.add('bx-on'); }, 1000);
+    })();
+    </script>
+
+    <script is:inline>
+    /* BACK TO TOP (index.html ~3122, verbatim): shows after half a screen, the ring follows the page progress (0..1), hover closes
+       it in CSS. Clicks go through Lenis when it is running so the glide matches the rest of the page.
+
+       Two more things ride the same scroll. (1) The footer's legal cluster - trust labels, Privacy,
+       Terms - steps in from the right edge so the fixed square never sits on top of the Terms link.
+       The square itself never moves: driving its offset from the scroll position looked like a twitch,
+       and a step driven by a class can play as one clean CSS transition instead. It only steps in when
+       one of those items would actually be covered, and only as far as it takes, so on a narrow screen
+       where the row wraps into the empty corner nothing moves at all. (2) The square swaps to the
+       footer's ink once the reveal line has passed its own centre, so it reads as part of the dark
+       section instead of a white card on top of it. The footer is the only dark surface the button
+       crosses; a dark section added later needs its own edge test. */
+    (function () {
+      var b = document.querySelector('.tot');
+      if (!b) return;
+      var html = document.documentElement;
+      var page = document.querySelector('.page'), ft = document.querySelector('.ft'), legal = document.querySelector('.ft-legal');
+      var guard = legal ? [].slice.call(legal.querySelectorAll('a, .ft-trust > span')) : [];
+      var cta = document.querySelector('.cta-sec');
+      var raf = 0, base = 24, size = 48, dark = false, ctaOn = false, shiftNow = -1, pNow = '';
+
+      var sync = function () {
+        var d = document.documentElement;
+        var span = d.scrollHeight - innerHeight;
+        var y = window.scrollY || d.scrollTop || 0;
+        var p = span > 0 ? Math.min(1, Math.max(0, y / span)) : 0;
+        var ps = p.toFixed(4);
+        if (ps !== pNow) { pNow = ps; b.style.setProperty('--p', ps); }
+        b.classList.toggle('on', y > innerHeight * .55);
+
+        /* CTA section: on while the button's centre sits inside it. The CTA ends where the page ends, so once the
+           footer is uncovered the button has left the CTA and only the footer state applies. */
+        if (cta) {
+          var cr = cta.getBoundingClientRect(), cy = innerHeight - base - size / 2, inCta = cr.top <= cy && cr.bottom > cy;
+          if (inCta !== ctaOn) { ctaOn = inCta; html.classList.toggle('tot-cta', inCta); }
+        }
+
+        if (!page || !ft || !legal) return;
+        var tall = html.classList.contains('ft-tall');
+        /* the line the footer appears from: the page's bottom edge while the footer is pinned behind
+           it, the footer's own top edge once a footer taller than the window drops into normal flow */
+        var edge = tall ? ft.getBoundingClientRect().top : page.getBoundingClientRect().bottom;
+
+        /* how far the cluster has to step in, and only for items whose uncovered part is inside the
+           square's row band - a row that wraps away from the corner needs no move at all.
+           Pinned footer only: there the legal row sits at a fixed height, so the square would cover
+           Terms for good. When the footer is taller than the window it scrolls in normal flow instead,
+           the row sweeps up past the square and settles above it, so stepping in would only make the
+           cluster slide left and straight back out again for nothing.
+           The rects are already shifted, so the shift in flight is added back to recover the layout
+           position; reading it from the computed translate rather than caching it means a split-text
+           reflow or a font swap cannot leave a stale width behind. */
+        var natB = innerHeight - base, natT = natB - size, need = 0;
+        /* the square's left edge comes off its own rect rather than innerWidth - base - size: a fixed
+           element is placed against the layout viewport, which is narrower than innerWidth by the
+           scrollbar, and guessing it wrong here under-shifted the cluster by exactly that much. The
+           reveal only translates vertically, so left is stable at every scroll position. */
+        var btnL = b.getBoundingClientRect().left;
+        if (!tall) {
+          var sp = legal.lastElementChild;
+          var applied = sp ? -parseFloat(getComputedStyle(sp).translate) || 0 : 0;
+          for (var i = 0; i < guard.length; i++) {
+            var r = guard[i].getBoundingClientRect();
+            var vt = Math.max(r.top, edge);                /* only the part the page is not covering */
+            if (vt >= r.bottom || r.bottom <= natT || vt >= natB) continue;
+            if (r.right + applied - btnL + 16 > need) need = r.right + applied - btnL + 16;
+          }
+        }
+        var shift = Math.max(0, need);
+        if (shift !== shiftNow) { shiftNow = shift; html.style.setProperty('--legal-shift', shift.toFixed(1) + 'px'); }
+
+        var isDark = edge < innerHeight - base - size / 2;
+        if (isDark !== dark) { dark = isDark; html.classList.toggle('tot-dark', isDark); }
+      };
+
+      var measure = function () {
+        base = parseFloat(getComputedStyle(b).bottom) || 24;
+        size = b.offsetHeight || 48;
+        shiftNow = -1;
+        sync();
+      };
+
+      addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; sync(); }); }, { passive: true });
+      addEventListener('resize', measure);
+      b.addEventListener('click', function () {
+        var l = window.__lenis;
+        if (l) l.scrollTo(0, { duration: 1.1 });
+        else window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      measure();
+    })();
+    </script>
+  </body>
+</html>

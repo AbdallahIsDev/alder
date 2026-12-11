@@ -1,0 +1,51 @@
+---
+import { getSite } from "../../data/site";
+
+/*
+ * Stats band (template <section class="stats">, inside .masthead after the
+ * hero). Values are the stat1..4 copy slots; the real numbers stay in the
+ * HTML for no-JS and the counters script animates them from 0 on scroll-in.
+ */
+const { copy } = getSite();
+const stats = [1, 2, 3, 4].map((n) => ({
+  prefix: copy[`stat${n}Prefix`] ?? "",
+  value: copy[`stat${n}Value`] ?? "",
+  dec: copy[`stat${n}Dec`] ?? "",
+  suffix: copy[`stat${n}Suffix`] ?? "",
+  label: copy[`stat${n}Label`] ?? "",
+}));
+---
+<section class="stats" aria-label={copy.ariaStats}>
+  <div class="wrap">
+    <ul>
+      {stats.map((s) => (
+        <li>
+          <div class="num"><i class="sfx">{s.prefix}</i><span data-to={s.value} data-dec={s.dec}>{s.value}</span><i class="sfx">{s.suffix}</i></div>
+          <p>{s.label}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script is:inline>
+/* stats counters: start when scrolled into view, real value stays in HTML for no-JS */
+(function () {
+  var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var nf = function (v, d) { var n = Number(d) || 0; return v.toLocaleString('en-US', { minimumFractionDigits: n, maximumFractionDigits: n }); };
+  var co;
+  var observeCounters = function () {
+    if (rm) return;
+    if (co) co.disconnect();
+    co = new IntersectionObserver(function (es) { es.forEach(function (e) {
+      if (!e.isIntersecting) return; co.unobserve(e.target);
+      var el = e.target, to = +el.dataset.to, d = Number(el.dataset.dec) || 0, t0 = performance.now();
+      var f = function (t) { var p = Math.min((t - t0) / 1600, 1); el.textContent = nf(to * (1 - Math.pow(1 - p, 3)), d); if (p < 1) requestAnimationFrame(f) };
+      requestAnimationFrame(f)
+    }) }, { threshold: 0.6 });
+    document.querySelectorAll('[data-to]').forEach(function (el) { el.textContent = nf(0, +(el.dataset.dec || 0)); co.observe(el) });
+  };
+  window.__restartCounters = observeCounters;
+  observeCounters();
+})();
+</script>

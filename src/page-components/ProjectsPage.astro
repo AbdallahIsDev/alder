@@ -1,0 +1,58 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CtaSection from "../components/CtaSection.astro";
+import PageHead from "../components/subpages/PageHead.astro";
+import GenericCard from "../components/subpages/GenericCard.astro";
+import "../styles/home.css";
+import "../styles/subpages.css";
+import { getSite } from "../data/site";
+
+/*
+ * Projects (lib/pages.js renderProjects): page head, a type filter (all +
+ * one button per project type, slugified like the old builder), the card
+ * grid and the CTA band. Filtering only hides cards (the inline script
+ * below, verbatim from the old renderer).
+ */
+const slugify = (v: string): string =>
+  v.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "type";
+
+const { biz, copy, pages, projects } = getSite();
+const pg = pages.projects;
+const title = pg.title || `${pg.label} | ${biz.name}`;
+const types = [...new Map(projects.map((p) => [slugify(p.type), p.type])).entries()];
+---
+<BaseLayout title={title} description={pg.description} currentPath="/projects/">
+  <PageHead title={copy.projectsTitle} intro={copy.projectsIntro} />
+  <section class="wrap">
+    <div class="filter-wrap">
+      <div class="filter" role="group" aria-label={copy.projectsFilterLabel} data-project-filter>
+        <button class="btn ghost" type="button" aria-pressed="true" data-filter="all">{copy.projectsAllLabel}</button>
+        {types.map(([slug, label]) => (
+          <button class="btn ghost" type="button" aria-pressed="false" data-filter={slug}>{label}</button>
+        ))}
+      </div>
+    </div>
+    <div class="grid projects-grid">
+      {projects.map((p) => (
+        <div class="project" data-project-type={slugify(p.type)}>
+          <GenericCard
+            level={2}
+            title={p.title}
+            text={p.summary}
+            image={p.image}
+            alt={p.imageAlt}
+            meta={[p.type, p.location].filter(Boolean).join(" · ")}
+          />
+        </div>
+      ))}
+    </div>
+    <script is:inline>
+    (function(){var f=document.querySelector("[data-project-filter]");if(!f)return;
+    var btns=f.querySelectorAll("button[data-filter]");var items=document.querySelectorAll("[data-project-type]");
+    btns.forEach(function(b){b.addEventListener("click",function(){var k=b.getAttribute("data-filter");
+    btns.forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+    items.forEach(function(it){it.hidden=!(k==="all"||it.getAttribute("data-project-type")===k)});});});})();
+    </script>
+  </section>
+  <CtaSection estimateSlot="sub" />
+</BaseLayout>

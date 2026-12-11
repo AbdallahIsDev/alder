@@ -1,0 +1,118 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/home/Hero.astro";
+import Stats from "../components/home/Stats.astro";
+import AboutHome from "../components/home/AboutHome.astro";
+import ServicesHome from "../components/home/ServicesHome.astro";
+import HowWorkSection from "../components/HowWorkSection.astro";
+import BeforeAfter from "../components/home/BeforeAfter.tsx";
+import Reviews from "../components/home/Reviews.astro";
+import Faq from "../components/Faq.astro";
+import CtaSection from "../components/CtaSection.astro";
+import "../styles/home.css";
+import { getSite } from "../data/site";
+
+/*
+ * Home page: masthead band (header + menu from BaseLayout, hero + stats
+ * through its `masthead` slot), then About, Services, the .roof-ba block
+ * (How We Work + Before/After), Reviews, FAQ and the CTA section.
+ *
+ * JSON-LD (home blocks only, identical content to the baseline
+ * dist/index.html): the template's RoofingContractor + WebSite graph,
+ * filled from the same merged values the old build used — offer names are
+ * the getSite().services titles in config order (falling back to the
+ * service1..4 copy titles only when the services list is empty), sameAs
+ * is the template's google/facebook/instagram/youtube/x slots in that
+ * order (BaseLayout prunes empties).
+ */
+const { biz, copy, projects, services, faqGroups } = getSite();
+/* Home FAQ items come from faqGroups flattened in group order — the one
+ * content source the services pages already use. Clients with no faqGroups
+ * (e.g. example) fall back to the six faqNQuestion/Answer copy slots. */
+const groupedFaq = faqGroups.flatMap((g) => g.items);
+const homeFaqItems =
+  groupedFaq.length > 0
+    ? groupedFaq
+    : [1, 2, 3, 4, 5, 6].map((n) => ({
+        question: copy[`faq${n}Question`] ?? "",
+        answer: copy[`faq${n}Answer`] ?? "",
+      }));
+/* Before/after pairs from the project list, in config order: only projects
+ * with both pair images. Caption falls back to "title · location"; alts fall
+ * back to the project imageAlt, then the title. No pairs, no BA section
+ * (the .roof-ba wrapper then holds How We Work only). */
+const baPairs = projects
+  .filter((p) => p.baBefore && p.baAfter)
+  .map((p) => ({
+    before: p.baBefore ?? "",
+    after: p.baAfter ?? "",
+    beforeAlt: p.baBeforeAlt || p.imageAlt || p.title,
+    afterAlt: p.baAfterAlt || p.imageAlt || p.title,
+    caption: p.baCaption ?? [p.title, p.location].filter(Boolean).join(" · "),
+  }));
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": biz.schemaType ?? copy.schemaType ?? "",
+        name: biz.name ?? "",
+        alternateName: biz.brand ?? "",
+        description: biz.desc ?? "",
+        url: biz.siteRoot ?? "",
+        image: `${biz.siteRoot ?? ""}${biz.ogImage ?? ""}`,
+        telephone: biz.tel ?? "",
+        email: biz.email ?? "",
+        address: { "@type": "PostalAddress", streetAddress: biz.address ?? "" },
+        areaServed: biz.area ?? "",
+        openingHours: biz.hoursSchema ?? "",
+        priceRange: biz.priceRange ?? "",
+        sameAs: [biz.google ?? "", biz.facebook ?? "", biz.instagram ?? "", biz.youtube ?? "", biz.x ?? ""],
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: biz.serviceCatalogName ?? copy.serviceCatalogName ?? "",
+          itemListElement: (services.length > 0
+            ? services.map((s) => s.title)
+            : [1, 2, 3, 4].map((n) => copy[`service${n}Title`] ?? "")
+          ).map((name) => ({
+            "@type": "Offer",
+            itemOffered: { "@type": "Service", name },
+          })),
+        },
+      },
+      { "@type": "WebSite", name: biz.name ?? "", url: biz.siteRoot ?? "" },
+    ],
+  },
+];
+---
+
+<BaseLayout currentPath="/" jsonLd={jsonLd}>
+  <Fragment slot="masthead">
+    <Hero />
+    <Stats />
+  </Fragment>
+  <AboutHome />
+  <ServicesHome />
+  <div class="roof-ba">
+    <HowWorkSection />
+    {baPairs.length > 0 && (
+      <BeforeAfter
+        client:load
+        ariaLabel={copy.ariaBeforeAfter ?? ""}
+        eyebrow={copy.baEyebrow ?? ""}
+        titleA={copy.baTitleA ?? ""}
+        titleB={copy.baTitleB ?? ""}
+        titleC={copy.baTitleC ?? ""}
+        prevLabel={copy.baPrevLabel ?? ""}
+        nextLabel={copy.baNextLabel ?? ""}
+        beforeTag={copy.baBeforeTag ?? ""}
+        afterTag={copy.baAfterTag ?? ""}
+        pairs={baPairs}
+      />
+    )}
+  </div>
+  <Reviews />
+  <Faq sectionId="faq" ariaLabel={copy.ariaFaq} eyebrow={copy.faqEyebrow} titleA={copy.faqTitleA} titleB={copy.faqTitleB} titleC={copy.faqTitleC} intro={copy.faqIntro} items={homeFaqItems} openFirst />
+  <CtaSection />
+  <!-- back-to-top (.tot button + script) is mounted by BaseLayout, last inside <main> as in baseline -->
+</BaseLayout>

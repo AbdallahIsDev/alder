@@ -12,6 +12,12 @@
 //   LC8 a clean client whose Privacy and Terms pages are on needs no legal URL, and builds
 //   LC9 a client whose Privacy or Terms page is off must give that legal URL (https)
 //   LC10 a supplied legal URL that is not https is refused, page on or off
+//   LC11 the Astro build gate (scripts/check-client-build.mjs) fails a dirty
+//        non-demo client and an indexable sample, passes the clean fixture
+//   LC12 sync-brand for a non-Alder client writes that client's name into the
+//        generated brand JSON (the Astro prebuild regenerates it per client)
+//   LC13 SITE_URL gate: indexable build without a real SITE_URL fails,
+//        non-indexable demo build only warns
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -235,6 +241,53 @@ try {
     '--out', path.join(ROOT, '_debug', 'client-check', 'sample', 'index.html')], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
   line(sampleBuild.status === 0 && fs.existsSync(path.join(ROOT, '_debug', 'client-check', 'sample', 'index.html')),
     'LC6', 'build accepts a non-indexable sample slug', 'exit=' + sampleBuild.status);
+
+  /* LC11: the Astro prebuild gate fails the same dirty config the legacy
+     build refuses (and an indexable sample), and passes the clean fixture. */
+  const gateEnv = (slug) => ({ ...process.env, CLIENT: slug });
+  const gateDirty = spawnSync(process.execPath, ['scripts/check-client-build.mjs'], { cwd: ROOT, encoding: 'utf8', env: gateEnv(dirtySlug) });
+  line(gateDirty.status === 1 && /not ready for a real client|555|demo value|owner_email/.test(gateDirty.stderr), 'LC11',
+    'Astro build gate refuses a dirty non-demo client', 'exit=' + gateDirty.status);
+  const gateCleanAstro = spawnSync(process.execPath, ['scripts/check-client-build.mjs'], { cwd: ROOT, encoding: 'utf8', env: { ...gateEnv(cleanSlug), SITE_URL: 'https://cleanroofing.com' } });
+  line(gateCleanAstro.status === 0, 'LC11', 'Astro build gate passes a clean non-demo client', 'exit=' + gateCleanAstro.status);
+  sample.indexable = true;
+  fs.writeFileSync(sampleFile, JSON.stringify(sample, null, 2) + '\n');
+  const gateSample = spawnSync(process.execPath, ['scripts/check-client-build.mjs'], { cwd: ROOT, encoding: 'utf8', env: gateEnv(sampleSlug) });
+  line(gateSample.status === 1 && /sample configs must set indexable: false/.test(gateSample.stderr), 'LC11',
+    'Astro build gate refuses an indexable sample', 'exit=' + gateSample.status);
+  sample.indexable = false;
+  fs.writeFileSync(sampleFile, JSON.stringify(sample, null, 2) + '\n');
+
+  /* LC12: the Astro prebuild runs sync-brand for the selected client, so the
+     function-bundled brand JSON carries that client's name, not Alder's.
+     BRAND_OUT keeps the tracked lib/brand.generated.json untouched here. */
+  const brandOut = path.join(ROOT, '_debug', 'client-check', 'brand-clean.json');
+  temp.push(brandOut);
+  const brandSync = spawnSync(process.execPath, ['scripts/sync-brand.mjs'], {
+    cwd: ROOT, encoding: 'utf8', env: { ...process.env, CLIENT: cleanSlug, BRAND_OUT: brandOut },
+  });
+  let brandName = '';
+  try { brandName = JSON.parse(fs.readFileSync(brandOut, 'utf8')).name || ''; } catch { /* asserted below */ }
+  line(brandSync.status === 0 && brandName === 'Clean Roofing', 'LC12',
+    'sync-brand writes the selected (non-Alder) client name into the brand JSON',
+    'exit=' + brandSync.status + ' name=' + brandName);
+
+  /* LC13: SITE_URL gate (E5). The clean fixture is indexable, so the gate
+     must fail without SITE_URL and with a localhost value; the Alder demo
+     (non-indexable) only warns and still passes. */
+  const noSiteEnv = { ...gateEnv(cleanSlug) };
+  delete noSiteEnv.SITE_URL;
+  const gateNoSite = spawnSync(process.execPath, ['scripts/check-client-build.mjs'], { cwd: ROOT, encoding: 'utf8', env: noSiteEnv });
+  line(gateNoSite.status === 1 && /SITE_URL/.test(gateNoSite.stderr), 'LC13',
+    'indexable build without SITE_URL fails the Astro gate', 'exit=' + gateNoSite.status);
+  const gateLocalSite = spawnSync(process.execPath, ['scripts/check-client-build.mjs'], { cwd: ROOT, encoding: 'utf8', env: { ...gateEnv(cleanSlug), SITE_URL: 'http://localhost:3000' } });
+  line(gateLocalSite.status === 1 && /SITE_URL/.test(gateLocalSite.stderr), 'LC13',
+    'indexable build with localhost SITE_URL fails the Astro gate', 'exit=' + gateLocalSite.status);
+  const demoEnv = { ...process.env, CLIENT: 'alder' };
+  delete demoEnv.SITE_URL;
+  const gateDemoSite = spawnSync(process.execPath, ['scripts/check-client-build.mjs'], { cwd: ROOT, encoding: 'utf8', env: demoEnv });
+  line(gateDemoSite.status === 0, 'LC13',
+    'non-indexable demo build only warns without SITE_URL', 'exit=' + gateDemoSite.status);
 } catch (err) {
   line(false, 'LCX', 'the gate ran to completion', String(err && err.message || err).slice(0, 140));
 } finally {

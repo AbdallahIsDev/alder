@@ -94,7 +94,12 @@ const OUT = path.join(ROOT, '_debug', 'client-build');
 // 2026-12-04 (PR #57 follow-up, items 1-9): re-pinned. The home was diffed against 217006f: the only differences are the
 // items in the brief (arrow viewBox on built buttons, the button copy and keys, the small About paragraph moved to /about/,
 // the How we work step 1 wording, the footer social row with its URLs, and the BIZ line's new keys). Hash below.
-const BASELINE = '839ddd87d9f74856c0cbc20a6406d6d17661584bfc3d5f0e22a78799b6ff7ad5';
+// 2026-12-06 (legacy-exempt): moved deliberately because the built home's BIZ
+// copy block changed with the contact revamp — new Astro-contact-only keys
+// (contactFormIntro, contactEmailNote, contactDirectionsLabel) and the
+// contactTitle/contactIntro value changes. Visible home unchanged; the
+// manifest, robots and sitemap hashes did not move.
+const BASELINE = 'be0f01815dac59f382b4f4ac5995e41815395e37cd3ebd35f46f5187d90b3286';
 const BASELINE_MANIFEST = '5c71e53e4c518db5f535ca7c2db7213b3f3f039139349ee538daa8850d041bee';
 const BASELINE_ROBOTS = 'a8f31103361fca68bef71fc69cff844b7c23bd3d64d2b872d74690cbda656bfc';
 const BASELINE_SITEMAP = 'missing';

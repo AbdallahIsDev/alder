@@ -1,5 +1,6 @@
 {
-  "buildCommand": "node build-static.js index.html --out dist/index.html",
+  "buildCommand": "npm run build",
+  "installCommand": "npm install",
   "outputDirectory": "dist",
   "git": {
     "deploymentEnabled": {
@@ -10,12 +11,24 @@
   "functions": {
     "api/lead.js": {
       "maxDuration": 30,
-      "includeFiles": "lib/*.generated.json"
+      "includeFiles": "{lib/*.generated.json,clients/*.json}"
     },
     "api/*.js": {
-      "includeFiles": "lib/*.generated.json"
+      "includeFiles": "{lib/*.generated.json,clients/*.json}"
     }
   },
+  "redirects": [
+    {
+      "source": "/faq",
+      "destination": "/#faq",
+      "permanent": true
+    },
+    {
+      "source": "/faq/",
+      "destination": "/#faq",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/r/:token/go",

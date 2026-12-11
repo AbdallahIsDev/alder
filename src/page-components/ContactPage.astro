@@ -1,0 +1,157 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CtaSection from "../components/CtaSection.astro";
+import ContactForm from "../components/ContactForm";
+import "../styles/home.css";
+import "../styles/subpages.css";
+import "../styles/contact-cards.css";
+import { getSite } from "../data/site";
+
+/*
+ * Contact: light hero with the page h1 (contactTitleA + highlighted B) over a
+ * feather-masked photo panel on the right (decorative — alt="" aria-hidden;
+ * on small screens the panel becomes a plain banner above the text); then
+ * the centred form column (h2 contactFormTitle + contactFormIntro over the
+ * ContactForm island, which SSRs the old builder's native form); then the
+ * info cards (phone / email / address / hours, each rendered only when its
+ * value is configured) with the emergency note strip under them when
+ * configured; the map image only when configured; then the CTA band
+ * (estimateSlot "sub", as the old sub-page ctaBand used).
+ */
+const { biz, copy, pages, openingHours, contact } = getSite();
+const pg = pages.contact;
+const title = pg.title || `${pg.label} | ${biz.name}`;
+/* the copy keys the island reads (labels, error messages, answer blocks) */
+const contactCopy: Record<string, string> = {};
+for (const k of [
+  "formNameLabel",
+  "formPhoneLabel",
+  "formZipLabel",
+  "formZipPlaceholder",
+  "formServiceLabel",
+  "formHomeLabel",
+  "formTimingLabel",
+  "formAgeLabel",
+  "formEmailLabel",
+  "formNotesLabel",
+  "formClaimLabel",
+  "formConsentLine",
+  "formChooseOne",
+  "service1Title",
+  "service2Title",
+  "service3Title",
+  "service4Title",
+  "formHome1",
+  "formHome2",
+  "formHome3",
+  "formHome4",
+  "formTiming1",
+  "formTiming2",
+  "formTiming3",
+  "formTiming4",
+  "formAge1",
+  "formAge2",
+  "formAge3",
+  "formAge4",
+  "formErrName",
+  "formErrPhone",
+  "formErrZip",
+  "formErrService",
+  "formErrHome",
+  "formErrAge",
+  "formErrTiming",
+  "formErrEmail",
+  "formErrNotes",
+  "formErrorTitle",
+  "formErrorBefore",
+  "formErrorAfter",
+  "formThanksTitle",
+  "formThanksLead",
+  "formHeldTitle",
+  "formHeldLead",
+  "formHeldText",
+  "formUnavailableTitle",
+  "formUnavailableLead",
+  "formUnavailableText2",
+  "formSendingLabel",
+  "btnSend",
+]) {
+  contactCopy[k] = copy[k] ?? "";
+}
+const hasHours = openingHours.length > 0 || !!biz.hours;
+const hasCards = !!biz.phone || !!biz.email || !!biz.address || !!biz.area || hasHours;
+const directionsHref = biz.address
+  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(biz.address)}`
+  : "";
+const mapSrc = contact.mapImage
+  ? contact.mapImage.startsWith("/")
+    ? contact.mapImage
+    : `/${contact.mapImage}`
+  : "";
+---
+<BaseLayout title={title} description={pg.description} currentPath="/contact/">
+  <section class="contact-hero">
+    <div class="contact-hero-img" aria-hidden="true"><picture><source srcset="/assets/images/contact-roof.avif" type="image/avif" /><source srcset="/assets/images/contact-roof.webp" type="image/webp" /><img src="/assets/images/contact-roof.webp" alt="" width="1600" height="533" loading="eager" fetchpriority="high" decoding="async" aria-hidden="true" /></picture></div>
+    <div class="wrap contact-hero-in"><div class="contact-hero-text">
+      <p class="label">{pg.label}</p>
+      <h1 class="page-title">{copy.contactTitleA}<span class="hl">{copy.contactTitleB}</span></h1>
+      <p class="sub2">{copy.contactIntro}</p>
+    </div></div>
+  </section>
+  <section class="wrap"><div class="contact-form-wrap"><div class="contact-form-col">
+    <h2 class="contact-form-title">{copy.contactFormTitle}</h2>
+    {copy.contactFormIntro && <p class="contact-form-intro">{copy.contactFormIntro}</p>}
+    <ContactForm client:load copy={contactCopy} slug={biz.slug ?? ""} phone={biz.phone ?? ""} tel={biz.tel ?? ""} />
+  </div></div></section>
+  {(hasCards || contact.emergencyNote) && (
+    <section class="wrap">
+    {hasCards && (
+      <div class="contact-cards">
+      {biz.phone && (
+        <article class="contact-card">
+          <span class="contact-card-icon"><svg aria-hidden="true" focusable="false"><use href="#i-phone" /></svg></span>
+          <h3>{copy.contactPhoneLabel}</h3>
+          <a class="contact-card-link" href={`tel:${biz.tel}`}>{biz.phone}</a>
+          {biz.hours && <p class="contact-card-sub">{biz.hours}</p>}
+        </article>
+      )}
+      {biz.email && (
+        <article class="contact-card">
+          <span class="contact-card-icon"><svg aria-hidden="true" focusable="false"><use href="#i-mail" /></svg></span>
+          <h3>{copy.contactEmailLabel}</h3>
+          <a class="contact-card-link" href={`mailto:${biz.email}`}>{biz.email}</a>
+          {copy.contactEmailNote && <p class="contact-card-sub">{copy.contactEmailNote}</p>}
+        </article>
+      )}
+      {(biz.address || biz.area) && (
+        <article class="contact-card">
+          <span class="contact-card-icon"><svg aria-hidden="true" focusable="false"><use href="#i-pin" /></svg></span>
+          <h3>{copy.contactAddressLabel}</h3>
+          {biz.address && <p class="contact-card-text">{biz.address}</p>}
+          {biz.area && <p class="contact-card-sub">{biz.area}</p>}
+          {biz.address && copy.contactDirectionsLabel && <a class="contact-dirs" href={directionsHref} target="_blank" rel="noopener">{copy.contactDirectionsLabel} ↗</a>}
+        </article>
+      )}
+      {hasHours && (
+        <article class="contact-card">
+          <span class="contact-card-icon"><svg aria-hidden="true" focusable="false"><use href="#i-clock" /></svg></span>
+          <h3>{copy.contactHoursLabel}</h3>
+          {openingHours.length > 0 ? (
+            <ul class="contact-hours">{openingHours.map((h) => <li>{`${h.days} — ${h.time}`}</li>)}</ul>
+          ) : (
+            <p class="contact-card-text">{biz.hours}</p>
+          )}
+        </article>
+      )}
+      </div>
+    )}
+    {contact.emergencyNote && (
+      <aside class="contact-note" aria-labelledby="contact-emergency"><h2 id="contact-emergency" class="contact-note-title">{copy.contactEmergencyTitle}</h2><p>{contact.emergencyNote}</p></aside>
+    )}
+    </section>
+  )}
+  {mapSrc && (
+    <section class="wrap"><figure class="photo contact-map"><div class="ph l"><img src={mapSrc} alt={contact.mapAlt} loading="lazy" decoding="async" /></div></figure></section>
+  )}
+  <CtaSection estimateSlot="sub" />
+</BaseLayout>

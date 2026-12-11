@@ -1,0 +1,36 @@
+---
+import { getSite } from "../data/site";
+
+/*
+ * The brand mark + wordmark, repeated in the header bar, the open menu and
+ * the footer. Markup is the template's `.logo` anchor: the mark comes from
+ * client config (validated in data/site.ts — a safe svg fragment, an image,
+ * or no mark element at all), the word is the brand plus its accent suffix.
+ */
+interface Props {
+  href?: string;
+  tabindex?: string;
+}
+
+const { href = "#top", tabindex } = Astro.props;
+const { biz, logo } = getSite();
+/* Image marks: config paths are `assets/...`; on sub-pages the old builder's
+   toSiteRoot rewrite made them root-relative (`/assets/...`), as it did for
+   the favicons. Callers pass "#top" on the home page and "/" anywhere else,
+   which is the only signal this component sees. */
+const markSrc =
+  logo?.type === "image" && href !== "#top" && !logo.src.startsWith("/")
+    ? `/${logo.src}`
+    : logo?.type === "image"
+      ? logo.src
+      : "";
+---
+<a class="logo" href={href} aria-label={`${biz.brand} home`} tabindex={tabindex}>
+  {logo?.type === "svg" && (
+    <svg data-logo-mark viewBox={logo.viewBox} aria-hidden="true"><Fragment set:html={logo.svg} /></svg>
+  )}
+  {logo?.type === "image" && (
+    <img data-logo-mark src={markSrc} alt="" width="40" height="40" />
+  )}
+  <span class="word">{biz.brand}<b>{biz.brandAccent}</b></span>
+</a>

@@ -186,7 +186,9 @@ Env var names the code reads (never values): `SUPABASE_URL`,
 ## Multi-page site (added 2026-12-04)
 
 The site is built as one page per URL from `clients/<slug>.json` and the content set named by its `contentSet`
-(today: `content/roofing.json`). `npm run build` writes every page to `dist/` with directory URLs.
+(today: `content/roofing.json`). `CLIENT=<slug> npm run build` (Astro; the
+prebuild gate runs `checkClient` + copy-schema gates for the selected client)
+writes every page to `dist/` with directory URLs.
 
 **Pages.** `pages.<id>` in the client file turns a page on or off, sets its order and nav label. Off or empty pages
 never appear in the nav, the footer, the sitemap or the output. Page ids: `about`, `services`, `service` (one per

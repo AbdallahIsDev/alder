@@ -8,10 +8,12 @@
 //       true rule deploys, a branch matching no rule deploys by default, and
 //       'main-preview' must not match 'main'.
 //   V2b a partial config proves the no-rule default without touching the real one
-//   V3  the keys that were already in vercel.json are still there and intact
+//   V3  the Astro deploy settings are intact: buildCommand npm run build,
+//       outputDirectory dist, functions, the /faq -> /#faq redirects, the
+//       /r/:token rewrites, crons and headers
 //   V4  api/lead.js declares maxDuration 30 (inside the owner's verified 300 s
 //       project ceiling), api/tg.js has no unrequested override, and every
-//       function entry still carries the brand includeFiles
+//       function entry traces the generated brand JSON and client configs
 //
 // The matcher below models the documented behaviour (minimatch patterns, a
 // branch matching a true rule deploys, no match deploys by default). The config
@@ -100,17 +102,27 @@ const enabled = (CONFIG.git && CONFIG.git.deploymentEnabled) || null;
     `partial=${JSON.stringify(partial)}`);
 }
 
-/* V3: nothing that was already in the file was changed. */
+/* V3: the Astro deploy settings. MEANING CHANGE 2026-12-11 (Astro cutover):
+   buildCommand is now `npm run build` (astro build via the root package.json,
+   old builder dormant as build:legacy), and the two /faq 301 redirects to
+   /#faq are part of the config (FAQ has no page of its own — E3 decision).
+   Before: legacy buildCommand pinned, no redirects key. */
 {
-  const ok = CONFIG.buildCommand === 'node build-static.js index.html --out dist/index.html'
+  const redirects = CONFIG.redirects || [];
+  const faqRedirects = redirects.filter((r) => r && (r.source === '/faq' || r.source === '/faq/')
+    && r.destination === '/#faq' && r.permanent === true);
+  const ok = CONFIG.buildCommand === 'npm run build'
+    && CONFIG.installCommand === 'npm install'
     && CONFIG.outputDirectory === 'dist'
     && CONFIG.functions && CONFIG.functions['api/*.js']
-    && CONFIG.functions['api/*.js'].includeFiles === 'lib/*.generated.json'
+    && Array.isArray(CONFIG.redirects) && faqRedirects.length === 2
     && Array.isArray(CONFIG.rewrites) && CONFIG.rewrites.length === 2
+    && CONFIG.rewrites.some((r) => r.source === '/r/:token/go')
+    && CONFIG.rewrites.some((r) => r.source === '/r/:token')
     && Array.isArray(CONFIG.crons) && CONFIG.crons.length === 2
     && Array.isArray(CONFIG.headers) && CONFIG.headers.length >= 4;
-  line(ok, 'V3', 'existing keys are intact',
-    `rewrites=${(CONFIG.rewrites || []).length} crons=${(CONFIG.crons || []).length} headers=${(CONFIG.headers || []).length}`);
+  line(ok, 'V3', 'Astro deploy settings intact (build, faq redirects, rewrites, crons, headers)',
+    `build=${CONFIG.buildCommand} redirects=${redirects.length} faq=${faqRedirects.length} rewrites=${(CONFIG.rewrites || []).length} crons=${(CONFIG.crons || []).length} headers=${(CONFIG.headers || []).length}`);
 }
 
 /* V4: 30 s comfortably covers the configured 6 s owner round plus the 3 s
@@ -121,10 +133,17 @@ const enabled = (CONFIG.git && CONFIG.git.deploymentEnabled) || null;
 {
   const lead = CONFIG.functions && CONFIG.functions['api/lead.js'];
   const tg = CONFIG.functions && CONFIG.functions['api/tg.js'];
-  // Vercel 48.12.1 requires a single string. One glob covers both generated
-  // JSON files without an invalid array.
-  const allInclude = Object.values(CONFIG.functions || {})
-    .every((f) => f && f.includeFiles === 'lib/*.generated.json');
+  // includeFiles traces the generated brand/token JSON and the client configs
+  // the functions read at runtime (lib/brand.js, lib/client.js) into every
+  // function bundle (D1/E4: per-client builds must ship their own branding).
+  const includesBoth = (f) => {
+    const inc = f && f.includeFiles;
+    if (Array.isArray(inc)) return inc.includes('lib/*.generated.json') && inc.includes('clients/*.json');
+    /* Vercel requires includeFiles as a single string glob (array form is
+       rejected at deploy — found by vercel dev during the cutover). */
+    return typeof inc === 'string' && inc.includes('lib/*.generated.json') && inc.includes('clients/*.json');
+  };
+  const allInclude = Object.values(CONFIG.functions || {}).every(includesBoth);
   const ok = !!lead && tg === undefined
     && lead.maxDuration === 30 && Number.isInteger(lead.maxDuration)
     && allInclude;

@@ -1,0 +1,40 @@
+---
+import { getSite } from "../../data/site";
+import AboutPage from "../../page-components/AboutPage.astro";
+import ServicesPage from "../../page-components/ServicesPage.astro";
+import ProjectsPage from "../../page-components/ProjectsPage.astro";
+import ReviewsPage from "../../page-components/ReviewsPage.astro";
+import AreasPage from "../../page-components/AreasPage.astro";
+import ContactPage from "../../page-components/ContactPage.astro";
+import PrivacyPage from "../../page-components/PrivacyPage.astro";
+import TermsPage from "../../page-components/TermsPage.astro";
+
+/*
+ * Plan-driven routing (E2): only pages the site plan includes are built —
+ * a page that is switched off (pages.<id>.on false) or has no content emits
+ * no file at all, matching the legacy builder's planPages behaviour.
+ * Service detail pages keep their own [slug] route under services/.
+ */
+const COMPONENTS: Record<string, unknown> = {
+  about: AboutPage,
+  services: ServicesPage,
+  projects: ProjectsPage,
+  reviews: ReviewsPage,
+  "service-areas": AreasPage,
+  contact: ContactPage,
+  privacy: PrivacyPage,
+  terms: TermsPage,
+};
+
+export function getStaticPaths() {
+  /* Self-contained: Astro hoists getStaticPaths out of frontmatter scope. */
+  const dirs = ["about", "services", "projects", "reviews", "service-areas", "contact", "privacy", "terms"];
+  return getSite()
+    .plan.filter((p) => dirs.includes(p.dir))
+    .map((p) => ({ params: { page: p.dir } }));
+}
+
+const { page } = Astro.params;
+const Cmp = COMPONENTS[page as string] as never;
+---
+<Cmp />

@@ -81,6 +81,13 @@
           "chromaSubsampling": "4:4:4"
         }
       }
+    },
+    {
+      "name": "contact",
+      "input": "_source-images/contact",
+      "output": "assets/images",
+      "width": 1600,
+      "fit": "inside"
     }
   ]
 }

@@ -1,0 +1,27 @@
+---
+import type { LegalSection } from "../../data/site";
+
+/*
+ * Legal body (lib/pages.js legalBody): the content set's sections in order —
+ * heading, paragraphs, optional list, optional closing paragraph. Section
+ * bodies arrive token-filled from getSite() (legal tokens resolved there),
+ * exactly as the old build filled them per page.
+ */
+interface Props {
+  sections: LegalSection[];
+}
+
+const { sections } = Astro.props;
+---
+{sections.map((sec) => (
+  <section class="legal-sec">
+    <h2>{sec.heading}</h2>
+    {(sec.paragraphs || []).map((p) => <p>{p}</p>)}
+    {sec.items && sec.items.length > 0 && (
+      <ul class="plain-list">
+        {sec.items.map((i) => <li>{i}</li>)}
+      </ul>
+    )}
+    {sec.after && <p>{sec.after}</p>}
+  </section>
+))}

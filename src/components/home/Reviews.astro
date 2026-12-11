@@ -1,0 +1,93 @@
+---
+import { getSite } from "../../data/site";
+import SplitWords from "../SplitWords.astro";
+
+/*
+ * Home reviews (template <section class="rvs" id="reviews">): split section
+ * head (label, h2 with the .hl segment, .sum intro) and one card per entry
+ * in getSite().reviews[], in config order; the whole section is hidden when
+ * the list is empty. Card shapes follow the template by index: the first
+ * two are .rv-feat, the rest .rv-std — .rv-hasimg when the review has a
+ * photo, .rv-text when it has none (the text-only card gives its quote
+ * room). The home quote is homeQuote when set, else the full quote; the
+ * avatar initial is the configured one when set, else the name's first
+ * letter, and its colour is the configured color (--c) else var(--accent).
+ * Images are held back (data-src / data-srcset, avif with a .webp twin) and
+ * released by the Hero loader's releaseRest, as baseline.
+ *
+ * Stars: five SVG stars per card via the #i-star sprite symbol, role="img"
+ * with the rvStarsAria label, accent colour at 22px (.stars font-size,
+ * ported in home.css).
+ */
+const { copy, reviews } = getSite();
+
+interface RvCard {
+  cls: string;
+  image?: string;
+  webp: string;
+  alt: string;
+  quote: string;
+  color: string;
+  initial: string;
+  name: string;
+  meta: string;
+}
+const cards: RvCard[] = reviews.map((r, i) => ({
+  cls: i < 2 ? "rv rv-feat" : `rv rv-std ${r.image ? "rv-hasimg" : "rv-text"}`,
+  image: r.image || undefined,
+  webp: r.image ? r.image.replace(/\.avif$/, ".webp") : "",
+  alt: r.imageAlt ?? "",
+  quote: r.homeQuote ?? r.quote,
+  color: r.color ?? "var(--accent)",
+  initial: r.initial ?? r.name.trim().charAt(0),
+  name: r.name,
+  meta: r.meta,
+}));
+const h2Text = `${copy.reviewsTitleA}${copy.reviewsTitleB}${copy.reviewsTitleC}`.trim();
+const star = '<svg class="star" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>';
+---
+
+{reviews.length > 0 && (
+<section class="rvs" id="reviews" aria-label={copy.ariaReviews}>
+  <div class="wrap">
+    <div class="sec-head split">
+      <div class="sh-l">
+        <p class="label">{copy.reviewsEyebrow}</p>
+        <h2><SplitWords text={copy.reviewsTitleA} /><span class="hl"><SplitWords text={copy.reviewsTitleB} /></span><SplitWords text={copy.reviewsTitleC} /><span class="sr">{h2Text}</span></h2>
+      </div>
+      <div class="sh-r">
+        <p class="sum"><SplitWords text={copy.reviewsIntro} /><span class="sr">{copy.reviewsIntro.trim()}</span></p>
+      </div>
+    </div>
+    <div class="rv-view">
+      <div class="rv-list">
+        {cards.map((c) => (
+          <article class={c.cls}>
+            {c.image && (
+              <div class="rv-media" data-reveal-img>
+                <picture>
+                  <source data-srcset={c.image} type="image/avif" />
+                  <source data-srcset={c.webp} type="image/webp" />
+                  <img data-src={c.webp} alt={c.alt} width="930" height="620" loading="lazy" decoding="async" />
+                </picture>
+              </div>
+            )}
+            <div class="rv-body">
+              <div class="rv-top">
+                <p class="stars" role="img" aria-label={copy.rvStarsAria} set:html={star.repeat(5)}></p>
+                <blockquote><p>{c.quote}</p></blockquote>
+              </div>
+              <div class="rv-foot">
+                <div class="rv-meta">
+                  <span class="av" style={`--c:${c.color}`} aria-hidden="true">{c.initial}</span>
+                  <div class="who2"><strong>{c.name}</strong><span>{c.meta}</span></div>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+)}

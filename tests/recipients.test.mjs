@@ -391,9 +391,11 @@ try {
     await call(cb(CHAT_A, 'i:c'));
     const live = store.codes.filter((c) => !c.used_at && new Date(c.expires_at) > new Date());
     const inv = await lastText();
-    line(store.codes.length === 4 && live.length === 1 && inv.includes('/start ' + live[0].code),
-      'R15', 'cancel tap: old invites expire, one new code, invite text',
-      `rows=${store.codes.length} live=${live.length}`);
+    const answers15 = (await tgReqs()).filter((r) => r.path.includes('/answerCallbackQuery')).map((r) => String(r.body.text));
+    line(store.codes.length === 4 && live.length === 1 && inv.includes('/start ' + live[0].code)
+      && answers15.includes(C.BOT_INVITE_CANCELLED),
+      'R15', 'cancel tap: old invites expire, one new code, invite text, cancelled toast',
+      `rows=${store.codes.length} live=${live.length} answers=${answers15.join('|').slice(0, 80)}`);
   }
 
   /* R16: a second tap inside the mutex must not mint a second code. */
