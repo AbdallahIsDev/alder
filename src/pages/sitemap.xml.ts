@@ -5,8 +5,10 @@
  * indexable clients emit a sitemap at all — the old build wrote no file for
  * a client kept off the index, so this endpoint answers 404 (emits no
  * sitemap) when getSite().indexable is false. An indexable build lists
- * every planned page except the 404 (planPages already includes a page
- * only when it is on AND has content, so a switched-off FAQ is absent),
+ * every planned page except the 404 and the FAQ (planPages already
+ * includes a page only when it is on AND has content; FAQ is excluded
+ * even when on — there is no /faq/ page, production redirects /faq to
+ * the home /#faq anchor, and a sitemap must list only final 200 URLs),
  * loc = domain + page path (the per-page canonical URL form the old
  * builder emitted), lastmod = the client file's `lastmod` on every entry,
  * CRLF throughout.
@@ -71,7 +73,7 @@ export function GET(): Response {
   const { domain, lastmod } = clientSeo();
   // Mirrors the old builder: a client kept off the index has no sitemap at all.
   if (!site.indexable) return new Response(null, { status: 404 });
-  const listed = site.plan.filter((p) => p.id !== "notFound");
+  const listed = site.plan.filter((p) => p.id !== "notFound" && p.id !== "faq");
   const body =
     '<?xml version="1.0" encoding="UTF-8"?>\r\n'
     + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\r\n'
