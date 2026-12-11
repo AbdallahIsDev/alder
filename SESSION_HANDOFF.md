@@ -908,8 +908,10 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   `site/` moved to the repo root and deleted, root `npm run build` builds the Astro site to `dist/`,
   `vercel.json` `buildCommand` is `npm run build` (everything else byte-identical), merged root
   `package.json` keeps every old script except `build` (now `build:legacy`) plus the Astro scripts; parity
-  vs the main-repo baseline `dist/` clean (14 routes, 0 defects). Not pushed, merged or deployed — the
-  owner merge still gates production. Submit against a live `/api/lead` is still unverified in a browser
+  vs the main-repo baseline `dist/` clean (14 routes, 0 defects). Merged to main 2026-12-11 via PR #58
+  (merge commit `e10e38e`); the production Vercel deployment for it reported Ready. Owner still to
+  confirm in the dashboard: Node version (engines pin 24), build command `npm run build`, output
+  `dist`, and env vars `CLIENT`/`SITE_URL` for the production project. Submit against a live `/api/lead` is still unverified in a browser
   (static preview has no endpoint). Post-cutover browser fixes: custom scrollbar + stable gutter +
   back-to-top radius/clip restored, modal close icon centered with closing/step/dropdown animations
   restored, FAQ unified into one shared component fed by `faqGroups` (slot fallback when empty).
