@@ -137,8 +137,10 @@ const enabled = (CONFIG.git && CONFIG.git.deploymentEnabled) || null;
   // function bundle (D1/E4: per-client builds must ship their own branding).
   const includesBoth = (f) => {
     const inc = f && f.includeFiles;
-    const list = Array.isArray(inc) ? inc : (typeof inc === 'string' ? [inc] : []);
-    return list.includes('lib/*.generated.json') && list.includes('clients/*.json');
+    if (Array.isArray(inc)) return inc.includes('lib/*.generated.json') && inc.includes('clients/*.json');
+    /* Vercel requires includeFiles as a single string glob (array form is
+       rejected at deploy — found by vercel dev during the cutover). */
+    return typeof inc === 'string' && inc.includes('lib/*.generated.json') && inc.includes('clients/*.json');
   };
   const allInclude = Object.values(CONFIG.functions || {}).every(includesBoth);
   const ok = !!lead && tg === undefined

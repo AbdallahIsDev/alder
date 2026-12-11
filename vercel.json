@@ -10,10 +10,10 @@
   "functions": {
     "api/lead.js": {
       "maxDuration": 30,
-      "includeFiles": ["lib/*.generated.json", "clients/*.json"]
+      "includeFiles": "{lib/*.generated.json,clients/*.json}"
     },
     "api/*.js": {
-      "includeFiles": ["lib/*.generated.json", "clients/*.json"]
+      "includeFiles": "{lib/*.generated.json,clients/*.json}"
     }
   },
   "redirects": [
