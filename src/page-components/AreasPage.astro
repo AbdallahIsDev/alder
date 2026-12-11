@@ -1,10 +1,10 @@
 ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import CtaSection from "../../components/CtaSection.astro";
-import PageHead from "../../components/subpages/PageHead.astro";
-import "../../styles/home.css";
-import "../../styles/subpages.css";
-import { getSite } from "../../data/site";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CtaSection from "../components/CtaSection.astro";
+import PageHead from "../components/subpages/PageHead.astro";
+import "../styles/home.css";
+import "../styles/subpages.css";
+import { getSite } from "../data/site";
 
 /* Service areas (lib/pages.js renderAreas): plain text, no map. */
 const { biz, copy, pages, serviceAreas } = getSite();

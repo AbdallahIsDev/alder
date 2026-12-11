@@ -19,7 +19,11 @@ import type { Service } from "../../../data/site";
  * pageMeta for a service page.
  */
 export function getStaticPaths() {
-  return getSite().services.map((s) => ({ params: { slug: s.slug } }));
+  /* Plan-driven (E2): service pages exist only when pages.services is on
+     (planPages skips them otherwise); no plan entry, no built page. */
+  return getSite()
+    .plan.filter((p) => p.id === "service")
+    .map((p) => ({ params: { slug: p.slug as string } }));
 }
 
 const { slug } = Astro.params;
