@@ -5,6 +5,15 @@
 and the provisioning commands do not. **§9 records exactly what is built, what is
 partial and what is missing** — read it first, then treat §2–§7 as the plan.
 
+**Current state (2026-12-11, Astro cutover):** the production build path is now
+the Astro static build (`npm run build`, one baked client per build via
+`CLIENT`); the legacy builder remains dormant as `npm run build:legacy` for
+rollback. Pages are still **build-time** per client — there is no runtime
+Host-rendered HTML yet. The back end (`api/`, `lib/` runtime modules) already
+resolves tenants by `Host` at request time and is unchanged by the migration;
+only the front-end build moved. Treat §2–§7 below as the plan for the runtime
+step, not as descriptions of today's build.
+
 Sections 1–8 were written on 2026-11-09 against `origin/main` (`de2c8fe`); their
 file:line references describe that commit and may have moved since.
 

@@ -369,8 +369,11 @@ build into `dist/`; `npm run build:legacy` bakes a client config with the
 dormant old builder), `images`, `icons`, `og`, `db:apply`,
 `bind -- <slug>`, `tg:commands` / `tg:commands:info`, `purge:expired`,
 `delete:lead`, `offboard`, `test:env-check`, `test:port-guard`,
-`client:check -- <slug>` (demo values and missing live settings; also run by
-the build for non-demo clients), `legal:build` (renders Whop legal PDFs into
+`client:check -- <slug>` (demo values and missing live settings; the Astro
+prebuild gate `scripts/check-client-build.mjs` runs it plus the copy-schema
+gates for the selected `CLIENT` on every build — non-demo failures fail the
+build, demo/sample only warn; an indexable build also fails without a real
+`SITE_URL`), `legal:build` (renders Whop legal PDFs into
 `_debug/legal-pdf/`; fails on customer-facing blanks and flags).
 Tests: `node tests/run.mjs [suites...]`.
 
@@ -883,7 +886,7 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   marked `demo: true`), `clients/example.json` (fixture, pages off).
 - **Decisions and reasons:** `docs/MULTIPAGE_DECISIONS.md`, including the Projects detail decision (not built) and the
   home-sections finding below.
-- **Astro migration (branch `astro-migration`, cutover done on-branch, not merged/deployed):** the site is rebuilt in Astro + React
+- **Astro migration (branch `astro-merge-prep`, cutover done on-branch, merge to main pending):** the site is rebuilt in Astro + React
   islands + Tailwind + shadcn/ui (restyled to project tokens) at the repo root (`src/`, `astro.config.mjs`,
   `tsconfig.json`); `site/` is deleted. The old builder above stays untouched and dormant as the rollback
   path (`npm run build:legacy`); per-client robots/sitemap endpoints ship with the Astro routes. Plan and spec:

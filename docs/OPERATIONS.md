@@ -19,8 +19,9 @@ for the text blocks that were moved out of the page.
 1. Copy `clients/alder.json` to `clients/<slug>.json` and change the values. The
    slug is a file name: lowercase letters, digits and hyphens, starting with a
    letter or digit. Anything else is refused before the file is read.
-2. Build it: `npm run build -- --client <slug>` or `CLIENT=<slug> npm run build`.
-   The default is `alder`.
+2. Build it: `CLIENT=<slug> npm run build` (Astro build; the `--client` flag
+   exists only on the dormant legacy builder, `npm run build:legacy`).
+   The default client is `alder`.
 3. The build refuses, with one line, if the file is missing, is not valid JSON, is
    missing a key, or carries a key the template does not know. It never writes a
    half-built page.
@@ -36,8 +37,10 @@ Three more top-level keys:
 - `sender` — optional. The address this client's email comes from. When it is
   absent the deployment's `MAIL_FROM` is used, which is Alder's case.
 
-A `copy` key that no token uses is a build error naming the key, so a typo cannot
-sit in the file looking like it works.
+A `copy` key the schema does not know is a build error naming the key, so a typo cannot
+sit in the file looking like it works. (The legacy builder also failed on unused keys;
+the Astro gate does not run that check — Astro consumes copy dynamically — see
+`docs/ASTRO_MERGE_DECISIONS.md`.)
 
 **Optional footer links.** The four social URLs are ordinary `biz` keys
 (`facebook`, `instagram`, `youtube`, `google`). Leave one empty and the build
@@ -81,9 +84,14 @@ supplied URL that is not https), an
 `indexable` that is not explicitly true or false, or a domain that is missing
 or still a `.vercel.app`/`.example` address. For the demo and the sample client
 (`"demo": true`) the same findings print as warnings and the command passes.
-`build-static.js` runs this check for every non-demo client, so
-`npm run build -- --client <slug>` fails before writing a half-built page.
-Gates LC and CL cover both cases.
+The Astro prebuild gate (`scripts/check-client-build.mjs`, run by every
+`npm run build`) runs this same check for the selected `CLIENT` plus the
+copy-schema gates (missing/unknown/empty copy, button icons), so
+`CLIENT=<slug> npm run build` fails before writing a half-built site:
+non-demo failures are errors, demo/sample findings are warnings only.
+An indexable build also fails here without a real `SITE_URL` origin.
+Gates LC and CL cover both cases; the legacy builder runs the same check
+as `build:legacy`.
 
 The `copy` object holds the visible text, keyed by section and number (`servicesEyebrow`,
 `faq3Answer`, `faqIntro`). Order follows the page. A block that contains a tag — the hero

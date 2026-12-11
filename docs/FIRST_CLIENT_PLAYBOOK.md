@@ -44,7 +44,7 @@ bot, Supabase database and Resend account can still serve all of them.
 Record a walkthrough from localhost and send the video first. No sample URL is
 published until the prospect replies. Then create an unlisted sample only for
 that prospect, with `clients/samples/<slug>.json`; build it using
-`npm run build -- --client samples/<slug>` and check it using
+`CLIENT=samples/<slug> npm run build` and check it using
 `npm run client:check -- samples/<slug>`. The sample must have
 `indexable: false`; the build rejects an indexable sample. An unlisted URL is
 public to anyone who receives it, and no password gate is configured.
@@ -152,10 +152,12 @@ demo file fails here with named lines; this is the gate that caught the demo
 canonical and the 555 phone during the dry run.
 
 ### 3. Run the lint again after any edit
-`npm run client:check -- <slug>` is also run automatically by `build-static.js`
-for any non-demo client, so a bad file cannot produce a half-built page.
+`npm run client:check -- <slug>` is also run automatically by the Astro
+prebuild gate (`scripts/check-client-build.mjs`) for the selected `CLIENT`
+on every `npm run build`, so a bad file cannot produce a half-built site.
+An indexable build also fails there without a real `SITE_URL` origin.
 
-**Verify:** both the direct command and `npm run build -- --client <slug>` pass.
+**Verify:** both the direct command and `CLIENT=<slug> npm run build` pass.
 
 ### 4. Add the business row
 Supabase dashboard → production project → SQL Editor → run an insert into
@@ -183,8 +185,9 @@ has confirmed they can add DNS records at their registrar.
 
 ### 6. Create or reuse the Vercel project, attach the domain and DNS
 Vercel dashboard → **Add New → Project** → import `AbdallahIsDev/alder` → set
-the framework build command to `CLIENT=<slug> node build-static.js index.html
---out dist/index.html` (or add `CLIENT` as a build-time environment variable).
+the framework build command to `npm run build` with `CLIENT=<slug>` as a
+build-time environment variable (and `SITE_URL` set to the client's public
+origin — required for an indexable build). Output directory stays `dist`.
 Do **not** link a new project while probing the CLI: `vercel dev` in an
 unlinked directory creates a project and gives `.env` precedence. In the
 project: **Settings → Environment Variables**, set every name in
@@ -197,8 +200,9 @@ Hobby is non-commercial under Vercel's terms.
 `https://<client-domain>/` resolves to this project, not the demo.
 
 ### 7. Set the build client and deploy
-`CLIENT=<slug> npm run build` (or `npm run build -- --client <slug>`) writes
-`dist/index.html`, `robots.txt`, `site.webmanifest` and a real `sitemap.xml`.
+`CLIENT=<slug> npm run build` (Astro) writes every page to `dist/` with
+directory URLs, plus `robots.txt`, `site.webmanifest` and — for an
+indexable client only — a real `sitemap.xml`.
 Commit nothing from `dist/`. Then deploy the project (push the configured
 branch or use the dashboard deployment).
 
