@@ -16,7 +16,8 @@
  *   - the template BIZ defaults object in index.html is not read; alder's
  *     biz+copy supply every template key (the old build's missing-key gate
  *     pins that), so merged values are identical for this client;
- *   - the client-schema copy gate (lib/client-schema.js) is not re-run;
+ *   - the client-schema copy gate runs in the prebuild script
+ *     (scripts/check-client-build.mjs), not in this layer;
  *   - pages.*.title/description and the legal section bodies are returned
  *     token-filled (fillBiz / legal tokens), where lib/site.js keeps them raw
  *     and lib/pages.js pageMeta fills them per page.
@@ -25,9 +26,11 @@
  * colliding with a biz key fails (§copy/biz clash), vercelProdHost is required,
  * the required biz values (name, brand, phone, countryCode, email) must be
  * non-empty (§248), and any {{token}} that survives token resolution in the
- * returned values fails the build instead of shipping. The template-key and
- * client-schema gates stay unported (the divergences above); the domain /
- * lastmod gates belong to the robots/sitemap generation, not this layer.
+ * returned values fails the build instead of shipping. The template-key
+ * completeness and client-schema gates run in the prebuild gate script
+ * (template BIZ keys have no Astro equivalent; schema completeness over the
+ * merged copy is their successor); the domain / lastmod gates belong to
+ * the robots/sitemap generation, not this layer.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -621,6 +624,27 @@ export function getSite(): SiteData {
   const site = resolveSite(client, contentSet);
   if (site.errors.length) {
     throw new Error("clients/" + slug + ".json has problems in its pages or structured content:\n  " + site.errors.join("\n  "));
+  }
+  /* assets remap (build-static.js): a client maps demo asset paths to its own
+     files. Applied to config-driven image paths here; template-fixed paths in
+     components are not remapped (no current client uses a non-empty map). */
+  if (isObj(client.assets) && Object.keys(client.assets).length) {
+    const remap = (p: string): string => {
+      let out = p;
+      for (const [from, to] of Object.entries(client.assets as Record<string, unknown>).sort((a, b) => b[0].length - a[0].length)) {
+        if (typeof to === "string" && (out === from || out.startsWith(from))) out = to + out.slice(from.length);
+      }
+      return out;
+    };
+    for (const s of site.services) if (s.image) s.image = remap(s.image);
+    for (const p of site.projects) {
+      if (p.image) p.image = remap(p.image);
+      if (p.baBefore) p.baBefore = remap(p.baBefore);
+      if (p.baAfter) p.baAfter = remap(p.baAfter);
+    }
+    for (const r of site.reviews) if (r.image) r.image = remap(r.image);
+    if (site.about.image) site.about.image = remap(site.about.image);
+    if (site.contact.mapImage) site.contact.mapImage = remap(site.contact.mapImage);
   }
   const plan = planPages(site);
   const nav = chromeNav(plan, site);

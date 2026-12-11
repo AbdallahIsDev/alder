@@ -25,7 +25,7 @@
   "type": "module",
   "scripts": {
     "sync-assets": "node scripts/sync-assets.mjs",
-    "prebuild": "node scripts/sync-assets.mjs",
+    "prebuild": "node scripts/check-client-build.mjs && node scripts/sync-assets.mjs",
     "build": "astro build",
     "dev": "astro dev",
     "preview": "astro preview",
