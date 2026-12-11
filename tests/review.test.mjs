@@ -92,6 +92,17 @@ try {
     line(ok, 'D0', 'a "ttps://" typo is repaired; other schemes and hosts rejected', `fixed=${!!fixed}`);
   }
 
+  /* D0b (audit B9): the emailed review link is built on the tenant host. */
+  {
+    const { businessSiteUrl } = await import('../lib/tenant.js');
+    const { reviewEmail } = await import('../lib/content.js');
+    const bizLink = { name: 'A', site_host: 'acme.test' };
+    const url = businessSiteUrl(bizLink, { SITE_URL: 'https://deploy.example' });
+    const mail = reviewEmail({ business: bizLink, token: 't0ken-value-123456', siteUrl: url });
+    line(mail.link === 'https://acme.test/r/t0ken-value-123456', 'D0b',
+      'review link uses tenant site_host', mail.link);
+  }
+
   /* R2: the wrapper. A phone keeps today's page (no card, body gutter only);
      from 640px the same content sits on a white card. The card styles must live
      inside the media rule — outside it they would apply everywhere. */

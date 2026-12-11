@@ -199,6 +199,17 @@ try {
       && fs.readFileSync(path.join(ROOT, 'api', 'site-state.js'), 'utf8').includes("if (!tenant) return answer(res, 200, { ok: false, state: SERVED_STATE });");
     line(ok, 'SS8', 'the form still answers 410 unavailable for the same business');
   }
+
+  /* SS9 (audit B9): visitor links prefer the tenant site_host. */
+  {
+    const { businessSiteUrl } = await import('../lib/tenant.js');
+    const ok = businessSiteUrl({ site_host: 'Acme.Test' }, { SITE_URL: 'https://deploy.example' }) === 'https://acme.test'
+      && businessSiteUrl({ site_host: 'acme.test:443' }, {}) === 'https://acme.test'
+      && businessSiteUrl({ site_host: null }, { SITE_URL: 'https://deploy.example/' }) === 'https://deploy.example'
+      && businessSiteUrl({}, {}) === 'http://localhost:3000'
+      && businessSiteUrl({ site_host: 'bad host/x' }, { SITE_URL: 'https://deploy.example' }) === 'https://deploy.example';
+    line(ok, 'SS9', 'links prefer tenant site_host, then SITE_URL, then localhost');
+  }
 } catch (e) {
   line(false, 'SS0', 'site-state suite threw', e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : String(e));
 } finally {
