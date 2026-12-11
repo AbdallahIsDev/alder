@@ -44,6 +44,21 @@ if (!client || typeof client !== 'object' || !client.biz || typeof client.biz !=
 const isSample = slug.startsWith('samples/');
 if (isSample && client.indexable === true) fail('sample configs must set indexable: false.');
 
+/* SITE_URL (E5): review-request links are built from SITE_URL at runtime.
+   A missing or localhost value in a production build would ship broken
+   links silently, so an indexable build fails here; a non-indexable demo
+   build only warns (its links are never emailed). */
+{
+  const siteUrl = String(process.env.SITE_URL || '').trim();
+  const isLocalhost = /(^|\/\/)(localhost|127\.0\.0\.1)([:/]|$)/.test(siteUrl);
+  if (client.indexable === true && (!siteUrl || isLocalhost)) {
+    fail('SITE_URL must be set to the public origin for an indexable build (got "' + (siteUrl || '(unset)') + '"). Review-request links are built from it.');
+  }
+  if (client.indexable !== true && (!siteUrl || isLocalhost)) {
+    console.log('build gate: WARN SITE_URL is ' + (siteUrl || 'unset') + ' (non-indexable client; review links are not emailed, but set the real origin before going live).');
+  }
+}
+
 /* assets-remap shape (build-static.js): mappings must be assets/... paths. */
 if (client.assets !== undefined) {
   if (!client.assets || typeof client.assets !== 'object' || Array.isArray(client.assets)) {

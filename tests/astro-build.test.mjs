@@ -38,6 +38,8 @@ const fixtureFile = path.join(ROOT, 'clients', fixtureSlug + '.json');
 function build(client, outDir) {
   const env = { ...process.env };
   if (client) env.CLIENT = client; else delete env.CLIENT;
+  /* the clean fixture is indexable, so the prebuild SITE_URL gate needs the real origin */
+  if (client === fixtureSlug) env.SITE_URL = 'https://cleanroofing.com';
   return spawnSync('npm', ['run', 'build', '--', '--outDir', outDir],
     { cwd: ROOT, encoding: 'utf8', timeout: 600000, env, shell: process.platform === 'win32' });
 }
