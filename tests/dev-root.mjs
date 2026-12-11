@@ -53,6 +53,29 @@ export function createDevRoot({ sourceRoot, name = 'dev-root', debugDir = '_debu
     if (fs.existsSync(from)) fs.copyFileSync(from, path.join(dir, file));
   }
 
+  /* The HTTP suites need `vercel dev` to serve built output + functions with
+     the vercel.json rewrites (/r/:token -> api/review), as before Astro.
+     With the astro dependency and dev script in the copies, the CLI runs
+     `astro dev` as its framework dev server instead: it ignores the PORT
+     the CLI assigns (startup detection then times out) and it answers
+     /r/:token itself, bypassing the rewrite to the review function
+     (review suite D2/D4/D8). Strip those framework signals from the copies
+     and build the legacy page; production vercel.json is untouched. */
+  const pkgPath = path.join(dir, 'package.json');
+  if (fs.existsSync(pkgPath)) {
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+    if (pkg.scripts) delete pkg.scripts.dev;
+    if (pkg.dependencies) delete pkg.dependencies.astro;
+    fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
+  }
+  const vcPath = path.join(dir, 'vercel.json');
+  if (fs.existsSync(vcPath)) {
+    const vc = JSON.parse(fs.readFileSync(vcPath, 'utf8'));
+    vc.framework = null;
+    vc.buildCommand = 'node build-static.js index.html --out dist/index.html';
+    fs.writeFileSync(vcPath, JSON.stringify(vc, null, 2) + '\n');
+  }
+
   /* Keep the project link so `vercel dev` pulls env for THIS project instead of
      creating a new one on the account. The pull writes .env.local with only
      VERCEL_OIDC_TOKEN, which cannot override a pinned value. */
