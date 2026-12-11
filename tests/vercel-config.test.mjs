@@ -112,6 +112,7 @@ const enabled = (CONFIG.git && CONFIG.git.deploymentEnabled) || null;
   const faqRedirects = redirects.filter((r) => r && (r.source === '/faq' || r.source === '/faq/')
     && r.destination === '/#faq' && r.permanent === true);
   const ok = CONFIG.buildCommand === 'npm run build'
+    && CONFIG.installCommand === 'npm install'
     && CONFIG.outputDirectory === 'dist'
     && CONFIG.functions && CONFIG.functions['api/*.js']
     && Array.isArray(CONFIG.redirects) && faqRedirects.length === 2
