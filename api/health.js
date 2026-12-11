@@ -11,7 +11,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { secretMatches } from '../lib/request.js';
-import { mailRedirectConfigured } from '../lib/mail.js';
+import { mailRedirectConfigured, mailRedirectInProduction } from '../lib/mail.js';
 import { operatorChatId, operatorEmail, operatorReachable } from '../lib/operator.js';
 import { googleReviewUrlOk } from '../lib/content.js';
 
@@ -47,6 +47,23 @@ export async function operatorChatBound() {
     .eq('tg_chat_id', Number(op));
   if (error) return false;
   return (count || 0) > 0;
+}
+
+/** Production SITE_URL must be a real https origin (audit E5): missing,
+ *  non-https or loopback values silently break emailed links, so health
+ *  reports this boolean rather than trusting any fallback. Names only. */
+export function siteUrlOk(env = process.env) {
+  if (!env || env.VERCEL_ENV !== 'production') return true;
+  const raw = String(env.SITE_URL || '').trim();
+  if (!raw) return false;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'https:') return false;
+    const h = u.hostname.toLowerCase();
+    return h !== 'localhost' && h !== '127.0.0.1' && h !== '::1' && !h.endsWith('.localhost');
+  } catch {
+    return false;
+  }
 }
 
 export function countInvalidReviewLinks(rows) {
@@ -113,6 +130,10 @@ export default async function handler(req, res) {
       // A boolean, never the address: this endpoint is reachable with a shared
       // secret and its body must stay free of env values (see lib/mail.js).
       mail_redirect_active: mailRedirectConfigured(),
+      // Audit B10: the warning form of the flag above — true only when the
+      // redirect would swallow real customer mail (production). Boolean only.
+      mail_redirect_production_warning: mailRedirectInProduction(),
+      site_url_ok: siteUrlOk(),
       webhook_secret_set: !!process.env.TELEGRAM_WEBHOOK_SECRET,
       salt_set: !!process.env.IP_HASH_SALT,
       // The operator alarm has nowhere to go when both are unset, which is the

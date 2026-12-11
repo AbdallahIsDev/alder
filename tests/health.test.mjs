@@ -28,13 +28,13 @@ const line = (ok, id, what, d) => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${String(id).padEnd(4)}${String(what).padEnd(50)}${d ? '  ' + String(d).replace(/\s+/g, ' ').slice(0, 96) : ''}`);
 };
 
-const { default: handler, countInvalidReviewLinks, reviewLinkOk } = await import('../api/health.js');
+const { default: handler, countInvalidReviewLinks, reviewLinkOk, siteUrlOk } = await import('../api/health.js');
 const { default: selfcheck, alertTargets, deliverSelfCheck, operatorAlarm, claimOperatorAlarmProblems, selectUnclaimedOperatorAlarm, filterActiveBusinesses } = await import('../api/selfcheck.js');
 const { selfCheckText, shouldAlertBusiness, failedTotal, operatorAlarmText } = await import('../lib/ops-copy.js');
 const { selfCheckEmail } = await import('../lib/email-builders.js');
 
 const KINDS = ['created', 'tg_sent', 'tg_failed', 'email_owner_sent', 'email_owner_failed', 'autoreply_failed', 'review_request_failed'];
-const TOP = ['last_24h', 'last_hour', 'mail_redirect_active', 'ok', 'operator_chat_bound', 'operator_chat_set', 'operator_email_set', 'operator_reachable', 'review_links_invalid', 'salt_set', 'webhook_secret_set'];
+const TOP = ['last_24h', 'last_hour', 'mail_redirect_active', 'mail_redirect_production_warning', 'ok', 'operator_chat_bound', 'operator_chat_set', 'operator_email_set', 'operator_reachable', 'review_links_invalid', 'salt_set', 'site_url_ok', 'webhook_secret_set'];
 
 const call = async ({ method = 'GET', secret } = {}) => {
   const res = fakeRes();
@@ -105,7 +105,7 @@ try {
     const numeric = [...Object.values(body.last_hour || {}), ...Object.values(body.last_24h || {})];
     const countsOk = numeric.length === KINDS.length * 2
       && numeric.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0);
-    const boolsOk = ['mail_redirect_active', 'webhook_secret_set', 'salt_set']
+    const boolsOk = ['mail_redirect_active', 'mail_redirect_production_warning', 'site_url_ok', 'webhook_secret_set', 'salt_set']
       .every((k) => typeof body[k] === 'boolean');
     // Nothing but counts and booleans: no string anywhere in the payload.
     const noStrings = !/[":]\s*"[^"]/.test(JSON.stringify(body));
@@ -164,6 +164,36 @@ try {
     line(matrixOk && alarmsOk, 'B12b',
       'redirect predicate: production only; alarm carries one fixed line',
       `prod=${prodSet} preview=${previewSet} dev=${devSet} unset=${prodUnset} line=${lineCount}`);
+  }
+
+  /* H7 (audit E5/B10): production SITE_URL must be a real https URL; the
+     redirect warning is production-only. Helpers only, plus one authorised
+     call with the env toggled (counts stay read-only). */
+  {
+    const prod = { VERCEL_ENV: 'production' };
+    const matrixOk = siteUrlOk({ ...prod }) === false
+      && siteUrlOk({ ...prod, SITE_URL: 'http://localhost:3000' }) === false
+      && siteUrlOk({ ...prod, SITE_URL: 'https://127.0.0.1:3000' }) === false
+      && siteUrlOk({ ...prod, SITE_URL: 'https://roofer.example.com/' }) === true
+      && siteUrlOk({ ...prod, SITE_URL: 'http://roofer.example.com' }) === false
+      && siteUrlOk({ VERCEL_ENV: 'preview' }) === true
+      && siteUrlOk({}) === true;
+    line(matrixOk, 'H7', 'site_url_ok: production requires a real https URL', `prodMissing=${siteUrlOk({ ...prod })}`);
+    const before = { r: process.env.MAIL_REDIRECT_TO, e: process.env.VERCEL_ENV };
+    try {
+      process.env.MAIL_REDIRECT_TO = 'h7-inbox@example.invalid';
+      process.env.VERCEL_ENV = 'production';
+      const r = await call({ secret: 'health-test-secret-value' });
+      const text = JSON.stringify(r.body || {});
+      line(r.code === 200 && r.body.mail_redirect_production_warning === true
+        && r.body.site_url_ok === siteUrlOk(process.env)
+        && !text.includes('h7-inbox') && !/@/.test(text),
+        'H7b', 'health: production redirect warning field, no values leave',
+        `code=${r.code} warn=${r.body && r.body.mail_redirect_production_warning} siteOk=${r.body && r.body.site_url_ok}`);
+    } finally {
+      if (before.r === undefined) delete process.env.MAIL_REDIRECT_TO; else process.env.MAIL_REDIRECT_TO = before.r;
+      if (before.e === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = before.e;
+    }
   }
 
   /* H5: GET only */

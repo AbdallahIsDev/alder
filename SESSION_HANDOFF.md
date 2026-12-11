@@ -12,6 +12,7 @@ is gone on purpose, except for a short log at the end.
 > agent working in this repo. Never write a secret value in this file; names only.
 
 **Last updated:** 2026-12-05.
+- Backend audit status (fixed vs still open): see `docs/AUDIT_STATUS.md`.
 
 ---
 

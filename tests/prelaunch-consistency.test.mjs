@@ -30,7 +30,10 @@ const line = (ok, id, what, d) => {
     !ops.includes('falling back to `TELEGRAM_CHAT_ID`'),
     !ops.includes('at most three times an hour'),
     /44 px[^.]*desktop[^.]*32 px[^.]*phones/.test(ops),
-    /may be\s+deleted by hand/.test(privacy),
+    /* MEANING CHANGE (audit C1 wording): the draft no longer promises a
+       60-day deletion; it states only what the code does today (kept while
+       winding down, operator may delete, no fixed date, no auto purge). */
+    /may then be deleted by the operator/.test(privacy) && !/60 days/.test(privacy),
     /* the terminated page: the runbook, the privacy notice and the terms all
        describe the one sentence the page actually shows */
     ops.includes('/api/site-state') && ops.includes('This website is currently unavailable.'),

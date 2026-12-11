@@ -60,9 +60,9 @@ moment is shown to anyone else.
 
 - As long as the business uses the service, unless the business or you ask
   for deletion earlier.
-- After the business stops using the service: up to 60 days, then it may be
-  deleted by hand. There is no automatic purge. **[REVIEW FLAG]** The owner and
-  lawyer must decide whether this is a promise or a permission.
+- After the business stops using the service: requests are kept while the
+  service is being wound down and may then be deleted by the operator. There
+  is no fixed deletion date and no automatic purge.
 
 ## Your rights
 

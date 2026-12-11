@@ -227,6 +227,20 @@ try {
   // G2
   line(Object.values(renders).every((r) => r.html && r.text && r.subject.startsWith('New lead:')),
     'G2', 'O1 renders for clean, minimal and stress leads', `renders=${Object.keys(renders).length}`);
+  // B6d (audit B5, DB-free): two attempts for one lead are byte-identical;
+  // Received derives from the stored lead timestamp, never from now().
+  {
+    const stamped = { ...leads.full, created_at: '2026-01-15T18:00:00.000Z' };
+    const a = ownerEmail({ business: biz, lead: stamped });
+    const b = ownerEmail({ business: biz, lead: stamped });
+    const wantDate = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Chicago', dateStyle: 'medium', timeStyle: 'short',
+    }).format(new Date(stamped.created_at));
+    const same = a.subject === b.subject && a.html === b.html && a.text === b.text;
+    const fromLead = a.text.includes(`Received ${wantDate} (America/Chicago)`);
+    line(same && fromLead, 'B6d', 'owner payload byte-identical across attempts, Received from lead time',
+      `same=${same} fromLead=${fromLead}`);
+  }
   // G3
   // MEANING CHANGE 2026-11-28 (item 8): the reply line is absent for a lead
   // with no email; when it exists it still follows the buttons.

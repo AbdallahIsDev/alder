@@ -193,7 +193,7 @@
     {
       "heading": "How long we keep it",
       "paragraphs": [
-        "We keep requests while {{legalBusinessName}} uses the service, or until you ask for deletion. If the business stops using the service, requests are kept for up to 60 days and then deleted by hand."
+        "We keep requests while {{legalBusinessName}} uses the service, or until you ask for deletion. After the service ends, requests may be deleted by the operator; there is no fixed deletion date."
       ]
     },
     {
