@@ -14,6 +14,8 @@
 //   LC10 a supplied legal URL that is not https is refused, page on or off
 //   LC11 the Astro build gate (scripts/check-client-build.mjs) fails a dirty
 //        non-demo client and an indexable sample, passes the clean fixture
+//   LC12 sync-brand for a non-Alder client writes that client's name into the
+//        generated brand JSON (the Astro prebuild regenerates it per client)
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -253,6 +255,20 @@ try {
     'Astro build gate refuses an indexable sample', 'exit=' + gateSample.status);
   sample.indexable = false;
   fs.writeFileSync(sampleFile, JSON.stringify(sample, null, 2) + '\n');
+
+  /* LC12: the Astro prebuild runs sync-brand for the selected client, so the
+     function-bundled brand JSON carries that client's name, not Alder's.
+     BRAND_OUT keeps the tracked lib/brand.generated.json untouched here. */
+  const brandOut = path.join(ROOT, '_debug', 'client-check', 'brand-clean.json');
+  temp.push(brandOut);
+  const brandSync = spawnSync(process.execPath, ['scripts/sync-brand.mjs'], {
+    cwd: ROOT, encoding: 'utf8', env: { ...process.env, CLIENT: cleanSlug, BRAND_OUT: brandOut },
+  });
+  let brandName = '';
+  try { brandName = JSON.parse(fs.readFileSync(brandOut, 'utf8')).name || ''; } catch { /* asserted below */ }
+  line(brandSync.status === 0 && brandName === 'Clean Roofing', 'LC12',
+    'sync-brand writes the selected (non-Alder) client name into the brand JSON',
+    'exit=' + brandSync.status + ' name=' + brandName);
 } catch (err) {
   line(false, 'LCX', 'the gate ran to completion', String(err && err.message || err).slice(0, 140));
 } finally {
