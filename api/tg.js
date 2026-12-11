@@ -135,7 +135,7 @@ const { sendReviewRequest, notifyOperatorUnreachable, sendLifecycleEmail } = tim
   sendLifecycleEmail: 'mail.lifecycle_notice',
 });
 // Pure checks and lists, not database calls: nothing to time.
-const { isSuspendedStatus } = dbApi;
+const { isSuspendedStatus, ACTIVE_STATUSES } = dbApi;
 /** The calls lib/service-status.js, lib/lifecycle-notify.js and applyPayment()
  *  make, as this file's timed wrappers: a suspension, a termination, a
  *  reactivation and a recorded payment show up in the timing line whoever
@@ -279,7 +279,13 @@ function sendKeyboardRemoved(chatId) {
    getChatBinding); the reason and the dates need the business row, which is
    read only when an answer is actually sent. */
 
-function bindingSuspended(binding) { return !!binding && isSuspendedStatus(binding.business_status); }
+/* Fail closed (audit A9/C12): a binding whose business status is missing,
+   null or unrecognised (e.g. the status embed was refused in
+   getChatBinding) is treated as suspended, never as active service. */
+export function bindingSuspended(binding) {
+  if (!binding) return false;
+  return !ACTIVE_STATUSES.includes(String(binding.business_status || ''));
+}
 
 /** The business behind a binding, or a minimal stand-in built from the
  *  binding when the row cannot be read: the answer then names the state and
@@ -309,7 +315,7 @@ async function replySuspended(chatId, binding) {
 async function handleStatus(chatId, binding) {
   if (!binding) return replyRole(chatId, BOT_NOT_CONNECTED, null);
   const business = await boundBusiness(binding);
-  const off = isSuspendedStatus(business.status);
+  const off = bindingSuspended(binding) || isSuspendedStatus(business.status);
   const held = business.status === 'paused' ? await heldLeadCount(business, SERVICE_IO) : null;
   const m = statusText({ business, held });
   let markup = null;

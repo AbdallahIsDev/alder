@@ -717,6 +717,27 @@ try {
       `calls=${calls.length} first=${calls[0] && calls[0].body ? 'yes' : 'no'}`);
   }
 
+  /* A9/C12: the suspended gate fails closed when the binding's business
+     status is unknown (missing, null, embed refused, or unrecognised). */
+  {
+    let a9 = {};
+    try {
+      const { bindingSuspended } = await import('../api/tg.js');
+      a9 = {
+        unknown: bindingSuspended({ business_id: 'b', business_status: null }),
+        missing: bindingSuspended({ business_id: 'b' }),
+        garbage: bindingSuspended({ business_id: 'b', business_status: 'weird' }),
+        paused: bindingSuspended({ business_id: 'b', business_status: 'paused' }),
+        active: bindingSuspended({ business_id: 'b', business_status: 'active' }),
+        demo: bindingSuspended({ business_id: 'b', business_status: 'demo' }),
+        none: bindingSuspended(null),
+      };
+    } catch (e) { a9.error = e.message; }
+    line(a9.unknown && a9.missing && a9.garbage && a9.paused && !a9.active && !a9.demo && !a9.none,
+      'A9', 'suspended gate fails closed on unknown binding status',
+      a9.error || `unknown=${a9.unknown} paused=${a9.paused} active=${a9.active} none=${a9.none}`);
+  }
+
   /* Item 2 (this bundle): a thrown DB error answers once with
      "Something went wrong. Try again.", no edit, no email, still 200.
      How the throw is injected: wrap global fetch and return a 500
