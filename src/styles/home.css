@@ -681,20 +681,6 @@ html:not(.js) .step p {
   opacity: 1;
 }
 
-.step-fact {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  padding: 4px 10px;
-  border: 1px solid rgb(255 255 255 / 0.14);
-  border-radius: calc(var(--radius) * 999);
-  background: var(--roof-pill);
-  color: var(--cream);
-  font-size: 12px;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
-}
-
 .hws-close {
   position: absolute;
   right: 4%;
@@ -759,8 +745,7 @@ html.bx .hws-close .bx-p {
   }
 
   .roof-slope,
-  .hws-close,
-  .step-fact {
+  .hws-close {
     display: none;
   }
 

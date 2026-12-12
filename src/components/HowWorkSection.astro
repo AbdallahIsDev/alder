@@ -27,9 +27,9 @@ import SplitWords from "./SplitWords.astro";
 const { copy } = getSite();
 
 const STEPS = [
-  { x: "0.18", pos: "18%", y: "70.7%", t: copy.step1Title ?? "", d: copy.step1Desc ?? "", f: copy.step1Fact ?? "" },
-  { x: "0.48", pos: "48%", y: "51.9%", t: copy.step2Title ?? "", d: copy.step2Desc ?? "", f: copy.step2Fact ?? "" },
-  { x: "0.78", pos: "78%", y: "33.0%", t: copy.step3Title ?? "", d: copy.step3Desc ?? "", f: copy.step3Fact ?? "" },
+  { x: "0.18", pos: "18%", y: "70.7%", t: copy.step1Title ?? "", d: copy.step1Desc ?? "" },
+  { x: "0.48", pos: "48%", y: "51.9%", t: copy.step2Title ?? "", d: copy.step2Desc ?? "" },
+  { x: "0.78", pos: "78%", y: "33.0%", t: copy.step3Title ?? "", d: copy.step3Desc ?? "" },
 ];
 const h2Text = `${copy.howTitleA}${copy.howTitleB}`.trim();
 ---
@@ -52,7 +52,6 @@ const h2Text = `${copy.howTitleA}${copy.howTitleB}`.trim();
           <div>
             <h3><SplitWords text={s.t} /><span class="sr">{s.t.trim()}</span></h3>
             <p><SplitWords text={s.d} /><span class="sr">{s.d.trim()}</span></p>
-            <span class="step-fact">{s.f}</span>
           </div>
         </li>
       ))}

@@ -353,9 +353,6 @@
     "btnRestartIconPosition": "none",
     "btnSendIcon": "mail",
     "btnSendIconPosition": "right",
-    "step1Fact": "Sample step1Fact",
-    "step2Fact": "Sample step2Fact",
-    "step3Fact": "Sample step3Fact",
     "howClosing": "Sample howClosing",
     "howCtaLabel": "Sample howCtaLabel"
   },

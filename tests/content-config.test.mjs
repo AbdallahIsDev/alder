@@ -254,7 +254,7 @@ try {
     const norm = v => String(v).replace(/\s+/g, ' ').trim();
     const allow = new Set(['Main', 'Menu', 'Open menu', 'Close menu', 'Close', 'Site footer',
       'Back to top', 'Main navigation', 'Mobile navigation', 'Services', 'How we work',
-      'Projects', 'Reviews', 'FAQ', 'Frequently asked questions', 'Customer reviews',
+      'Projects', 'Reviews', 'FAQ', 'FAQs', 'Frequently asked questions', 'Customer reviews',
       'Before and after', 'Get a free estimate', 'Previous project', 'Next project',
       'Before', 'After', 'Menu', 'Roof system', 'DEBUG', 'DEBUG PANEL']);
     for (const slug of ['alder', 'example']) {
