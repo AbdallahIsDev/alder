@@ -1015,6 +1015,7 @@ html:has(.menu.open) :is(.menu-btn, .menu-close) svg path:last-of-type {
 .menu nav {
   display: flex;
   flex-direction: column;
+  gap: 4px;
   margin-top: clamp(24px, 5vh, 56px);
 }
 

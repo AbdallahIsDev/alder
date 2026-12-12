@@ -920,7 +920,8 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   containers, 150ms per column measured live, so gaps follow cards-per-row at any width).
   The standalone Projects page is removed (route, nav, sitemap, config/copy keys, legacy
   renderer and its CSS); project data and the home Before/After slider stay.
-  "How We Work" is out of the header/mobile nav (the home section itself stays);
+  "How We Work" is out of the header/mobile nav (the home section itself stays; mobile menu
+  links carry a 4px gap);
   the FAQ nav label reads "FAQs" (its section eyebrow too; eyebrow labels are accent chips:
   white on accent, 4px/8px padding, base radius, no square marker, shrink-to-fit).
   On ≤900px the CTA image sits flush at the section bottom (no red padding strip under it).

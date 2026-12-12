@@ -2195,6 +2195,7 @@
     .menu nav {
       display: flex;
       flex-direction: column;
+      gap: 4px;
       margin-top: clamp(24px, 5vh, 56px)
     }
 
