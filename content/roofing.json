@@ -10,10 +10,6 @@
       "label": "Services",
       "description": "Services from {{name}}."
     },
-    "projects": {
-      "label": "Projects",
-      "description": "Projects from {{name}}."
-    },
     "reviews": {
       "label": "Reviews",
       "description": "Reviews of {{name}}."
@@ -105,10 +101,6 @@
     "serviceRelatedTitle": "Related services",
     "serviceFaqTitle": "Questions about this service",
     "serviceViewLabel": "View service",
-    "projectsTitle": "Projects",
-    "projectsIntro": "A selection of work, shown by type. Each card is a short summary.",
-    "projectsAllLabel": "All",
-    "projectsFilterLabel": "Filter projects by type",
     "reviewsPageTitle": "Reviews",
     "reviewsLinkLabel": "Read more reviews",
     "faqPageTitle": "Frequently asked questions",
@@ -120,7 +112,6 @@
     "notFoundTitle": "Page not found",
     "notFoundText": "This page is not on the site. Use a link below.",
     "homeLabel": "Home",
-    "navHowWeWork": "How we work",
     "aboutValuesTitle": "What we value",
     "aboutCredentialsTitle": "Credentials",
     "servicesStepsTitle": "How an estimate works",

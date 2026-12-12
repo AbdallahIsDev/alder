@@ -5635,26 +5635,6 @@
       font-size: .875em
     }
 
-    .filter {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 32px
-    }
-
-    .filter button[aria-pressed="true"] {
-      background: var(--ink);
-      color: var(--white)
-    }
-
-    .project[hidden] {
-      display: none
-    }
-
-    .projects-grid {
-      margin-top: 0
-    }
-
     .review-list {
       list-style: none;
       display: grid;

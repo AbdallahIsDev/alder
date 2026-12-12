@@ -6,8 +6,8 @@ import EstimateButton from "./EstimateButton.astro";
 
 /*
  * The open-menu overlay (template's .menu). Same nav rows as the header,
- * each wrapped in the .mk mask / .mi line spans with the --i stagger index
- * (home's "How We Work" row is index 0, the rest follow). The menu-foot
+ * each wrapped in the .mk mask / .mi line spans with the --i stagger index.
+ * The menu-foot
  * indices (--i:5 / --i:6) are the template's fixed values. Opening/closing
  * behaviour (the .open class toggle) is the modal/menu script task; the
  * markup ships closed, as the template does.
@@ -19,10 +19,7 @@ interface Props {
 const { currentPath = "/" } = Astro.props;
 const { copy, nav } = getSite();
 const isHome = currentPath === "/";
-const rows = [
-  ...(isHome ? [{ id: "how-we-work", path: "#how-we-work", label: copy.navHowWeWork }] : []),
-  ...nav,
-];
+const rows = [...nav];
 ---
 <div class="menu" id="menu" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
   <div class="menu-top">

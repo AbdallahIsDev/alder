@@ -318,6 +318,49 @@ const ldHtml = (jsonLd ?? [])
     </script>
 
     <script is:inline>
+    /* STAGGER HELPER (reusable): per-row reveal delays for card/element groups.
+       Markup contract: put data-stagger on the container (optionally
+       data-stagger-step="<milliseconds>", default 150). Items are the group's
+       reveal elements (.reveal-img once bound by the image reveal below, or
+       explicit [data-stagger-item] for non-image items). Row = same visual
+       top inside the container, ordered by left, measured live at call time,
+       so delays follow the current layout at any width (4 per row = 3 gaps,
+       3 = 2, 2 = 1, 1 = none).
+       API: AlderStagger.delay(el) -> seconds (for GSAP),
+            AlderStagger.delayMs(el) -> milliseconds,
+            AlderStagger.rowIndex(el) -> index within row or -1,
+            AlderStagger.stepMs(container) -> configured step. */
+    window.AlderStagger = (function () {
+      var DEFAULT_STEP_MS = 150;
+      function stepMs(box) {
+        var n = box && box.getAttribute ? Number(box.getAttribute('data-stagger-step')) : NaN;
+        return Number.isFinite(n) && n >= 0 ? n : DEFAULT_STEP_MS;
+      }
+      function rowIndex(el) {
+        var box = el.closest ? el.closest('[data-stagger]') : null;
+        if (!box) return -1;
+        var top = el.getBoundingClientRect().top;
+        var row = [].filter.call(box.querySelectorAll('[data-stagger-item], .reveal-img'), function (o) {
+          return Math.abs(o.getBoundingClientRect().top - top) < 4;
+        });
+        if (row.indexOf(el) < 0) row.push(el);
+        row.sort(function (a, b) { return a.getBoundingClientRect().left - b.getBoundingClientRect().left; });
+        return row.indexOf(el);
+      }
+      function delayMs(el) {
+        var i = rowIndex(el);
+        return i > 0 ? i * stepMs(el.closest('[data-stagger]')) : 0;
+      }
+      return {
+        stepMs: stepMs,
+        rowIndex: rowIndex,
+        delayMs: delayMs,
+        delay: function (el) { return delayMs(el) / 1000; }
+      };
+    })();
+    </script>
+
+    <script is:inline>
     /* IMAGE REVEAL: every image is revealed with a clip-path wipe. Images are found
        automatically (any <img>, plus .photo / .cta-img / [data-reveal-img] boxes).
        The hero slider, header, menu, modal and before/after are skipped. Opt out
@@ -329,6 +372,7 @@ const ldHtml = (jsonLd ?? [])
       gsap.registerPlugin(ScrollTrigger);
       document.documentElement.classList.add('gsap-ok');
       var SKIP = '.hero, header, .menu, .est, .ba, .dbg, [data-no-reveal]', seen = new WeakSet();
+      /* Row stagger comes from the reusable AlderStagger helper above. */
       function reveal(el) {
         var from = 'inset(0% 0% 100% 0%)';
         el.classList.add('reveal-img');
@@ -336,7 +380,7 @@ const ldHtml = (jsonLd ?? [])
         ScrollTrigger.create({
           trigger: el, start: 'top 85%', once: true,
           onEnter: function () {
-            gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', webkitClipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power3.inOut',
+            gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', webkitClipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power3.inOut', delay: window.AlderStagger ? window.AlderStagger.delay(el) : 0,
               onComplete: function () { el.classList.remove('reveal-img'); gsap.set(el, { clearProps: 'clipPath,webkitClipPath' }); } });
           }
         });

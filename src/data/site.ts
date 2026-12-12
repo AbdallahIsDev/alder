@@ -36,18 +36,18 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const PAGE_IDS = ["about", "services", "projects", "reviews", "faq", "areas", "contact", "privacy", "terms"] as const;
+export const PAGE_IDS = ["about", "services", "reviews", "faq", "areas", "contact", "privacy", "terms"] as const;
 export type PageId = (typeof PAGE_IDS)[number];
 
 export const DEFAULT_ORDER: Record<PageId, number> = {
-  about: 10, services: 20, projects: 30, reviews: 40, faq: 50, areas: 60, contact: 70, privacy: 80, terms: 90,
+  about: 10, services: 20, reviews: 40, faq: 50, areas: 60, contact: 70, privacy: 80, terms: 90,
 };
 export const NAV_DEFAULT: Record<PageId, boolean> = {
-  about: true, services: true, projects: true, reviews: true, faq: true, areas: false, contact: true, privacy: false, terms: false,
+  about: true, services: true, reviews: true, faq: true, areas: false, contact: true, privacy: false, terms: false,
 };
 /* lib/pages.js IMPLEMENTED — every id planPages can emit here is implemented by the
    later Astro tasks; for legal URL derivation the old build filters by this set. */
-const IMPLEMENTED = new Set(["home", "about", "services", "service", "projects", "reviews", "faq", "areas", "contact", "privacy", "terms", "notFound"]);
+const IMPLEMENTED = new Set(["home", "about", "services", "service", "reviews", "faq", "areas", "contact", "privacy", "terms", "notFound"]);
 const CONTENT_SET_KEYS = ["copy", "pages", "services", "faqGroups", "privacySections", "termsSections"];
 const LEGAL_FIELDS = ["businessName", "operatorName", "address", "email", "effectiveDate", "governingLaw"];
 export const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -467,7 +467,6 @@ function planPages(site: ResolvedSite): PlanEntry[] {
     if (!site.pages.services || !site.pages.services.on) break;
     out.push({ id: "service", dir: "services/" + s.slug, path: "/services/" + s.slug + "/", file: "index.html", nav: false, order: 0, slug: s.slug });
   }
-  add("projects", "projects", site.projects.length > 0);
   add("reviews", "reviews", site.reviews.length > 0);
   add("faq", "faq", site.faqGroups.some((g) => g.items.length > 0));
   add("areas", "service-areas", site.serviceAreas.length > 0);
