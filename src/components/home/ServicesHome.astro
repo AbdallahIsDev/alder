@@ -29,7 +29,7 @@ const h2Text = `${copy.servicesTitleA}${copy.servicesTitleB}${copy.servicesTitle
 {services.length > 0 && (
 <section class="wrap services" id="services" aria-label={copy.ariaServices}>
   <div class="sec-head split"><div class="sh-l"><p class="label">{copy.servicesEyebrow}</p><h2><SplitWords text={copy.servicesTitleA} /><span class="hl"><SplitWords text={copy.servicesTitleB} /></span><SplitWords text={copy.servicesTitleC} /><span class="sr">{h2Text}</span></h2></div><div class="sh-r"><p class="intro"><SplitWords text={copy.servicesIntro} /><span class="sr">{copy.servicesIntro.trim()}</span></p></div></div>
-  <div class="grid">
+  <div class="grid" data-stagger>
     {cards.map((c) => <Card title={c.title} desc={c.desc} image={c.image} alt={c.alt} />)}
   </div>
   <div class="more">

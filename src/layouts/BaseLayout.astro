@@ -329,6 +329,22 @@ const ldHtml = (jsonLd ?? [])
       gsap.registerPlugin(ScrollTrigger);
       document.documentElement.classList.add('gsap-ok');
       var SKIP = '.hero, header, .menu, .est, .ba, .dbg, [data-no-reveal]', seen = new WeakSet();
+      /* Row stagger (cards): inside a [data-stagger] container, images in
+         the same visual row reveal left to right, one step apart. The row
+         is measured live at trigger time, so the delay count follows the
+         current layout (4 per row = 3 gaps, 3 = 2, 2 = 1, 1 = none). */
+      var STAGGER_STEP = 0.15;
+      function rowDelay(el) {
+        var box = el.closest('[data-stagger]');
+        if (!box) return 0;
+        var top = el.getBoundingClientRect().top;
+        var row = [].filter.call(box.querySelectorAll('.reveal-img'), function (o) {
+          return Math.abs(o.getBoundingClientRect().top - top) < 4;
+        });
+        row.sort(function (a, b) { return a.getBoundingClientRect().left - b.getBoundingClientRect().left; });
+        var i = row.indexOf(el);
+        return i > 0 ? i * STAGGER_STEP : 0;
+      }
       function reveal(el) {
         var from = 'inset(0% 0% 100% 0%)';
         el.classList.add('reveal-img');
@@ -336,7 +352,7 @@ const ldHtml = (jsonLd ?? [])
         ScrollTrigger.create({
           trigger: el, start: 'top 85%', once: true,
           onEnter: function () {
-            gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', webkitClipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power3.inOut',
+            gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', webkitClipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power3.inOut', delay: rowDelay(el),
               onComplete: function () { el.classList.remove('reveal-img'); gsap.set(el, { clearProps: 'clipPath,webkitClipPath' }); } });
           }
         });

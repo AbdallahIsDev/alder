@@ -916,6 +916,8 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   (static preview has no endpoint). Post-cutover browser fixes: custom scrollbar + stable gutter +
   back-to-top radius/clip restored, modal close icon centered with closing/step/dropdown animations
   restored, FAQ unified into one shared component fed by `faqGroups` (slot fallback when empty).
+  Services/Reviews card images stagger left-to-right within each visual row (`data-stagger`
+  containers, 150ms per column measured live, so gaps follow cards-per-row at any width).
   Contact info cards lay out 4-in-a-row on desktop, 2×2 on tablet, stacked on mobile. Borders follow
   the 10% rule: ink at 10% opacity on light sections, white at 10% on dark — cream is never a border
   colour (ghost/phone button borders at 15% and the modal `--line` at 18% are existing white-alpha
