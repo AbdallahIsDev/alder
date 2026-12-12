@@ -18,26 +18,6 @@
  * and the radius package below is the old --box-radius (4px) list.
  */
 
-.est-body::-webkit-scrollbar,
-.est-dialog textarea::-webkit-scrollbar {
-  width: 10px;
-  height: 10px
-}
-
-.est-body::-webkit-scrollbar-thumb,
-.est-dialog textarea::-webkit-scrollbar-thumb {
-  border: 2px solid transparent
-}
-
-@supports not selector(::-webkit-scrollbar) {
-
-  .est-body,
-  .est-dialog textarea,
-  .sel-list {
-    scrollbar-width: thin
-  }
-}
-
 /* ===== ESTIMATE MODAL: ported .est CSS, adapted to Base UI Dialog/Select mounting (see EstimateModal.tsx).
    The old .est fixed grid wrapper becomes the Base UI dialog popup itself (fixed, margin-auto centred);
    its custom properties also ride on .sel-list because Base UI portals the select popup to <body>. ===== */
@@ -59,9 +39,8 @@
      only that border primary (--sel). */
   --ctl-line: var(--line);
   --ctl-err: #ffb3a6;
-  --sb-track: transparent;
   --sb-thumb: rgb(255 255 255/.28);
-  --sb-hover: var(--accent)
+  --sb-thumb-hover: var(--accent)
 }
 
 
@@ -551,14 +530,6 @@
   height: 16px;
   margin-top: -8px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23d93917' stroke-width='2'%3E%3Cpath d='M4.5 9.5l3 3 6-7'/%3E%3C/svg%3E") center / 100% no-repeat
-}
-
-.sel-list::-webkit-scrollbar {
-  width: 10px
-}
-
-.sel-list::-webkit-scrollbar-thumb {
-  border: 2px solid transparent
 }
 
 .f textarea {

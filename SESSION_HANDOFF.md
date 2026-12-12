@@ -913,7 +913,8 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   (merge commit `e10e38e`); the production Vercel deployment for it reported Ready. Owner still to
   confirm in the dashboard: Node version (engines pin 24), build command `npm run build`, output
   `dist`, and env vars `CLIENT`/`SITE_URL` for the production project. Submit against a live `/api/lead` is still unverified in a browser
-  (static preview has no endpoint). Post-cutover browser fixes: custom scrollbar + stable gutter +
+  (static preview has no endpoint). Post-cutover browser fixes: floating thumb scrollbar
+  (native page bar hidden, no gutter; thumb-only inner scrollers) +
   back-to-top radius/clip restored, modal close icon centered with closing/step/dropdown animations
   restored, FAQ unified into one shared component fed by `faqGroups` (slot fallback when empty).
   Contact info cards lay out 4-in-a-row on desktop, 2×2 on tablet, stacked on mobile. Borders follow

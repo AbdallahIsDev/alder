@@ -2617,7 +2617,12 @@
     :root {
       --sb-track: var(--ink);
       --sb-thumb: #5b6068;
-      --sb-hover: var(--accent)
+      --sb-hover: var(--accent);
+      --sb-thumb-width: 6px;
+      --sb-gap: 4px;
+      --sb-idle-opacity: 20%;
+      --sb-accent: var(--accent);
+      --sb-thumb-hover: var(--accent)
     }
 
     /* html paints the scrollbar gutter even while the page is scroll-locked, and the iOS overscroll area, in brand ink.
@@ -2654,30 +2659,81 @@
       background: var(--sb-track)
     }
 
+    /* Inner scrollers: thumb-only look (see src/styles/site.css). The legacy
+       page bar above stays classic: the rollback template has no floating
+       thumb script, so hiding the native bar there would leave none. */
+    .est-body,
+    .est textarea,
+    .est .sel-list,
+    .menu,
+    .dbg {
+      scrollbar-width: auto;
+      scrollbar-color: auto
+    }
+
     .est-body::-webkit-scrollbar,
-    .est textarea::-webkit-scrollbar {
-      width: 10px;
-      height: 10px
+    .est textarea::-webkit-scrollbar,
+    .est .sel-list::-webkit-scrollbar,
+    .menu::-webkit-scrollbar,
+    .dbg::-webkit-scrollbar {
+      width: calc(var(--sb-thumb-width) + 2 * var(--sb-gap));
+      height: calc(var(--sb-thumb-width) + 2 * var(--sb-gap))
+    }
+
+    .est-body::-webkit-scrollbar-track,
+    .est textarea::-webkit-scrollbar-track,
+    .est .sel-list::-webkit-scrollbar-track,
+    .menu::-webkit-scrollbar-track,
+    .dbg::-webkit-scrollbar-track {
+      background: transparent
     }
 
     .est-body::-webkit-scrollbar-thumb,
-    .est textarea::-webkit-scrollbar-thumb {
-      border: 2px solid transparent
+    .est textarea::-webkit-scrollbar-thumb,
+    .est .sel-list::-webkit-scrollbar-thumb,
+    .menu::-webkit-scrollbar-thumb,
+    .dbg::-webkit-scrollbar-thumb {
+      background-color: var(--sb-thumb);
+      border: var(--sb-gap) solid transparent;
+      background-clip: padding-box;
+      border-radius: 999px
     }
 
-    @supports not selector(::-webkit-scrollbar) {
+    .est-body::-webkit-scrollbar-thumb:hover,
+    .est textarea::-webkit-scrollbar-thumb:hover,
+    .est .sel-list::-webkit-scrollbar-thumb:hover,
+    .menu::-webkit-scrollbar-thumb:hover,
+    .dbg::-webkit-scrollbar-thumb:hover {
+      background-color: var(--sb-thumb-hover)
+    }
 
-      html,
-      .est {
-        scrollbar-color: var(--sb-thumb) var(--sb-track)
-      }
+    .est-body::-webkit-scrollbar-button,
+    .est textarea::-webkit-scrollbar-button,
+    .est .sel-list::-webkit-scrollbar-button,
+    .menu::-webkit-scrollbar-button,
+    .dbg::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0
+    }
+
+    .est-body::-webkit-scrollbar-corner,
+    .est textarea::-webkit-scrollbar-corner,
+    .est .sel-list::-webkit-scrollbar-corner,
+    .menu::-webkit-scrollbar-corner,
+    .dbg::-webkit-scrollbar-corner {
+      background: transparent
+    }
+
+    @supports (-moz-appearance: none) {
 
       .est-body,
       .est textarea,
       .est .sel-list,
       .menu,
       .dbg {
-        scrollbar-width: thin
+        scrollbar-width: thin;
+        scrollbar-color: var(--sb-thumb) transparent
       }
     }
 
@@ -2715,9 +2771,8 @@
          only that border primary (--sel). */
       --ctl-line: var(--line);
       --ctl-err: #ffb3a6;
-      --sb-track: transparent;
       --sb-thumb: rgb(255 255 255/.28);
-      --sb-hover: var(--accent)
+      --sb-thumb-hover: var(--accent)
     }
 
     .est.open {

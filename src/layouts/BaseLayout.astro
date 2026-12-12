@@ -318,6 +318,98 @@ const ldHtml = (jsonLd ?? [])
     </script>
 
     <script is:inline>
+    /* FLOATING PAGE THUMB: overlays the hidden native scrollbar (CSS in
+       site.css). Window-mode Lenis scrolls natively, so window.scrollY is
+       the position source; drags go through lenis.scrollTo immediate.
+       Hidden while a modal/menu overlay is open (see overlaySelectors). */
+    (function () {
+      var CONFIG = {
+        overlaySelectors: ['.menu.open', '.est-dialog', '.est-scrim'],
+        edgeZone: 24, hideAfterMs: 1200, minThumb: 40
+      };
+      function lenis() { return window.__lenis || window.lenis || null; }
+
+      var el = document.createElement('div');
+      el.className = 'site-thumb';
+      el.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(el);
+      var timer = 0, dragging = false, startY = 0, startScroll = 0;
+      var lastH = '', lastT = '', lastDisplay = '';
+
+      function overlayOpen() {
+        return CONFIG.overlaySelectors.some(function (s) { return !!document.querySelector(s); });
+      }
+      function render() {
+        var de = document.documentElement;
+        var sh = de.scrollHeight, ih = window.innerHeight, max = Math.max(0, sh - ih);
+        if (max <= 1 || overlayOpen()) {
+          el.classList.remove('is-on', 'is-visible');
+          if (lastDisplay !== 'none') { el.style.display = 'none'; lastDisplay = 'none'; }
+          return;
+        }
+        if (lastDisplay !== '') { el.style.display = ''; lastDisplay = ''; }
+        var h = Math.max(CONFIG.minThumb, (ih * ih) / sh);
+        var hs = h + 'px';
+        if (hs !== lastH) { el.style.height = hs; lastH = hs; }
+        var ts = 'translateY(' + ((window.scrollY / max) * (ih - h)) + 'px)';
+        if (ts !== lastT) { el.style.transform = ts; lastT = ts; }
+        el.classList.add('is-on');
+      }
+      function schedule() {
+        clearTimeout(timer);
+        timer = setTimeout(function () { if (!dragging) el.classList.remove('is-visible'); }, CONFIG.hideAfterMs);
+      }
+      function show() {
+        render();
+        if (!el.classList.contains('is-on')) return;
+        el.classList.add('is-visible');
+        schedule();
+      }
+      function onScroll() { render(); show(); }
+
+      if (lenis()) lenis().on('scroll', onScroll);
+      addEventListener('scroll', onScroll, { passive: true });
+      addEventListener('resize', function () { render(); show(); });
+      addEventListener('load', render);
+      var rafQueued = false;
+      function queueRender() {
+        if (rafQueued) return;
+        rafQueued = true;
+        requestAnimationFrame(function () { rafQueued = false; render(); });
+      }
+      if (window.ResizeObserver) new ResizeObserver(queueRender).observe(document.body);
+      addEventListener('mousemove', function (e) {
+        if (e.clientX >= window.innerWidth - CONFIG.edgeZone) show();
+      });
+      new MutationObserver(function () { render(); if (overlayOpen()) el.classList.remove('is-visible'); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] });
+      new MutationObserver(queueRender).observe(document.body, { childList: true, subtree: true });
+
+      el.addEventListener('pointerdown', function (e) {
+        dragging = true;
+        el.classList.add('is-drag', 'is-visible');
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        startY = e.clientY; startScroll = window.scrollY;
+        e.preventDefault();
+      });
+      el.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        var de = document.documentElement;
+        var range = window.innerHeight - el.offsetHeight;
+        var max = Math.max(0, de.scrollHeight - window.innerHeight);
+        if (range <= 0 || max <= 0) return;
+        var target = Math.max(0, Math.min(max, startScroll + (e.clientY - startY) * (max / range)));
+        if (lenis()) lenis().scrollTo(target, { immediate: true });
+        else window.scrollTo(0, target);
+      });
+      function endDrag() { if (!dragging) return; dragging = false; el.classList.remove('is-drag'); schedule(); }
+      el.addEventListener('pointerup', endDrag);
+      el.addEventListener('pointercancel', endDrag);
+      render();
+    })();
+    </script>
+
+    <script is:inline>
     /* IMAGE REVEAL: every image is revealed with a clip-path wipe. Images are found
        automatically (any <img>, plus .photo / .cta-img / [data-reveal-img] boxes).
        The hero slider, header, menu, modal and before/after are skipped. Opt out
