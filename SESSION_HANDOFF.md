@@ -922,7 +922,7 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   renderer and its CSS); project data and the home Before/After slider stay.
   "How We Work" is out of the header/mobile nav (the home section itself stays);
   the FAQ nav label reads "FAQs" (its section eyebrow too; eyebrow labels are accent chips:
-  white on accent, 4px/8px padding, double-radius, no square marker, shrink-to-fit).
+  white on accent, 4px/8px padding, base radius, no square marker, shrink-to-fit).
   On ≤900px the CTA image sits flush at the section bottom (no red padding strip under it).
   Contact info cards lay out 4-in-a-row on desktop, 2×2 on tablet, stacked on mobile. Borders follow
   the 10% rule: ink at 10% opacity on light sections, white at 10% on dark — cream is never a border

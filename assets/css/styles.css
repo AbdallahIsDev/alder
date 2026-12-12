@@ -832,7 +832,7 @@
       background: var(--accent);
       color: var(--white);
       padding: 4px 8px;
-      border-radius: calc(var(--radius) * 2);
+      border-radius: calc(var(--radius) * 1);
       font-size: 16px;
       font-weight: 500
     }
