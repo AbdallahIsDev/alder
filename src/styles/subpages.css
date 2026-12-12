@@ -389,42 +389,6 @@
   font-size: .875em
 }
 
-.filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 32px
-}
-
-/* Intentional divergence from baseline (defect D2): .btn.ghost is
-   white-on-transparent for dark grounds, so inactive filters rendered
-   white-on-white on this light page in the old build too. Inactive
-   buttons get ink text and a hairline border here; the active button
-   keeps the ink-filled look below. The global :focus-visible accent
-   ring (site.css) is untouched and still applies. */
-.filter button[aria-pressed="false"] {
-  background: transparent;
-  color: var(--ink);
-  border: var(--border-hairline) solid var(--border)
-}
-
-.filter button[aria-pressed="false"]:hover {
-  background: var(--cream)
-}
-
-.filter button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--white)
-}
-
-.project[hidden] {
-  display: none
-}
-
-.projects-grid {
-  margin-top: 0
-}
-
 .review-list {
   list-style: none;
   display: grid;

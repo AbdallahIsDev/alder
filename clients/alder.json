@@ -8,9 +8,6 @@
     "services": {
       "on": true
     },
-    "projects": {
-      "on": true
-    },
     "reviews": {
       "on": true
     },
@@ -397,10 +394,6 @@
     "serviceRelatedTitle": "Related services",
     "serviceFaqTitle": "Questions about this service",
     "serviceViewLabel": "View service",
-    "projectsTitle": "Recent projects",
-    "projectsIntro": "Demo projects. Each card is a sample.",
-    "projectsAllLabel": "All",
-    "projectsFilterLabel": "Filter projects by type",
     "reviewsPageTitle": "Customer reviews",
     "reviewsLinkLabel": "Read more reviews",
     "faqPageTitle": "Frequently asked questions",

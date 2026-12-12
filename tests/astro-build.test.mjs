@@ -102,7 +102,7 @@ function pageChecks(dir, label) {
   return pages;
 }
 
-const EXPECTED_ALDER = ['/', '/404.html', '/about/', '/contact/', '/privacy/', '/projects/', '/reviews/',
+const EXPECTED_ALDER = ['/', '/404.html', '/about/', '/contact/', '/privacy/', '/reviews/',
   '/service-areas/', '/services/', '/services/repairs-leaks/', '/services/roof-inspection/',
   '/services/roof-replacement/', '/services/storm-damage/', '/terms/'].sort();
 const EXPECTED_CLEAN = EXPECTED_ALDER.filter((u) => u !== '/reviews/');
