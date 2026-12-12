@@ -921,6 +921,7 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   colour (ghost/phone button borders at 15% and the modal `--line` at 18% are existing white-alpha
   exceptions left for an owner decision). Footer contact-row icons are sized 18px (they previously had
   no size rule and rendered giant once enabled in Alder config).
+  Page scrollbar is hidden at ≤1024px (tablet/phone widths); desktop keeps the custom bar.
   Legacy rollback restored after the icon/copy changes (iconSvg clock/pin glyphs + unknown guard,
   Astro-only contact keys exempted in build-static, C1 baseline re-pinned with cause recorded).
   Icons: supplied round-star, feather phone, envelope/clock/map-pin glyphs are sprite symbols

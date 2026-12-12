@@ -2681,6 +2681,19 @@
       }
     }
 
+    /* Tablet/phone widths: no page scrollbar (see src/styles/site.css). */
+    @media (max-width: 1024px) {
+
+      html {
+        scrollbar-width: none;
+        scrollbar-gutter: auto
+      }
+
+      ::-webkit-scrollbar {
+        display: none
+      }
+    }
+
     /* ===== ESTIMATE MODAL: dark overlay + blur, frosted-glass dialog, segmented progress ===== */
     html.est-open {
       overflow: hidden
