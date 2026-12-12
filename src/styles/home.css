@@ -385,6 +385,8 @@ h1 {
   display: flex;
   align-items: center;
   gap: 10px;
+  /* Eyebrow chips shrink to their text instead of stretching full-width. */
+  width: fit-content;
   font-size: 16px;
   font-weight: 500;
   color: var(--ink);

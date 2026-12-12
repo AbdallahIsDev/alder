@@ -921,7 +921,7 @@ with `local-wip-1204` (dae3d29), and the multi-page commits on top (see `git log
   The standalone Projects page is removed (route, nav, sitemap, config/copy keys, legacy
   renderer and its CSS); project data and the home Before/After slider stay.
   "How We Work" is out of the header/mobile nav (the home section itself stays);
-  the FAQ nav label reads "FAQs".
+  the FAQ nav label reads "FAQs" (its section eyebrow too, and eyebrow labels now shrink to fit).
   Contact info cards lay out 4-in-a-row on desktop, 2×2 on tablet, stacked on mobile. Borders follow
   the 10% rule: ink at 10% opacity on light sections, white at 10% on dark — cream is never a border
   colour (ghost/phone button borders at 15% and the modal `--line` at 18% are existing white-alpha
