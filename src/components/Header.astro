@@ -7,8 +7,8 @@ import EstimateButton from "./EstimateButton.astro";
 /*
  * The fixed header bar. Markup/classes are the template's (index.html
  * <header>); link rows come from getSite().nav (applyChrome semantics:
- * built on-menu pages in order, FAQ pointing at /#faq when it has no page),
- * plus the home-only "How We Work" anchor first. The current page's link
+ * built on-menu pages in order, FAQ pointing at /#faq when it has no page).
+ * The current page's link
  * carries aria-current="page". An empty row list removes the nav, as in
  * applyChrome.
  */
@@ -19,10 +19,7 @@ interface Props {
 const { currentPath = "/" } = Astro.props;
 const { copy, nav } = getSite();
 const isHome = currentPath === "/";
-const rows = [
-  ...(isHome ? [{ id: "how-we-work", path: "#how-we-work", label: copy.navHowWeWork }] : []),
-  ...nav,
-];
+const rows = [...nav];
 ---
 <header>
   <div class="bar">
