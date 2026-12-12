@@ -167,6 +167,23 @@ html {
   }
 }
 
+/* Tablet/phone widths: no page scrollbar. Touch scrolling shows none
+   natively; the custom bar only rendered for mouse/trackpad users, and
+   the reserved gutter just eats width. Desktop (>1024px) keeps the bar.
+   Element-specific bars (modal body, textarea, dropdown lists) keep
+   theirs: their selectors are more specific than the plain rule below. */
+@media (max-width: 1024px) {
+  html {
+    scrollbar-width: none;
+    scrollbar-gutter: auto;
+  }
+
+  ::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+
 img {
   display: block;
   max-width: 100%;
