@@ -1464,6 +1464,9 @@ html.js .ba:not(.ba-ready) .frame > * {
   .cta-in {
     flex-direction: column;
     align-items: stretch;
+    /* Image sits last in the column: end flush at the section bottom
+       instead of leaving a red padding strip under it. */
+    padding-bottom: 0;
   }
 
   .cta-img {

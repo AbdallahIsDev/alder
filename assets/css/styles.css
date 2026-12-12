@@ -2025,7 +2025,8 @@
     @media (max-width: 900px) {
       .cta-in {
         flex-direction: column;
-        align-items: stretch
+        align-items: stretch;
+        padding-bottom: 0
       }
 
       .cta-img {
