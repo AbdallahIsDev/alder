@@ -387,16 +387,12 @@ h1 {
   gap: 10px;
   /* Eyebrow chips shrink to their text instead of stretching full-width. */
   width: fit-content;
+  background: var(--accent);
+  color: var(--white);
+  padding: 4px 8px;
+  border-radius: calc(var(--radius) * 2);
   font-size: 16px;
   font-weight: 500;
-  color: var(--ink);
-}
-
-.label::before {
-  content: "";
-  width: 10px;
-  height: 10px;
-  background: var(--accent);
 }
 
 .reveal {
@@ -1448,10 +1444,6 @@ html.js .ba:not(.ba-ready) .frame > * {
   color: #fff;
 }
 
-.cta-sec .label::before {
-  background: #fff;
-}
-
 .cta-sec .cta-micro {
   color: #ffe3da;
 }
@@ -1991,8 +1983,6 @@ html.gsap-ok .reveal-img {
 [data-hero-video],
 .frame,
 .badge::before,
-.label::before,
-.cta-sec .label::before,
 .steps::before,
 .steps::after,
 .step .n,

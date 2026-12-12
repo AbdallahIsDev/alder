@@ -829,16 +829,12 @@
       align-items: center;
       gap: 10px;
       width: fit-content;
+      background: var(--accent);
+      color: var(--white);
+      padding: 4px 8px;
+      border-radius: calc(var(--radius) * 2);
       font-size: 16px;
-      font-weight: 500;
-      color: var(--ink)
-    }
-
-    .label::before {
-      content: "";
-      width: 10px;
-      height: 10px;
-      background: var(--accent)
+      font-weight: 500
     }
 
     .reveal {
@@ -2008,10 +2004,6 @@
 
     .cta-sec .label {
       color: #fff
-    }
-
-    .cta-sec .label::before {
-      background: #fff
     }
 
     .cta-sec .cta-micro {
@@ -5038,8 +5030,6 @@
     [data-hero-video],
     .frame,
     .badge::before,
-    .label::before,
-    .cta-sec .label::before,
     .ft-trust>span,
     .ft-trust>span::before,
     .ft-social a,
